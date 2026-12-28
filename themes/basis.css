@@ -1,0 +1,828 @@
+/* Publisher · gemeinsame Grundlage aller Website-Themes.
+ *
+ * Die drei Farben kommen aus der Veröffentlichung (--farbe-hintergrund, --farbe-text,
+ * --farbe-akzent); Flächen, Linien und Abstufungen werden daraus gemischt, damit jedes
+ * Farbschema in jedem Theme stimmig bleibt. Ein Theme setzt nur seine --t-* Variablen und
+ * ein paar Regeln für den Aufbau. Keine fremden Quellen; Skripte nur als Verbesserung
+ * (/theme/basis.js, ab 0.1.7, nur auf Seiten, die eines brauchen). */
+
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 300 800; src: url("/theme/schriften/source-serif-4-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 300 800; src: url("/theme/schriften/source-serif-4-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-display: swap; font-weight: 300 800; src: url("/theme/schriften/source-serif-4-latin-wght-italic.woff2") format("woff2"); }
+
+:root {
+  --f-bg: var(--farbe-hintergrund, #f3f2f2);
+  --f-fg: var(--farbe-text, #201e1d);
+  --f-akzent: var(--farbe-akzent, #0088b0);
+  /* Neutrale Töne mischen Text und Hintergrund in OKLab, nicht in OKLCH: Beide sind fast
+     unbunt, und Chromium verliert beim Mischen zweier solcher Farben in OKLCH den Farbton (er wird
+     „none“, also Rot); die dunkle Fassung bekam so rötliche Flächen. Hell sieht es gleich aus. */
+  --f-flaeche: color-mix(in oklab, var(--f-fg) 4%, var(--f-bg));
+  --f-erhaben: color-mix(in oklab, var(--f-fg) 2%, var(--f-bg));
+  --f-n200: color-mix(in oklab, var(--f-fg) 10%, var(--f-bg));
+  --f-n300: color-mix(in oklab, var(--f-fg) 17%, var(--f-bg));
+  --f-n500: color-mix(in oklab, var(--f-fg) 40%, var(--f-bg));
+  --f-n600: color-mix(in oklab, var(--f-fg) 52%, var(--f-bg));
+  --f-n700: color-mix(in oklab, var(--f-fg) 70%, var(--f-bg));
+  --f-n800: color-mix(in oklab, var(--f-fg) 80%, var(--f-bg));
+  --f-a100: color-mix(in oklch, var(--f-akzent) 12%, var(--f-bg));
+  --f-a200: color-mix(in oklch, var(--f-akzent) 24%, var(--f-bg));
+  --f-a300: color-mix(in oklch, var(--f-akzent) 42%, var(--f-bg));
+  --f-a700: color-mix(in oklch, var(--f-akzent) 82%, var(--f-fg));
+  --f-a800: color-mix(in oklch, var(--f-akzent) 66%, var(--f-fg));
+  --f-a900: color-mix(in oklch, var(--f-akzent) 48%, var(--f-fg));
+  /* Knöpfe: --f-a700, beim Überfahren --f-a800. Wo das nicht 4,5 : 1 zur Schrift erreicht (etwa im
+     Schema „sand“), schreibt der Server eine dunklere Mischung derselben Farben in den Seitenstil
+     (--farbe-knopf, --farbe-knopf-hover; src/website/darstellung/kontrast.rs). */
+  --f-knopf: var(--farbe-knopf, var(--f-a700));
+  --f-knopf-hover: var(--farbe-knopf-hover, var(--f-a800));
+  /* Schleier über Bildern, auf dem Text steht (ab 0.1.7, Kacheln mit Titel): die Textfarbe zu
+     70 % deckend, darauf die Hintergrundfarbe; so bleibt Text auf jedem Bild in allen Schemata
+     bei mindestens 4,5 : 1. */
+  --f-bildschleier: color-mix(in oklch, var(--f-fg) 70%, transparent);
+  --f-auf-bildschleier: var(--f-bg);
+  /* Die dunklere und die hellere der beiden Grundfarben. Hier die Vorgabe der hellen Schemata;
+     für Sentimental setzt der Server beide im Seitenstil aus den geprüften Farben
+     (`darstellung::tiefe_farben`). Daraus der Schatten eines Panels (wie die Menüs im Backend). */
+  --f-tief: var(--f-fg);
+  --f-hell: var(--f-bg);
+  --schatten-panel: 0 6px 20px color-mix(in oklch, var(--f-tief) 12%, transparent);
+
+  /* Größen gleiten zwischen Smartphone (390 px) und Desktop (1280 px), wie in der Vorschau. */
+  --gr-h1: clamp(2.125rem, 1.45rem + 2.8vw, 3.5rem);
+  --gr-h2: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
+  --gr-h3: clamp(1.1875rem, 1.1rem + .35vw, 1.375rem);
+  --gr-lead: clamp(1.0625rem, 1rem + .35vw, 1.25rem);
+  --gr-text: clamp(1rem, .97rem + .12vw, 1.0625rem);
+  --gr-zitat: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem);
+  --gr-marke: clamp(1.125rem, 1.05rem + .3vw, 1.375rem);
+  --rand: clamp(22px, 6vw, 80px);
+  --abstand-y: clamp(36px, 19px + 4.3vw, 64px);
+  --abstand-block: var(--abstand-y) var(--rand);
+  --abstand-kopf: clamp(16px, 2vw, 22px) var(--rand);
+  --luecke: clamp(24px, 3.5vw, 48px);
+  --box: clamp(32px, 4vw, 48px) clamp(20px, 3vw, 40px);
+  --breite: 1280px;
+
+  /* Theme-Vorgaben; jedes Theme überschreibt sie. */
+  --t-schrift: "Source Serif 4", Georgia, serif;
+  --t-gewicht-kopf: 600;
+  --t-laufweite-kopf: -0.02em;
+  --t-rund-knopf: 999px;
+  --t-rund-gross: 8px;
+  --t-rund-mittel: 4px;
+  --t-nav-transform: none;
+  --t-nav-laufweite: 0;
+  --t-nav-groesse: 15px;
+  --t-marke-gewicht: 700;
+  --t-kopflinie: 1px solid var(--f-n200);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  /* Hier statt in :root, weil das Theme --t-schrift erst am body setzt; eine abgeleitete
+     Variable würde sonst mit dem Wert von :root festgelegt. Themes können sie überschreiben. */
+  --t-kopf-schrift: var(--t-schrift);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--f-bg);
+  color: var(--f-fg);
+  font-family: var(--t-schrift);
+  font-size: var(--gr-text);
+  line-height: 1.65;
+  font-kerning: normal;
+  overflow-wrap: break-word;
+}
+/* Breite und Höhe stehen am Bild (Seitenverhältnis vor dem Laden); die Höhe folgt der Breite. */
+img { max-width: 100%; height: auto; }
+a { color: var(--f-a800); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--f-a900); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--f-akzent); outline-offset: 3px; border-radius: 2px; }
+::selection { background: var(--f-a200); }
+
+.sprung { position: absolute; left: 12px; top: -100px; z-index: 10; padding: 10px 16px; background: var(--f-fg); color: var(--f-bg); border-radius: var(--t-rund-mittel); text-decoration: none; }
+.sprung:focus { top: 12px; color: var(--f-bg); }
+.unsichtbar { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------------------------------------------------------- Kopf und Fuß */
+.kopf { border-bottom: var(--t-kopflinie); }
+.kopf-innen, .fuss-innen, .inhalt { width: 100%; max-width: var(--breite); margin: 0 auto; }
+.kopf-innen { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: var(--abstand-kopf); }
+.marke { flex: 1 1 auto; min-width: 0; font-family: var(--t-kopf-schrift); font-weight: var(--t-marke-gewicht); font-size: var(--gr-marke); line-height: 1.2; letter-spacing: var(--t-laufweite-kopf); color: var(--f-fg); text-decoration: none; }
+.marke:hover { color: var(--f-fg); }
+.hauptnavigation ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
+/* Die Linie unter dem Punkt ist eine Unterstreichung: Sie bleibt am Wort, auch wenn der Punkt als
+   Tippfläche höher ist als seine Zeile (unter 820 px mindestens 44 px). */
+.hauptnavigation a { display: inline-flex; align-items: center; min-height: 32px; color: var(--f-fg); font-size: var(--t-nav-groesse); line-height: 1.3; text-transform: var(--t-nav-transform); letter-spacing: var(--t-nav-laufweite); text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: .5em; }
+.hauptnavigation a:hover { color: var(--f-fg); text-decoration-color: var(--f-n300); text-decoration-thickness: 2px; }
+.hauptnavigation a[aria-current="page"] { color: var(--f-a800); text-decoration-color: var(--f-akzent); }
+.inhalt { flex: 1 0 auto; }
+.fuss { border-top: 1px solid var(--f-n200); color: var(--f-n700); font-size: 14px; }
+.fuss-innen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: var(--abstand-kopf); }
+.fuss-name { margin: 0; flex: 1 1 auto; }
+/* „Publisher by SlowAutomatics“: kleiner als die Fußnavigation, das Zeichen in der Textfarbe. */
+.publisher-hinweis { display: inline-flex; align-items: baseline; gap: 6px; color: var(--f-n700); font-size: 13px; text-decoration: none; white-space: nowrap; }
+.publisher-hinweis:hover { color: var(--f-fg); }
+.publisher-hinweis:hover span { text-decoration: underline; }
+/* Der Text gibt die Grundlinie vor (wie bei den Nachbarn im Fuß), das Zeichen steht mittig. */
+.publisher-symbol { flex: none; align-self: center; width: 14px; height: 14px; }
+/* Hinweis für Angemeldete, solange Besucher die Wartungsseite sehen. */
+.wartung-leiste { background: var(--f-fg); color: var(--f-bg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; line-height: 1.4; }
+.wartung-leiste p { max-width: var(--breite); margin: 0 auto; padding: 8px var(--rand); text-align: center; }
+.wartung-leiste a { color: inherit; font-weight: 600; text-decoration: underline; }
+.wartung-leiste a:hover { color: inherit; }
+.wartung-leiste a:focus-visible { outline-color: var(--f-bg); }
+/* Die Wartungsseite: viel Raum, in der Mitte nur Name, Überschrift und ein Satz. */
+.wartung { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; padding: clamp(64px, 14vh, 160px) var(--rand) clamp(32px, 6vh, 64px); text-align: center; }
+.wartung-innen { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 46rem; }
+.wartung-name { font-family: var(--t-kopf-schrift); font-weight: var(--t-marke-gewicht); font-size: 15px; letter-spacing: var(--t-laufweite-kopf); color: var(--f-n700); }
+.wartung-name::after { content: ""; display: block; width: 28px; height: 2px; margin: 22px auto 6px; border-radius: 1px; background: var(--f-akzent); }
+.wartung-titel { font-size: var(--gr-h1); line-height: 1.08; }
+.wartung-text { max-width: 32rem; font-size: var(--gr-lead); line-height: 1.55; color: var(--f-n700); }
+.wartung-fuss { display: flex; justify-content: flex-end; padding: 20px var(--rand); }
+
+@media (max-width: 819px) {
+  .hauptnavigation ul { row-gap: 0; }
+  .hauptnavigation a { min-height: 44px; }
+}
+@media (max-width: 599px) {
+  .kopf-innen { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .hauptnavigation ul { gap: 0 18px; }
+}
+
+/* ---------------------------------------------------------- Logo und Fuß
+ * Alles hier gilt nur für Elemente, die erst mit den Angaben entstehen (Logo, Kontaktangaben,
+ * Rechtliches, Profile). Themes können die Regeln überschreiben. */
+.marke.mit-logo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.marke .logo { display: block; width: auto; height: auto; max-height: 56px; max-width: min(320px, 100%); }
+/* Fuß: E-Mail und Telefon (auf Wunsch) als eigene Zeile vorn, Rechtliches und Symbole in der
+   Zeile des Namens. */
+.fuss-kontakt { flex: 1 1 100%; order: -1; margin: 0; }
+.fuss-kontakt a, .fuss-recht a { color: var(--f-n700); }
+.fuss-kontakt a:hover, .fuss-recht a:hover { color: var(--f-fg); }
+.fuss-recht ul, .sozial ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.fuss-recht a { text-decoration: none; }
+.fuss-recht a:hover { text-decoration: underline; }
+.sozial { align-self: center; }
+.sozial ul { gap: 2px; }
+.sozial a { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--t-rund-mittel); color: var(--f-n700); }
+.sozial a:hover { color: var(--f-fg); background: var(--f-flaeche); }
+.sozial-symbol { width: 20px; height: 20px; }
+
+/* ---------------------------------------------------------- Bausteine */
+.block { padding: var(--abstand-block); }
+.block + .block { padding-top: 0; }
+/* Die Trennlinie steht mittig zwischen ihren Nachbarn: über ihr der Abstand des Bausteins davor,
+   unter ihr derselbe als ihr eigener Rand. */
+.block-umbruch { padding-top: 0 !important; padding-bottom: 0 !important; }
+.block-umbruch > .umbruch { margin: 0 0 var(--abstand-y); }
+/* Das Zitat steht auf einem Band über die ganze Breite des Fensters (ein Schatten ohne Unschärfe,
+   seitlich beschnitten; er verbreitert die Seite nicht). Es braucht Luft nach oben, und der folgende
+   Baustein Abstand zum Band. Themes ohne Band setzen --zitat-band: 0; dann gelten die gewöhnlichen
+   Abstände. */
+.block-zitat { background: var(--f-flaeche); box-shadow: 0 0 0 100vmax var(--f-flaeche); clip-path: inset(0 -100vmax); }
+.block + .block-zitat { padding-top: calc(var(--abstand-y) * var(--zitat-band, 1)) !important; }
+.block-zitat + .block { padding-top: calc(var(--abstand-y) * var(--zitat-band, 1)); }
+
+h1, h2, h3, h4 { margin: 0; font-family: var(--t-kopf-schrift); font-weight: var(--t-gewicht-kopf); letter-spacing: var(--t-laufweite-kopf); text-wrap: balance; }
+.titel-gross { font-size: var(--gr-h1); line-height: 1.08; }
+.titel { font-size: var(--gr-h2); line-height: 1.15; }
+/* Überschriften der Seiten tragen alle die Klasse „titel“. Vier Ebenen, klar abgestuft: Der Titel einer
+   Seite (h1 im Text) steht zwischen dem großen Titel des Aufmachers und den Abschnitten (h2); die
+   dritte und vierte Ebene treten zurück und halten Abstand zum Text davor (die zweite beginnt immer
+   einen neuen Abschnitt). */
+.block h1.titel { font-size: calc((var(--gr-h1) + var(--gr-h2)) / 2); line-height: 1.1; }
+.block h3.titel { font-size: calc(var(--gr-h3) * 1.2); line-height: 1.2; }
+.block h4.titel, .beitrag-text h4 { font-size: calc(var(--gr-text) * 1.06); line-height: 1.3; font-weight: 600; letter-spacing: 0; }
+.lesespalte > :is(h3, h4):not(:first-child) { margin-top: .9em; }
+/* Eine Überschrift, die mit ihrem Baustein in einem Abschnitt steht, hält Abstand zu ihm (Abschnitte
+   mit eigener Lücke regeln das selbst). */
+.block:not(.block-kartenraster, .block-textliste, .block-galerie, .block-bild_text, .block-sammlung) > :is(h1, h2, h3, h4) + * { margin-top: 22px; }
+/* Schmal trennen lange Wörter in Überschriften mit Trennstrich, statt hart zu brechen. */
+@media (max-width: 599px) { h1, h2, h3, h4 { hyphens: auto; hyphenate-limit-chars: 14 5 5; } }
+.titel-klein, .karte-titel, .teaser-titel { font-size: var(--gr-h3); line-height: 1.25; font-weight: 600; letter-spacing: 0; text-wrap: pretty; }
+.teaser-titel.gross { font-size: var(--gr-h2); line-height: 1.15; font-weight: var(--t-gewicht-kopf); letter-spacing: var(--t-laufweite-kopf); }
+.teaser-titel a { color: inherit; text-decoration: none; }
+.teaser-titel a:hover { color: var(--f-a800); text-decoration: underline; }
+p { margin: 0; text-wrap: pretty; }
+.lead { font-size: var(--gr-lead); line-height: 1.55; color: var(--f-n800); }
+.kicker { margin: 0; font-size: 13px; line-height: 1.4; color: var(--f-a800); }
+.kicker a { color: inherit; text-decoration: none; }
+.kicker a:hover { text-decoration: underline; }
+
+.lesespalte, .aufmacher-text, .spalte-text, .aufruf, .karte, .kontakt, .zwei-spalten > div, .teaser, .teaser-text, .schutz { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.lesespalte { max-width: 68ch; }
+.block-kartenraster, .block-textliste { display: flex; flex-direction: column; gap: 22px; }
+.block-kartenraster, .block-textliste, .block-sammlung { --gap-intern: 22px; }
+.block-sammlung { display: flex; flex-direction: column; gap: 14px; }
+
+.knopf-zeile { margin-top: 6px; }
+.knopf { display: inline-flex; align-items: center; padding: 12px 22px; border: 0; border-radius: var(--t-rund-knopf); background: var(--f-knopf); color: var(--f-bg); font: inherit; font-size: var(--gr-text); line-height: 1.3; text-decoration: none; cursor: pointer; }
+.knopf:hover { background: var(--f-knopf-hover); color: var(--f-bg); }
+
+.aufmacher-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); align-items: center; }
+@media (min-width: 1000px) { .aufmacher-raster { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
+
+.bild, .bild-platz { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--t-rund-gross); }
+.bild { height: auto; object-fit: cover; background: var(--f-n200); }
+.bild.breit, .bild-platz.breit { aspect-ratio: 16 / 9; }
+/* Ein leerer Bildplatz erscheint als ruhige Fläche (wie im Editor angekündigt). */
+.bild-platz { background: linear-gradient(135deg, var(--f-a200), var(--f-a100) 70%); }
+
+.zwei-spalten { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); }
+.zwei-spalten.bild-und-text { align-items: center; }
+.zwei-spalten.oben { align-items: start; }
+@media (min-width: 700px) {
+  .zwei-spalten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zwei-spalten.bild-rechts .spalte-bild { order: 2; }
+}
+/* Drei Spalten (ab Etappe 3) stehen nebeneinander, sobald der Baustein selbst mindestens 40rem breit
+   ist; es zählt seine Breite, nicht die des Bildschirms (in der Lesespalte eines Beitrags ist er
+   schmaler). Darunter stehen sie untereinander. Den Umschlag macht die Grundbreite der Spalten: null,
+   solange Platz ist, sonst mehr als die ganze Zeile. */
+.zwei-spalten.spalten-3 { display: flex; flex-wrap: wrap; gap: 1.1em var(--luecke); }
+.zwei-spalten.spalten-3 > * { flex: 1 1 calc((40rem - 100%) * 999); }
+/* Untereinander sind die Spalten Absätze eines Texts: mit dem Abstand von Absätzen, nicht dem der Spalten. */
+@media (max-width: 699px) { .zwei-spalten:not(.bild-und-text) { gap: 1.1em; } }
+/* Schmale Textspalten trennen lange Wörter mit Trennstrich. */
+.zwei-spalten:not(.bild-und-text) > div { hyphens: auto; }
+
+.tabelle-rahmen { overflow-x: auto; }
+.tabelle { width: 100%; border-collapse: collapse; font-size: var(--gr-text); line-height: 1.45; }
+/* Wörter bleiben ganz und jede Spalte behält eine lesbare Breite: Eine Tabelle mit vielen Spalten
+   lässt sich in ihrem Rahmen zur Seite schieben, statt Wörter zu zerlegen. */
+.tabelle th, .tabelle td { min-width: calc(6.5ch + 24px); text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--f-n300); overflow-wrap: normal; hyphens: manual; }
+.tabelle th { font-weight: 600; border-bottom: 2px solid var(--f-fg); }
+
+.schritte { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: schritt; }
+.schritte > li { display: flex; gap: 16px; align-items: baseline; line-height: 1.5; counter-increment: schritt; }
+.schritte-eintraege > li > div { display: flex; flex-direction: column; gap: 4px; }
+/* Die Zeitleiste als Schritte hält Abstand zur Überschrift darüber wie die anderen Sammlungen
+   (`.textsammlung`); allein in einem Abschnitt mit Hintergrund braucht sie keinen. */
+* + .schritte.schritte-eintraege { margin-top: 1.5rem; }
+.schritte > li::before { content: counter(schritt); flex: none; display: inline-flex; align-items: center; justify-content: center; width: 2em; height: 2em; border-radius: var(--t-rund-knopf); background: var(--f-a100); color: var(--f-a800); font-weight: 600; font-size: .85em; }
+
+.infokasten { margin: 0; padding: 20px 24px; border-radius: var(--t-rund-mittel); background: var(--f-a100); color: var(--f-a900); display: flex; flex-direction: column; gap: 12px; }
+
+.zitat { margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.zitat blockquote { margin: 0; max-width: 26em; font-style: italic; font-size: var(--gr-zitat); line-height: 1.35; }
+.zitat blockquote p { text-wrap: balance; }
+.zitat figcaption { font-size: 14px; color: var(--f-n700); }
+
+.abbildung { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.abbildung figcaption { font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+/* Das Bild einer Abbildung füllt die Spalte. Nur ein Hochformat oder beinahe quadratisches Bild
+   (Seitenverhältnis unter 1,3; `.sv-…` aus website.css) wird schmaler: so breit, dass es ganz auf den
+   Bildschirm passt (Höchsthöhe mal Seitenverhältnis). Ein Querformat endet nie kurz vor dem Rand. */
+.abbildung-bild { display: block; width: min(100%, max(calc(min(46rem, 88vh) * var(--sv, 100)), calc((var(--sv, 100) - 1.3) * 100000px))); height: auto; border-radius: var(--t-rund-gross); background: var(--f-n200); }
+/* Neben Text füllt das Bild seine Spalte; ein sehr hohes wird beschnitten (Ausschnitt nach `.fokus-…`). */
+.spalte-bild .abbildung-bild { width: 100%; max-height: min(46rem, 88vh); object-fit: cover; }
+@media (max-width: 699px) { .spalte-bild .abbildung-bild { max-height: min(72vh, 440px); } }
+
+.umbruch { height: 1px; margin: 16px 0; border: 0; background: var(--f-n300); }
+
+.karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); }
+@media (min-width: 600px) { .karten { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .karten { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Genau drei Karten stehen nie als zwei und eine: bis 699 px untereinander, danach zu dritt. */
+@media (min-width: 600px) and (max-width: 699px) { .karten:has(> :nth-child(3):last-child) { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 700px) { .karten:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, var(--luecke)); } }
+/* In Beiträgen richtet sich das Raster nach der Lesespalte, nicht nach dem Bildschirm: Karten stehen
+   nebeneinander, solange jede etwa 12 rem bekommt. Drei stehen in einer Reihe oder untereinander. */
+.beitrag-text > .karten { container-type: inline-size; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.beitrag-text > .karten:has(> :nth-child(3):last-child) { display: flex; flex-wrap: wrap; }
+.beitrag-text > .karten:has(> :nth-child(3):last-child) > .karte { flex: 1 1 calc((38rem - 100%) * 999); }
+.karte { gap: 10px; padding: 24px; border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+.karte > p { hyphens: auto; }
+/* Karte mit Bild und Ziel (ab Etappe 3): Das Bild steht oben, der Titel-Link deckt die Karte ab;
+   Links im Text bleiben darüber klickbar. */
+.karte { position: relative; }
+.karte-bild { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--t-rund-mittel); background: var(--f-n200); }
+.karte-link { color: inherit; text-decoration: none; }
+.karte-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.karte.mit-link:hover .karte-link { text-decoration: underline; }
+.karte-link:focus-visible { outline: none; }
+.karte.mit-link:focus-within { outline: 2px solid var(--f-a700); outline-offset: 3px; }
+.karte.mit-link a:not(.karte-link) { position: relative; z-index: 1; }
+/* Hat in einem Raster nur ein Teil der Einträge ein Bild, bekommen die anderen an derselben Stelle
+   die ruhige Fläche des leeren Bildplatzes: Titel und Text stehen dann in einer Linie. Nur, wo
+   Einträge nebeneinander stehen (`--platzhalter`); untereinander wäre die Fläche bloß ein Loch. */
+.personen-liste { --platzhalter: ""; }
+@media (min-width: 600px) { .karten, .teaser-raster { --platzhalter: ""; } }
+@media (min-width: 600px) and (max-width: 699px) { .karten:has(> :nth-child(3):last-child) { --platzhalter: none; } }
+.beitrag-text > .karten > .karte { --platzhalter: none; }
+@container (min-width: 27rem) { .beitrag-text > .karten > .karte { --platzhalter: ""; } }
+@container (max-width: 37.99rem) { .beitrag-text > .karten:has(> :nth-child(3):last-child) > .karte { --platzhalter: none; } }
+:is(.karten:has(.karte-bild) .karte:not(:has(.karte-bild)), .teaser-raster:has(.teaser-bild) .teaser:not(:has(.teaser-bild)), .personen-liste:has(.person-bild) .person:not(:has(.person-bild)))::before { content: var(--platzhalter, none); display: block; flex: none; width: 100%; aspect-ratio: var(--platz-sv, 3 / 2); border-radius: var(--t-rund-mittel); background: linear-gradient(135deg, var(--f-a200), var(--f-a100) 70%); }
+.teaser-raster .teaser { --platz-sv: 16 / 10; }
+.personen-liste .person { --platz-sv: 4 / 5; }
+.personen-liste .person::before { margin-bottom: 8px; border-radius: var(--t-rund-gross); }
+
+.aufruf { align-items: center; gap: 14px; padding: var(--box); border-radius: var(--t-rund-gross); background: var(--f-a100); color: var(--f-a900); text-align: center; }
+.aufruf p { max-width: 60ch; }
+/* Abschnitt mit Hintergrund (ab Etappe 3): sanft wie der Aufruf, kräftig in der Farbe der Knöpfe
+   (deren Text die Hintergrundfarbe ist); Überschriften und Text erben die Farbe des Grunds. */
+.abschnitt { display: flex; flex-direction: column; gap: 14px; padding: var(--box); border-radius: var(--t-rund-gross); background: var(--f-a100); color: var(--f-a900); }
+.abschnitt-kraeftig { background: var(--f-kraeftig, var(--f-knopf)); color: var(--f-auf-kraeftig, var(--f-bg)); }
+.abschnitt :is(h1, h2, p, a) { color: inherit; }
+
+.kontakt-weg { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--gr-lead); }
+.kontakt-weg span { color: var(--f-n700); }
+
+.mehr { margin: 4px 0 0; }
+.leer { font-style: italic; color: var(--f-n700); }
+
+/* ---------------------------------------------------------- Textlisten */
+.teaser-raster { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); }
+@media (min-width: 600px) { .teaser-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .teaser-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.teaser { gap: 10px; }
+.teaser-bild { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--t-rund-mittel); background: var(--f-n200); }
+.anriss { color: var(--f-n800); line-height: 1.6; }
+.teaser-liste { display: flex; flex-direction: column; gap: var(--luecke); }
+.teaser-zeile { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 28px; align-items: center; }
+@media (min-width: 700px) { .teaser-zeile.mit-bild { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); } }
+.teaser-zeile .teaser-bild { aspect-ratio: 4 / 3; }
+
+/* ---------------------------------------------------------- Beitrag */
+.beitrag { width: 100%; max-width: calc(68ch + 2 * var(--rand)); margin: 0 auto; padding: var(--abstand-block); display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px); }
+.beitrag-kopf { display: flex; flex-direction: column; gap: 14px; }
+.beitrag-meta { font-size: 14px; color: var(--f-n700); }
+.beitrag-text { display: flex; flex-direction: column; gap: 1.1em; font-size: calc(var(--gr-text) * 1.06); line-height: 1.7; }
+.beitrag-text h2 { font-size: calc(var(--gr-h3) * 1.2); line-height: 1.2; margin-top: .8em; }
+.beitrag-text h3 { font-size: var(--gr-h3); line-height: 1.25; margin-top: .5em; }
+.beitrag-text h4 { margin-top: .3em; }
+/* Ohne die Galerie und die Raster des Baukastens: Sie sind auch Listen (ab 0.1.7). */
+.beitrag-text ul:not(.galerie-raster, .bausteinraster, .angebot-punkte, .checkliste), .beitrag-text ol:not(.schritte) { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: .35em; }
+/* Auf Seiten trennt die Spalte ihre Teile schon mit ihrer Lücke; Listen sind eingezogen wie in Texten. */
+.lesespalte > ul, .lesespalte > ol { margin: 0; }
+.lesespalte > :is(ul, ol):not(.schritte, .checkliste) { padding-left: 1.3em; display: flex; flex-direction: column; gap: .35em; }
+/* Das Zitat eines Texts: eine Linie links. Die Stimmen des Baukastens sind Karten, kein Zitat im Text. */
+.beitrag-text blockquote:not(.stimme-zitat) { margin: 0; padding-left: 22px; border-left: 2px solid var(--f-a300); font-style: italic; color: var(--f-n800); }
+.beitrag-text .mitte { text-align: center; }
+.beitrag-text .blocksatz { text-align: justify; hyphens: auto; }
+/* Gliederung eines Texts (docs/TEXTE.md): über dem Text oder, ab 1000 px, links daneben. */
+.gliederung { display: flex; flex-direction: column; gap: 10px; max-width: 68ch; padding: 18px 22px; border-left: 2px solid var(--f-a300); border-radius: 0 var(--t-rund-mittel) var(--t-rund-mittel) 0; background: var(--f-flaeche); font-size: 15px; line-height: 1.45; }
+.gliederung-titel { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--f-n700); }
+.gliederung ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.gliederung .tiefe-1 { padding-left: 16px; }
+.gliederung .tiefe-2 { padding-left: 32px; }
+.gliederung a { color: var(--f-fg); text-decoration: none; }
+.gliederung a:hover { color: var(--f-a800); text-decoration: underline; }
+[id^="g-"] { scroll-margin-top: 24px; }
+.gliederung-raster { display: flex; flex-direction: column; gap: clamp(28px, 4vw, 44px); min-width: 0; }
+.seite-gliederung { gap: 0; }
+.seite-gliederung > .gliederung { margin: var(--abstand-y) var(--rand) 0; }
+@media (min-width: 1000px) {
+  .gliederung-raster { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 48px; align-items: start; }
+  .gliederung-raster > .gliederung { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto; padding: 4px 0 4px 18px; background: none; border-radius: 0; }
+  .seite-gliederung { gap: 0; }
+  .seite-gliederung > .gliederung { margin: var(--abstand-y) 0 0 var(--rand); }
+  /* :root, damit die Breite eines Themes (etwa .theme-sentimental .beitrag) die Spalte nicht schmälert. */
+  :root .beitrag.mit-gliederung { max-width: calc(68ch + 15rem + 48px + 2 * var(--rand)); }
+}
+.beitrag-fuss { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; border-top: 1px solid var(--f-n300); }
+.begriffe { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.begriffe-titel { font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--f-n700); }
+.stichworte { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.stichworte a { display: inline-block; padding: 3px 12px; border: 1px solid var(--f-n300); border-radius: var(--t-rund-knopf); color: var(--f-n800); font-size: 14px; text-decoration: none; }
+.stichworte a:hover { border-color: var(--f-akzent); color: var(--f-a800); }
+
+/* ---------------------------------------------------------- Schutz und Hinweise */
+.schutz { max-width: 440px; gap: 14px; padding: var(--box); border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+.schutz-form { display: flex; flex-direction: column; gap: 10px; }
+.schutz-form label { font-size: 14px; color: var(--f-n800); }
+.schutz-form input { width: 100%; height: 44px; padding: 8px 12px; border: 1px solid var(--f-n300); border-radius: var(--t-rund-mittel); background: var(--f-erhaben); color: var(--f-fg); font: inherit; }
+.schutz-form input[aria-invalid="true"] { border-color: var(--f-a700); }
+.schutz-form .knopf { align-self: flex-start; margin-top: 4px; }
+.fehler { padding: 10px 14px; border-radius: var(--t-rund-mittel); background: var(--f-a100); color: var(--f-a900); font-weight: 600; }
+.hinweis { padding-top: clamp(56px, 10vw, 120px); padding-bottom: clamp(56px, 10vw, 120px); }
+
+/* ---------------------------------------------------------- Kontaktformular
+   Dieselben Formularstile wie das Passwortformular (.schutz-form): Beschriftung 14 px über dem
+   Feld, Felder 44 px hoch mit dem Rundungsmaß des Themes, Knopf .knopf, Meldungen wie .fehler.
+   Der Rand der Felder hat wie im Publisher-Designsystem mindestens 3:1 zur Fläche (WCAG 1.4.11),
+   Fehler stehen als Text am Feld (nicht nur als Farbe). Ohne Skript: Fehler am Feld sind per
+   aria-describedby verknüpft, die Meldung oben ist eine aria-live-Region mit Links zu den
+   Feldern. Themes ordnen an (z. B. in einer Fläche oder neben einem Bild) und behalten die Werte. */
+.kontaktformular { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 44rem; }
+.kontaktformular-form { display: flex; flex-direction: column; gap: 18px; }
+.kontaktformular-felder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 20px; }
+@media (min-width: 700px) {
+  .kontaktformular-felder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kontaktformular-feld[data-feld="betreff"], .kontaktformular-feld[data-feld="nachricht"] { grid-column: 1 / -1; }
+}
+.kontaktformular-feld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kontaktformular-feld label, .kontaktformular-einwilligung label { font-size: 14px; line-height: 1.45; color: var(--f-n800); }
+.kontaktformular-feld input, .kontaktformular-feld textarea, .schutz-form input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--f-n600); border-radius: var(--t-rund-mittel); background: var(--f-erhaben); color: var(--f-fg); font: inherit; line-height: 1.5; }
+.kontaktformular-feld textarea { min-height: 11em; resize: vertical; }
+.kontaktformular-feld input:hover, .kontaktformular-feld textarea:hover, .schutz-form input:hover { border-color: var(--f-n800); }
+.kontaktformular [aria-invalid="true"], .schutz-form input[aria-invalid="true"] { border-color: var(--f-a700); box-shadow: inset 0 0 0 1px var(--f-a700); }
+.kontaktformular-stern { color: var(--f-a800); font-weight: 600; }
+.kontaktformular-pflichthinweis, .kontaktformular-zusatz, .kontaktformular-datenschutz { margin: 0; font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+.kontaktformular-datenschutz { max-width: 62ch; }
+.kontaktformular-feldfehler { margin: 0; font-size: 14px; line-height: 1.45; font-weight: 600; color: var(--f-a900); }
+.kontaktformular-status { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-left: 3px solid var(--f-akzent); border-radius: 0 var(--t-rund-mittel) var(--t-rund-mittel) 0; background: var(--f-a100); color: var(--f-a900); line-height: 1.5; }
+.kontaktformular-status-titel, .kontaktformular-erfolg p { font-weight: 600; }
+/* Ab 1.0.0: Formular und Meldung stehen mit `hidden` im HTML, bis briefkasten.js sie zeigt; ohne
+   diese Regel hebt `display: flex` das Attribut auf. */
+.kontaktformular-form[hidden], .kontaktformular-status[hidden] { display: none; }
+.kontaktformular-fehlerliste { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.kontaktformular-fehlerliste a { color: inherit; }
+.kontaktformular-einwilligung { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.kontaktformular-einwilligung > input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--f-a700); }
+.kontaktformular-einwilligung > .kontaktformular-feldfehler { grid-column: 1 / -1; }
+.kontaktformular-einwilligung > .kontaktformular-zusatz { grid-column: 2; }
+/* Honeypot: für Menschen weder sichtbar noch erreichbar (aria-hidden, tabindex -1). */
+.kontaktformular-falle { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.kontaktformular-hinweis { padding: 10px 14px; border-radius: var(--t-rund-mittel); background: var(--f-flaeche); color: var(--f-n800); }
+.kontaktformular .knopf-zeile { margin-top: 2px; }
+.kontaktformular .knopf:focus-visible { outline-offset: 3px; }
+/* Mit Bild (ab 0.1.7, in jedem Theme): Einleitung über beiden Spalten, darunter links das Bild,
+   rechts das Formular; schmal untereinander in der Reihenfolge des HTML (Formular zuerst, mit
+   „Bild zuerst“ das Bild). */
+.kontaktformular.mit-bild { max-width: var(--breite); }
+.kontaktformular-spalten { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); align-items: start; }
+.kontaktformular-bild { min-width: 0; }
+.kontaktformular-foto { display: block; width: 100%; height: auto; border-radius: var(--t-rund-gross); background: var(--f-n200); }
+.kontaktformular-inhalt { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (min-width: 700px) {
+  .kontaktformular-spalten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kontaktformular-spalten > .kontaktformular-bild { grid-column: 1; grid-row: 1; }
+  .kontaktformular-spalten > .kontaktformular-inhalt { grid-column: 2; grid-row: 1; }
+  /* In der halben Breite stehen die Felder untereinander, erst auf großen Bildschirmen paarweise. */
+  .mit-bild .kontaktformular-felder { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .mit-bild .kontaktformular-felder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .kontaktformular-form { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a, .knopf { transition: color .15s, background-color .15s, border-color .15s; }
+}
+
+@media print {
+  .kopf nav, .fuss, .sprung, .knopf-zeile { display: none; }
+  body { background: #fff; color: #000; }
+  .block { padding: 12px 0; }
+}
+
+/* ---------------------------------------------------------- Schutzmarke
+   Das Zeichen „Geschützt“ eines Beitrags in Listen, Kacheln und im Kopf des Beitrags: Schloss
+   und kurzes Wort, klein umrandet in der Zeile der Metadaten, ohne Großbuchstaben der Kicker.
+   Farben aus Theme und Farbschema (currentColor), Größe aus der Schrift. */
+.schutz-marke { display: inline-flex; align-items: center; gap: .3em; padding: 0 .55em 0 .2em; border: 1px solid var(--f-n300); border-radius: var(--t-rund-knopf); color: var(--f-n800); font-weight: 500; line-height: 1.6; vertical-align: middle; white-space: nowrap; text-transform: none; letter-spacing: .01em; }
+.schutz-symbol { flex: none; display: block; width: 1.15em; height: 1.15em; }
+/* Sprachkürzel und Schutzmarke folgen den Metadaten als eine Gruppe, die nur als Ganzes umbricht. */
+.kicker-marken { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin-left: 4px; vertical-align: middle; }
+
+/* ---------------------------------------------------------- Sprachen
+   Website-Umschalter im Kopf (Kürzel, die aktuelle Sprache umrandet), Textumschalter am Text,
+   Hinweis, wenn eine Fassung fehlt, und das Sprachkürzel in Listen. Alles Links ohne Skript. */
+.sprachwahl ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; }
+.sprachwahl a { display: inline-block; min-width: 2.4em; padding: 2px 6px; border: 1px solid transparent; border-radius: var(--t-rund-mittel); color: var(--f-n700); font-size: 13px; line-height: 1.5; letter-spacing: .06em; text-align: center; text-decoration: none; }
+.sprachwahl a:hover { color: var(--f-fg); border-color: var(--f-n200); }
+.sprachwahl a[aria-current="true"] { color: var(--f-fg); border-color: var(--f-n300); font-weight: 600; }
+.fassungen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+.fassungen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.fassungen a { color: var(--f-n800); text-decoration-color: var(--f-n300); }
+.fassungen a:hover { color: var(--f-fg); text-decoration-color: currentColor; }
+.fassungen a[aria-current="true"] { color: var(--f-fg); font-weight: 600; text-decoration: none; }
+.theme-satz .fassungen { justify-content: center; }
+.sprachhinweis { max-width: 68ch; padding: 10px 14px; border-left: 3px solid var(--f-akzent); border-radius: 0 var(--t-rund-mittel) var(--t-rund-mittel) 0; background: var(--f-flaeche); color: var(--f-n800); font-size: 15px; line-height: 1.5; }
+.sprachhinweis-seite { padding: clamp(14px, 2vw, 20px) var(--rand) 0; }
+.inhalt > .sprachhinweis-seite + .block { padding-top: clamp(20px, 3vw, 36px); }
+.theme-satz .sprachhinweis-seite { display: flex; justify-content: center; }
+.sprachkuerzel { display: inline-block; padding: 0 .4em; border: 1px solid var(--f-n300); border-radius: var(--t-rund-mittel); color: var(--f-n700); font-size: .9em; font-weight: 600; line-height: 1.45; letter-spacing: .05em; vertical-align: middle; }
+@media print {
+  .sprachwahl, .fassungen { display: none; }
+}
+
+/* ---------------------------------------------------------- Bilder und Blöcke ab 0.1.7
+   Bildausschnitt und Seitenverhältnis kommen als Klassen, deren Regeln der Server in den
+   Seitenstil schreibt (die CSP erlaubt keine Stilattribute): `.fokus-<x>-<y>` setzt
+   object-position sowie --fokus-x und --fokus-y, `.sv-<Hundertstel>` setzt --sv (Breite durch
+   Höhe, etwa 1.50). Ein Theme nutzt sie für zugeschnittene Kacheln (object-fit: cover) und
+   Bildreihen gleicher Höhe (flex: var(--sv) 1 0). */
+
+/* Galerie: Raster mit ein bis drei Spalten, jedes Bild ein Link auf sich in voller Größe. */
+.galerie-raster { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--luecke); }
+/* Auch schmal zwei Bilder nebeneinander (ab Etappe 3), breit bis zu drei. */
+.galerie-spalten-2 .galerie-raster, .galerie-spalten-3 .galerie-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 3vw, var(--luecke)); }
+@media (min-width: 700px) { .galerie-spalten-3 .galerie-raster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.galerie-figur { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.galerie-link { display: block; border-radius: var(--t-rund-gross); }
+.galerie-bild { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--t-rund-gross); background: var(--f-n200); }
+/* Eine Spalte: ganze Bilder untereinander, nicht beschnitten. „auto“ allein nähme dem Bild das
+   Seitenverhältnis aus Breite und Höhe, und es hätte vor dem Laden keinen Platz; deshalb überall, wo
+   ein Bild ganz erscheint, das Verhältnis aus `.sv-…` dazu. */
+.galerie-spalten-1 .galerie-bild { aspect-ratio: auto var(--sv, 1.5); }
+.galerie-unterschrift { font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+/* Streifen: eine Reihe gleich hoher, ganzer Bilder, die seitlich weiterläuft (ab Etappe 3). */
+/* contain: Die Reihe gibt ihre Breite nicht an Raster der Themes weiter; sie läuft innen weiter.
+   Die Höhe richtet sich nach der Breite der Galerie selbst (`cqw`), nicht nach dem Bildschirm: Auch in
+   der schmalen Lesespalte eines Beitrags schaut das nächste Bild noch hervor. */
+.galerie.galerie-streifen { container-type: inline-size; }
+.galerie.galerie-streifen .galerie-raster { display: flex; gap: clamp(12px, 2.4vw, var(--luecke)); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 10px; contain: inline-size; scrollbar-width: thin; scrollbar-color: var(--f-n300) transparent; }
+.galerie.galerie-streifen .galerie-eintrag { flex: 0 0 auto; scroll-snap-align: start; }
+.galerie.galerie-streifen .galerie-figur { width: min-content; }
+.galerie.galerie-streifen .galerie-bild { width: auto; max-width: none; height: var(--streifen-hoehe, clamp(180px, 46cqw, 340px)); aspect-ratio: auto var(--sv, 1.5); object-fit: contain; }
+/* Schmal läuft der Streifen bis an den Rand des Bildschirms; das erste Bild beginnt am Seitenrand. */
+@media (max-width: 699px) { :is(.block:not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel), .beitrag-text) > .galerie.galerie-streifen .galerie-raster { margin-inline: calc(-1 * var(--rand)); padding-inline: var(--rand); scroll-padding-inline: var(--rand); } }
+/* Mit eigenem Titel: Abstand zwischen Titel und Inhalt wie bei den Listen. */
+.block-galerie, .block-bild_text { display: flex; flex-direction: column; gap: 22px; }
+
+/* Zitat mit Quelle: auf Seiten wie bisher groß und mittig, in Texten in der Lesespalte. */
+.zitat-quelle { font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+.beitrag-text .zitat { margin: 0; max-width: none; gap: 8px; align-items: stretch; text-align: inherit; }
+.beitrag-text .zitat blockquote { max-width: none; font-size: inherit; line-height: inherit; }
+.beitrag-text .zitat-quelle { padding-left: 24px; }
+
+/* Einbettung mit Zwei-Klick-Lösung: erst eine ruhige Fläche mit Hinweis, dann der Rahmen. */
+.einbettung { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.einbettung-vorschau { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: var(--box); border: 1px solid var(--f-n300); border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+/* Feste Breite: Braucht der Inhalt schmal mehr Höhe als 16:9, wächst sonst in WebKit die Breite mit. */
+.einbettung-vorschau.einbettung-video { width: 100%; aspect-ratio: 16 / 9; }
+.einbettung-anbieter { font-family: var(--t-kopf-schrift); font-weight: var(--t-gewicht-kopf); font-size: var(--gr-h3); line-height: 1.25; }
+.einbettung-hinweis { max-width: 62ch; font-size: 14px; line-height: 1.5; color: var(--f-n800); }
+.einbettung-rahmen iframe { display: block; width: 100%; border: 0; border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+.einbettung-rahmen.einbettung-video iframe { aspect-ratio: 16 / 9; height: auto; }
+.einbettung-titel { font-size: 14px; line-height: 1.5; color: var(--f-n700); }
+/* Auf Seiten so breit wie der Inhalt, höchstens so breit, dass ein Video ganz auf den Bildschirm passt. */
+.block-einbettung .einbettung { max-width: min(100%, calc(min(46rem, 88vh) * 16 / 9)); }
+.theme-satz .block-einbettung .einbettung { margin: 0 auto; }
+
+/* Link-Liste: je Eintrag ein Knopf im Stil des Themes, untereinander. */
+.linkliste-eintraege { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.linkliste-text { color: var(--f-n800); }
+.theme-satz .linkliste { align-items: center; text-align: center; }
+.theme-satz .linkliste-eintraege { align-items: center; }
+
+/* Angaben eines Texts als Attributtabelle. Kategorie und Datum stehen in diesen
+   Themes schon am Text; sichtbar sind hier nur die eigenen Angaben. Ein Theme, das die Tabelle
+   als Ganzes zeigt, blendet .angabe-grund und .angaben-ohne-eigene wieder ein. */
+.angaben { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 14px; line-height: 1.5; color: var(--f-n800); }
+.angabe { display: contents; }
+.angabe dt { font-weight: 600; }
+.angabe dd { margin: 0; }
+.angabe dd a { color: inherit; }
+.angabe-grund, .angaben-ohne-eigene { display: none; }
+.theme-satz .angaben { justify-content: center; text-align: left; }
+
+@media print {
+  .einbettung-aktion { display: none; }
+}
+
+/* ---------------------------------------------------------- Website-Baukasten: eigenes Design
+   Klassen am <body> (src/website/design.rs), nur für Angaben, die von der Vorgabe abweichen; mit
+   allen Vorgaben gilt keine Regel hier. `body.` macht sie stärker als die Variablen der Themes
+   (`.theme-…`), die nach dieser Datei laden. Nur Source Serif 4 (liegt bei Publisher) und die
+   Systemschriften, keine fremden Quellen. */
+:root {
+  --d-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --d-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+/* Schrift: klassisch (Serife in Überschriften, Grotesk im Text), modern (überall Grotesk), Buch
+   (überall Serife). Überschriften und Marke ausdrücklich, weil manche Themes sie an --t-schrift
+   binden. */
+body.d-schrift-klassisch { --t-schrift: var(--d-sans); --t-kopf-schrift: var(--d-serif); }
+body.d-schrift-modern { --t-schrift: var(--d-sans); --t-kopf-schrift: var(--d-sans); }
+body.d-schrift-buch { --t-schrift: var(--d-serif); --t-kopf-schrift: var(--d-serif); }
+body:is(.d-schrift-klassisch, .d-schrift-modern, .d-schrift-buch) :is(h1, h2, h3, h4, .marke, .sf-wortmarke) { font-family: var(--t-kopf-schrift); }
+/* Ecken von Knöpfen, Karten und Bildern. */
+body.d-ecken-eckig { --t-rund-knopf: 0; --t-rund-gross: 0; --t-rund-mittel: 0; }
+body.d-ecken-sanft { --t-rund-knopf: 8px; --t-rund-gross: 10px; --t-rund-mittel: 6px; }
+body.d-ecken-rund { --t-rund-knopf: 999px; --t-rund-gross: 24px; --t-rund-mittel: 14px; }
+body:is(.d-ecken-eckig, .d-ecken-sanft, .d-ecken-rund).theme-fluss .hauptnavigation a { border-radius: var(--t-rund-knopf); }
+/* Knöpfe: gefüllt in der Farbe der Knöpfe, umrandet (Schrift und Rand in --f-a900, das auf
+   Hintergrund und sanften Flächen jedes Schemas mindestens 6 : 1 hat; beim Überfahren gefüllt)
+   oder als Pille (gefüllt, ganz rund, unabhängig von den Ecken). */
+body:is(.d-knoepfe-gefuellt, .d-knoepfe-umrandet, .d-knoepfe-pille) .knopf { font-weight: 600; }
+body.d-knoepfe-pille .knopf { border-radius: 999px; padding-left: 26px; padding-right: 26px; }
+body.d-knoepfe-umrandet .knopf { background: transparent; color: var(--f-a900); box-shadow: inset 0 0 0 2px currentColor; }
+body.d-knoepfe-umrandet .knopf:hover { background: var(--f-knopf); color: var(--f-bg); box-shadow: inset 0 0 0 2px var(--f-knopf); }
+/* Abstand: der senkrechte Rhythmus. --abstand-block ist an :root aus --abstand-y gerechnet und muss
+   hier neu entstehen; Sentimental setzt den Abstand der Abschnitte selbst. */
+body.d-abstand-kompakt { --abstand-y: clamp(24px, 3.4vw, 44px); --luecke: clamp(16px, 2.4vw, 32px); --abstand-block: var(--abstand-y) var(--rand); }
+body.d-abstand-grosszuegig { --abstand-y: clamp(52px, 7.5vw, 112px); --luecke: clamp(28px, 4.4vw, 64px); --abstand-block: var(--abstand-y) var(--rand); }
+.theme-sentimental:is(.d-abstand-kompakt, .d-abstand-grosszuegig) .block { padding-top: var(--abstand-y); padding-bottom: var(--abstand-y); }
+/* Breite des Inhalts: schmal zum Lesen, breit für große Raster. Satz behält seine Spalte, nur
+   schmaler oder breiter. */
+body.d-breite-schmal { --breite: 960px; }
+body.d-breite-breit { --breite: 1440px; }
+body.d-breite-schmal.theme-satz .block > * { max-width: 40rem; }
+body.d-breite-breit.theme-satz .block > * { max-width: 60rem; }
+/* Kopf: Marke mittig mit dem Menü darunter, oder Marke links und das Menü als eigene Zeile. Gilt
+   auch für den Kopf von Sentimental (.sf-kopf-innen). */
+body.d-kopf-mitte :is(.kopf-innen, .sf-kopf-innen) { flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+body.d-kopf-gestapelt :is(.kopf-innen, .sf-kopf-innen) { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; text-align: left; }
+body:is(.d-kopf-mitte, .d-kopf-gestapelt) :is(.kopf-innen, .sf-kopf-innen) > .marke { flex: none; max-width: 100%; }
+body.d-kopf-mitte :is(.marke.mit-logo, .sf-wortmarke) { align-items: center; }
+body.d-kopf-mitte .sf-navigation, body.d-kopf-mitte .hauptnavigation ul, body.d-kopf-mitte .sf-navigation .hauptnavigation ul { justify-content: center; }
+body.d-kopf-gestapelt .sf-navigation, body.d-kopf-gestapelt .hauptnavigation ul, body.d-kopf-gestapelt .sf-navigation .hauptnavigation ul { justify-content: flex-start; }
+body.d-kopf-gestapelt :is(.kopf-innen, .sf-kopf-innen) > :is(.hauptnavigation, .sf-navigation) { align-self: stretch; padding-top: 10px; border-top: 1px solid var(--f-n200); }
+
+/* ---------------------------------------------------------- Website-Baukasten: Abschnitte
+   Gestaltung eines Abschnitts (`daten.gestaltung`, nur auf Seiten): Klassen am <section>, nur für
+   Werte, die von der Vorgabe abweichen. `body .inhalt` hebt sie über die Abstände der Themes.
+
+   Hintergrund: sanft (5 % Textfarbe), Akzent (die Farbe der Knöpfe, zur Textfarbe hin vertieft,
+   Schrift in der Hintergrundfarbe) oder dunkel (ein festes Dunkel mit einem Hauch Akzent, Schrift
+   fast weiß, Akzent aufgehellt). Für Akzent und dunkel tauscht der Abschnitt seine drei Farben und
+   mischt alle Abstufungen neu; was darin steht, bleibt so lesbar: Gedämpfte Schrift, Links und
+   Akzente haben die volle Schriftfarbe bzw. den aufgehellten Akzent, Flächen darin werden
+   durchsichtig, Knöpfe kehren sich um. Die Werte prüft
+   src/website/darstellung/kontrast.rs (`abschnitte_sind_in_jedem_schema_lesbar`) für jedes Schema
+   (Text mindestens 4,5 : 1). Die gemischten Farben stehen an :root, weil sich ein Abschnitt sonst
+   auf seine eigenen, getauschten Werte bezöge. */
+:root {
+  --g-akzent-grund: color-mix(in oklch, var(--f-knopf) 85%, var(--f-fg));
+  --g-akzent-text: var(--f-bg);
+  --g-dunkel-grund: color-mix(in oklch, var(--f-akzent) 18%, #11161a);
+  --g-dunkel-text: color-mix(in oklch, var(--f-akzent) 6%, #ffffff);
+  --g-dunkel-akzent: color-mix(in oklch, var(--f-akzent) 35%, #ffffff);
+}
+body .inhalt .block.g-hg-sanft { --f-flaeche: var(--f-bg); --f-erhaben: var(--f-bg); --sf-karte: var(--f-bg); --sf-versatz: color-mix(in srgb, var(--f-fg) 11%, var(--f-bg)); --g-grund-hier: color-mix(in oklab, var(--f-fg) 5%, var(--f-bg)); background: color-mix(in oklab, var(--f-fg) 5%, var(--f-bg)); }
+body .inhalt .block.g-hg-akzent { --f-bg: var(--g-akzent-grund); --f-fg: var(--g-akzent-text); --f-akzent: var(--g-akzent-text); --f-a700: var(--f-fg); --f-a800: var(--f-fg); }
+body .inhalt .block.g-hg-dunkel { --f-bg: var(--g-dunkel-grund); --f-fg: var(--g-dunkel-text); --f-akzent: var(--g-dunkel-akzent); --f-a700: var(--f-akzent); --f-a800: var(--f-akzent); color-scheme: dark; }
+body .inhalt .block:is(.g-hg-akzent, .g-hg-dunkel) {
+  --f-flaeche: transparent;
+  --f-erhaben: var(--f-bg);
+  --f-n200: color-mix(in oklab, var(--f-fg) 24%, var(--f-bg));
+  --f-n300: color-mix(in oklab, var(--f-fg) 38%, var(--f-bg));
+  --f-n500: color-mix(in oklab, var(--f-fg) 60%, var(--f-bg));
+  --f-n600: var(--f-fg);
+  --f-n700: var(--f-fg);
+  --f-n800: var(--f-fg);
+  --f-a100: transparent;
+  --f-a200: color-mix(in oklch, var(--f-akzent) 30%, var(--f-bg));
+  --f-a300: color-mix(in oklch, var(--f-akzent) 50%, var(--f-bg));
+  --f-a900: var(--f-fg);
+  --f-knopf: var(--f-a700);
+  --f-knopf-hover: var(--f-a700);
+  --f-bildschleier: color-mix(in oklch, var(--f-bg) 85%, transparent);
+  --f-auf-bildschleier: var(--f-fg);
+  --sf-karte: transparent;
+  --sf-linie: var(--f-n300);
+  --sf-versatz: transparent;
+  --sf-gedaempft: var(--f-fg);
+  background: var(--f-bg);
+  color: var(--f-fg);
+}
+/* Knöpfe beim Überfahren: dieselben Farben, dazu ein Ring (eine Mischung wäre nicht sicher lesbar). */
+body .inhalt .block:is(.g-hg-akzent, .g-hg-dunkel) .knopf:hover { box-shadow: 0 0 0 2px var(--f-bg), 0 0 0 4px var(--f-knopf); }
+body.d-knoepfe-umrandet .inhalt .block:is(.g-hg-akzent, .g-hg-dunkel) .knopf { color: var(--f-knopf); }
+body.d-knoepfe-umrandet .inhalt .block:is(.g-hg-akzent, .g-hg-dunkel) .knopf:hover { color: var(--f-bg); }
+/* Ein Abschnitt mit Hintergrund ist eine Fläche innerhalb der Ränder, mit eigenem Innenabstand;
+   der folgende Baustein beginnt nach dem Abstand darunter. */
+body .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) {
+  margin: 0 var(--g-rand, var(--rand)) var(--abstand-y);
+  padding: calc(var(--abstand-y) * var(--g-f, 1)) clamp(20px, 4vw, 56px);
+  border-top: 0;
+  border-radius: var(--t-rund-gross);
+}
+body .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel):not(.block + .block) { margin-top: var(--abstand-y); }
+body .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) + .block:not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { padding-top: 0; border-top: 0; }
+/* Auf eigenem Hintergrund brauchen Aufruf und Abschnitt keine zweite Fläche (Linie kehrt den Knopf
+   im Aufruf um; auf der Fläche des Abschnitts ist er wieder ein gewöhnlicher Knopf). */
+body .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) :is(.aufruf, .abschnitt) { padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; box-shadow: none; }
+body.theme-linie .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) .aufruf .knopf { background: var(--f-knopf); color: var(--f-bg); }
+/* Voll: Der Hintergrund reicht von Rand zu Rand des Fensters (ein Schatten ohne Unschärfe, seitlich
+   beschnitten; er verbreitert die Seite nicht), der Inhalt bleibt in den Rändern. */
+body .inhalt .block.g-br-voll:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) {
+  margin-left: 0; margin-right: 0; margin-bottom: 0;
+  padding-left: var(--rand); padding-right: var(--rand);
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--g-grund-voll);
+  clip-path: inset(0 -100vmax);
+}
+body .inhalt .block.g-br-voll.g-hg-sanft { --g-grund-voll: color-mix(in oklab, var(--f-fg) 5%, var(--f-bg)); }
+body .inhalt .block.g-br-voll:is(.g-hg-akzent, .g-hg-dunkel) { --g-grund-voll: var(--f-bg); }
+body .inhalt .block.g-br-voll:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel):not(.block + .block) { margin-top: 0; }
+body .inhalt .block.g-br-voll:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) + .block:not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { padding-top: var(--abstand-y); }
+body .inhalt .block.g-br-voll:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) + .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel):not(.g-br-voll) { margin-top: var(--abstand-y); }
+/* Abstand: der eigene Innenabstand oben und unten (ohne Hintergrund unten und als erster Abschnitt
+   oben; groß auch etwas mehr Luft davor). */
+body .inhalt .block.g-ab-klein { --g-f: .5; }
+body .inhalt .block.g-ab-gross { --g-f: 1.6; }
+body .inhalt .block:is(.g-ab-klein, .g-ab-gross):not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { padding-bottom: calc(var(--abstand-y) * var(--g-f)); }
+body .inhalt .block:is(.g-ab-klein, .g-ab-gross):not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel):not(.block + .block) { padding-top: calc(var(--abstand-y) * var(--g-f)); }
+body .inhalt .block + .block.g-ab-gross:not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { margin-top: calc(var(--abstand-y) * .6); }
+/* Breite des Inhalts im Abschnitt: schmal eine Lesespalte, breit und voll ohne die Spalten der
+   Themes (etwa Satz) und mit etwas weniger Rand. */
+body .inhalt .block.g-br-schmal > * { width: 100%; max-width: min(100%, 44rem); margin-left: auto; margin-right: auto; }
+body .inhalt .block:is(.g-br-breit, .g-br-voll) > * { max-width: none; }
+body .inhalt .block:is(.g-br-breit, .g-br-voll) .zitat { max-width: 60ch; }
+body .inhalt .block.g-br-breit { --g-rand: max(12px, calc(var(--rand) / 2)); }
+body .inhalt .block.g-br-breit:not(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { padding-left: max(16px, calc(var(--rand) / 2)); padding-right: max(16px, calc(var(--rand) / 2)); }
+/* Ausrichtung mittig: Titel, Texte und Knöpfe mittig; Formulare, Listenpunkte und Tabellen bleiben
+   linksbündig lesbar. */
+body .inhalt .block.g-au-mitte, body .inhalt .block.g-au-mitte :is(.aufruf, .abschnitt, .zitat) { text-align: center; }
+body .inhalt .block.g-au-mitte :is(.aufmacher-text, .aufruf, .abschnitt, .karte, .baustein-kopf, .stimme-figur, .person, .angebot, .textsammlung-kennzahlen > section) { align-items: center; }
+body .inhalt .block.g-au-mitte :is(.baustein-kopf, .lead, .aufruf p, .kontaktformular, .zitat) { margin-left: auto; margin-right: auto; }
+body .inhalt .block.g-au-mitte :is(.kontaktformular-form, .angebot-punkte, .tabelle, .textsammlung-zeitleiste, .textsammlung-fragen, .schritte) { text-align: left; }
+body .inhalt .block.g-au-mitte .stimme-quelle { justify-content: center; }
+body .inhalt .block.g-au-mitte .aufmacher-raster { justify-items: center; }
+/* Mittig und ohne Bild: nur der Text, eine Spalte über die ganze Breite (in jedem Theme). */
+body .inhalt .block .aufmacher-raster.ohne-bild { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+body .inhalt .block .aufmacher-raster.ohne-bild .aufmacher-text { max-width: min(100%, 44rem); }
+
+/* ---------------------------------------------------------- Website-Baukasten: Stimmen, Personen, Angebote
+   Je ein Kopf (Titel und Einleitung) und ein Raster von Karten, das sich der Breite anpasst
+   (auto-fit/auto-fill mit minmax, nie breiter als der Platz). Bilder sind die Datei des Betreibers,
+   zugeschnitten mit aspect-ratio und object-fit; Ziele decken die Karte ab wie bei den Karten. */
+.baustein { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 36px); min-width: 0; }
+.baustein-kopf { display: flex; flex-direction: column; gap: 12px; max-width: 46rem; }
+.bausteinraster { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--luecke); }
+.bausteinraster > li { min-width: 0; }
+
+/* Stimmen: Zitate auf ruhigen Karten, Name und Rolle unten, wahlweise mit rundem Bild. */
+/* Stimmen und Angebote: je nach Platz im Abschnitt (Container-Abfrage, nicht die Fensterbreite) eine,
+   zwei oder drei Spalten gleicher Breite; eine unvollständige Zeile steht mittig, ohne dass ihre Karten
+   breiter werden als die darüber. Eine einzelne Stimme steht groß in der Lesebreite. */
+.baustein { container-type: inline-size; }
+.stimmen-liste, .angebote-liste { --spalten: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--raster-luecke); }
+.stimmen-liste { --raster-luecke: clamp(16px, 2.5vw, 32px); }
+.angebote-liste { --raster-luecke: var(--luecke); }
+:is(.stimmen-liste, .angebote-liste) > li { flex: 0 0 calc((100% - (var(--spalten) - 1) * var(--raster-luecke)) / var(--spalten)); }
+@container (min-width: 34rem) { :is(.stimmen-liste, .angebote-liste) { --spalten: 2; } }
+@container (min-width: 47rem) { :is(.stimmen-liste, .angebote-liste) { --spalten: 3; } }
+/* Genau drei Einträge stehen nie als zwei und einer: Stimmen bleiben untereinander, bis drei Platz
+   haben; Angebote stehen schon ab 40rem zu dritt (enger gesetzt), damit das empfohlene in der Mitte
+   bleibt und man sie vergleichen kann. */
+@container (max-width: 46.99rem) { .stimmen-liste:has(> li:nth-child(3):last-child) { --spalten: 1; } }
+@container (max-width: 39.99rem) { .angebote-liste:has(> li:nth-child(3):last-child) { --spalten: 1; } }
+@container (min-width: 40rem) and (max-width: 57.99rem) {
+  .angebote-liste:has(> li:nth-child(3):last-child) { --spalten: 3; --raster-luecke: clamp(14px, 2.2cqw, var(--luecke)); }
+  .angebote-liste:where(:has(> li:nth-child(3):last-child)) > .angebot { padding: 20px clamp(16px, 2.4cqw, 24px); }
+  .angebote-liste:has(> li:nth-child(3):last-child) .angebot-preis { font-size: calc(var(--gr-h2) * .82); }
+}
+.stimme { display: flex; }
+.stimmen-liste > .stimme:only-child { flex-basis: 100%; max-width: 46rem; }
+.stimme-figur { flex: 1 1 auto; margin: 0; display: flex; flex-direction: column; gap: 18px; padding: clamp(22px, 2.6vw, 32px); border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+.stimme-zitat { margin: 0; display: flex; flex-direction: column; gap: .7em; font-size: var(--gr-lead); line-height: 1.55; }
+/* Das öffnende Anführungszeichen der Sprache des Abschnitts (deutsch „, englisch “, französisch «). */
+.stimme-zitat { quotes: auto; }
+.stimme-zitat::before { content: open-quote; content: open-quote / ""; display: block; height: .45em; font-family: var(--d-serif, Georgia, serif); font-size: 3em; line-height: 1; color: var(--f-a800); }
+/* Das deutsche Zeichen steht unten auf der Grundlinie; ohne Zeilenhöhe rückt es an die Stelle der hohen. */
+.stimme-zitat:lang(de)::before { line-height: 0; }
+/* Das Zeichen schließt nicht sichtbar; ohne diese Zeile zählte jede weitere Stimme als Zitat im Zitat. */
+.stimme-zitat::after { content: no-close-quote; }
+.stimme:only-child .stimme-zitat { font-size: var(--gr-zitat); line-height: 1.35; }
+/* Die Zeile der Quelle ist so hoch wie das Bild, auch ohne Bild: Die Namen einer Reihe stehen auf einer Linie. */
+.stimme-quelle { margin-top: auto; min-height: 48px; display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4; }
+.stimme-bild { flex: none; display: block; width: 48px; height: 48px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; background: var(--f-n200); }
+.stimme-wer { display: flex; flex-direction: column; min-width: 0; }
+.stimme-name { font-weight: 600; }
+.stimme-rolle { font-size: 14px; color: var(--f-n700); }
+
+/* Personen: Bild im Hochformat, Name, Rolle in der Akzentfarbe, kurzer Text; schmal zwei nebeneinander. */
+/* Gleich breite Spalten nach der Breite des Abschnitts (wie Stimmen und Angebote): schmal zwei, dann
+   drei, ab vier Personen vier; eine unvollständige Reihe steht mittig statt mit einer Lücke rechts. */
+.personen-liste { --spalten: 2; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; }
+.personen-liste > li { flex: 0 0 calc((100% - (var(--spalten) - 1) * var(--luecke)) / var(--spalten)); }
+@container (min-width: 40rem) { .personen-liste { --spalten: 3; justify-content: center; } }
+@container (min-width: 58rem) { .personen-liste:has(> li:nth-child(4)) { --spalten: 4; } }
+.person { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.person-bild { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 8px; border-radius: var(--t-rund-gross); background: var(--f-n200); }
+.person-name { font-size: var(--gr-h3); line-height: 1.25; font-weight: 600; letter-spacing: 0; text-wrap: pretty; }
+.person-rolle { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--f-a800); }
+.person-text { font-size: 15px; line-height: 1.55; color: var(--f-n800); }
+.person-link { color: inherit; text-decoration: none; }
+.person-link::after { content: ""; position: absolute; inset: -6px; border-radius: var(--t-rund-gross); }
+.person.mit-link:hover .person-link { text-decoration: underline; }
+.person-link:focus-visible { outline: none; }
+.person.mit-link:focus-within { outline: 2px solid var(--f-a700); outline-offset: 6px; border-radius: var(--t-rund-gross); }
+.person.mit-link a:not(.person-link) { position: relative; z-index: 1; }
+
+/* Angebote: Karten gleicher Höhe, höchstens 23rem breit und mittig; das hervorgehobene mit Zeichen
+   in Worten, kräftigem Rand und Schatten (nicht nur in Farbe). Punkte mit gezeichnetem Haken. */
+/* Spalten wie bei den Stimmen (oben). */
+.angebot { position: relative; display: flex; flex-direction: column; gap: 12px; padding: clamp(22px, 2.6vw, 32px); border: 1px solid var(--f-n300); border-radius: var(--t-rund-gross); background: var(--f-erhaben); }
+/* Hervorgehoben: ein zweiter Ring statt eines breiteren Rands (der Inhalt bleibt so breit wie bei den
+   Nachbarn), das Zeichen sitzt mittig auf der oberen Kante und verschiebt Titel und Preis nicht. */
+.angebot.hervorgehoben { border-color: var(--f-akzent); box-shadow: 0 0 0 1px var(--f-akzent), var(--schatten-panel); }
+.angebot-marke { position: absolute; top: 0; left: clamp(22px, 2.6vw, 32px); transform: translateY(-50%); padding: 2px 12px; border-radius: var(--t-rund-knopf); background: var(--f-knopf); color: var(--f-bg); font-size: 13px; font-weight: 600; line-height: 1.6; letter-spacing: .02em; white-space: nowrap; }
+.angebot-titel { font-size: var(--gr-h3); line-height: 1.25; font-weight: 600; letter-spacing: 0; }
+.angebot-preis { font-family: var(--t-kopf-schrift); font-size: var(--gr-h2); font-weight: var(--t-gewicht-kopf); line-height: 1.1; letter-spacing: var(--t-laufweite-kopf); font-variant-numeric: tabular-nums; }
+.angebot-text { color: var(--f-n800); line-height: 1.55; }
+.angebot-punkte { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.angebot-punkte li { display: grid; grid-template-columns: 1.1em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.angebot-punkte li::before { content: ""; width: .6em; height: .32em; border-left: 2px solid var(--f-a800); border-bottom: 2px solid var(--f-a800); transform: translateY(-.25em) rotate(-45deg); }
+.angebot .knopf-zeile { margin-top: auto; padding-top: 8px; }
+.angebot .knopf { width: 100%; justify-content: center; }
+body .inhalt .block.g-au-mitte .angebot-marke { left: 50%; right: auto; transform: translate(-50%, -50%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .person-bild { transition: transform .2s; }
+  .person.mit-link:hover .person-bild { transform: translateY(-2px); }
+}
+@media print {
+  body .inhalt .block:is(.g-hg-sanft, .g-hg-akzent, .g-hg-dunkel) { margin: 0; padding: 12px 0; background: none; color: #000; box-shadow: none; clip-path: none; }
+}

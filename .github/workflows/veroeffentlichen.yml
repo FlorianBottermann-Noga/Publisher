@@ -1,0 +1,288 @@
+# Veröffentlichen (AGENTS.md › Releases, docs/UMBAU.md › 12.5, Schritt 2): Installationspakete
+# für drei Systeme, das signierte Manifest der Updates und ein Release-Entwurf in diesem Repository.
+# Öffentlich wird eine Fassung erst, wenn der Betreiber den Entwurf auf GitHub veröffentlicht; von dort
+# holen installieren.ps1 und installieren.sh das neueste Release.
+#
+# Auslöser:
+# - automatisch: Nach jeder grünen Prüfung eines Pushs auf main. Gibt es die Marke v<fassung> aus
+#   Cargo.toml noch nicht, wird diese Fassung veröffentlicht; sonst geschieht nichts. Eine neue
+#   Fassung entsteht also, sobald die Versionsnummer in Cargo.toml steigt und NEUERUNGEN.md ihren
+#   Abschnitt hat.
+# - Knopf „Run workflow“ (Fassung eingeben): baut nur einen Stand, der auf main liegt und für den
+#   „Prüfen“ grün ist. Gibt es die Marke schon, baut er genau ihren Stand noch einmal; ein
+#   vorhandenes Release bekommt die Dateien neu.
+#
+# Ablauf, jeder Schritt auf einer frischen Maschine mit nur den Rechten, die er braucht:
+# - entscheiden: ob und welcher Stand veröffentlicht wird.
+# - schluessel: prüft vor dem langen Bau, ob das Secret zum öffentlichen Schlüssel passt
+#   (paketschluessel.yml).
+# - pakete: baut und prüft die Pakete wie „Prüfen“ (pakete.yml), ohne Geheimnis, nur Leserecht.
+# - signieren: baut aus den Paketen das Manifest `werkstatt.json` (werkzeuge/manifest-bauen.py) und
+#   signiert es mit OpenSSL (Ed25519). Kein Programm aus dem Bau läuft hier; der private Schlüssel
+#   steht nur im Schritt „Signieren“ in der Umgebung und liegt nur für diesen Schritt in einer Datei.
+# - veroeffentlichen: Marke und Release-Entwurf, als einziger Job mit Schreibrecht.
+# Pakete ohne Signatur der Systeme (F2, Entscheidung des Betreibers vom 7. 12. 2026).
+#
+# Empfehlung an den Betreiber (der Agent ändert keine Einstellungen auf GitHub): das Secret
+# PAKET_SIGNATURSCHLUESSEL in ein Environment verschieben, das nur main erlaubt und eine Freigabe
+# durch eine Person verlangt (Settings › Environments), den Job „signieren“ daran binden und Marken
+# v* per Regelsatz schützen. Der Knopf startet die Ablaufdatei des gewählten Zweigs, und Secrets des
+# Repositorys stehen jedem Zweig offen; die Prüfung in „entscheiden“ allein hilft dagegen nicht.
+name: Veröffentlichen
+
+on:
+  workflow_dispatch:
+    inputs:
+      fassung:
+        description: "Fassung ohne v, z. B. 1.0.0 (muss zu Cargo.toml passen)"
+        required: true
+        type: string
+  workflow_run:
+    workflows: ["Prüfen"]
+    types: [completed]
+    branches: [main]
+
+# Ohne Angabe im Job: keine Rechte.
+permissions: {}
+
+concurrency:
+  group: veroeffentlichen
+  cancel-in-progress: false
+
+jobs:
+  entscheiden:
+    name: Neue Fassung?
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # Läufe von „Prüfen“ für den Stand lesen (Knopf).
+      actions: read
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    outputs:
+      noetig: ${{ steps.e.outputs.noetig }}
+      stand: ${{ steps.e.outputs.stand }}
+      fassung: ${{ steps.e.outputs.fassung }}
+      vorab: ${{ steps.e.outputs.vorab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Ganze Geschichte, alle Zweige und Marken: für die Prüfung, ob der Stand auf main liegt und
+          # ob es die Marke der Fassung schon gibt.
+          fetch-depth: 0
+          persist-credentials: false
+      - id: e
+        env:
+          EINGABE: ${{ inputs.fassung }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          stand=$(git rev-parse HEAD)
+          # Der Stand einer Marke, leer ohne Marke. Gelesen wird die ausgecheckte Kopie (fetch-depth: 0
+          # holt alle Marken): Eine Frage an GitHub scheiterte hier ohne Zugangsdaten
+          # (persist-credentials: false) und sähe aus wie „gibt es nicht“.
+          stand_der_marke() { git rev-parse --quiet --verify "refs/tags/$1^{commit}" || true; }
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            f="${EINGABE#v}"
+            case "$f" in
+              [0-9]*.[0-9]*.[0-9]*) ;;
+              *) echo "::error::Die Fassung „$EINGABE“ hat nicht die Form 1.0.0."; exit 1 ;;
+            esac
+            marke=$(stand_der_marke "v$f")
+            if [ -n "$marke" ]; then
+              echo "::notice::Die Marke v$f gibt es schon; gebaut wird genau ihr Stand $marke."
+              stand=$marke
+              git checkout -q "$stand"
+            fi
+            if ! git merge-base --is-ancestor "$stand" origin/main; then
+              echo "::error::Der Stand $stand liegt nicht auf main. Veröffentlicht wird nur, was per Pull Request nach main kam."
+              exit 1
+            fi
+            gruen=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pruefen.yml/runs?head_sha=$stand&status=success&per_page=1" --jq '.total_count')
+            if [ "${gruen:-0}" -lt 1 ]; then
+              echo "::error::Für den Stand $stand gibt es keinen erfolgreichen Lauf von „Prüfen“. Erst muss die Prüfung für genau diesen Commit grün sein."
+              exit 1
+            fi
+            noetig=true
+          else
+            f=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+            marke=$(stand_der_marke "v$f")
+            if [ -n "$marke" ]; then
+              echo "::notice::Die Marke v$f gibt es schon (Stand $marke), nichts zu tun. Für eine neue Fassung die Version in Cargo.toml erhöhen."
+              noetig=false
+            else
+              echo "::notice::Neue Fassung $f wird veröffentlicht."
+              noetig=true
+            fi
+          fi
+          toml=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          if [ "$f" != "$toml" ]; then
+            echo "::error::Die Fassung $f passt nicht zu Cargo.toml ($toml) im Stand $stand."
+            exit 1
+          fi
+          conf=$(python3 -I -c 'import json,sys; print(json.load(open("werkstatt/tauri.conf.json", encoding="utf-8"))["version"])')
+          if [ "$f" != "$conf" ]; then
+            echo "::error::werkstatt/tauri.conf.json nennt $conf, Cargo.toml $f."
+            exit 1
+          fi
+          if ! grep -q 'BEGIN PUBLIC KEY' vertrauen/paketschluessel.pub; then
+            echo "::error::vertrauen/paketschluessel.pub enthält keinen Schlüssel."
+            exit 1
+          fi
+          # Ohne Abschnitt „## <fassung>“ in NEUERUNGEN.md wird nichts gebaut.
+          werkzeuge/neuerungen.sh "$f" > /dev/null
+          echo "stand=$stand" >> "$GITHUB_OUTPUT"
+          echo "fassung=$f" >> "$GITHUB_OUTPUT"
+          echo "noetig=$noetig" >> "$GITHUB_OUTPUT"
+          case "$f" in *-*) echo "vorab=true" >> "$GITHUB_OUTPUT" ;; *) echo "vorab=false" >> "$GITHUB_OUTPUT" ;; esac
+
+  schluessel:
+    name: Paketschlüssel
+    needs: entscheiden
+    if: needs.entscheiden.outputs.noetig == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/paketschluessel.yml
+    with:
+      stand: ${{ needs.entscheiden.outputs.stand }}
+    secrets:
+      PAKET_SIGNATURSCHLUESSEL: ${{ secrets.PAKET_SIGNATURSCHLUESSEL }}
+
+  pakete:
+    name: Pakete
+    needs: [entscheiden, schluessel]
+    if: needs.entscheiden.outputs.noetig == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pakete.yml
+    with:
+      stand: ${{ needs.entscheiden.outputs.stand }}
+      hochladen: true
+
+  # Prüft und signiert auf einer frischen Maschine. Kein Programm aus dem Bau läuft hier.
+  signieren:
+    name: Manifest signieren
+    needs: [entscheiden, pakete]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.entscheiden.outputs.stand }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: paket-*
+          path: dist/pakete
+          merge-multiple: true
+      - name: Manifest bauen
+        env:
+          FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
+        run: |
+          set -euo pipefail
+          ls -l dist/pakete
+          werkzeuge/neuerungen.sh "$FASSUNG" > dist/neuerungen.txt
+          # Tag der Fassung: der Tag des Commits, nicht der des Laufs (ein erneuter Lauf ändert nichts).
+          datum=$(git show -s --format=%cs HEAD)
+          python3 -I werkzeuge/manifest-bauen.py --fassung "$FASSUNG" --datum "$datum" --alle \
+            --neuerungen dist/neuerungen.txt --ordner dist/pakete --aus dist/werkstatt.json
+          cat dist/werkstatt.json
+      - name: Signieren
+        env:
+          PAKET_SIGNATURSCHLUESSEL: ${{ secrets.PAKET_SIGNATURSCHLUESSEL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PAKET_SIGNATURSCHLUESSEL" ]; then
+            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL fehlt."
+            exit 1
+          fi
+          umask 077
+          schluessel="$RUNNER_TEMP/paketschluessel.pem"
+          trap 'rm -f "$schluessel"' EXIT
+          printf '%s\n' "$PAKET_SIGNATURSCHLUESSEL" > "$schluessel"
+          openssl pkeyutl -sign -inkey "$schluessel" -rawin -in dist/werkstatt.json -out dist/werkstatt.json.sig
+      - name: Gegenprobe (Schlüssel aus dem Repository)
+        run: |
+          set -euo pipefail
+          [ "$(wc -c < dist/werkstatt.json.sig)" -eq 64 ] || { echo "::error::Die Signatur hat nicht 64 Bytes."; exit 1; }
+          openssl pkeyutl -verify -pubin -inkey vertrauen/paketschluessel.pub -rawin -in dist/werkstatt.json -sigfile dist/werkstatt.json.sig
+          if openssl pkeyutl -verify -pubin -inkey vertrauen/test/paketschluessel-test.pub -rawin -in dist/werkstatt.json -sigfile dist/werkstatt.json.sig 2>/dev/null; then
+            echo "::error::Das Manifest ist mit dem Testschlüssel signiert."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: veroeffentlichung
+          path: |
+            dist/pakete/*
+            dist/werkstatt.json
+            dist/werkstatt.json.sig
+            dist/neuerungen.txt
+          retention-days: 3
+          if-no-files-found: error
+
+  # Marke und Release-Entwurf; der einzige Job mit Schreibrecht. Er baut und signiert nichts.
+  veroeffentlichen:
+    name: Marke und Release
+    needs: [entscheiden, signieren]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.entscheiden.outputs.stand }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: veroeffentlichung
+          path: dist
+      - name: Marke setzen
+        env:
+          FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
+        run: |
+          set -euo pipefail
+          f="$FASSUNG"
+          marke=$(git ls-remote --tags origin "refs/tags/v$f^{}" | cut -f1)
+          [ -n "$marke" ] || marke=$(git ls-remote --tags origin "refs/tags/v$f" | cut -f1)
+          if [ -n "$marke" ]; then
+            if [ "$marke" = "$(git rev-parse HEAD)" ]; then
+              echo "::notice::Die Marke v$f steht schon auf diesem Stand (erneuter Lauf)."
+              exit 0
+            fi
+            echo "::error::Die Marke v$f gibt es schon, auf einem anderen Stand. Für eine neue Fassung die Version in Cargo.toml erhöhen."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$f" -m "Publisher $f"
+          git push origin "v$f"
+      - name: Release-Entwurf in diesem Repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
+          VORAB: ${{ needs.entscheiden.outputs.vorab }}
+        run: |
+          set -euo pipefail
+          f="$FASSUNG"
+          vorab=()
+          [ "$VORAB" = "true" ] && vorab=(--prerelease)
+          notizen=$(printf 'SlowAutomatics Publisher %s: Installationspakete für Windows, macOS und Linux (ohne Signatur der Systeme) und das signierte Manifest der Updates (werkstatt.json, werkstatt.json.sig). Installation: docs/INSTALLATION.md.\n\n%s' "$f" "$(cat dist/neuerungen.txt)")
+          dateien=(dist/werkstatt.json dist/werkstatt.json.sig)
+          # Die Ablage „veroeffentlichung“ behält ihre Ordner: Die Pakete liegen in dist/pakete.
+          for p in dist/pakete/*-setup.exe dist/pakete/*.dmg dist/pakete/*.deb dist/pakete/*.rpm; do dateien+=("$p"); done
+          for p in "${dateien[@]}"; do
+            [ -f "$p" ] || { echo "::error::$p fehlt, das Release wird nicht angelegt."; exit 1; }
+          done
+          # GitHub antwortet gelegentlich mit 502; dann nach einer Pause noch einmal. Gibt es das
+          # Release schon (erneuter Lauf), bekommt es die Dateien neu.
+          for versuch in 1 2 3 4; do
+            if gh release view "v$f" >/dev/null 2>&1; then
+              gh release upload "v$f" "${dateien[@]}" --clobber && exit 0
+            else
+              gh release create "v$f" --draft --verify-tag ${vorab[@]+"${vorab[@]}"} --title "Publisher $f" --notes "$notizen" "${dateien[@]}" && exit 0
+            fi
+            echo "::warning::Versuch $versuch fehlgeschlagen, neuer Versuch in $((versuch * 20)) Sekunden."
+            sleep $((versuch * 20))
+          done
+          exit 1

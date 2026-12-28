@@ -1,0 +1,69 @@
+/* Gemeinsame Textbausteine, alle Themes und Schriftgrößen; ab Etappe 3 in den Farben und Rundungen
+   des Themes (basis.css), mit Ersatzwerten für Darstellungen ohne Theme. */
+.bildfolge { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; margin-block:1.5rem; }
+.bildfolge-spalten-1 { grid-template-columns:1fr; }
+.bildfolge-spalten-2 { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(15rem,calc((100% - 1rem)/2))),1fr)); }
+.bildfolge-spalten-3 { grid-template-columns:repeat(auto-fit,minmax(min(100%,max(15rem,calc((100% - 2rem)/3))),1fr)); }
+/* Felder wie Bildtafeln in den Linien und Rundungen des Themes: Bild, Unterschrift und Bildtexte
+   untereinander mit gleichem Abstand. */
+.bildfolge-feld { min-width:0; margin:0; padding:.75rem; display:flex; flex-direction:column; gap:10px; border:1px solid var(--f-n300,currentColor); border-radius:var(--t-rund-gross,0); }
+.bildfolge-feld img { max-width:100%; height:auto; }
+.bildfolge-feld figcaption { font-size:14px; line-height:1.5; color:var(--f-n700,currentColor); }
+.bildfolge-feld figcaption:empty { display:none; }
+/* Die Blasen bleiben gezeichnet und so breit wie ihr Text: Gesprochenes mit einer spitzen Ecke,
+   Gedachtes gestrichelt und rund, Erzähltes ohne Blase an einer Linie. */
+.bildblase { align-self:flex-start; max-width:100%; margin:0; padding:.45em .95em; border:1px solid var(--f-n500,currentColor); border-radius:1.15em 1.15em 1.15em .25em; background:var(--f-erhaben,transparent); font-size:.94em; line-height:1.45; overflow-wrap:anywhere; white-space:pre-wrap; }
+.bildblase-gedanke { border-style:dashed; border-radius:1.15em; }
+.bildblase-erzaehlung { align-self:stretch; padding:.1em 0 .1em .8em; border:0; border-left:2px solid var(--f-a300,currentColor); border-radius:0; background:transparent; font-style:italic; color:var(--f-n800,currentColor); }
+.textsammlung { margin-block:1.5rem; }
+/* Auf Seiten hat die Sammlung ihren eigenen Abschnitt: Den Abstand geben der Abschnitt und die
+   Überschrift darüber (basis.css), nicht noch ein eigener Rand. */
+.block > :is(.textsammlung,.bildfolge) { margin-block:0; }
+.textsammlung > section { min-width:0; overflow-wrap:anywhere; }
+.textsammlung p { margin:0; }
+/* Kennzahlen: die Zahl groß in der Schrift der Überschriften und der Akzentfarbe, je auf der Fläche
+   des Themes. So viele nebeneinander, wie Platz haben (schmal zwei); die letzte Reihe füllt die Breite.
+   In einer schmalen Spalte (Beitrag) bleibt die Zahl kleiner, damit sie in ihre Kachel passt. */
+.textsammlung-kennzahlen { container-type:inline-size; display:flex; flex-wrap:wrap; gap:clamp(12px,2.5vw,32px); }
+.textsammlung-kennzahlen > section { flex:1 1 9rem; display:flex; flex-direction:column; gap:.35rem; padding:20px 24px; border-radius:var(--t-rund-gross,8px); background:var(--f-flaeche,transparent); }
+.textsammlung-kennzahlen strong { font-family:var(--t-kopf-schrift,inherit); font-size:clamp(1.9rem,4vw,2.6rem); font-weight:var(--t-gewicht-kopf,700); line-height:1.1; letter-spacing:var(--t-laufweite-kopf,0); color:var(--f-a800,currentColor); font-variant-numeric:tabular-nums; }
+@container (max-width:52rem) { .textsammlung-kennzahlen strong { font-size:clamp(1.9rem,4vw,2.1rem); } }
+.textsammlung-kennzahlen p { color:var(--f-n800,currentColor); }
+/* Zeitleiste: Punkte in der Akzentfarbe, dazwischen je eine Linie von Punkt zu Punkt (sie beginnt am
+   ersten und endet am letzten); der Zeitpunkt klein in der Akzentfarbe, ein leerer entfällt. */
+.textsammlung-zeitleiste { padding-left:1.75rem; }
+.textsammlung-zeitleiste > section { position:relative; display:flex; flex-direction:column; gap:.2rem; padding-bottom:1.5rem; }
+.textsammlung-zeitleiste > section:last-child { padding-bottom:0; }
+.textsammlung-zeitleiste > section::before { content:""; position:absolute; left:-1.75rem; top:.35em; width:12px; height:12px; border-radius:50%; background:var(--f-a700,currentColor); }
+.textsammlung-zeitleiste > section:not(:last-child)::after { content:""; position:absolute; left:calc(-1.75rem + 5px); top:calc(.35em + 17px); bottom:calc(-.35em + 5px); width:2px; border-radius:1px; background:var(--f-a200,currentColor); }
+.textsammlung-zeitleiste > section > p:first-child { font-size:.85em; font-weight:600; letter-spacing:.03em; color:var(--f-a800,currentColor); }
+.textsammlung-zeitleiste p:empty { display:none; }
+/* Fragen klappen auf (ab Etappe 3): Plus und Minus in der Akzentfarbe statt des Dreiecks. Die ganze
+   Zeile der Frage ist die Tippfläche (mindestens 44 px); die Antwort bleibt in der Lesebreite. */
+.textsammlung-fragen > details { border-bottom:1px solid var(--f-n300,currentColor); overflow-wrap:anywhere; }
+.textsammlung-fragen > details:first-child { border-top:1px solid var(--f-n300,currentColor); }
+.textsammlung-fragen summary { display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:44px; padding-block:.9rem; cursor:pointer; font-weight:600; line-height:1.4; list-style:none; }
+.textsammlung-fragen summary::-webkit-details-marker { display:none; }
+.textsammlung-fragen summary::after { content:"+"; flex:none; width:1em; text-align:center; font-weight:400; font-size:1.3em; line-height:1; color:var(--f-a800,currentColor); }
+.textsammlung-fragen details[open] > summary::after { content:"\2212"; }
+.textsammlung-fragen summary:focus-visible { outline:2px solid var(--f-a700,currentColor); outline-offset:3px; }
+.textsammlung-fragen details > :not(summary) { max-width:68ch; margin:0 0 1rem; color:var(--f-n800,currentColor); }
+.textsammlung-fragen details > :not(summary) + :not(summary) { margin-top:-.4rem; }
+/* Checkliste: gezeichnete Kästchen statt der Zeichen ☑ und ☐ (die bleiben für Vorleseprogramme im
+   Text, `span.unsichtbar`); erledigt ist gefüllt und trägt einen Haken, nicht nur eine Farbe. Der Text
+   hängt neben dem Kästchen, auch über mehrere Zeilen. */
+.checkliste { list-style:none; margin:0; padding-left:0; display:flex; flex-direction:column; gap:.4em; }
+.checkliste li { position:relative; display:grid; grid-template-columns:1.1em minmax(0,1fr); column-gap:.65em; align-items:start; }
+.checkliste li::before { content:""; box-sizing:border-box; width:1.1em; height:1.1em; margin-top:.29em; border:1.5px solid var(--f-n600,currentColor); border-radius:min(3px,var(--t-rund-mittel,3px)); }
+.checkliste li.erledigt::before { border-color:var(--f-a700,currentColor); background:var(--f-a700,currentColor); }
+.checkliste li.erledigt::after { content:""; position:absolute; left:.25em; top:.6em; width:.6em; height:.3em; border-left:2px solid var(--f-bg,#fff); border-bottom:2px solid var(--f-bg,#fff); transform:rotate(-45deg); }
+.fussnoten { font-size:.85em; border-top:1px solid var(--f-n300,currentColor); padding-top:.8em; }
+@media (max-width:480px) { .bildfolge { grid-template-columns:1fr; } }
+/* 1.0.0: Suche (E19; src/website/darstellung/suche.rs, themes/suche.js). Feld wie das Passwortformular. */
+.suche-form { display:flex; flex-direction:column; gap:10px; }
+.suche-form label { font-size:14px; color:var(--f-n800,currentColor); }
+.suche-zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; }
+.suche-zeile input { flex:1 1 16rem; min-width:0; min-height:44px; padding:8px 12px; border:1px solid var(--f-n600,currentColor); border-radius:var(--t-rund-mittel,4px); background:var(--f-erhaben,transparent); color:var(--f-fg,inherit); font:inherit; line-height:1.5; }
+.suche-zeile input:hover { border-color:var(--f-n800,currentColor); }
+.suche-status:empty,.suche-treffer:empty { display:none; }
+.suche-treffer { margin-top:8px; }

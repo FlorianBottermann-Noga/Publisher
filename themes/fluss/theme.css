@@ -1,0 +1,38 @@
+/* Fluss: weiche Karten, große Rundungen, freundliche Systemschrift. */
+.theme-fluss {
+  --t-schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-gewicht-kopf: 600;
+  --t-laufweite-kopf: -0.02em;
+  --t-rund-knopf: 999px;
+  --t-rund-gross: 18px;
+  --t-rund-mittel: 12px;
+  --t-nav-groesse: 15px;
+  --t-marke-gewicht: 700;
+  --t-kopflinie: 1px solid transparent;
+  --zitat-band: 0;
+}
+/* Die Punkte der Navigation sind Pillen; die Liste rückt um ihren Innenabstand nach außen, damit ihr
+   Text mit Marke und Inhalt in einer Flucht steht. */
+.theme-fluss .hauptnavigation ul { margin-inline: -14px; column-gap: 2px; }
+.theme-fluss .hauptnavigation a { padding: 6px 14px; border-radius: 999px; text-decoration: none; }
+.theme-fluss .hauptnavigation a:hover { background: var(--f-flaeche); }
+.theme-fluss .hauptnavigation a[aria-current="page"] { background: var(--f-a100); color: var(--f-a900); }
+/* Der Aufmacher als Karte: Bild und Text auf einer gemeinsamen Fläche. */
+.theme-fluss .block-aufmacher .aufmacher-raster { padding: clamp(18px, 3vw, 32px); border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+/* Nebeneinander (ab 1000 px) ein quadratisches Bild und der Text mit Luft zur Kante der Karte;
+   untereinander ein Querformat, damit das Bild den Bildschirm nicht füllt. */
+.theme-fluss .aufmacher-raster .bild, .theme-fluss .aufmacher-raster .bild-platz { aspect-ratio: 4 / 3; }
+@media (min-width: 1000px) {
+  .theme-fluss .aufmacher-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .theme-fluss .aufmacher-raster .bild, .theme-fluss .aufmacher-raster .bild-platz { aspect-ratio: 1 / 1; }
+  .theme-fluss .block-aufmacher .aufmacher-text { padding: 24px; }
+}
+.theme-fluss .teaser-raster > .teaser, .theme-fluss .teaser-zeile { padding: 18px; border-radius: var(--t-rund-gross); background: var(--f-flaeche); }
+.theme-fluss .zitat blockquote { font-style: normal; font-weight: 500; }
+.theme-fluss .block-zitat { background: transparent; box-shadow: none; }
+.theme-fluss .block-zitat .zitat { padding: var(--box); border-radius: var(--t-rund-gross); background: var(--f-a100); max-width: 52ch; }
+.theme-fluss .fuss { border-top: 0; background: var(--f-flaeche); }
+/* Website-Baukasten: weiche Flächen; Stimmen auf zartem Akzent, Angebote auf der Fläche. */
+.theme-fluss .stimme-figur { background: var(--f-a100); }
+.theme-fluss .angebot { border-color: transparent; background: var(--f-flaeche); }
+.theme-fluss .angebot.hervorgehoben { border-color: var(--f-akzent); background: var(--f-erhaben); }

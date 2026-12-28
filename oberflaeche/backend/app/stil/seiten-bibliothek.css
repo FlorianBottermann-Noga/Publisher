@@ -1,0 +1,134 @@
+/* Seitenstile der Bibliothek (seiten/bibliothek.js, bibliothek_ordner.js): Liste, Kacheln, Ordner, Hochladen,
+   Fenster einer Datei mit Bildausschnitt.
+   Bis 0.29 standen sie in seiten-kollaboration.css (Paket K) und gingen mit dieser Datei beim Umbau 1.0.0
+   verloren; hier wieder in einer eigenen Datei, ohne die entfallenen Teile (Suche im Inhalt, lokale KI).
+   Nur Tokens des Designsystems (--pub-*), keine eigenen Farben oder Maße.
+   Regeln (ENTWURF §4): keine Karten, Gruppierung über Abstand und feine Linien; Petrol nur für
+   Aktives, Hauptaktion, Links und Zähler; Titel in der Schrift der Oberfläche. */
+
+.bib-inhalt { position: relative; }
+/* Ablegen von Dateien: die ganze Fläche ist Ziel, mit einer ruhigen Kontur und einem Satz. */
+.bib-inhalt[data-ziehen="1"] { outline: 2px dashed var(--pub-accent); outline-offset: -8px; background: var(--pub-selected-bg); }
+.bib-inhalt[data-ziehen="1"]::after { content: attr(data-ziehen-text); position: sticky; bottom: var(--pub-space-4); align-self: center; padding: var(--pub-space-2) var(--pub-space-4); border-radius: var(--radius-pill); background: var(--pub-surface); color: var(--pub-accent); font-weight: var(--pub-weight-semibold); box-shadow: var(--pub-shadow-menu); }
+.bib-zeile-haupt { display: inline-flex; vertical-align: middle; align-items: center; gap: var(--pub-space-3); min-width: 0; max-width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left; color: var(--pub-text); }
+.bib-zeile-haupt:hover .bib-name { color: var(--pub-accent); text-decoration: underline; text-underline-offset: 3px; }
+.bib-zeile-haupt > i { flex: none; font-size: 22px; color: var(--pub-text); }
+.bib-mini { flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); object-fit: cover; background: var(--pub-sidebar); }
+.bib-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bib-zeile:hover, .bib-ordner:is(tr):hover { background: var(--pub-hover-bg); }
+.bib-ordner:is(tr) { cursor: pointer; }
+/* Schmal (die Tabelle als Stapel): Das Menü der Zeile steht rechts neben dem Namen, nicht in einer
+ * eigenen Zeile darunter (eine Ordnerzeile war so 123 px hoch). */
+@container pb-tabelle (max-width: 559px) {
+  .pb-tabelle tbody tr:is(.bib-zeile, .bib-ordner) { position: relative; padding-right: 48px; }
+  .pb-tabelle tbody tr:is(.bib-zeile, .bib-ordner) > .pb-tabelle-aktion { position: absolute; top: 50%; right: 0; flex: none; width: auto; padding: 0 !important; transform: translateY(-50%); }
+}
+.bib-ordner-link > i { color: var(--pub-text); }
+[data-k="bib-tabelle"] td[data-spalte="groesse"], [data-k="bib-tabelle"] td[data-spalte="erstellt"] { white-space: nowrap; }
+
+/* Raster: Vorschauflächen mit 12 px Rundung, darunter Name und Angaben (keine Karten). */
+.bib-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pub-space-6) var(--pub-space-4); }
+.bib-raster-platz { min-width: 0; }
+.bib-kachel { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.bib-kachel-haupt { display: flex; flex-direction: column; gap: var(--pub-space-2); padding: 0; border: 0; background: transparent; cursor: pointer; font: inherit; text-align: left; color: var(--pub-text); }
+.bib-kachel-bild { height: 128px; border-radius: var(--radius-lg); background: var(--pub-sidebar); border: 1px solid var(--pub-border); box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.bib-kachel-haupt:hover .bib-kachel-bild { border-color: var(--pub-control-border); }
+.bib-kachel-bild > i { font-size: 36px; color: var(--pub-text-muted); }
+.bib-kachel-bild > img { width: 100%; height: 100%; object-fit: cover; }
+/* Namen in Kacheln (Dateien und Ordner, ab 0.25.0): zwei Zeilen, ohne harte Kürzung; den vollen Namen
+   nennt der Tooltip. */
+.bib-kachel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--pub-text-sm); font-weight: var(--pub-weight-medium); line-height: 1.3; }
+/* Das Menü steht rechts neben dem Namen, unter dem Bild. */
+.bib-kachel-mehr { position: absolute; top: calc(128px + 2px); right: -6px; }
+.bib-kachel-haupt > :is(.bib-kachel-name, small) { margin-right: 36px; }
+.bib-kachel small { font-size: var(--pub-text-xs); color: var(--pub-text-muted); }
+/* Dieselben Spalten wie das Raster der Dateien darunter: gleiche Kanten. */
+.bib-ordner-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pub-space-4); }
+/* Ordner als Kachel (ab 0.25.0): Symbol und Menü oben, darunter der Name über die ganze Breite
+   (zwei Zeilen) und die Zahl der Dateien. */
+.bib-ordner-kachel { display: flex; align-items: stretch; min-height: 56px; padding: var(--pub-space-3); box-sizing: border-box; border: 1px solid var(--pub-border); border-radius: var(--radius-md); color: var(--pub-text); text-decoration: none; min-width: 0; }
+.bib-ordner-raster .bib-ordner-kachel > a { flex-direction: column; align-items: flex-start; gap: var(--pub-space-2); }
+.bib-ordner-raster .bib-ordner-kachel > a > .bib-ordner-symbol { min-height: 32px; align-items: center; }
+.bib-ordner-raster .bib-ordner-kachel > .pb-menue-anker { align-self: flex-start; margin: calc(-1 * var(--pub-space-1)) calc(-1 * var(--pub-space-1)) 0 0; }
+.bib-ordner-kachel:hover { border-color: var(--pub-control-border); background: var(--pub-hover-bg); }
+.bib-ordner-kachel > i { flex: none; font-size: 22px; }
+.bib-ordner-text { display: flex; flex-direction: column; align-self: stretch; min-width: 0; }
+.bib-ordner-text small { font-size: var(--pub-text-xs); color: var(--pub-text-muted); }
+
+/* Hochladen und leere Liste */
+.bib-hoch { display: flex; flex-direction: column; gap: var(--pub-space-2); padding: var(--pub-space-3) 0; border-bottom: 1px solid var(--pub-border); font-size: var(--pub-text-sm); color: var(--pub-text); }
+.bib-fortschritt { height: 4px; border-radius: 2px; background: var(--pub-border); overflow: hidden; }
+.bib-fortschritt > span { display: block; height: 100%; background: var(--pub-accent); transition: width .2s ease; }
+@media (prefers-reduced-motion: reduce) { .bib-fortschritt > span { transition: none; } }
+.bib-leer { margin: 0; font-size: var(--pub-text-sm); color: var(--pub-text-muted); }
+.bib-liste { display: flex; flex-direction: column; }
+
+/* Fenster einer Datei: das Bild links, die Felder daneben; andere Dateien nur mit den Feldern. */
+.bib-datei-angaben { min-width: 0; display: flex; flex-direction: column; gap: var(--pub-space-4); }
+.bib-datei-angaben textarea.input { min-height: 84px; padding-block: 8px; line-height: 1.5; resize: vertical; }
+.bib-datei-teile[data-bild] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--pub-space-6); align-items: start; }
+.bib-datei-liste { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--pub-space-2) var(--pub-space-4); padding-top: var(--pub-space-4); border-top: 1px solid var(--pub-border); font-size: var(--pub-text-xs); line-height: 1.5; }
+.bib-datei-liste dt { color: var(--pub-text-muted); }
+.bib-datei-liste dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.bib-verwendet { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.bib-verwendet a { color: var(--pub-accent); }
+/* Fuß: links „In den Papierkorb“ und der Speicherstand, rechts Herunterladen und Fertig. */
+.bib-datei-links { margin-left: -8px; }
+.bib-datei-stand { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-inline: 8px; font-size: var(--pub-text-xs); line-height: 1.4; color: var(--pub-text-muted); }
+.bib-datei-stand > i { flex: none; font-size: 15px; }
+.bib-datei-stand > span { min-width: 0; overflow-wrap: anywhere; }
+.bib-datei-stand[data-art="gespeichert"] > i { color: var(--pub-success); }
+.bib-datei-stand[data-art="speichert"] > i { animation: piSpin 1s linear infinite; }
+.bib-datei-stand[data-art="fehler"], .bib-fehler { color: var(--pub-danger); }
+.bib-fehler { margin: 0; font-size: var(--pub-text-sm); }
+@media (prefers-reduced-motion: reduce) { .bib-datei-stand > i { animation: none !important; } }
+@media (max-width: 767px) { .bib-datei-teile[data-bild] { grid-template-columns: minmax(0, 1fr); } }
+/* Handy: der Stand steht über den Knöpfen; der Papierkorb zeigt dort nur sein Symbol. */
+@media (max-width: 600px) {
+  .bib-datei .bib-datei-stand { order: -1; flex-basis: 100%; justify-content: flex-start; padding: 0; }
+  .bib-datei .bib-datei-stand:not([data-art]) { display: none; }
+  .bib-datei .bib-datei-links { margin-right: auto; }
+  .bib-datei .bib-datei-links > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.bib-bild { display: flex; flex-direction: column; gap: var(--pub-space-3); justify-content: center; align-items: center; min-height: 200px; border-radius: var(--radius-lg); background: var(--pub-sidebar); overflow: hidden; }
+.bib-bild > img, .bib-bild > div > img { max-width: 100%; max-height: 480px; object-fit: contain; }
+.bib-bild i { font-size: 56px; color: var(--pub-text-muted); }
+.bib-fokus { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--pub-space-2); }
+.bib-fokus > .bib-bild { align-self: stretch; }
+.bib-fokus-flaeche { position: relative; display: inline-flex; max-width: 100%; line-height: 0; }
+.bib-fokus-flaeche[title] { cursor: crosshair; }
+.bib-fokus-flaeche > img { display: block; max-width: 100%; max-height: 480px; min-width: 160px; }
+.bib-fokus-marke { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 2px solid var(--pub-surface); box-shadow: 0 0 0 2px var(--pub-accent), var(--pub-shadow-menu); background: color-mix(in srgb, var(--pub-surface) 25%, transparent); pointer-events: none; }
+.bib-fokus-marke::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--pub-accent); }
+.bib-fokus-marke[hidden], .bib-fokus-teil[hidden] { display: none; }
+.bib-fokus-schalter { margin-left: -8px; }
+.bib-fokus-schalter[aria-expanded="true"] > .pb-chevron { transform: rotate(180deg); }
+.bib-fokus-teil { align-self: stretch; display: flex; flex-direction: column; gap: var(--pub-space-3); }
+.bib-fokus-text { margin: 0; font-size: var(--pub-text-xs); line-height: 1.5; color: var(--pub-text-2); text-wrap: pretty; }
+.bib-fokus-regler { display: grid; grid-template-columns: auto minmax(0, 1fr) 3.5em; gap: var(--pub-space-2) var(--pub-space-3); align-items: center; font-size: var(--pub-text-xs); }
+.bib-fokus-regler input { width: 100%; accent-color: var(--pub-accent); }
+.bib-fokus-proben { display: flex; flex-wrap: wrap; gap: var(--pub-space-3); align-items: flex-end; }
+.bib-fokus-ok { display: inline-flex; align-items: center; gap: var(--pub-space-2); font-size: var(--pub-text-xs); color: var(--pub-text); }
+.bib-fokus-ok > i { color: var(--pub-success); }
+.bib-fokus-ok[hidden] { display: none; }
+.bib-fokus-proben > img { display: block; height: 84px; object-fit: cover; border-radius: var(--radius-sm); background: var(--pub-sidebar); }
+
+@media (forced-colors: active) { .bib-inhalt[data-ziehen="1"] { outline-color: Highlight; } }
+
+/* „Weitere laden“ unter der Liste, wenn der Kern eine volle Seite geliefert hat (ab 1.0.0). */
+.bib-mehr { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 0 8px; text-align: center; }
+.bib-mehr p { margin: 0; }
+
+/* „Nicht hochgeladen“: je Datei Name und Grund (ab 1.0.0). */
+.bib-fehlerliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.bib-fehlerliste li { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.bib-fehlerliste span, .bib-mehr p { color: var(--color-neutral-700); }
+
+/* Auf dem Handy ist „Neuer Ordner …“ ein Symbol neben „Hochladen“: So stehen Ansicht, Filter und beide
+   Knöpfe ab 370 px in einer Zeile. Ist „Hochladen“ in einer Sprache zu lang, steht es rechts darunter. */
+@media (min-width: 370px) and (max-width: 599px) {
+  .pb-seite[data-seite="bib"] > .pb-seitenkopf > .pb-werkzeuge { order: 0; flex: 1 1 auto; }
+  .pb-seite[data-seite="bib"] > .pb-seitenkopf[data-rechts] > .pb-primaer { margin-left: auto; }
+}
+.pb-seitenkopf[data-handy] [data-k="bib-ordner-neu-knopf"] { width: 44px; padding: 0; justify-content: center; }
+.pb-seitenkopf[data-handy] [data-k="bib-ordner-neu-knopf"] > span { display: none; }

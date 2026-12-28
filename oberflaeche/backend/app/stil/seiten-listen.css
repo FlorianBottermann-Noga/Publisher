@@ -1,0 +1,62 @@
+/* Publisher · Listen der Schreibwerkstatt (Alle Texte, Papierkorb): die Chip-Zeile von „Alle Texte“,
+ * das Fenster „Kategorien“ und Korrekturen am Bild der Tabellen. Geladen nach seiten-schreiben.css, das die
+ * Grundgestalt dieser Listen trägt. */
+
+/* ------------------------------------------------------------ Alle Texte: Chip-Zeile
+ * Die Chips der Art sind Reiter des Seitenkopfs (.pb-reiter-eintrag); „Kategorie ▾“ sieht aus wie sie
+ * und öffnet ein Menü. Gewählt (data-an) trägt er dieselbe Farbe wie ein gewählter Reiter. */
+.tx-kat-chip[data-an], .tx-kat-chip[aria-expanded="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.tx-kat-chip[data-an] { font-weight: var(--pub-weight-semibold); }
+.tx-kat-chip > span { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; }
+.tx-kat-pfeil { flex: none; font-size: 12px; opacity: 0.7; }
+.pb-menue-eintrag > .tx-kat-zahl { flex: none; color: var(--pub-text-muted); font-size: var(--pub-text-xs); font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) { .tx-kat-chip[data-an] { outline: 1px solid Highlight; outline-offset: -1px; } }
+/* Handy: zwei Zeilen statt drei. Oben die Arten und rechts „Sortieren“, darunter links „Kategorie“ und
+ * rechts „Neuer Text“. Dazu werden die Chips Kinder des Kopfs (display: contents); der Umbruch dazwischen
+ * ist ein leeres Element voller Breite. Was nicht in seine Zeile passt, bricht um: Nichts wird
+ * abgeschnitten, nichts rollt aus dem Bild. Ohne Website-Funktion (keine Arten) genügt eine Zeile. */
+@media (max-width: 599px) {
+  .tx-seite > .pb-seitenkopf { row-gap: var(--pub-space-1); }
+  .tx-seite > .pb-seitenkopf > .pb-reiter { display: contents; }
+  .tx-seite > .pb-seitenkopf > .pb-reiter > [data-k^="tx-art-"] { order: 1; margin-right: -6px; }
+  .tx-seite > .pb-seitenkopf > .pb-reiter > .tx-sortmenue > .pb-menue-anker { order: 5; }
+  .tx-seite > .pb-seitenkopf > .pb-reiter:has(> [data-k^="tx-art-"]) > .tx-sortmenue > .pb-menue-anker { order: 2; margin-left: auto; }
+  .tx-seite > .pb-seitenkopf > .pb-reiter:has(> [data-k^="tx-art-"])::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+  .tx-seite > .pb-seitenkopf > .pb-reiter > .pb-menue-anker { order: 4; max-width: calc(100% - 10rem); }
+  .tx-seite > .pb-seitenkopf > .pb-reiter > .pb-menue-anker > .tx-kat-chip { max-width: 100%; }
+  /* Gewählt nennt der Chip nur die Kategorie; „Kategorie: “ davor kostete die halbe Zeile. */
+  .tx-seite > .pb-seitenkopf .tx-kat-chip[data-an] .tx-kat-vor { display: none; }
+  .tx-seite > .pb-seitenkopf > .pb-primaer { order: 6; margin-left: auto; }
+}
+
+/* Schmales Fenster neben offener Seitenleiste (1024 px): Titel, Chips und „Neuer Text“ bleiben auch mit
+ * einer breiter laufenden Systemschrift in einer Zeile; nur die Luft in den Chips wird kleiner. */
+@container pb-seite (min-width: 600px) and (max-width: 860px) {
+  .tx-seite > .pb-seitenkopf > .pb-seitentitel { margin-right: var(--pub-space-1); }
+  .tx-seite > .pb-seitenkopf > .pb-reiter .pb-reiter-eintrag { padding-inline: var(--pub-space-2); }
+}
+
+/* ------------------------------------------------------------ Alle Texte: Tabelle
+ * Spaltenköpfe in einer Zeile; der Pfeil der Sortierung steht immer rechts vom Namen, auch in der
+ * rechtsbündigen Spalte „Wörter“. */
+.tx-seite .tx-sort > span { white-space: nowrap; }
+.tx-seite th[data-rechts] > .tx-sort { flex-direction: row; }
+/* „Ohne Kategorie“ auf der Linie der Kategorie-Chips. */
+.tx-labelgruppe, .tx-labelgruppe .tx-feld { align-items: center; }
+
+/* ------------------------------------------------------------ Kategorien verwalten (seiten/taxonomie.js)
+ * Ein schmales Fenster: das Feld zum Anlegen, darunter eine Zeile je Kategorie (Name, Zahl der Texte, ⋯). */
+.kat-inhalt { display: flex; flex-direction: column; gap: var(--pub-space-4); }
+.kat-neu { display: flex; align-items: center; gap: var(--pub-space-2); margin: 0; }
+.kat-neu > .input { flex: 1; min-width: 0; }
+.kat-neu > .btn { flex: none; }
+.kat-meldung { margin: 0; font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-danger); }
+.kat-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pub-border); }
+.kat-zeile { display: flex; align-items: center; gap: var(--pub-space-3); min-height: 48px; border-bottom: 1px solid var(--pub-border); }
+.kat-name { flex: 1; min-width: 0; font-size: var(--pub-text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kat-anzahl { flex: none; font-size: var(--pub-text-xs); color: var(--pub-text-muted); font-variant-numeric: tabular-nums; }
+.kat-umbenennen { flex: 1; min-width: 0; margin-left: -9px; padding: 0 8px; }
+.kat-ziele { display: flex; flex-direction: column; margin: 0; padding: 0; border: 0; min-width: 0; }
+.kat-ziele > legend { padding: 0 0 var(--pub-space-2); font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); }
+.kat-ziel { display: flex; align-items: center; gap: var(--pub-space-3); min-height: 44px; border-bottom: 1px solid var(--pub-border); cursor: pointer; }
+.kat-ziel > input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--pub-accent); }

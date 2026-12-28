@@ -1,0 +1,1868 @@
+{
+  "begriffe": [
+    {
+      "art": "kategorie",
+      "name": "Notizen & Skizzen"
+    },
+    {
+      "art": "kategorie",
+      "name": "Reisen"
+    },
+    {
+      "art": "kategorie",
+      "name": "Werkstatt"
+    },
+    {
+      "art": "tag",
+      "name": "Holz"
+    },
+    {
+      "art": "tag",
+      "name": "Licht"
+    },
+    {
+      "art": "tag",
+      "name": "Skizze"
+    }
+  ],
+  "format": 5,
+  "kacheln": [
+    {
+      "art": "text",
+      "id": "k1",
+      "medium": "7d61011f-fee6-45f7-b240-66c2bde01558",
+      "text": "f49ccb85-8f75-4785-9747-7012a9744e2d"
+    },
+    {
+      "art": "kategorie",
+      "id": "k2",
+      "kategorie": "Werkstatt",
+      "medium": "1e1eec7d-e763-4d2c-a739-296b10040b8c",
+      "text": "f49ccb85-8f75-4785-9747-7012a9744e2d",
+      "titel": {
+        "de": "Alles aus der Werkstatt"
+      },
+      "ziel": "7af66b7b-faef-490d-81ec-b06eaa563d79"
+    },
+    {
+      "art": "url",
+      "id": "k3",
+      "medium": "5edb93ca-e767-45a6-a37d-7436662f574a",
+      "text": "de177cf9-2ba8-4b8a-8ac6-7f0b622d39ea",
+      "titel": {
+        "de": "Katalog"
+      },
+      "url": "https://example.org/katalog"
+    },
+    {
+      "art": "blog",
+      "id": "k4",
+      "medium": "07f86eb7-7479-43c2-93bc-94c223c794e6",
+      "text": "f6cacd6b-8f36-4312-bb7a-834816dfd77b"
+    },
+    {
+      "art": "seite",
+      "id": "k5",
+      "medium": "3b1393c3-0ba2-476c-99c6-0f9a0f11c848",
+      "text": "f49ccb85-8f75-4785-9747-7012a9744e2d",
+      "titel": {
+        "de": "Über mich"
+      },
+      "ziel": "76e47a33-12ac-4bac-b1ce-d4b87f172be8"
+    }
+  ],
+  "medien": {
+    "038fc0e8-a3bf-48de-b528-ae275d91f2d5": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 4.png",
+      "sha256": "19aee9946c68a66be38b6a992e8d3403c439d2b30e1d7862b9376f6df104107f",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "9291f7fb750f79da777f3fab343d55cc41e2aaac41a73e0705b250b5a6d97331",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "07f86eb7-7479-43c2-93bc-94c223c794e6": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 2.jpg",
+      "sha256": "3aa0ff8a41bc35a5d6372ff3a0fc883e7d0b318d1d79cb7783e7319187d9c7ce",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "b9c72ea49a87524aced2d736c645badae8dc8ae42d3b45dc3b1116ffabd6a30f",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "0d389fe5-dba7-4468-adfc-875020e38d8f": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 10.jpg",
+      "sha256": "0cbc1d1df6a578da29e53d9ea33a4d284cbc4fa3251577cc3ac0601469e8aa8d",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "e5b41efe6d02b91d719bf106725b0131774255be81bab0010f8d6b2a27cace00",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "0fb29cca-a87c-4493-a6b3-21530f5a921c": {
+      "breite": 800,
+      "hoehe": 800,
+      "name": "Zwingen.png",
+      "sha256": "0109eec0fe38f9ad8099b4e7c237427ed02d553c5489afa9116b7b3e1690f76f",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 480,
+          "sha256": "0b24dd9870c61cbe6a839e4b1cae7043c5befaa37462df46729f5b3a87815249",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "1e1eec7d-e763-4d2c-a739-296b10040b8c": {
+      "alt": "Eine alte Hobelbank aus Buche",
+      "breite": 700,
+      "hoehe": 700,
+      "name": "Hobelbank.jpg",
+      "sha256": "21c1cab0606cb6b59470ebd1647b8258ac1a6124fa1f2052f349a1043239f405",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 480,
+          "sha256": "0d393687ab5291ea5199835a086d5947137140358245e574be79429f91de9d92",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "22725178-b866-4dc0-b870-d6d50aa28d91": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 8.png",
+      "sha256": "009779c00595b9ff148fbe75af241901e26b800e0c5730001f0aa184dc83efef",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "de83bcadca2ba9690c010c64643b23aa5d5a2cfee193f67da87fda90b5fafdf4",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "24055565-c191-4d78-801d-1821a37f324b": {
+      "alt": "Werkbank mit Hobel und Spänen",
+      "breite": 1600,
+      "hoehe": 900,
+      "name": "Werkbank.png",
+      "sha256": "ad1abf641beb2e3b5eb05461659141a6c08daa41b44999b52157fd087b397021",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 270,
+          "sha256": "e9ee694eb9fb04874996e1b9057736610a32faf8c7376460855fe3f01ae6fa6c",
+          "typ": "image/png"
+        },
+        {
+          "breite": 960,
+          "hoehe": 540,
+          "sha256": "558e05d4cedc0b5fe599d2b4948c956ce9ddeddc48b56e286ca3620e99fc2b9f",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "3884385d-eaed-49ff-a922-e3c8c346150e": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 12.png",
+      "sha256": "482795671583f6a6772e3c86acfe88b5695bfd5c0e82877e4594ec821b902c2c",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "df2bc2141ea8185bdd6de20aec978e4c801b64ca844d2159b4e0d60f9a77ca5b",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "3b1393c3-0ba2-476c-99c6-0f9a0f11c848": {
+      "breite": 600,
+      "hoehe": 860,
+      "name": "Portrait.png",
+      "sha256": "6e4070c3975f74ade1ca133a740e9d334bb80cd6ed2e7e914b6fdb9ba9280982",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 688,
+          "sha256": "b53ff8615f78065d5fa3b8b1e16eb0a813d6b85c59a125db6e7939894ecd1409",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "5edb93ca-e767-45a6-a37d-7436662f574a": {
+      "breite": 320,
+      "hoehe": 240,
+      "name": "Briefkasten.png",
+      "sha256": "637e5830aa3ad99185bf2d79c7191f8b5356489f6d3bb6f26e00c5ceb4e3013c",
+      "typ": "image/png"
+    },
+    "6995151d-6e65-4f49-a706-2a28f6477821": {
+      "breite": 960,
+      "hoehe": 640,
+      "name": "Titelbild 3.png",
+      "sha256": "d9a976bab3bdf11af3bd7a5f7caa946e73dec956cb88be84b127731c4915428c",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "c744fddd9a3daf676ab0a9620b9338374f67cec5578a0419a6389d2482fae376",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "707d3798-fbc7-4e25-ae8b-614c9e2ead90": {
+      "breite": 640,
+      "hoehe": 960,
+      "name": "Kante.jpg",
+      "sha256": "94208cd9c18baa8c38d9b03cf7ab4381824f770ce368390a46418d43cbce524e",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 720,
+          "sha256": "53515b136541828de5da65faec02a7191184f54b1278e448d0e0f4a3830e01e7",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "77b4606e-f204-47be-9b2c-49100933cfc3": {
+      "alt": "Ein frisch gesägtes Eichenbrett",
+      "breite": 900,
+      "hoehe": 600,
+      "name": "Brett.png",
+      "sha256": "d2450d2257e6ca79bbef5d1969a848b269e3087aa968d0898420c7b0afb156b5",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "8b0caa248ce82358f9ba41c2a49460795027da6cd23d90317c9d88b768f24eab",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "7d61011f-fee6-45f7-b240-66c2bde01558": {
+      "alt": "Die Werkstatt von außen, ein Holzschuppen",
+      "breite": 1200,
+      "fokus": {
+        "x": 30,
+        "y": 40
+      },
+      "hoehe": 800,
+      "name": "Werkstatt aussen.jpg",
+      "sha256": "5b7ef5aec8e5091e5fe1cf4a4fa327e3388cbe8006eba22cf9114be5ef4fa872",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "8d708b7144a42c0617d63b0a46dc65da34c88dc62dba2091ccbc79d2eac3595f",
+          "typ": "image/jpeg"
+        },
+        {
+          "breite": 960,
+          "hoehe": 640,
+          "sha256": "09c15841710c1d745379145437b54ddf60e9d3435f267c944c2b937763ae94cc",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "7f08cd15-f82a-4042-9fb7-24c44fa43810": {
+      "breite": 1000,
+      "hoehe": 600,
+      "name": "Lesesaal.png",
+      "nur_geschuetzt": [
+        "517bd9e9-75f0-449c-a69a-7d813b6c2932"
+      ],
+      "sha256": "17a3ee622e237aa9793a2a444f61cb4b68fbe914754be47a0a4a795ef5491f71",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 288,
+          "sha256": "3cba69c5190fef962712455424dbebdf3a54bf3d591af4d813f8cea751ed1001",
+          "typ": "image/png"
+        },
+        {
+          "breite": 960,
+          "hoehe": 576,
+          "sha256": "338702d37b7683c6793328127c8d644815478b8c07770c47e8b629545b2995c3",
+          "typ": "image/png"
+        }
+      ]
+    },
+    "b21f83da-6f64-485f-978e-84059baa458b": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 14.jpg",
+      "sha256": "cc38ab63806e8b3baa41185d9150d1fc5742e67e2884a945d403487fc5d4e024",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "e2bab89671f1d954d0ec1c6f88e39d234467c522fb09a10d1a04264bb8e47e30",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "cbea591b-b1a2-4f53-99b0-c7a80b5e661b": {
+      "breite": 840,
+      "hoehe": 560,
+      "name": "Serie 6.jpg",
+      "sha256": "13cad53be5ed3e3ef427864a178ec198dca1f0138f131290434fc8c799ab0ad4",
+      "typ": "image/jpeg",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "3389051ec4224ff8fba16f3f640975c30dc03861efaf460d4a00ee290bd2a5bd",
+          "typ": "image/jpeg"
+        }
+      ]
+    },
+    "e241f5a1-edff-4aa3-a078-e959020675c7": {
+      "breite": 960,
+      "hoehe": 640,
+      "name": "Titelbild 9.png",
+      "sha256": "f8bc107b54f7ca4e471a3b5550a717cbbdb66a1dfc2fbdf7e29a947d0f0dc132",
+      "typ": "image/png",
+      "varianten": [
+        {
+          "breite": 480,
+          "hoehe": 320,
+          "sha256": "2027bdc7246190f88bdcbf362c17ecee9f78dae22c9348447e186a8487d817ed",
+          "typ": "image/png"
+        }
+      ]
+    }
+  },
+  "menues": {
+    "fuss": [
+      {
+        "art": "seite",
+        "id": "0f4cf51b-01b5-4645-bb33-baf42bf08f68",
+        "ziel": "f4d25038-7e31-4437-baa5-c1043bf653f0"
+      },
+      {
+        "art": "seite",
+        "id": "3e7b5b7e-fa12-467c-ac6d-d03b14b04e20",
+        "ziel": "6e1c4c57-7e64-4261-85f9-cb6397ff1c27"
+      },
+      {
+        "art": "kategorie",
+        "id": "165b3d5e-be73-4538-9b17-b80406d4e9b6",
+        "kategorie": "Reisen",
+        "ziel": "4a54a994-9512-47e9-8f50-643f29468d96"
+      },
+      {
+        "art": "url",
+        "beschriftung": {
+          "de": "Newsletter"
+        },
+        "id": "1a3112c0-81b9-4f4e-b0be-96c7d316f4c8",
+        "url": "https://example.org/newsletter"
+      }
+    ],
+    "kopf": [
+      {
+        "art": "seite",
+        "beschriftung": {
+          "de": "Start"
+        },
+        "id": "9fb08511-54a3-4b2f-9ffb-399a694ff29c",
+        "ziel": "92d3a3ac-c06a-43e5-b507-59e287cf119b"
+      },
+      {
+        "art": "blog",
+        "beschriftung": {
+          "de": "Blog"
+        },
+        "id": "b7e3aefc-ee2d-49d1-88cf-ec3ac3d3deb9"
+      },
+      {
+        "art": "seite",
+        "id": "8a0eaaf6-1681-465f-9d69-bfd2e348dc58",
+        "kinder": [
+          {
+            "art": "seite",
+            "id": "c69a4658-b913-4ba1-96d8-28e48da5ecd8",
+            "ziel": "826cf274-d5b1-47a0-abb1-7926ed5d75c0"
+          },
+          {
+            "art": "text",
+            "beschriftung": {
+              "de": "Ein Jahr"
+            },
+            "id": "99a0fbe6-adc0-4a0c-9939-af94c1a3c3b9",
+            "ziel": "f49ccb85-8f75-4785-9747-7012a9744e2d"
+          },
+          {
+            "art": "url",
+            "beschriftung": {
+              "de": "Verband"
+            },
+            "id": "2a393f8c-6f8d-457c-ac72-465aceded43f",
+            "url": "https://example.org/werkstattverband"
+          }
+        ],
+        "ziel": "76e47a33-12ac-4bac-b1ce-d4b87f172be8"
+      },
+      {
+        "art": "kategorie",
+        "id": "d256dd42-397f-4da5-b75a-d67f7e08b76f",
+        "kategorie": "Werkstatt",
+        "ziel": "7af66b7b-faef-490d-81ec-b06eaa563d79"
+      },
+      {
+        "art": "seite",
+        "id": "5cd6a873-7645-4783-8278-7641d6245517",
+        "ziel": "db04274b-b37d-4b17-93df-fa5dc7a3bffa"
+      }
+    ]
+  },
+  "rahmen": {
+    "copyright": {
+      "de": "© {jahr} Werkstatt Beispiel"
+    },
+    "datenschutz": {
+      "seite": "6e1c4c57-7e64-4261-85f9-cb6397ff1c27"
+    },
+    "impressum": {
+      "seite": "f4d25038-7e31-4437-baa5-c1043bf653f0"
+    },
+    "kontakt": {
+      "seite": "db04274b-b37d-4b17-93df-fa5dc7a3bffa",
+      "text": {
+        "de": "Aufträge und Fragen: post@beispiel.example.org"
+      },
+      "ueberschrift": {
+        "de": "Kontakt"
+      }
+    },
+    "logo": {
+      "breite": 344,
+      "hoehe": 104,
+      "sha256": "7a52ea307d65f2426765180326848fef4d6a67ac0320abdf0914c687b697a8c3"
+    },
+    "logoZweit": {
+      "breite": 144,
+      "hoehe": 32,
+      "sha256": "b0696efc40ad131217d96e09b631f1f7cb380619082238406c654e1bf74fb183"
+    },
+    "sozial": [
+      {
+        "plattform": "instagram",
+        "url": "https://www.instagram.com/werkstatt.beispiel"
+      },
+      {
+        "plattform": "mastodon",
+        "url": "https://mastodon.social/@werkstatt"
+      },
+      {
+        "plattform": "github",
+        "url": "https://github.com/werkstatt-beispiel"
+      },
+      {
+        "plattform": "bandcamp",
+        "url": "https://werkstatt.bandcamp.com"
+      }
+    ]
+  },
+  "seiten": [
+    {
+      "beschreibung": "Holz, Licht und Notizen aus einer kleinen Werkstatt.",
+      "bloecke": [
+        {
+          "art": "aufmacher",
+          "daten": {
+            "alt": "Werkbank mit Werkzeug",
+            "cta": "Zum Blog",
+            "medien": "24055565-c191-4d78-801d-1821a37f324b",
+            "text": "Möbel, Notizen und Reisen aus einer kleinen Werkstatt.\n\nAlles von Hand.",
+            "titel": "Werkstatt Beispiel"
+          },
+          "id": "start-aufmacher"
+        },
+        {
+          "art": "text",
+          "daten": {
+            "text": "Hier entstehen Tische, Regale und Kisten.\n\nUnd ab und zu ein Text darüber.",
+            "titel": "Willkommen"
+          },
+          "id": "start-text"
+        },
+        {
+          "art": "kartenraster",
+          "daten": {
+            "karten": [
+              {
+                "text": "Aus Eiche und Linde.",
+                "titel": "Möbel"
+              },
+              {
+                "text": "Über das Arbeiten.",
+                "titel": "Notizen"
+              },
+              {
+                "text": "Zu Sägewerken und Wäldern.",
+                "titel": "Reisen"
+              }
+            ],
+            "titel": "Was hier entsteht"
+          },
+          "id": "start-karten"
+        },
+        {
+          "art": "textliste",
+          "daten": {
+            "titel": "Neu im Blog"
+          },
+          "id": "start-liste"
+        },
+        {
+          "art": "aufruf",
+          "daten": {
+            "cta": "Kontakt aufnehmen",
+            "text": "Schreib mir, was du brauchst.",
+            "titel": "Ein Auftrag?"
+          },
+          "id": "start-aufruf"
+        },
+        {
+          "art": "links",
+          "daten": {
+            "links": [
+              {
+                "adresse": "https://example.org/verband",
+                "beschriftung": "Verband"
+              },
+              {
+                "adresse": "/ueber-mich",
+                "beschriftung": "Über mich"
+              }
+            ],
+            "text": "Freunde und Werkzeuge.",
+            "titel": "Anderswo"
+          },
+          "id": "start-links"
+        }
+      ],
+      "id": "92d3a3ac-c06a-43e5-b507-59e287cf119b",
+      "ki_kennzeichnung": "keine",
+      "navigation": "kopf",
+      "revision": 2,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/",
+      "titel": "Start"
+    },
+    {
+      "beschreibung": "Alle Beiträge aus der Werkstatt.",
+      "bloecke": [
+        {
+          "art": "textliste",
+          "daten": {
+            "titel": "Blog"
+          },
+          "id": "blog-liste"
+        }
+      ],
+      "id": "0e2b9601-36a3-41aa-ba2d-494734b5eae3",
+      "ki_kennzeichnung": "keine",
+      "navigation": "keine",
+      "revision": 2,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/blog",
+      "titel": "Blog"
+    },
+    {
+      "beschreibung": "Wer hinter dieser Website steht.",
+      "bloecke": [
+        {
+          "art": "bild_text",
+          "daten": {
+            "alt": "Porträt in der Werkstatt",
+            "medien": "3b1393c3-0ba2-476c-99c6-0f9a0f11c848",
+            "text": "Ich baue Möbel aus heimischem Holz.\n\nSeit 2019 in Beispielstadt.",
+            "titel": "Über mich"
+          },
+          "id": "ueber-bildtext"
+        },
+        {
+          "art": "text_bild",
+          "daten": {
+            "medien": "7d61011f-fee6-45f7-b240-66c2bde01558",
+            "text": "Ein Schuppen mit großem Fenster.",
+            "titel": "Die Werkstatt"
+          },
+          "id": "ueber-textbild"
+        },
+        {
+          "art": "tabelle",
+          "daten": {
+            "titel": "Zahlen",
+            "zeilen": [
+              [
+                "Jahr",
+                "Stücke"
+              ],
+              [
+                "2024",
+                "14"
+              ],
+              [
+                "2025",
+                "21"
+              ]
+            ]
+          },
+          "id": "ueber-tabelle"
+        },
+        {
+          "art": "schritte",
+          "daten": {
+            "schritte": [
+              "Zuhören",
+              "Zeichnen",
+              "Bauen"
+            ],
+            "titel": "So arbeite ich"
+          },
+          "id": "ueber-schritte"
+        },
+        {
+          "art": "infokasten",
+          "daten": {
+            "text": "Besuche nur nach Absprache."
+          },
+          "id": "ueber-info"
+        },
+        {
+          "art": "spalten",
+          "daten": {
+            "links": "Vormittags wird gesägt.",
+            "rechts": "Nachmittags wird geschliffen und geölt."
+          },
+          "id": "ueber-spalten"
+        },
+        {
+          "art": "zitat",
+          "daten": {
+            "text": "Holz verzeiht viel, aber nicht alles.",
+            "von": "Werkstatt Beispiel"
+          },
+          "id": "ueber-zitat"
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "alt": "Hobelbank von oben",
+            "medien": "1e1eec7d-e763-4d2c-a739-296b10040b8c",
+            "text": "Die Hobelbank."
+          },
+          "id": "ueber-abbildung"
+        },
+        {
+          "art": "umbruch",
+          "daten": {},
+          "id": "ueber-umbruch"
+        },
+        {
+          "art": "galerie",
+          "daten": {
+            "bilder": [
+              {
+                "alt": "Brett",
+                "medien": "77b4606e-f204-47be-9b2c-49100933cfc3",
+                "unterschrift": "Ein Brett"
+              },
+              {
+                "alt": "Zwingen",
+                "medien": "0fb29cca-a87c-4493-a6b3-21530f5a921c"
+              }
+            ],
+            "spalten": 2,
+            "titel": "Stücke"
+          },
+          "id": "ueber-galerie"
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://player.vimeo.com/video/76979871?dnt=1",
+            "titel": "Ein Film über Holz"
+          },
+          "id": "ueber-video"
+        },
+        {
+          "art": "links",
+          "daten": {
+            "links": [
+              {
+                "adresse": "/blog",
+                "beschriftung": "Blog"
+              },
+              {
+                "adresse": "https://example.org/werkstattverband",
+                "beschriftung": "Werkstattverband"
+              }
+            ],
+            "titel": "Mehr"
+          },
+          "id": "ueber-links"
+        }
+      ],
+      "id": "76e47a33-12ac-4bac-b1ce-d4b87f172be8",
+      "ki_kennzeichnung": "keine",
+      "navigation": "kopf",
+      "revision": 2,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/ueber-mich",
+      "titel": "Über mich"
+    },
+    {
+      "beschreibung": "So erreichst du die Werkstatt.",
+      "bloecke": [
+        {
+          "art": "kontakt",
+          "daten": {
+            "email": "post@beispiel.example.org",
+            "text": "Schreib mir eine E-Mail.",
+            "titel": "Kontakt"
+          },
+          "id": "kontakt-block"
+        },
+        {
+          "art": "kontaktformular",
+          "daten": {
+            "alt": "Briefkasten am Tor",
+            "bildZuerst": true,
+            "medien": "5edb93ca-e767-45a6-a37d-7436662f574a",
+            "text": "Oder nutze das Formular.",
+            "titel": "Nachricht schreiben"
+          },
+          "id": "kontakt-formular"
+        }
+      ],
+      "id": "db04274b-b37d-4b17-93df-fa5dc7a3bffa",
+      "ki_kennzeichnung": "keine",
+      "navigation": "kopf",
+      "revision": 2,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/kontakt",
+      "titel": "Kontakt"
+    },
+    {
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "text",
+          "daten": {
+            "text": "Pressebilder und Hörproben auf Anfrage.",
+            "titel": "Presse"
+          },
+          "id": "presse-text"
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://open.spotify.com/embed/album/4aawyAB9vmqN3uQ7FjRGTy",
+            "titel": "Werkstattgeräusche"
+          },
+          "id": "presse-spotify"
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://bandcamp.com/EmbeddedPlayer/album=1234567890/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/artwork=small/transparent=true/"
+          },
+          "id": "presse-bandcamp"
+        },
+        {
+          "art": "aufruf",
+          "daten": {
+            "cta": "Zur Startseite",
+            "link": "/",
+            "text": "Alle Bilder in hoher Auflösung.",
+            "titel": "Pressebilder"
+          },
+          "id": "presse-aufruf"
+        }
+      ],
+      "id": "826cf274-d5b1-47a0-abb1-7926ed5d75c0",
+      "ki_kennzeichnung": "keine",
+      "navigation": "kopf",
+      "revision": 1,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/presse",
+      "titel": "Presse"
+    },
+    {
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "text",
+          "daten": {
+            "text": "Werkstatt Beispiel\nMusterweg 1\n00000 Beispielstadt",
+            "titel": "Impressum"
+          },
+          "id": "impressum-text"
+        }
+      ],
+      "id": "f4d25038-7e31-4437-baa5-c1043bf653f0",
+      "ki_kennzeichnung": "keine",
+      "navigation": "fuss",
+      "revision": 1,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/impressum",
+      "titel": "Impressum"
+    },
+    {
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "text",
+          "daten": {
+            "text": "Diese Website setzt keine Cookies zur Wiedererkennung.",
+            "titel": "Datenschutzerklärung"
+          },
+          "id": "datenschutz-text"
+        }
+      ],
+      "id": "6e1c4c57-7e64-4261-85f9-cb6397ff1c27",
+      "ki_kennzeichnung": "keine",
+      "navigation": "fuss",
+      "revision": 1,
+      "schutz": {
+        "aktiv": false
+      },
+      "slug": "/datenschutz",
+      "titel": "Datenschutz"
+    },
+    {
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "text",
+          "daten": {
+            "text": "Nur für Freunde der Werkstatt.",
+            "titel": "Intern"
+          },
+          "id": "intern-text"
+        }
+      ],
+      "id": "5c986a3c-352a-4d06-a85c-539206950f82",
+      "ki_kennzeichnung": "keine",
+      "navigation": "keine",
+      "revision": 2,
+      "schutz": {
+        "aktiv": true,
+        "hash": "$argon2id$v=19$m=19456,t=2,p=1$w+03WIiL7Tbgz9lfdDYhHg$vP3lwVI4sSNzrEQ+JA7nqy271bUj1Trz5S7xH6wEV54"
+      },
+      "slug": "/intern",
+      "titel": "Intern"
+    }
+  ],
+  "spalten": {
+    "blog": 3,
+    "kategorien": {
+      "werkstatt": 2
+    }
+  },
+  "texte": [
+    {
+      "angaben": [
+        {
+          "bezeichnung": "Ort",
+          "wert": "Beispielstadt"
+        },
+        {
+          "bezeichnung": "Zeitraum",
+          "wert": "2025"
+        }
+      ],
+      "autor": "Alex Beispiel",
+      "beschreibung": "Rückblick mit Bildern, Tabellen und einer Zeitleiste.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "daten": {
+            "formate": {
+              "t": [
+                {
+                  "art": "fett",
+                  "bis": 17,
+                  "von": 13
+                },
+                {
+                  "art": "kursiv",
+                  "bis": 27,
+                  "von": 22
+                },
+                {
+                  "art": "unterstrichen",
+                  "bis": 36,
+                  "von": 29
+                },
+                {
+                  "art": "durchgestrichen",
+                  "bis": 50,
+                  "von": 43
+                },
+                {
+                  "art": "link",
+                  "bis": 73,
+                  "von": 60,
+                  "wert": "/ueber-mich"
+                },
+                {
+                  "art": "link",
+                  "bis": 89,
+                  "von": 82,
+                  "wert": "https://example.org/verband"
+                },
+                {
+                  "art": "fussnote",
+                  "bis": 106,
+                  "von": 106,
+                  "wert": "Eine alte Bank aus Buche."
+                }
+              ]
+            }
+          },
+          "id": "w-einleitung",
+          "text": "Ein Jahr mit Holz und Licht: langsam statt schnell, mit der Werkzeugliste und dem Verband an der Hobelbank."
+        },
+        {
+          "art": "ueberschrift",
+          "daten": {
+            "ebene": 2
+          },
+          "id": "w-h2",
+          "text": "Werkzeuge und Wege"
+        },
+        {
+          "art": "zitat",
+          "daten": {
+            "von": "Eine alte Tischlerin"
+          },
+          "id": "w-zitat",
+          "text": "Wer langsam hobelt, sieht mehr."
+        },
+        {
+          "art": "liste",
+          "id": "w-l1",
+          "text": "Hobel"
+        },
+        {
+          "art": "liste",
+          "id": "w-l2",
+          "text": "Säge"
+        },
+        {
+          "art": "liste",
+          "id": "w-l3",
+          "text": "Stemmeisen"
+        },
+        {
+          "art": "ueberschrift",
+          "daten": {
+            "ebene": 3
+          },
+          "id": "w-h3",
+          "text": "In dieser Reihenfolge"
+        },
+        {
+          "art": "liste",
+          "daten": {
+            "nummeriert": true
+          },
+          "id": "w-n1",
+          "text": "Anzeichnen"
+        },
+        {
+          "art": "liste",
+          "daten": {
+            "nummeriert": true
+          },
+          "id": "w-n2",
+          "text": "Sägen"
+        },
+        {
+          "art": "liste",
+          "daten": {
+            "nummeriert": true
+          },
+          "id": "w-n3",
+          "text": "Putzen"
+        },
+        {
+          "art": "bild_text",
+          "daten": {
+            "alt": "Hobelbank im Licht",
+            "medien": "1e1eec7d-e763-4d2c-a739-296b10040b8c"
+          },
+          "id": "w-bildtext",
+          "text": "Die Hobelbank im Morgenlicht."
+        },
+        {
+          "art": "text_bild",
+          "daten": {
+            "medien": "3b1393c3-0ba2-476c-99c6-0f9a0f11c848"
+          },
+          "id": "w-textbild",
+          "text": "Späne auf dem Boden."
+        },
+        {
+          "art": "tabelle",
+          "id": "w-tabelle",
+          "text": "Holz\tHärte\tGeruch\nEiche\thart\therb\nLinde\tweich\tmild"
+        },
+        {
+          "art": "schritte",
+          "id": "w-schritte",
+          "text": "Brett aussuchen\nAbrichten\nDickenhobeln"
+        },
+        {
+          "art": "checkliste",
+          "daten": {
+            "erledigt": [
+              true,
+              false,
+              true
+            ]
+          },
+          "id": "w-check",
+          "text": "Leim kaufen\nKlingen schärfen\nBoden fegen"
+        },
+        {
+          "art": "infokasten",
+          "id": "w-info",
+          "text": "Alle Maße in Millimetern."
+        },
+        {
+          "art": "spalten",
+          "daten": {
+            "rechts": "Rechts steht, was daraus wurde."
+          },
+          "id": "w-spalten",
+          "text": "Links steht der Plan."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "7d61011f-fee6-45f7-b240-66c2bde01558"
+          },
+          "id": "w-abbildung",
+          "text": "Die Werkstatt von außen."
+        },
+        {
+          "art": "umbruch",
+          "id": "w-umbruch",
+          "text": ""
+        },
+        {
+          "art": "galerie",
+          "daten": {
+            "bilder": [
+              {
+                "alt": "Brett",
+                "medien": "77b4606e-f204-47be-9b2c-49100933cfc3",
+                "unterschrift": "Eiche, frisch gesägt"
+              },
+              {
+                "alt": "Kante",
+                "medien": "707d3798-fbc7-4e25-ae8b-614c9e2ead90"
+              },
+              {
+                "alt": "Leimzwingen",
+                "medien": "0fb29cca-a87c-4493-a6b3-21530f5a921c",
+                "unterschrift": "Zwingen"
+              }
+            ],
+            "spalten": 3
+          },
+          "id": "w-galerie",
+          "text": ""
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "titel": "Rundgang durch die Werkstatt"
+          },
+          "id": "w-video",
+          "text": ""
+        },
+        {
+          "art": "bildfolge",
+          "daten": {
+            "bilder": [
+              {
+                "blasen": [
+                  {
+                    "art": "sprache",
+                    "text": "Das wird ein Tisch."
+                  }
+                ],
+                "medien": "77b4606e-f204-47be-9b2c-49100933cfc3",
+                "unterschrift": "Erst so"
+              },
+              {
+                "blasen": [
+                  {
+                    "art": "gedanke",
+                    "text": "Oder ein Regal?"
+                  },
+                  {
+                    "art": "erzaehlung",
+                    "text": "Zwei Wochen später."
+                  }
+                ],
+                "medien": "707d3798-fbc7-4e25-ae8b-614c9e2ead90",
+                "unterschrift": "dann so"
+              }
+            ],
+            "spalten": 2
+          },
+          "id": "w-bildfolge",
+          "text": ""
+        },
+        {
+          "art": "karten",
+          "daten": {
+            "eintraege": [
+              {
+                "text": "Hart und schwer.",
+                "titel": "Eiche"
+              },
+              {
+                "text": "Weich und hell.",
+                "titel": "Linde"
+              }
+            ]
+          },
+          "id": "w-karten",
+          "text": ""
+        },
+        {
+          "art": "kennzahlen",
+          "daten": {
+            "eintraege": [
+              {
+                "text": "Bretter",
+                "wert": "12"
+              },
+              {
+                "text": "Wochen",
+                "wert": "3"
+              }
+            ]
+          },
+          "id": "w-zahlen",
+          "text": ""
+        },
+        {
+          "art": "fragen",
+          "daten": {
+            "eintraege": [
+              {
+                "antwort": "Weißleim, wasserfest.",
+                "frage": "Welcher Leim?"
+              }
+            ]
+          },
+          "id": "w-fragen",
+          "text": ""
+        },
+        {
+          "art": "zeitleiste",
+          "daten": {
+            "eintraege": [
+              {
+                "text": "Beim Sägewerk.",
+                "titel": "Holz gekauft",
+                "zeit": "März"
+              },
+              {
+                "text": "Geölt und aufgestellt.",
+                "titel": "Fertig",
+                "zeit": "April"
+              }
+            ]
+          },
+          "id": "w-zeit",
+          "text": ""
+        },
+        {
+          "art": "trennlinie",
+          "id": "w-trenn",
+          "text": ""
+        },
+        {
+          "art": "absatz",
+          "daten": {
+            "ausrichtung": "blocksatz"
+          },
+          "id": "w-block",
+          "text": "Ein Absatz im Blocksatz, lang genug, damit man sieht, dass beide Ränder gerade sind, wenn die Zeile umbricht."
+        },
+        {
+          "art": "absatz",
+          "daten": {
+            "ausrichtung": "zentriert"
+          },
+          "id": "w-schluss",
+          "text": "Danke fürs Lesen."
+        }
+      ],
+      "id": "f49ccb85-8f75-4785-9747-7012a9744e2d",
+      "kategorien": [
+        "Werkstatt",
+        "Reisen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "1e1eec7d-e763-4d2c-a739-296b10040b8c",
+        "3b1393c3-0ba2-476c-99c6-0f9a0f11c848",
+        "7d61011f-fee6-45f7-b240-66c2bde01558",
+        "77b4606e-f204-47be-9b2c-49100933cfc3",
+        "707d3798-fbc7-4e25-ae8b-614c9e2ead90",
+        "0fb29cca-a87c-4493-a6b3-21530f5a921c"
+      ],
+      "revision": 1,
+      "slug": "ein-jahr-in-der-werkstatt",
+      "sprache": "de",
+      "tags": [
+        "Holz",
+        "Licht"
+      ],
+      "titel": "Ein Jahr in der Werkstatt",
+      "veroeffentlicht_am": "2025-07-12T19:44:00Z",
+      "vorschaubild": "7d61011f-fee6-45f7-b240-66c2bde01558"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Geräusche von Hobel und Säge, aufgenommen und vertont.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "k-text",
+          "text": "Ein Album mit Geräuschen aus der Werkstatt."
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://open.spotify.com/embed/album/4aawyAB9vmqN3uQ7FjRGTy",
+            "titel": "Werkstattgeräusche"
+          },
+          "id": "k-spotify",
+          "text": ""
+        },
+        {
+          "art": "einbettung",
+          "daten": {
+            "adresse": "https://bandcamp.com/EmbeddedPlayer/album=1234567890/size=large/bgcol=ffffff/linkcol=0687f5/tracklist=false/artwork=small/transparent=true/"
+          },
+          "id": "k-bandcamp",
+          "text": ""
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "5edb93ca-e767-45a6-a37d-7436662f574a"
+          },
+          "id": "k-bild",
+          "text": "Der Briefkasten am Tor."
+        }
+      ],
+      "id": "de177cf9-2ba8-4b8a-8ac6-7f0b622d39ea",
+      "kategorien": [
+        "Notizen & Skizzen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "5edb93ca-e767-45a6-a37d-7436662f574a"
+      ],
+      "revision": 1,
+      "slug": "klaenge-aus-der-werkstatt",
+      "sprache": "de",
+      "tags": [
+        "Licht",
+        "Skizze"
+      ],
+      "titel": "Klänge aus der Werkstatt",
+      "veroeffentlicht_am": "2025-07-01T19:07:00Z",
+      "vorschaubild": "24055565-c191-4d78-801d-1821a37f324b"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Neuigkeiten für Mitglieder: Termine und Holzpreise.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "m-text",
+          "text": "Liebe Mitglieder, der Frühjahrskurs beginnt im April."
+        }
+      ],
+      "id": "303bf21e-1953-470a-aa96-7916405346e5",
+      "kategorien": [
+        "Notizen & Skizzen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "schutz": {
+        "hash": "$argon2id$v=19$m=19456,t=2,p=1$0iUlFh0iYNAgFU9qw6Q3TQ$b807m7Q+5VxxFH/tFgGD8YoE6wjwpLJXupaiKFNI7N4",
+        "kurzZeigen": true
+      },
+      "slug": "mitgliederbrief-fruehjahr",
+      "sprache": "de",
+      "tags": [
+        "Licht"
+      ],
+      "titel": "Mitgliederbrief Frühjahr",
+      "veroeffentlicht_am": "2025-06-20T18:30:00Z"
+    },
+    {
+      "angaben": [
+        {
+          "bezeichnung": "Ort",
+          "wert": "Lesesaal im Hof"
+        }
+      ],
+      "autor": "Alex Beispiel",
+      "beschreibung": "Nur für Mitglieder des Lesesaals.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "i-text",
+          "text": "Dieser Beitrag ist nur mit Passwort lesbar."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "alt": "Ein Lesesaal mit Holzregalen",
+            "medien": "7f08cd15-f82a-4042-9fb7-24c44fa43810"
+          },
+          "id": "i-bild",
+          "text": "Der Lesesaal."
+        }
+      ],
+      "id": "517bd9e9-75f0-449c-a69a-7d813b6c2932",
+      "kategorien": [
+        "Reisen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "7f08cd15-f82a-4042-9fb7-24c44fa43810"
+      ],
+      "revision": 1,
+      "schutz": {
+        "hash": "$argon2id$v=19$m=19456,t=2,p=1$XFGeCMO5F5ZAF57do7RUOA$9IaPWs/elKVAIOcXhnqme1w15P+Ru8RkBNU3eUbGNoQ"
+      },
+      "slug": "lesesaal-intern",
+      "sprache": "de",
+      "tags": [
+        "Licht"
+      ],
+      "titel": "Lesesaal intern",
+      "veroeffentlicht_am": "2025-06-09T17:53:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n14-text",
+          "text": "Notiz 14 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "b21f83da-6f64-485f-978e-84059baa458b"
+          },
+          "id": "n14-bild",
+          "text": "Arbeitsstand 14."
+        }
+      ],
+      "id": "a59f4435-abdc-454d-b590-b78642cf042e",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "b21f83da-6f64-485f-978e-84059baa458b"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-14",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 14",
+      "veroeffentlicht_am": "2025-05-29T17:16:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 13.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n13-text",
+          "text": "Notiz 13 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "d0587e89-938c-4787-9388-3dd54a240feb",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-13",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 13",
+      "veroeffentlicht_am": "2025-05-18T16:39:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n12-text",
+          "text": "Notiz 12 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "3884385d-eaed-49ff-a922-e3c8c346150e"
+          },
+          "id": "n12-bild",
+          "text": "Arbeitsstand 12."
+        }
+      ],
+      "id": "eb131fae-fcef-40c9-bdb8-2be52e099ea8",
+      "kategorien": [
+        "Werkstatt",
+        "Reisen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "3884385d-eaed-49ff-a922-e3c8c346150e"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-12",
+      "sprache": "de",
+      "tags": [
+        "Holz",
+        "Skizze"
+      ],
+      "titel": "Werkstattnotiz 12",
+      "veroeffentlicht_am": "2025-05-07T16:02:00Z",
+      "vorschaubild": "3884385d-eaed-49ff-a922-e3c8c346150e"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 11.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n11-text",
+          "text": "Notiz 11 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "7844ce17-6698-4a5a-b017-ffcd98c0ce32",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-11",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 11",
+      "veroeffentlicht_am": "2025-04-26T15:25:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n10-text",
+          "text": "Notiz 10 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "0d389fe5-dba7-4468-adfc-875020e38d8f"
+          },
+          "id": "n10-bild",
+          "text": "Arbeitsstand 10."
+        }
+      ],
+      "id": "5141fdab-c50f-43c5-a65c-ed6ceb032f50",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "0d389fe5-dba7-4468-adfc-875020e38d8f"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-10",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 10",
+      "veroeffentlicht_am": "2025-04-15T14:48:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 9.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n9-text",
+          "text": "Notiz 9 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "7d92e8cf-74f9-4fa1-9729-ec2ea81a6be5",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-9",
+      "sprache": "de",
+      "tags": [
+        "Holz",
+        "Skizze"
+      ],
+      "titel": "Werkstattnotiz 9",
+      "veroeffentlicht_am": "2025-04-04T14:11:00Z",
+      "vorschaubild": "e241f5a1-edff-4aa3-a078-e959020675c7"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n8-text",
+          "text": "Notiz 8 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "22725178-b866-4dc0-b870-d6d50aa28d91"
+          },
+          "id": "n8-bild",
+          "text": "Arbeitsstand 8."
+        }
+      ],
+      "id": "f00f66ab-50ce-4483-b3b0-49394061274a",
+      "kategorien": [
+        "Werkstatt",
+        "Reisen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "22725178-b866-4dc0-b870-d6d50aa28d91"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-8",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 8",
+      "veroeffentlicht_am": "2025-03-24T13:34:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 7.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n7-text",
+          "text": "Notiz 7 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "1138d44a-2b93-4521-9ddc-dc629fc2277f",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-7",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 7",
+      "veroeffentlicht_am": "2025-03-13T12:57:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n6-text",
+          "text": "Notiz 6 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "cbea591b-b1a2-4f53-99b0-c7a80b5e661b"
+          },
+          "id": "n6-bild",
+          "text": "Arbeitsstand 6."
+        }
+      ],
+      "id": "645eeaa0-049f-46d2-aac4-cd9ce7a22782",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "cbea591b-b1a2-4f53-99b0-c7a80b5e661b"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-6",
+      "sprache": "de",
+      "tags": [
+        "Holz",
+        "Skizze"
+      ],
+      "titel": "Werkstattnotiz 6",
+      "veroeffentlicht_am": "2025-03-02T12:20:00Z",
+      "vorschaubild": "cbea591b-b1a2-4f53-99b0-c7a80b5e661b"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 5.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n5-text",
+          "text": "Notiz 5 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "b74bd9e0-b68a-4044-9c99-e2e33e6d613f",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-5",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 5",
+      "veroeffentlicht_am": "2025-02-19T11:43:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n4-text",
+          "text": "Notiz 4 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "038fc0e8-a3bf-48de-b528-ae275d91f2d5"
+          },
+          "id": "n4-bild",
+          "text": "Arbeitsstand 4."
+        }
+      ],
+      "id": "917a733f-d52d-4221-9b01-f6719af7fc04",
+      "kategorien": [
+        "Werkstatt",
+        "Reisen"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "038fc0e8-a3bf-48de-b528-ae275d91f2d5"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-4",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 4",
+      "veroeffentlicht_am": "2025-02-08T11:06:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 3.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n3-text",
+          "text": "Notiz 3 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "600ae111-4ee2-47d7-8e66-d53960ac1358",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-3",
+      "sprache": "de",
+      "tags": [
+        "Holz",
+        "Skizze"
+      ],
+      "titel": "Werkstattnotiz 3",
+      "veroeffentlicht_am": "2025-01-28T10:29:00Z",
+      "vorschaubild": "6995151d-6e65-4f49-a706-2a28f6477821"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n2-text",
+          "text": "Notiz 2 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        },
+        {
+          "art": "abbildung",
+          "daten": {
+            "medien": "07f86eb7-7479-43c2-93bc-94c223c794e6"
+          },
+          "id": "n2-bild",
+          "text": "Arbeitsstand 2."
+        }
+      ],
+      "id": "f6cacd6b-8f36-4312-bb7a-834816dfd77b",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [
+        "07f86eb7-7479-43c2-93bc-94c223c794e6"
+      ],
+      "revision": 1,
+      "slug": "werkstattnotiz-2",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 2",
+      "veroeffentlicht_am": "2025-01-17T09:52:00Z"
+    },
+    {
+      "autor": "Alex Beispiel",
+      "beschreibung": "Kurze Notiz Nummer 1.",
+      "bloecke": [
+        {
+          "art": "absatz",
+          "id": "n1-text",
+          "text": "Notiz 1 aus der Werkstatt: heute ging es um Maserung, Leim und Geduld."
+        }
+      ],
+      "id": "98f43be3-872a-469c-b1ba-9bc40721710d",
+      "kategorien": [
+        "Werkstatt"
+      ],
+      "ki_kennzeichnung": "keine",
+      "medien": [],
+      "revision": 1,
+      "slug": "werkstattnotiz-1",
+      "sprache": "de",
+      "tags": [
+        "Holz"
+      ],
+      "titel": "Werkstattnotiz 1",
+      "veroeffentlicht_am": "2025-01-06T09:15:00Z"
+    }
+  ],
+  "warnungen": [],
+  "website": {
+    "adresse": "beispiel.example.org",
+    "beschreibung": "Holz, Licht und Notizen aus einer kleinen Werkstatt.",
+    "beschreibungen": {},
+    "blog": {
+      "layout": "liste",
+      "seiteId": "0e2b9601-36a3-41aa-ba2d-494734b5eae3"
+    },
+    "farben": {
+      "eigene": {
+        "akzent": "#b8791f",
+        "hintergrund": "#f8f3ea",
+        "text": "#2b2520"
+      },
+      "schema": "eigen"
+    },
+    "name": "Werkstatt Beispiel",
+    "sprache": "de",
+    "sprachen": [],
+    "theme": "blatt",
+    "theme_optionen": {
+      "ladeanimation": true
+    }
+  }
+}

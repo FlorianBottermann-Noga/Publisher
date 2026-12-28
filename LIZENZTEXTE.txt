@@ -1,0 +1,5 @@
+PLATZHALTER-LIZENZTEXTE
+Diese Datei ist ein Platzhalter. Beim Bau der Pakete (.github/workflows/pakete.yml) schreibt
+werkzeuge/lizenztexte.py hier die Lizenztexte aller Rust-Bibliotheken des jeweiligen Systems hinein,
+mit den Urhebervermerken. Die Paketprobe (werkzeuge/paketprobe.py) nimmt kein Paket mit diesem
+Platzhalter an.

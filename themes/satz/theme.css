@@ -1,0 +1,50 @@
+/* Satz: zentrierte Lesespalte für lange Texte. Buchschrift, leise Formen, keine Kopflinie. */
+.theme-satz {
+  --t-schrift: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --t-gewicht-kopf: 400;
+  --t-laufweite-kopf: -0.01em;
+  --t-rund-knopf: 4px;
+  --t-rund-gross: 4px;
+  --t-rund-mittel: 3px;
+  --t-nav-groesse: 15px;
+  --t-marke-gewicht: 400;
+  --t-kopflinie: 1px solid transparent;
+  --breite: 1040px;
+}
+.theme-satz .kopf-innen { justify-content: center; align-items: center; text-align: center; flex-direction: column; }
+.theme-satz .marke { flex: none; font-size: calc(var(--gr-marke) * 1.15); }
+.theme-satz .hauptnavigation ul { justify-content: center; }
+/* Alles in einer mittigen Spalte; der Aufmacher wird zum Essay-Kopf. Volle Breite der Spalte, weil
+   automatische Ränder in Blöcken mit Flex (Galerie, Listen) sonst auf die Bildgröße schrumpfen. */
+.theme-satz .block > * { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; }
+/* Raster von Karten (Stimmen, Personen, Angebote) brauchen Platz für drei nebeneinander: Sie nehmen die
+   Breite der Seite, der Kopf darüber bleibt in der Spalte. Eine schmale Wahl (Design oder Abschnitt)
+   gewinnt, weil ihre Regeln genauer sind. */
+.theme-satz :where(.block-stimmen, .block-personen, .block-angebote) > .baustein { max-width: min(100%, var(--breite)); }
+/* Auch Karten, Galerien und drei Spalten: In der Lesespalte wären ihre Teile zu schmal. */
+.theme-satz :where(.block-kartenraster) > .karten, .theme-satz :where(.block-galerie) > .galerie, .theme-satz :where(.block-spalten) > .spalten-3 { max-width: min(100%, var(--breite)); }
+.theme-satz :where(.block-stimmen, .block-personen, .block-angebote) .baustein-kopf { width: 100%; max-width: 46rem; margin-left: auto; margin-right: auto; text-align: center; align-items: center; }
+.theme-satz .aufmacher-raster { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+.theme-satz .aufmacher-text { align-items: center; }
+.theme-satz .aufmacher-raster .bild, .theme-satz .aufmacher-raster .bild-platz { aspect-ratio: 16 / 8; }
+.theme-satz .lesespalte { max-width: 46rem; }
+.theme-satz .titel, .theme-satz .block-textliste > .titel, .theme-satz .block-kartenraster > .titel { text-align: center; }
+/* Die dritte Ebene steht kursiv am Text, in Seiten wie in Beiträgen; Titel von Karten und Listen in
+   der leichten Schrift des Themes, nicht halbfett. */
+.theme-satz .lesespalte > :is(h3, h4).titel { text-align: left; }
+.theme-satz .block h3.titel, .theme-satz .beitrag-text h3 { font-style: italic; }
+.theme-satz .beitrag-text h3 { font-size: calc(var(--gr-h3) * 1.08); margin-top: 1em; }
+.theme-satz :is(.karte-titel, .teaser-titel, .titel-klein, .person-name, .angebot-titel) { font-weight: 400; font-size: calc(var(--gr-h3) * 1.08); }
+/* Flächen mittig wie der Rest. */
+.theme-satz .abschnitt { text-align: center; align-items: center; }
+.theme-satz .kicker { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+.theme-satz .teaser-raster { grid-template-columns: minmax(0, 1fr); --platzhalter: none; }
+.theme-satz .teaser { text-align: center; align-items: center; padding-bottom: 22px; border-bottom: 1px solid var(--f-n200); }
+.theme-satz .teaser .teaser-bild { max-width: 32rem; }
+.theme-satz .fuss-innen { justify-content: center; text-align: center; }
+.theme-satz .fuss-name { flex: none; }
+.theme-satz .beitrag-kopf { text-align: center; align-items: center; }
+/* Website-Baukasten: Köpfe und Stimmen mittig wie der Rest, Stimmen ohne Fläche über einer Linie. */
+.theme-satz .baustein-kopf { align-items: center; margin-left: auto; margin-right: auto; text-align: center; }
+.theme-satz .stimme-figur { align-items: center; padding: 0 0 22px; border-bottom: 1px solid var(--f-n200); border-radius: 0; background: transparent; text-align: center; }
+.theme-satz .stimme-quelle { justify-content: center; }

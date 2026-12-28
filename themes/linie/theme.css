@@ -1,0 +1,46 @@
+/* Linie: große Grotesk-Zeile, breites Bild, keine Rundungen, kräftige Linien. */
+.theme-linie {
+  --t-schrift: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --t-gewicht-kopf: 500;
+  --t-laufweite-kopf: -0.03em;
+  --t-rund-knopf: 0;
+  --t-rund-gross: 0;
+  --t-rund-mittel: 0;
+  --t-nav-transform: uppercase;
+  --t-nav-laufweite: 0.1em;
+  --t-nav-groesse: 12px;
+  --t-marke-gewicht: 500;
+  --t-kopflinie: 2px solid var(--f-fg);
+  --gr-h1: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+}
+/* Auf dem Handy etwas größer: Versalien in 12 px sind dort an der Grenze des Lesbaren. */
+@media (max-width: 599px) { .theme-linie { --t-nav-groesse: 12.5px; } }
+/* Statement: Titel über die volle Breite, Bild darunter im Breitformat. */
+.theme-linie .aufmacher-raster { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.theme-linie .aufmacher-text { max-width: none; }
+.theme-linie .aufmacher-text .titel-gross { max-width: 14em; line-height: 1.02; }
+.theme-linie .aufmacher-text .lead { max-width: 36em; }
+.theme-linie .aufmacher-raster .bild, .theme-linie .aufmacher-raster .bild-platz { aspect-ratio: 21 / 9; }
+.theme-linie .titel, .theme-linie .titel-gross { text-wrap: balance; }
+.theme-linie .kicker { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+/* Linien gliedern die Seite: eine feine Linie vor jedem Abschnitt, der mit einer Überschrift beginnt,
+   so breit wie der Inhalt (gezeichnet als Hintergrund, weil ein Rand bis an den Rand der Seite liefe).
+   Was ohne Überschrift folgt, gehört zum Abschnitt davor und bekommt keine. Nach der Trennlinie und
+   nach dem Band des Zitats steht keine zweite. */
+.theme-linie .block:not(.block-umbruch, .block-zitat) + .block:has(> :is(h1, h2), > .lesespalte > :is(h1, h2):first-child, > .baustein > .baustein-kopf, > .aufmacher-raster, > .kontaktformular) { padding-top: var(--abstand-y); background-image: linear-gradient(var(--f-n300), var(--f-n300)); background-repeat: no-repeat; background-position: 50% 0; background-size: calc(100% - 2 * var(--rand)) 1px; }
+.theme-linie .fuss { border-top: 2px solid var(--f-fg); }
+.theme-linie .karte { background: transparent; border-top: 2px solid var(--f-fg); padding: 18px 0 0; }
+.theme-linie .aufruf { background: var(--f-fg); color: var(--f-bg); }
+.theme-linie .aufruf .knopf { background: var(--f-bg); color: var(--f-fg); }
+.theme-linie .infokasten { border-left: 3px solid var(--f-akzent); }
+/* Website-Baukasten: Stimmen und Angebote ohne Fläche, mit der kräftigen Linie der Karten; das
+   hervorgehobene Angebot mit breiterer Linie und Zeichen. */
+.theme-linie .stimme-figur { padding: 18px 0 0; border-top: 2px solid var(--f-fg); background: transparent; }
+.theme-linie .angebot { padding: 18px 0 0; border-width: 2px 0 0; border-color: var(--f-fg); background: transparent; }
+/* Die breitere Linie wächst nach innen (Schatten): Titel und Preis bleiben auf der Höhe der Nachbarn.
+   Das Zeichen sitzt als Fähnchen am rechten Ende der Linie und nimmt dem Titel keinen Platz. */
+.theme-linie .angebot.hervorgehoben { border-color: var(--f-fg); box-shadow: inset 0 4px 0 var(--f-fg); }
+.theme-linie .angebot-marke { top: 1px; right: 0; left: auto; padding: 2px 9px; border-radius: 0; background: var(--f-fg); color: var(--f-bg); }
+.theme-linie .angebot-marke, .theme-linie .person-rolle { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; }
+/* Flächenlose Karten haben nur ihre Linie: Sie bleibt gerade, auch mit runden Ecken im eigenen Design. */
+.theme-linie :is(.karte, .stimme-figur, .angebot) { border-radius: 0; }

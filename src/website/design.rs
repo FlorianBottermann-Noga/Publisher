@@ -1,0 +1,238 @@
+//! Eigenes Design der Website und Gestaltung der Abschnitte einer Seite (Website-Baukasten).
+//!
+//! **Eigenes Design** (`website.design`, gehört zum Entwurf und zur Veröffentlichung): sechs
+//! geschlossene Angaben, die über jedem Theme liegen. Die erste Angabe jeder Liste ist die
+//! Vorgabe; mit allen Vorgaben sieht die Website genau so aus wie ohne Design (gleiches HTML,
+//! gleicher Seitenstil). Jede andere Angabe wird eine Klasse am `<body>` (`d-<schlüssel>-<wert>`),
+//! deren Regeln fest in `themes/basis.css` stehen: Der Seitenstil (`website-<sha>.css`) behält so
+//! seine enge Grammatik aus geprüften Farben und Bildregeln, und kein Wert aus der Datenbank
+//! gelangt als CSS in die Website.
+//!
+//! **Gestaltung eines Abschnitts** (`daten.gestaltung` der Bausteine in [`GESTALTBAR`]):
+//! Hintergrund, Breite, Abstand und Ausrichtung, ebenfalls geschlossen. Auf Seiten werden andere
+//! als die Vorgaben Klassen am `<section>` (`g-hg-…`, `g-br-…`, `g-ab-…`, `g-au-…`); in Beiträgen
+//! und im Feed gilt sie nicht, denn dort stehen die Bausteine in der Lesespalte des Texts.
+
+use crate::fehler::{Ergebnis, Fehler};
+use serde::{Deserialize, Deserializer, Serialize};
+use serde_json::{json, Map, Value};
+
+/// Die Angaben des Designs mit ihren Werten, die Vorgabe jeweils zuerst.
+pub const DESIGN: [(&str, &[&str]); 6] = [
+    ("schrift", &["theme", "klassisch", "modern", "buch"]),
+    ("ecken", &["theme", "eckig", "sanft", "rund"]),
+    ("knoepfe", &["theme", "gefuellt", "umrandet", "pille"]),
+    ("abstand", &["normal", "kompakt", "grosszuegig"]),
+    ("breite", &["normal", "schmal", "breit"]),
+    ("kopf", &["standard", "mitte", "gestapelt"]),
+];
+
+/// Die Schlüssel des Designs in der Reihenfolge von [`DESIGN`]. Jedes Theme unterstützt alle
+/// (`themes::ThemeDefinition::design`).
+pub const SCHLUESSEL: [&str; 6] = ["schrift", "ecken", "knoepfe", "abstand", "breite", "kopf"];
+
+/// Das eigene Design. Immer vollständig; [`Design::aus_json`] liest nachsichtig (unbekannte Werte
+/// als Vorgabe), [`Design::aendern`] prüft streng.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Design {
+    pub schrift: String,
+    pub ecken: String,
+    pub knoepfe: String,
+    pub abstand: String,
+    pub breite: String,
+    pub kopf: String,
+}
+
+impl Default for Design {
+    fn default() -> Self {
+        let v = |i: usize| DESIGN[i].1[0].to_string();
+        Design { schrift: v(0), ecken: v(1), knoepfe: v(2), abstand: v(3), breite: v(4), kopf: v(5) }
+    }
+}
+
+fn werte(schluessel: &str) -> Option<&'static [&'static str]> { DESIGN.iter().find(|(k, _)| *k == schluessel).map(|(_, w)| *w) }
+
+impl Design {
+    fn feld_mut(&mut self, k: &str) -> Option<&mut String> {
+        Some(match k {
+            "schrift" => &mut self.schrift,
+            "ecken" => &mut self.ecken,
+            "knoepfe" => &mut self.knoepfe,
+            "abstand" => &mut self.abstand,
+            "breite" => &mut self.breite,
+            "kopf" => &mut self.kopf,
+            _ => return None,
+        })
+    }
+
+    /// Der Wert zu einem Schlüssel aus [`SCHLUESSEL`].
+    pub fn wert(&self, k: &str) -> &str {
+        match k {
+            "schrift" => &self.schrift,
+            "ecken" => &self.ecken,
+            "knoepfe" => &self.knoepfe,
+            "abstand" => &self.abstand,
+            "breite" => &self.breite,
+            "kopf" => &self.kopf,
+            _ => "",
+        }
+    }
+
+    /// Alles wie vorgegeben (dann fehlt das Design im gespeicherten Stand).
+    pub fn ist_standard(&self) -> bool { *self == Design::default() }
+
+    /// Aus gespeichertem JSON (Spalte `website.design`, Stand): bekannte Werte, sonst die Vorgabe.
+    pub fn aus_json(v: &Value) -> Design {
+        let mut d = Design::default();
+        for (k, w) in DESIGN {
+            if let Some(s) = v.get(k).and_then(Value::as_str).filter(|s| w.contains(s)) {
+                if let Some(f) = d.feld_mut(k) { *f = s.to_string(); }
+            }
+        }
+        d
+    }
+
+    /// Übernimmt die Angaben aus `eingabe` (ein Objekt mit einem Teil der Schlüssel; `null` setzt
+    /// die Vorgabe). Ein unbekannter Schlüssel oder Wert ist 422 `ungueltig` mit `details.feld`.
+    pub fn aendern(&self, eingabe: &Value) -> Ergebnis<Design> {
+        let Some(o) = eingabe.as_object() else {
+            return Err(Fehler::ungueltig("Das Design hat nicht die erwartete Form.").mit_details(json!({ "feld": "design" })));
+        };
+        let mut neu = self.clone();
+        for (k, v) in o {
+            let erlaubt = werte(k).ok_or_else(|| Fehler::ungueltig(format!("Das Design kennt die Angabe „{}“ nicht.", kurz(k))).mit_details(json!({ "feld": k })))?;
+            let wert = match v {
+                Value::Null => erlaubt[0],
+                Value::String(s) if erlaubt.contains(&s.as_str()) => s.as_str(),
+                _ => return Err(Fehler::ungueltig(format!("Diese Angabe ist für „{k}“ nicht möglich.")).mit_details(json!({ "feld": k }))),
+            };
+            if let Some(f) = neu.feld_mut(k) { *f = wert.to_string(); }
+        }
+        Ok(neu)
+    }
+
+    /// Die Klassen am `<body>` für alle Angaben außer den Vorgaben, etwa `d-schrift-modern`.
+    pub fn klassen(&self) -> String {
+        let mut aus = String::new();
+        for (k, w) in DESIGN {
+            let v = self.wert(k);
+            // Nur Werte der geschlossenen Liste; der Stand kommt aus der Datenbank.
+            if v != w[0] && w.contains(&v) {
+                aus.push_str(" d-");
+                aus.push_str(k);
+                aus.push('-');
+                aus.push_str(v);
+            }
+        }
+        aus
+    }
+}
+
+impl<'de> Deserialize<'de> for Design {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> { Ok(Design::aus_json(&Value::deserialize(d)?)) }
+}
+
+fn kurz(s: &str) -> String { s.chars().take(40).collect() }
+
+// ------------------------------------------------------------ Gestaltung der Abschnitte
+
+/// Bausteine mit eigenem Abschnitt, die eine Gestaltung tragen können.
+pub const GESTALTBAR: [&str; 17] = [
+    "aufmacher", "aufruf", "textliste", "kontaktformular", "karten", "galerie", "bild_text", "abbildung", "spalten", "zitat", "kennzahlen", "zeitleiste",
+    "fragen", "abschnitt", "stimmen", "personen", "angebote",
+];
+
+/// Die Angaben der Gestaltung mit Kürzel der Klasse und Werten, die Vorgabe jeweils zuerst.
+pub const GESTALTUNG: [(&str, &str, &[&str]); 4] = [
+    ("hintergrund", "hg", &["keiner", "sanft", "akzent", "dunkel"]),
+    ("breite", "br", &["normal", "schmal", "breit", "voll"]),
+    ("abstand", "ab", &["normal", "klein", "gross"]),
+    ("ausrichtung", "au", &["links", "mitte"]),
+];
+
+/// Prüft `daten.gestaltung` eines Bausteins: fehlt oder `null` ist erlaubt; sonst ein Objekt mit
+/// bekannten Schlüsseln und Werten. Liefert die Gestaltung ohne Vorgaben (`None`: nichts davon
+/// weicht ab) oder den Fehlertext.
+pub fn gestaltung_pruefen(v: &Value) -> Result<Option<Value>, String> {
+    let o = match v {
+        Value::Null => return Ok(None),
+        Value::Object(o) => o,
+        _ => return Err("Die Gestaltung des Abschnitts hat nicht die erwartete Form.".into()),
+    };
+    let mut aus = Map::new();
+    for (k, wert) in o {
+        let Some((_, _, erlaubt)) = GESTALTUNG.iter().find(|(n, _, _)| n == k) else {
+            return Err(format!("Die Gestaltung kennt die Angabe „{}“ nicht.", kurz(k)));
+        };
+        match wert {
+            Value::Null => {}
+            Value::String(s) if erlaubt.contains(&s.as_str()) => {
+                if s != erlaubt[0] { aus.insert(k.clone(), json!(s)); }
+            }
+            _ => return Err(format!("Diese Angabe ist für „{k}“ nicht möglich.")),
+        }
+    }
+    Ok((!aus.is_empty()).then_some(Value::Object(aus)))
+}
+
+/// Die Klassen der Gestaltung (`daten.gestaltung`) für das `<section>` eines Abschnitts, jede mit
+/// einem Leerzeichen davor; nur bekannte Werte, die von der Vorgabe abweichen.
+pub fn gestaltung_klassen(art: &str, daten: &Value) -> String {
+    let mut aus = String::new();
+    if !GESTALTBAR.contains(&art) { return aus; }
+    let Some(g) = daten.get("gestaltung").filter(|g| g.is_object()) else { return aus };
+    for (k, kuerzel, erlaubt) in GESTALTUNG {
+        if let Some(v) = g.get(k).and_then(Value::as_str).filter(|v| *v != erlaubt[0] && erlaubt.contains(v)) {
+            aus.push_str(" g-");
+            aus.push_str(kuerzel);
+            aus.push('-');
+            aus.push_str(v);
+        }
+    }
+    aus
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vorgaben_und_klassen() {
+        let d = Design::default();
+        assert!(d.ist_standard() && d.klassen().is_empty());
+        assert_eq!(serde_json::to_value(&d).unwrap(), json!({ "schrift": "theme", "ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal", "kopf": "standard" }));
+        let n = d.aendern(&json!({ "schrift": "modern", "kopf": "mitte" })).unwrap();
+        assert_eq!(n.klassen(), " d-schrift-modern d-kopf-mitte");
+        assert_eq!(n.aendern(&json!({ "schrift": null })).unwrap().schrift, "theme");
+        for (k, w) in DESIGN { assert_eq!(Design::default().wert(k), w[0]); }
+        assert_eq!(SCHLUESSEL.to_vec(), DESIGN.iter().map(|(k, _)| *k).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn streng_beim_aendern_nachsichtig_beim_lesen() {
+        let d = Design::default();
+        for falsch in [json!({ "farbe": "rot" }), json!({ "schrift": "comic" }), json!({ "ecken": 3 }), json!([]), json!("modern")] {
+            let f = d.aendern(&falsch).unwrap_err();
+            assert_eq!(f.code, "ungueltig", "{falsch}");
+            assert!(f.details.as_ref().and_then(|x| x.get("feld")).is_some(), "{falsch}");
+        }
+        assert_eq!(d.aendern(&json!({ "farbe": "rot" })).unwrap_err().details, Some(json!({ "feld": "farbe" })));
+        let gelesen: Design = serde_json::from_value(json!({ "schrift": "}body{x", "ecken": "rund", "fremd": 1 })).unwrap();
+        assert_eq!(gelesen.klassen(), " d-ecken-rund");
+        let leer: Design = serde_json::from_value(json!(null)).unwrap();
+        assert!(leer.ist_standard());
+    }
+
+    #[test]
+    fn gestaltung_geschlossen() {
+        assert_eq!(gestaltung_pruefen(&json!({ "hintergrund": "keiner", "breite": "normal" })).unwrap(), None);
+        assert_eq!(gestaltung_pruefen(&json!({ "hintergrund": "dunkel", "ausrichtung": "mitte", "abstand": null })).unwrap(), Some(json!({ "hintergrund": "dunkel", "ausrichtung": "mitte" })));
+        for falsch in [json!({ "farbe": "rot" }), json!({ "breite": "riesig" }), json!({ "abstand": 2 }), json!("sanft")] {
+            assert!(gestaltung_pruefen(&falsch).is_err(), "{falsch}");
+        }
+        let d = json!({ "gestaltung": { "hintergrund": "sanft", "breite": "voll", "abstand": "gross", "ausrichtung": "mitte" } });
+        assert_eq!(gestaltung_klassen("karten", &d), " g-hg-sanft g-br-voll g-ab-gross g-au-mitte");
+        assert_eq!(gestaltung_klassen("absatz", &d), "");
+        assert_eq!(gestaltung_klassen("karten", &json!({ "gestaltung": { "hintergrund": "\"><script>", "breite": "normal" } })), "");
+    }
+}

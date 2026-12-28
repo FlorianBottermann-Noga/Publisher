@@ -1,0 +1,91 @@
+/* Atelier: weißer Raum für Bilder und Kunst. Werke stehen groß und unbeschnitten, mit viel Luft;
+   die Schrift tritt zurück: leichte Buchschrift für Titel, feine Grotesk für Text und Unterschriften. */
+.theme-atelier {
+  --t-schrift: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --t-kopf-schrift: "Source Serif 4", Georgia, serif;
+  --t-gewicht-kopf: 300;
+  --t-laufweite-kopf: -0.015em;
+  --t-rund-knopf: 0;
+  --t-rund-gross: 0;
+  --t-rund-mittel: 0;
+  --t-nav-transform: uppercase;
+  --t-nav-laufweite: 0.14em;
+  --t-nav-groesse: 11px;
+  --t-marke-gewicht: 400;
+  --t-kopflinie: 1px solid transparent;
+  --abstand-y: clamp(48px, 7vw, 104px);
+  --luecke: clamp(28px, 4.5vw, 64px);
+  --abstand-block: var(--abstand-y) var(--rand);
+  --gr-h1: clamp(2.25rem, 1.3rem + 3.8vw, 4.5rem);
+  --zitat-band: 0;
+  --streifen-hoehe: clamp(200px, 46cqw, 520px);
+}
+.theme-atelier .marke { letter-spacing: 0; }
+.theme-atelier .titel-gross, .theme-atelier .titel { line-height: 1.06; }
+.theme-atelier .kicker, .theme-atelier .person-rolle, .theme-atelier .angebot-marke { text-transform: uppercase; letter-spacing: .14em; font-size: 11px; color: var(--f-n700); }
+/* In Beiträgen wären leichte Zwischenüberschriften kaum vom Text zu unterscheiden. */
+.theme-atelier .beitrag-text :is(h2, h3) { font-weight: 400; }
+
+/* Der Aufmacher zeigt zuerst das Werk: ganz, in voller Breite, darunter der Titel in schmaler Spalte. */
+.theme-atelier .aufmacher-raster { grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); align-items: start; }
+.theme-atelier .aufmacher-raster > .aufmacher-bild { order: -1; }
+.theme-atelier .aufmacher-raster > img.aufmacher-bild { aspect-ratio: auto var(--sv, 1.5); object-fit: contain; }
+.theme-atelier .aufmacher-raster > .bild-platz { aspect-ratio: 3 / 2; }
+.theme-atelier .aufmacher-text { max-width: min(100%, 34em); }
+
+/* Bilder ganz, nicht beschnitten, in der Reihenfolge des Betreibers: Reihen gleich hoher Werke über
+   die ganze Breite. Jeder Eintrag ist so breit, wie sein Seitenverhältnis verlangt (`.sv-…` steht am
+   Bild und am Eintrag), und die Reihe wächst gemeinsam bis zum Rand; der Platz steht damit vor dem
+   Laden fest. Die letzte Reihe bleibt in der Größe der anderen (das leere Ende nimmt den Rest).
+   Gezählt wird in Querformaten: zwei je Reihe, bei „drei Spalten“ ab 700 px drei; von Hochformaten
+   passen mehr. Eine Spalte bleibt eine Spalte. */
+.theme-atelier .galerie:is(.galerie-spalten-2, .galerie-spalten-3) { container-type: inline-size; --je-reihe: 2; --spalt: clamp(10px, 3vw, var(--luecke)); }
+@media (min-width: 700px) { .theme-atelier .galerie.galerie-spalten-3 { --je-reihe: 3; } }
+.theme-atelier .galerie:is(.galerie-spalten-2, .galerie-spalten-3) .galerie-raster { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--luecke) var(--spalt); }
+.theme-atelier .galerie:is(.galerie-spalten-2, .galerie-spalten-3) .galerie-eintrag { flex: var(--sv, 1.5) 1 calc(var(--sv, 1.5) * ((100cqw - (var(--je-reihe) - 1) * var(--spalt)) / (var(--je-reihe) * 1.5) - 1px)); min-width: 0; }
+.theme-atelier .galerie:is(.galerie-spalten-2, .galerie-spalten-3) .galerie-raster::after { content: ""; flex: 1000000 1 0px; margin-left: calc(-1 * var(--spalt)); }
+.theme-atelier .galerie:is(.galerie-spalten-2, .galerie-spalten-3) .galerie-unterschrift { hyphens: auto; }
+.theme-atelier .galerie:not(.galerie-streifen) .galerie-bild { aspect-ratio: auto var(--sv, 1.5); object-fit: contain; background: transparent; }
+.theme-atelier :is(.galerie-unterschrift, .abbildung figcaption, .zitat-quelle, .einbettung-titel, .bildfolge-feld figcaption) { font-size: 12px; letter-spacing: .02em; }
+
+/* Beiträge als Werkschau: zwei Spalten ganzer Bilder, darunter leise Angaben. */
+.theme-atelier .teaser-raster { align-items: start; row-gap: calc(var(--luecke) * 1.2); }
+@media (min-width: 600px) { .theme-atelier .teaser-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.theme-atelier .teaser .teaser-bild, .theme-atelier .teaser-zeile .teaser-bild { aspect-ratio: auto var(--sv, 1.5); object-fit: contain; background: transparent; }
+.theme-atelier .teaser-titel { font-family: var(--t-kopf-schrift); font-weight: 400; font-size: calc(var(--gr-h3) * 1.05); }
+.theme-atelier .anriss { font-size: 15px; color: var(--f-n700); }
+
+/* Karten, Stimmen, Personen und Angebote ohne Flächen: eine feine Linie genügt. */
+.theme-atelier :is(.karte, .stimme-figur, .angebot) { padding: 18px 0 0; border: 0; border-top: 1px solid var(--f-n300); border-radius: 0; background: transparent; box-shadow: none; }
+/* Das empfohlene Angebot: dunkle Linie, nach innen verstärkt (Titel und Preis bleiben auf der Höhe der
+   Nachbarn). Das Zeichen unterbricht die Linie an ihrem rechten Ende, in der Textfarbe auf dem Grund
+   des Abschnitts, und nimmt dem Titel keinen Platz. */
+.theme-atelier .angebot.hervorgehoben { border-top-color: var(--f-fg); box-shadow: inset 0 1px 0 var(--f-fg); }
+.theme-atelier .angebot-marke { top: 0; right: 0; left: auto; padding: 0 0 0 12px; border-radius: 0; background: var(--g-grund-hier, var(--f-bg)); color: var(--f-fg); }
+.theme-atelier .karte-bild { aspect-ratio: auto var(--sv, 1.5); object-fit: contain; background: transparent; }
+.theme-atelier .karte:has(> .karte-bild) { padding-top: 0; border-top: 0; }
+/* Neben Karten mit Bild steht eine ohne Bild unter dem Platzhalter, nicht unter der Linie. */
+@media (min-width: 600px) { .theme-atelier .karten:has(.karte-bild):not(:has(> :nth-child(3):last-child)) .karte { padding-top: 0; border-top: 0; } }
+@media (min-width: 700px) { .theme-atelier .karten:has(.karte-bild) .karte { padding-top: 0; border-top: 0; } }
+/* Kennzahlen, Gliederung und Schritte in derselben Sprache der feinen Linien statt als Flächen. */
+.theme-atelier .textsammlung-kennzahlen > section { padding: 18px 0 0; border-top: 1px solid var(--f-n300); border-radius: 0; background: transparent; }
+.theme-atelier .textsammlung-kennzahlen strong { color: var(--f-fg); }
+.theme-atelier .gliederung { padding: 4px 0 4px 20px; border-left: 1px solid var(--f-n300); background: transparent; }
+.theme-atelier .schritte > li::before { border: 1px solid var(--f-n500); background: transparent; color: var(--f-fg); font-weight: 400; }
+.theme-atelier :is(.karte-titel, .person-name, .angebot-titel) { font-family: var(--t-kopf-schrift); font-weight: 400; }
+
+.theme-atelier .block-zitat { background: transparent; box-shadow: none; }
+.theme-atelier .zitat blockquote { font-family: var(--t-kopf-schrift); font-weight: 300; }
+.theme-atelier .aufruf { align-items: flex-start; padding: var(--luecke) 0 0; border-top: 1px solid var(--f-n300); border-radius: 0; background: transparent; color: var(--f-fg); text-align: left; }
+.theme-atelier .aufruf .titel { font-size: var(--gr-h2); }
+/* Nach einer Trennlinie braucht der Aufruf keine zweite Linie. */
+.theme-atelier .block-umbruch + .block-aufruf .aufruf { padding-top: 0; border-top: 0; }
+.theme-atelier .fuss { border-top: 0; font-size: 13px; }
+
+/* Smartphone: kleine Schriften nicht unter 12,5 px, Karten deutlicher voneinander getrennt als ihr Inneres. */
+@media (max-width: 599px) {
+  .theme-atelier { --t-nav-groesse: 12.5px; --t-nav-laufweite: .1em; }
+  .theme-atelier .kicker, .theme-atelier .person-rolle, .theme-atelier .angebot-marke { font-size: 12.5px; letter-spacing: .1em; }
+  .theme-atelier :is(.galerie-unterschrift, .abbildung figcaption, .zitat-quelle, .einbettung-titel, .bildfolge-feld figcaption) { font-size: 13px; }
+  .theme-atelier .karten { row-gap: calc(var(--luecke) * 1.6); }
+}

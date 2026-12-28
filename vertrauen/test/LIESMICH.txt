@@ -1,0 +1,19 @@
+NUR FÜR TESTS
+
+Dieser Ordner enthält ein Ed25519-Schlüsselpaar für Entwicklung und Tests von
+SlowAutomatics Publisher. Der private Schlüssel liegt absichtlich offen im Repository;
+wer ihn kennt, kann Manifeste für Tests signieren.
+
+Er gilt deshalb nie von selbst:
+
+- Die Werkstatt prüft Updates immer mit dem eingebauten Schlüssel
+  vertrauen/paketschluessel.pub (docs/UPDATES.md). Keine Umgebungsvariable und kein
+  Befehl schaltet auf diesen Testschlüssel um. Nur ein Test gibt ihn der Werkstatt
+  ausdrücklich (Werkstatt::updates_testen, tests/updates.rs); ausgelieferte Programme
+  enthalten ihn nicht.
+- Zum Üben mit OpenSSL:
+    openssl pkeyutl -sign -inkey vertrauen/test/paketschluessel-test.key -rawin -in werkstatt.json -out werkstatt.json.sig
+    openssl pkeyutl -verify -pubin -inkey vertrauen/test/paketschluessel-test.pub -rawin -in werkstatt.json -sigfile werkstatt.json.sig
+
+Der echte öffentliche Schlüssel steht in vertrauen/paketschluessel.pub; sein privater Teil
+liegt nur als GitHub-Secret PAKET_SIGNATURSCHLUESSEL vor.

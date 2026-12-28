@@ -1,0 +1,193 @@
+/* Seitenstile der Werkstatt (seiten/werkstatt.js, ab 1.0.0, docs/UMBAU.md 12.1): Einrichtung und Liste
+   der Websites ohne geöffnete Website, der Wechsler unter dem Logo, die Liste unter Einstellungen ›
+   Websites, die Fenster und das Druckblatt des Wiederherstellungsschlüssels. Nur Tokens des
+   Designsystems; einzig das Druckblatt setzt Schwarz auf Weiß fest (Papier kennt kein dunkles Thema). */
+
+/* ------------------------------------------------------------ Ohne geöffnete Website */
+/* html und body rollen nicht (publisher.css): Die Fläche unter dem Kopf rollt selbst, damit auf dem Handy
+ * und bei Zoom 200 % jeder Schritt bis „Weiter“ erreichbar ist (data-scroll hält die Lage beim Neuaufbau). */
+.wk { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--pub-canvas); color: var(--pub-text); }
+.wk-kopf { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--pub-space-3) var(--pub-space-4); padding: var(--pub-space-4) clamp(16px, 4vw, 40px); }
+.wk-marke { display: inline-flex; align-items: center; gap: 10px; }
+.wk-marke svg { display: block; flex: none; border-radius: 8px; }
+.wk-marke-name { font-family: var(--font-editorial); font-weight: var(--pub-weight-bold); font-size: 22px; line-height: 1; letter-spacing: -0.01em; }
+/* Oben rechts: das Menü der Sprache (auf jedem Schritt und in der Liste). */
+.wk-sprache { display: inline-flex; align-items: center; max-width: 100%; margin-left: auto; }
+.wk-sprache-knopf { display: inline-flex; align-items: center; gap: var(--pub-space-2); }
+.wk-sprache-knopf > i { flex: none; font-size: 18px; }
+.wk-sprache-knopf > i:last-child { font-size: 14px; color: var(--pub-text-muted); }
+.wk-flaeche { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; justify-content: center; align-items: flex-start; padding: clamp(8px, 4vh, 48px) clamp(16px, 4vw, 40px) var(--pub-space-12); }
+.wk-karte { --wk-rand: clamp(20px, 4vw, 40px); width: min(660px, 100%); box-sizing: border-box; display: flex; flex-direction: column; gap: var(--pub-space-4); margin: 0; padding: var(--wk-rand);
+  background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--pub-radius-card); box-shadow: var(--pub-shadow-card); animation: piFade var(--pub-duration-fast) var(--pub-ease); }
+/* Nur beim Erscheinen einblenden: Der Kern baut bei jeder Änderung neu (werkstatt.js, karteStill). */
+.wk-karte[data-still] { animation: none; }
+.wk-schritt { margin: 0; font-size: var(--pub-text-xs); font-weight: var(--pub-weight-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pub-accent); }
+/* Fortschritt unter „Schritt n von m“: halb nach Schritt 1, voll nach Schritt 2. */
+.wk-fortschritt { height: 6px; margin-top: calc(-1 * var(--pub-space-2)); border-radius: var(--radius-pill); background: var(--pub-border); overflow: hidden; }
+.wk-fortschritt > span { display: block; height: 100%; width: 50%; border-radius: inherit; background: var(--pub-accent); transition: width var(--pub-duration-fast) var(--pub-ease); }
+.wk-fortschritt[data-n="2"][data-m="2"] > span { width: 100%; }
+.wk-titel { margin: 0; display: flex; align-items: center; gap: var(--pub-space-2); font-family: var(--font-editorial); font-size: var(--pub-text-title); font-weight: var(--pub-weight-bold); line-height: var(--pub-line-heading); text-wrap: balance; }
+.wk-titel > i { flex: none; color: var(--pub-accent); }
+/* Lange Wörter („Wiederherstellungsschlüssel“) brechen auf dem Handy um, statt aus der Karte zu ragen. */
+.wk-titel > span { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.wk-text { margin: 0; font-size: var(--pub-text-md); line-height: var(--pub-line-body); color: var(--pub-text-muted); text-wrap: pretty; }
+/* Was Publisher ist: drei Punkte unter der Begrüßung. */
+.wk-info { display: flex; flex-direction: column; gap: var(--pub-space-3); padding: var(--pub-space-4); border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-canvas); }
+.wk-info-titel { margin: 0; font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); }
+.wk-info ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pub-space-3); }
+.wk-info li { display: flex; align-items: flex-start; gap: var(--pub-space-3); font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-text-muted); }
+.wk-info li > i { flex: none; margin-top: 1px; font-size: 20px; color: var(--pub-accent); }
+.wk-info li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wk-info li b { color: var(--pub-text); font-weight: var(--pub-weight-semibold); }
+/* Assistent „Website wiederherstellen“: Woher kommt die Sicherung? */
+.wk-woher { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pub-space-2); }
+.wk-woher-wahl { display: flex; align-items: flex-start; gap: var(--pub-space-3); width: 100%; padding: var(--pub-space-3) var(--pub-space-4); border: 1px solid var(--pub-border); border-radius: var(--radius-md);
+  background: var(--pub-surface); color: var(--pub-text); font: inherit; font-size: var(--pub-text-sm); line-height: 1.5; text-align: start; cursor: pointer; }
+.wk-woher-wahl:hover { border-color: var(--pub-accent); background: var(--pub-canvas); }
+.wk-woher-wahl:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 2px; }
+.wk-woher-wahl > i { flex: none; margin-top: 1px; font-size: 22px; color: var(--pub-accent); }
+.wk-woher-wahl > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--pub-text-muted); }
+.wk-woher-wahl b { color: var(--pub-text); font-weight: var(--pub-weight-semibold); }
+.wk-hilfe { margin: 0; font-size: var(--pub-text-xs); line-height: 1.5; color: var(--pub-text-muted); text-wrap: pretty; }
+.wk-aktionen { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--pub-space-2); margin-top: var(--pub-space-2); }
+/* Fuß der Grundeinrichtung: Wiederherstellen links, Weiter rechts. */
+.wk-fuss { justify-content: space-between; align-items: center; padding-top: var(--pub-space-4); border-top: 1px solid var(--pub-border); }
+.wk-fuss > .btn-primary { margin-left: auto; }
+/* Schritt 1 ist höher als ein übliches Fenster: Der Fuß mit „Weiter“ bleibt am unteren Rand stehen, über
+ * die ganze Breite der Karte. Nicht auf dem Handy und nicht in niedrigen Fenstern (Zoom 200 %): Dort
+ * nähme er dem Formular zu viel Höhe und rollt wie bisher mit. */
+@media (min-width: 600px) and (min-height: 601px) {
+  .wk-flaeche { scroll-padding-bottom: 96px; }
+  /* Der untere Abstand der Fläche zählt für das Kleben mit: Der Fuß steht am Rand des Fensters. */
+  .wk-fuss { position: sticky; bottom: calc(-1 * var(--pub-space-12)); z-index: 1; margin: var(--pub-space-2) calc(-1 * var(--wk-rand)) calc(-1 * var(--wk-rand)); padding: var(--pub-space-4) var(--wk-rand);
+    background: var(--pub-surface); border-radius: 0 0 var(--pub-radius-card) var(--pub-radius-card); }
+}
+.wk-aktionen .btn, .wk-knoepfe .btn, .pb-fenster[data-k^="wk-"] .pb-fenster-fuss .btn { display: inline-flex; align-items: center; gap: var(--pub-space-2); }
+.wk .btn > .sym-circle-notch, .pb-fenster[data-k^="wk-"] .btn > .sym-circle-notch, .wk-website-aktionen .btn > .sym-circle-notch, .wk-wechsler-knopf > .sym-circle-notch { animation: piSpin 1s linear infinite; }
+.wk .btn[aria-disabled="true"], .pb-fenster[data-k^="wk-"] .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+/* Formular einer Website (Einrichtung, „Neue Website“) */
+.wk-form { display: flex; flex-direction: column; gap: var(--pub-space-4); }
+.wk-feld { gap: 6px; }
+.wk-label { font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); color: var(--pub-text); }
+.wk-feld > .input { width: 100%; box-sizing: border-box; }
+.wk-feld .input[aria-invalid="true"] { border-color: var(--pub-danger); }
+.wk-frei { font-weight: var(--pub-weight-regular, 400); color: var(--pub-text-muted); }
+/* Ordner für die Daten: Pfad und „Ordner auswählen …“ in einer Zeile, auf dem Handy untereinander. */
+.wk-pfad { display: flex; flex-wrap: wrap; gap: var(--pub-space-2); }
+.wk-pfad > .input { flex: 1 1 260px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.wk-pfad > .input[readonly] { background: var(--pub-canvas); color: var(--pub-text-muted); }
+.wk-pfad > .btn { display: inline-flex; align-items: center; gap: var(--pub-space-2); flex: none; }
+/* Zustimmung: die Texte als Verweise im Satz; sie öffnen ein Fenster und haken nichts an. */
+.wk-link { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--pub-accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.wk-link:hover { text-decoration-thickness: 2px; }
+.wk-link:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 2px; border-radius: 2px; }
+.wk-zustimmung[data-fehler] { border-color: var(--pub-danger); }
+.wk-fehler { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: var(--pub-text-sm); line-height: 1.45; color: var(--pub-danger); }
+.wk-fehler > i { flex: none; margin-top: 2px; }
+
+/* ------------------------------------------------------------ Wiederherstellungsschlüssel */
+.wk-geheimnis { display: block; margin: 0; padding: var(--pub-space-3) var(--pub-space-4); border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-canvas);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; line-height: 1.6; letter-spacing: 0.06em; word-break: break-all; user-select: all; }
+.wk-schluessel-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pub-space-2) var(--pub-space-4); }
+.wk-fp { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--pub-text-xs); color: var(--pub-text-muted); }
+.wk-knoepfe { display: inline-flex; flex-wrap: wrap; gap: var(--pub-space-2); }
+.wk-notiert { display: flex; align-items: flex-start; gap: var(--pub-space-3); padding: var(--pub-space-3) var(--pub-space-4); border: 1px solid var(--pub-border); border-radius: var(--radius-md);
+  background: var(--pub-canvas); font-size: var(--pub-text-sm); line-height: 1.5; cursor: pointer; }
+.wk-notiert:has(> input:checked) { border-color: var(--pub-success); background: var(--pub-success-bg); }
+.wk-notiert > input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--pub-accent); cursor: pointer; }
+.wk-notiert > input:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 2px; }
+.pb-fenster .wk-geheimnis + .wk-schluessel-zeile, .pb-fenster .wk-schluessel-zeile + .wk-hilfe, .pb-fenster .wk-hilfe + .wk-notiert, .pb-fenster .wk-notiert + .wk-hilfe { margin-top: var(--pub-space-3); }
+.pb-fenster .wk-geheimnis { margin-top: var(--pub-space-4); }
+
+/* ------------------------------------------------------------ Liste der Websites */
+.wk-websites { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--pub-border); }
+.wk-website { display: flex; align-items: center; gap: var(--pub-space-3); min-width: 0; padding: var(--pub-space-3) var(--pub-space-1); border-bottom: 1px solid var(--pub-border); }
+.wk-website-symbol { flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-md); background: var(--pub-canvas); color: var(--pub-accent); font-size: 20px; }
+.wk-website[data-fehler] .wk-website-symbol { color: var(--pub-warning); background: var(--pub-warning-bg); }
+.wk-website-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-website-name { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px var(--pub-space-2); font-size: var(--pub-text-md); font-weight: var(--pub-weight-semibold); overflow-wrap: anywhere; }
+.wk-website-unter { font-size: var(--pub-text-xs); line-height: 1.45; color: var(--pub-text-muted); overflow-wrap: anywhere; }
+.wk-website[data-fehler] .wk-website-unter { color: var(--pub-warning); }
+.wk-marke-offen { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--pub-selected-bg); color: var(--pub-selected-text); font-size: var(--pub-text-xs); font-weight: var(--pub-weight-medium); }
+.wk-website-aktionen { flex: none; display: inline-flex; align-items: center; gap: var(--pub-space-1); }
+.wk-karte .pb-leer { padding: var(--pub-space-4) 0; }
+
+/* Ordner (Einstellungen › Websites, „Website entfernt“) */
+.wk-ordner { display: block; margin: 0; padding: var(--pub-space-2) var(--pub-space-3); border-radius: var(--radius-md); background: var(--pub-canvas);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; user-select: all; }
+.pb-fenster .wk-ordner { margin-top: var(--pub-space-3); }
+.wk-ordner-steuerung { display: inline-flex; align-items: center; gap: var(--pub-space-1); min-width: 0; max-width: min(460px, 100%); }
+
+/* ------------------------------------------------------------ Wechsler unter dem Logo */
+.wk-wechsler { flex: none; margin: 0 0 var(--pub-space-1); }
+.wk-wechsler > .pb-menue-anker { width: 100%; }
+.wk-wechsler-knopf { width: 100%; min-width: 0; min-height: 46px; box-sizing: border-box; display: flex; align-items: center; gap: var(--pub-space-2); padding: 6px 10px;
+  border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-surface); color: var(--pub-text); font: inherit; text-align: left; cursor: pointer; }
+.wk-wechsler-knopf:hover, .wk-wechsler-knopf[aria-expanded="true"] { background: var(--pub-hover-bg); border-color: var(--pub-control-border); }
+.wk-wechsler-knopf:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+.wk-wechsler-knopf > i { flex: none; font-size: 16px; color: var(--pub-text-muted); }
+.wk-wechsler-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wk-wechsler-name { font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk-wechsler-unter { font-size: var(--pub-text-xs); color: var(--pub-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-menue-eintrag .wk-m-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-menue-eintrag .wk-m-unter { display: block; font-size: var(--pub-text-xs); color: var(--pub-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-menue-eintrag:has(.wk-m-unter) { min-height: 48px; }
+
+@media (max-width: 599px) {
+  .wk-kopf { padding: var(--pub-space-3) var(--pub-space-4); }
+  .wk-titel { font-size: clamp(22px, 6.4vw, var(--pub-text-title)); }
+  /* Die Links im Satz der Zustimmung: auf dem Handy eine Trefferfläche von mindestens 44 px Höhe. */
+  .wk-link { position: relative; }
+  .wk-link::before { content: ""; position: absolute; inset: -12px -2px; }
+  .wk-website { flex-wrap: wrap; }
+  .wk-website-aktionen { width: 100%; justify-content: flex-end; }
+  .wk-aktionen > .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .wk-marke-offen, .wk-notiert { border: 1px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-karte { animation: none; }
+}
+
+/* ------------------------------------------------------------ Vom Webspace */
+/* Das Fenster „Vom Webspace“ (werkstatt.js, vomFenster): erledigte Schritte, der Schritt mit Nummer,
+   Felder im Raster, Ordnerliste und Wahl der Notfallsicherung. */
+.wk-vom { display: flex; flex-direction: column; gap: var(--pub-space-4); }
+.wk-vom-erledigt { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--pub-text-sm); color: var(--pub-text-muted); }
+.wk-vom-erledigt > li { display: flex; align-items: flex-start; gap: var(--pub-space-2); min-width: 0; overflow-wrap: anywhere; }
+.wk-vom-erledigt > li > i { flex: none; margin-top: 2px; color: var(--pub-success); }
+.wk-vom-titel { display: flex; align-items: center; gap: var(--pub-space-3); margin: 0; font-size: var(--pub-text-md, 15px); font-weight: var(--pub-weight-semibold); color: var(--pub-text); }
+.wk-vom-nummer { flex: none; width: 26px; height: 26px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; justify-content: center; font-size: var(--pub-text-sm); background: var(--pub-selected-bg); color: var(--pub-accent); }
+.wk-vom-wahl { display: flex; flex-direction: column; gap: var(--pub-space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.wk-vom-wahl-zeile { display: flex; gap: var(--pub-space-3); align-items: flex-start; padding: var(--pub-space-3); border: 1px solid var(--pub-border); border-radius: var(--radius-md); cursor: pointer; font-size: var(--pub-text-sm); line-height: 1.45; min-width: 0; }
+.wk-vom-wahl-zeile[data-an] { border-color: var(--pub-accent); background: var(--pub-selected-bg); }
+.wk-vom-wahl-zeile > input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--pub-accent); }
+.wk-vom-wahl-zeile > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.wk-vom-wahl-zeile > span > span { color: var(--pub-text-muted); }
+
+/* ------------------------------------------------------------ Druckblatt des Schlüssels */
+/* Das Blatt liegt neben #app (werkstatt.js, druckblattSetzen) und nur dort, solange ein Schlüssel zu
+   sehen ist; gedruckt wird dann nur das Blatt. */
+.wk-druckblatt { display: none; }
+@media print {
+  @page { margin: 20mm; }
+  body.wk-druck-bereit > :not(.wk-druckblatt) { display: none !important; }
+  body.wk-druck-bereit { background: #fff; }
+  body.wk-druck-bereit > .wk-druckblatt { display: block; color: #000; background: #fff; font-family: var(--font-body); font-size: 11pt; line-height: 1.5; }
+  .wk-druck-kopf { display: flex; align-items: center; gap: 8pt; font-family: var(--font-editorial); font-size: 14pt; font-weight: bold; }
+  .wk-druck-kopf svg { width: 24pt; height: 24pt; }
+  .wk-druckblatt h1 { margin: 18pt 0 14pt; font-family: var(--font-editorial); font-size: 22pt; line-height: 1.2; }
+  .wk-druck-schluessel { margin: 0; padding: 12pt 14pt; border: 1.5pt solid #000; border-radius: 4pt; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14pt; line-height: 1.9; letter-spacing: 0.04em; word-spacing: 0.25em; overflow-wrap: anywhere; }
+  .wk-druck-klein { margin: 4pt 0 0; font-size: 9pt; color: #333; }
+  .wk-druckblatt dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4pt 14pt; margin: 18pt 0; }
+  .wk-druckblatt dt { font-weight: bold; }
+  .wk-druckblatt dd { margin: 0; overflow-wrap: anywhere; }
+  .wk-druckblatt p { margin: 10pt 0 0; max-width: 150mm; }
+}
+
+/* Das Fenster nach dem Einschalten der Website (seiten/werkstatt.js › websiteNeuFenster): die angelegten Seiten als ruhige Liste. */
+.wk-website-neu-seiten { display: grid; gap: var(--pub-space-1); margin: var(--pub-space-3) 0; padding: 0; list-style: none; }
+.wk-website-neu-seiten li { display: flex; align-items: center; gap: var(--pub-space-2); padding: var(--pub-space-2) var(--pub-space-3); border-radius: var(--pub-radius-control); background: var(--pub-subtle); font: var(--pub-weight-medium) var(--pub-text-sm)/1.3 var(--font-ui); }
+.wk-website-neu-seiten li svg, .wk-website-neu-seiten li i { flex: none; color: var(--pub-text-muted); }

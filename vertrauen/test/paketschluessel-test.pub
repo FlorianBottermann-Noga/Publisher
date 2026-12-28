@@ -1,0 +1,7 @@
+# NUR FÜR TESTS: öffentlicher Entwicklungsschlüssel von SlowAutomatics Publisher.
+# Gilt nie von selbst: Nur ein Test gibt ihn der Werkstatt (Werkstatt::updates_testen, nur in
+# Bauten mit debug_assertions; siehe LIESMICH.txt). Der echte Schlüssel steht in
+# vertrauen/paketschluessel.pub.
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAqoXM72ENhHfjj1rHVRB0e/DZxsd9lSC9V95ZnI0ZWCI=
+-----END PUBLIC KEY-----

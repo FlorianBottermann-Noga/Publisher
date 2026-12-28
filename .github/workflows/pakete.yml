@@ -1,0 +1,175 @@
+# Installationspakete bauen und prüfen (docs/UMBAU.md › 12.5, Schritt 2). Aufgerufen von „Prüfen“
+# (jeder Pull Request: bauen und prüfen, nichts aufheben) und von „Veröffentlichen“ (nach dem
+# Merge: dieselben Pakete für das Release, drei Tage als Artefakt).
+#
+# Je System baut `cargo tauri build` die Pakete aus tauri.conf.json, ohne Signatur der Systeme
+# (F2, Entscheidung vom 7. 12. 2026): Windows (NSIS, für das ganze System), macOS (.dmg für
+# Apple-Chip und Intel), Linux (.deb und .rpm, gebaut unter Ubuntu 22.04, damit sie auch auf
+# älteren Systemen laufen). Danach prüft werkzeuge/paketprobe.py jedes Paket: kein Prüfserver,
+# kein Testschlüssel, der echte Paketschlüssel im Programm; das Paket wird installiert und
+# gestartet, und weder das Programm noch seine Web-Engine darf einen Netzwerkanschluss öffnen
+# (AGENTS.md, Regel 6). Das Intel-Paket für macOS läuft auf dem Runner mit Apple-Chip nicht; es
+# wird nur auf seinen Inhalt geprüft, ebenso das .rpm (dasselbe Programm wie im .deb).
+#
+# Kein Geheimnis, nur Leserecht. Fremde Actions stehen mit Commit-SHA (der Kommentar nennt die
+# Fassung).
+name: Pakete
+
+on:
+  workflow_call:
+    inputs:
+      stand:
+        description: "Commit, aus dem gebaut wird"
+        required: true
+        type: string
+      hochladen:
+        description: "Die Pakete als Artefakt aufheben (nur für die Veröffentlichung)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.system }}
+    # Üblich sind 20 bis 30 Minuten mit dem Bau; die Grenze fängt einen hängenden Lauf ab.
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            kennung: windows-x86_64
+            system: windows-2025
+            ziel: ""
+            buendel: nsis
+            starten: true
+          - name: macOS (Apple-Chip)
+            kennung: macos-aarch64
+            system: macos-15
+            ziel: aarch64-apple-darwin
+            buendel: dmg
+            starten: true
+          - name: macOS (Intel)
+            kennung: macos-x86_64
+            system: macos-15
+            ziel: x86_64-apple-darwin
+            buendel: dmg
+            starten: false
+          - name: Linux (deb und rpm)
+            kennung: linux-x86_64
+            system: ubuntu-22.04
+            ziel: ""
+            buendel: deb,rpm
+            starten: true
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.stand }}
+          persist-credentials: false
+      # WebKitGTK und libayatana-appindicator3 zum Bauen (an Letzterer erkennt `cargo tauri build`,
+      # welche Bibliothek das Symbol im Infobereich braucht, und trägt sie ins .deb ein); Xvfb,
+      # rpm, rpm2cpio und cpio für die Probe. Zur Laufzeit holt apt die Abhängigkeiten des .deb selbst
+      # (Bibliotheken des Systems, nie mitgeliefert).
+      - name: Werkzeuge (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libayatana-appindicator3-dev libxdo-dev libssl-dev librsvg2-dev xvfb rpm rpm2cpio cpio
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.ziel }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: pakete-${{ matrix.kennung }}
+      # Das Werkzeug zum Bündeln, aus crates.io mit seinen gesperrten Abhängigkeiten, in fester
+      # Fassung (wie die Actions und cargo-deny), damit jeder Bau dieselben Pakete ergibt. Es baut
+      # nur die Pakete und wird nicht mitgeliefert.
+      - name: Tauri-Werkzeug
+        run: cargo install tauri-cli --version "=2.13.1" --locked
+      # Die Lizenztexte aller Rust-Bibliotheken dieses Systems mit ihren Urhebervermerken; sie liegen
+      # jedem Paket bei (tauri.conf.json). Im Repository steht nur ein Platzhalter, den die
+      # Paketprobe ablehnt.
+      - name: Lizenztexte
+        env:
+          ZIEL: ${{ matrix.ziel }}
+        run: |
+          set -euo pipefail
+          ziel="$ZIEL"
+          [ -n "$ziel" ] || ziel=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
+          cargo fetch --locked --target "$ziel"
+          if [ "$RUNNER_OS" = "Windows" ]; then py=python; else py=python3; fi
+          "$py" -I werkzeuge/lizenztexte.py --ziel "$ziel" --aus LIZENZTEXTE.txt
+      # Ein Paket aus einem früheren Lauf (Cache) darf nicht in dieses Release geraten.
+      - name: Alte Pakete entfernen
+        run: rm -rf target/release/bundle target/*/release/bundle
+      - name: Bauen
+        working-directory: werkstatt
+        env:
+          ZIEL: ${{ matrix.ziel }}
+          BUENDEL: ${{ matrix.buendel }}
+        run: |
+          set -euo pipefail
+          ziel=()
+          [ -n "$ZIEL" ] && ziel=(--target "$ZIEL")
+          # Leere Felder so, dass auch bash 3.2 (macOS) mit set -u nicht abbricht.
+          cargo tauri build --ci --bundles "$BUENDEL" ${ziel[@]+"${ziel[@]}"} -- --locked
+      - name: Pakete einsammeln
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          find target -path '*/release/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' \) -exec cp {} dist/ \;
+          ls -l dist
+          [ -n "$(ls dist)" ] || { echo "::error::Der Bau hat kein Paket ergeben."; exit 1; }
+      - name: Paketprobe selbst prüfen
+        # Ein Ersatzprogramm, das der Fernsteuerung folgt, muss die Probe auf jedem System scheitern
+        # lassen, eines, das still bleibt, nicht: So erkennt die Probe offene Anschlüsse auch unter
+        # macOS und Linux nachweislich.
+        if: matrix.starten
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then py=python; else py=python3; fi
+          "$py" -I werkzeuge/paketprobe.py --trockenlauf
+      - name: Paketprobe
+        env:
+          STARTEN: ${{ matrix.starten }}
+        run: |
+          set -euo pipefail
+          # Unter Windows heißt es python (python3 wäre dort der Platzhalter des Stores).
+          if [ "$RUNNER_OS" = "Windows" ]; then py=python; else py=python3; fi
+          for p in dist/*; do
+            echo "::group::${p##*/}"
+            flags=()
+            case "$p" in
+              *.rpm) ;;
+              *) [ "$STARTEN" = "true" ] && flags=(--starten) ;;
+            esac
+            "$py" -I werkzeuge/paketprobe.py "$p" ${flags[@]+"${flags[@]}"}
+            echo "::endgroup::"
+          done
+      # installieren.ps1 und installieren.sh mit dem echten Paket dieses Baus, von einem Webserver auf
+      # dem Runner und mit dem Testschlüssel signiert; dazu die Fälle, die scheitern müssen.
+      - name: Installationsbefehl
+        if: matrix.starten && runner.os != 'macOS'
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = "Windows" ]; then py=python; else py=python3; fi
+          "$py" -I werkzeuge/installationsprobe.py --pakete dist
+      - name: Pakete aufheben
+        if: inputs.hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paket-${{ matrix.kennung }}
+          path: dist/*
+          retention-days: 3
+          if-no-files-found: error

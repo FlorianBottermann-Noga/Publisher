@@ -1,0 +1,970 @@
+/* Publisher: Bausteine der Oberfläche.
+ * Gestaltung nach dem UI-Designsystem 1.0 (Fassung 0.1.4): helle Fläche, getönte
+ * Seitenleiste, weiße Karten mit 1 px Linie, Petrol als Akzent, Systemschrift für die
+ * Oberfläche und die Serife nur für Marke, große Titel und redaktionellen Text.
+ * Aufbau, Maße der Bereiche und Verhalten stammen aus dem Design-Export (Publisher.dc.html)
+ * und sind unverändert; hier stehen sie als Klassen, damit jede Seite denselben Standard nutzt. */
+
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 300 800; src: url("../schriften/source-serif-4-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 300 800; src: url("../schriften/source-serif-4-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-display: swap; font-weight: 300 800; src: url("../schriften/source-serif-4-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; font-style: italic; font-display: swap; font-weight: 300 800; src: url("../schriften/source-serif-4-latin-ext-wght-italic.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@keyframes piPop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes piFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes piSpin { to { transform: rotate(360deg); } }
+@keyframes piPulse { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in oklch, var(--color-accent) 45%, transparent); } 50% { opacity: .55; box-shadow: 0 0 0 5px color-mix(in oklch, var(--color-accent) 0%, transparent); } }
+
+html, body { margin: 0; height: 100%; overflow: hidden; }
+a { color: var(--color-accent); }
+a:hover { color: var(--pub-accent-hover); }
+textarea:focus-visible { outline: none; }
+button { font-family: inherit; }
+.pb-unsichtbar { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+/* Native Kontrollkästchen, Optionsfelder und Regler im Akzent */
+:root { accent-color: var(--pub-accent); --pb-rand: var(--pub-main-padding); --pb-innen: var(--pub-main-padding); --pb-kopfleiste: var(--pub-kopfzeile); }
+
+/* Innenabstand des Hauptbereichs (ab 0.5.0): 24 px, auf dem Handy 16 px, links und rechts gleich.
+   Seitenkopf, Werkzeugleiste, Inhalt, Statusleiste und die Seiten im Übergang nehmen denselben Wert. */
+
+@media (max-width: 599px) { :root { --pb-rand: var(--pub-space-4); --pb-innen: var(--pub-space-4); --pb-kopfleiste: var(--pub-kopfzeile-handy); } }
+
+/* Serife nur für die Marke und für Inhalte (Text im Editor, Vorschau der Website). */
+/* Symbole (ab 1.0.0, gemeinsam/symbole.js, Stil von SlowAutomatics Alias): eine Linie im 24er-Raster,
+   runde Enden, keine eigene Farbe. Die Größe ist die Schriftgröße des <i> (1em), wie bei einer Symbolschrift. Bis 16 px
+   ein etwas kräftigerer Strich, damit die Linie nicht zerfällt; „kräftig“ für Haken und Pfeile zum
+   Aufklappen (früher Phosphor „bold“). */
+.pb-symbol { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1em; height: 1em; line-height: 1; font-style: normal; vertical-align: -0.125em; --pb-symbol-strich: 1.75; }
+.pb-symbol > svg { flex: none; width: 1em; height: 1em; overflow: visible; fill: none; stroke: currentColor; stroke-width: var(--pb-symbol-strich); stroke-linecap: round; stroke-linejoin: round; }
+.pb-symbol > svg .fill { fill: currentColor; stroke: none; }
+.pb-symbol-kraeftig { --pb-symbol-strich: 2.5; }
+
+/* ------------------------------------------------------------ Rahmen (ab 0.5.0)
+   Raster nach ENTWURF §1: links die Seitenleiste (getönt, 256 px, 1024 bis 1279 px 248 px), rechts
+   der Hauptbereich (weiß) mit Kopfzeile (48 px), Seitenkopf, Werkzeugleiste, Inhalt und
+   Kontextspalte, Statusleiste. Breiten und Verhalten: rahmen.js (modus) und bausteine.js (B.breite). */
+.pb-app { display: flex; height: 100vh; height: 100dvh; background: var(--pub-sidebar); color: var(--pub-text); font-family: var(--font-ui); font-size: var(--pub-text-sm); line-height: var(--pub-line-body); }
+html[data-tastatur="1"] .pb-app { position: fixed; left: 0; right: 0; top: var(--pb-vv-oben, 0px); height: var(--pb-vv-hoehe, 100dvh); }
+html[data-tastatur="1"] .pb-modal-schleier { top: var(--pb-vv-oben, 0px); bottom: var(--pb-tastatur, 0px); }
+.pb-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--pub-surface); --color-shell: var(--pub-surface); }
+.pb-panel { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; background: var(--pub-surface); overflow: hidden; }
+.pb-fehlerflaeche { padding: var(--pub-space-8) var(--pb-rand); }
+
+/* ------------------------------------------------------------ Seitenleisten-Standard (ab 1.0.0)
+   Die linke Navigation (nav.pb-nav, rahmen.js) und die rechte Seitenleiste (aside.pb-rleiste, B.seite mit
+   rechts.leiste) sind ein Bauteil (.pb-leiste) mit denselben Maßen (--pub-leiste-*, broadsheet.css) und
+   gespiegelt angeordnet (docs/OBERFLAECHE.md › Seitenleisten):
+   S1 Fläche getönt, 1 px Linie nur zum Hauptbereich; in der Leiste keine Karten und keine Schatten.
+   S2 links 264 px, rechts 320 px offen, 56 px eingeklappt.
+   S3 Kopf 48 px wie die Kopfzeile, die Linie darunter über die ganze Breite (eine Linie quer durchs Fenster).
+   S4 Der Klappknopf steht außen (links ganz links, rechts ganz rechts), 36 px, offen wie eingeklappt an
+      derselben Stelle; daneben die Hauptsache des Kopfs (links die Suche, rechts das Speichern).
+   S5 Ein Eintrag ist 34 px hoch (mit dem Finger 44), Innenrand 8 px, Symbol 18 px in der zweiten Textfarbe,
+      12 px bis zum Text, 14 px Schrift; Bereich und Abschnitt mittelfett, Unterpunkt normal. Überfahren grau,
+      Auswahl als helle Petrol-Fläche mit Petrol-Schrift (ab Gestaltung 2 ohne Balken). Waagrecht stehen
+      Knopf und Symbole offen und eingeklappt an derselben Stelle.
+   S6 Was zu einem Eintrag gehört (Seiten eines Bereichs, Felder eines Abschnitts), hängt an der
+      Führungslinie unter der Mitte seines Symbols.
+   S7 2 px zwischen Einträgen, 8 px zwischen Bereichen und Abschnitten, keine Linien in der Liste.
+   S8 Fuß mindestens 48 px wie die Statusleiste, die Linie darüber über die ganze Breite: „Einstellungen“
+      und daneben Papierkorb und Hilfe als Symbole (eingeklappt untereinander).
+   S9 Über dem Inhalt (Tablet, Handy) dieselbe Leiste als Schublade mit Menüschatten und Schleier. */
+.pb-leiste { flex: none; width: var(--pub-leiste-breite); min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; position: relative; background: var(--pub-sidebar); }
+.pb-leiste[hidden] { display: none; }
+.pb-leiste[data-zu="1"] { width: var(--pub-leiste-schiene); }
+.pb-nav { border-right: 1px solid var(--pub-border); z-index: 6; }
+.pb-rleiste { width: var(--pub-rleiste-breite); border-left: 1px solid var(--pub-border); z-index: 4; }
+.pb-leiste-kopf { flex: none; height: var(--pub-leiste-kopf); box-sizing: border-box; display: flex; align-items: center; gap: var(--pub-space-1); padding: 0 var(--pub-leiste-rand); border-bottom: 1px solid var(--pub-border); }
+.pb-leiste .btn.pb-leiste-klappe { flex: none; width: var(--pub-leiste-zeile); height: var(--pub-leiste-zeile); min-height: 0; padding: 0; border-radius: var(--radius-md); color: var(--pub-text); }
+.pb-leiste .btn.pb-leiste-klappe:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-leiste-klappe > i { font-size: var(--pub-icon-size); }
+.pb-rleiste-klappe > i { transform: scaleX(-1); }
+.pb-rleiste-kopf > .pb-leiste-klappe { margin-left: auto; }
+.pb-leiste-liste { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; display: flex; flex-direction: column; gap: 2px; padding: var(--pub-space-2) var(--pub-leiste-rand) var(--pub-space-3); box-sizing: border-box; }
+.pb-leiste[data-zu="1"] .pb-leiste-liste { align-items: center; gap: var(--pub-space-1); scrollbar-width: none; }
+.pb-leiste[data-zu="1"] .pb-leiste-liste::-webkit-scrollbar { display: none; }
+.pb-leiste-fuss { flex: none; min-height: var(--pub-leiste-fuss); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 var(--pub-leiste-rand); border-top: 1px solid var(--pub-border); }
+.pb-nav-fuss { flex-direction: row; align-items: center; gap: 2px; }
+.pb-leiste[data-zu="1"] .pb-leiste-fuss { flex-direction: column; align-items: center; gap: 2px; padding-block: 6px; }
+.pb-leiste-eintrag { flex: none; position: relative; display: flex; align-items: center; gap: var(--pub-nav-icon-gap); min-width: 0; min-height: var(--pub-leiste-zeile); box-sizing: border-box; padding: 0 var(--pub-space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text); font: inherit; font-size: var(--pub-nav-text); font-weight: var(--pub-weight-regular); line-height: 20px; text-align: left; text-decoration: none; cursor: pointer; }
+.pb-leiste-eintrag:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-leiste-eintrag:focus-visible { outline-offset: -2px; }
+.pb-leiste-eintrag > i { flex: none; font-size: var(--pub-icon-size); color: var(--pub-text-2); }
+.pb-leiste-eintrag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-leiste-liste > .pb-leiste-eintrag { font-weight: var(--pub-weight-medium); }
+.pb-leiste-eintrag[aria-expanded="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.pb-leiste-eintrag[aria-expanded="true"] > i { color: var(--pub-selected-text); }
+/* Eingeklappt: nur Symbole, 36 px groß, mittig in der Schiene (dort, wo sie offen auch stehen). */
+.pb-leiste[data-zu="1"] .btn.pb-iknopf, .pb-leiste[data-zu="1"] .btn.pb-suchsymbol { flex: none; width: var(--pub-leiste-zeile); height: var(--pub-leiste-zeile); min-height: 0; padding: 0; border-radius: var(--radius-md); color: var(--pub-text); }
+.pb-leiste[data-zu="1"] .btn.pb-iknopf:not(:disabled):hover, .pb-leiste[data-zu="1"] .btn.pb-suchsymbol:hover { background: var(--pub-hover-bg); }
+.pb-leiste[data-zu="1"] .pb-leiste-liste > .btn.pb-suchsymbol { margin-bottom: var(--pub-leiste-abstand); }
+
+/* Linke Leiste: die Suche im Kopf und der Baum (ENTWURF §2) mit Bereichen und ihren Seiten. Der
+   Innenrand von 4 px im Feld hält Platz für den Fokusrahmen. */
+.pb-nav-suche { flex: 1; min-width: 0; display: flex; }
+.pb-nav-suche > .pb-suchknopf { flex: 1; width: auto; min-width: 0; height: var(--pub-leiste-zeile); background: var(--pub-surface); }
+.pb-nav-unter { position: relative; display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pb-nav-unter[hidden] { display: none; }
+.pb-baum-knoten { display: flex; flex-direction: column; min-width: 0; }
+.pb-baum > .pb-baum-knoten + .pb-baum-knoten { margin-top: var(--pub-leiste-abstand); }
+.pb-baum-knoten > .pb-nav-unter { margin: 2px 0 0 var(--pub-leiste-einzug); padding-left: 9px; border-left: 1px solid var(--pub-nav-guide); }
+.pb-baum-zeile { position: relative; display: flex; align-items: center; min-width: 0; border-radius: var(--radius-md); }
+.pb-baum-zeile:hover { background: var(--pub-hover-bg); }
+.pb-baum-zeile[data-aktuell="1"], .pb-baum-zeile[data-aktuell="1"]:hover { background: var(--pub-selected-bg); }
+.pb-baum-zeile[data-aktuell="1"]::before { content: ""; position: absolute; left: 0; top: calc(50% - var(--pub-nav-marker-length) / 2); height: var(--pub-nav-marker-length); width: var(--pub-nav-active-marker); border-radius: 2px; background: var(--pub-accent); }
+.pb-nav-eintrag { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--pub-nav-icon-gap); box-sizing: border-box; min-height: var(--pub-leiste-zeile); padding: 0 var(--pub-space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text); cursor: pointer; font-family: inherit; font-size: var(--pub-nav-sub-text); font-weight: var(--pub-weight-regular); line-height: 20px; text-align: left; text-decoration: none; }
+.pb-nav-eintrag:hover { color: var(--pub-text); }
+.pb-nav-eintrag:focus-visible { outline-offset: -2px; }
+.pb-nav-eintrag > i { flex: none; font-size: var(--pub-nav-icon-size); color: var(--pub-text-2); }
+.pb-baum-knoten[data-ebene="1"] > .pb-baum-zeile > .pb-nav-eintrag, .pb-nav[data-zu] .pb-nav-liste > .pb-nav-eintrag { font-size: var(--pub-nav-text); font-weight: var(--pub-weight-medium); }
+.pb-nav-text { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--pub-space-2); }
+.pb-nav-text > span:first-child { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pb-nav-text > .pb-zaehler { margin-left: auto; }
+/* Eingeklappt: Der Zähler (Briefkasten) wird ein Punkt am Symbol; die Zahl nennt das Namensschild. */
+.pb-nav[data-zu="1"] .pb-nav-liste > .pb-nav-eintrag[data-zahl]::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--pub-accent); box-shadow: 0 0 0 2px var(--pub-sidebar); }
+.pb-baum-zeile[data-aktuell="1"] .pb-nav-eintrag, .pb-baum-zeile[data-aktuell="1"] .pb-nav-eintrag > i { color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); }
+.pb-baum-zeile[data-aktuell="1"] .pb-nav-eintrag > i { font-weight: inherit; }
+.pb-nav-chevron { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 4px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text-muted); }
+button.pb-nav-chevron { cursor: pointer; }
+button.pb-nav-chevron:hover { background: var(--pub-border); color: var(--pub-text); }
+.pb-nav-chevron > i, .pb-chevron { font-size: 14px; }
+
+/* Fuß: „Einstellungen“ füllt die Zeile, daneben Papierkorb und Hilfe als Symbole mit Namensschild. */
+.pb-nav-einst { flex: 1 1 auto; }
+.pb-nav-fuss-symbol { flex: none; justify-content: center; width: var(--pub-leiste-zeile); padding: 0; }
+.pb-nav-fuss-symbol > .pb-nav-text { display: none !important; }
+.pb-nav-fuss > [data-an="1"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); }
+.pb-nav-fuss > [data-an="1"] > i { color: var(--pub-selected-text); }
+
+/* Eingeklappt (Desktop nach Wahl, Tablet immer): die Symbole der ersten Ebene in einer Spalte. */
+.pb-nav[data-zu="1"] :is(.pb-nav-liste > .pb-nav-eintrag, .pb-nav-fuss > .pb-nav-eintrag) > .pb-nav-text { display: none !important; }
+.pb-nav[data-zu="1"] :is(.pb-nav-liste > .pb-nav-eintrag, .pb-nav-fuss > .pb-nav-eintrag) { flex: none; justify-content: center; width: var(--pub-leiste-zeile); padding: 0; }
+.pb-nav[data-zu="1"] .pb-nav-liste > .pb-nav-eintrag:hover, .pb-nav[data-zu="1"] .pb-nav-eintrag[data-offen="1"] { background: var(--pub-hover-bg); }
+.pb-nav[data-zu="1"] .pb-nav-liste > .pb-nav-eintrag[data-aktuell="1"] { background: var(--pub-selected-bg); }
+.pb-nav[data-zu="1"] .pb-nav-liste > .pb-nav-eintrag[data-aktuell="1"] > i { color: var(--pub-selected-text); }
+.pb-nav[data-zu="1"] .pb-nav-liste > .pb-nav-eintrag[data-aktuell="1"]::before { content: ""; position: absolute; left: 0; top: calc(50% - var(--pub-nav-marker-length) / 2); height: var(--pub-nav-marker-length); width: var(--pub-nav-active-marker); border-radius: 2px; background: var(--pub-accent); }
+
+/* Fläche der eingeklappten Leiste: der Baum eines Bereichs neben seinem Symbol (hell, Linie, 12 px,
+   Menüschatten). Lage, Verschieben im Fenster und die Brücke setzt rahmen.js (popPlatzieren). */
+.pb-nav[data-pop="1"] { z-index: 40; }
+.pb-flyout { position: fixed; top: 0; left: 0; z-index: 2; box-sizing: border-box; width: max-content; min-width: 240px; max-width: min(var(--pub-nav-width), calc(100vw - 80px)); max-height: calc(100vh - 16px); overflow-y: auto; display: flex; flex-direction: column; padding: 0 var(--pub-space-2) var(--pub-space-2); background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--radius-lg); box-shadow: var(--pub-shadow-menu); color: var(--pub-text); line-height: 20px; text-align: left; }
+.pb-flyout[hidden] { display: none; }
+.pb-flyout[data-neu="1"] { animation: pbSeitlich var(--pub-duration-fast) var(--pub-ease); }
+@keyframes pbSeitlich { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: none; } }
+.pb-flyout-titel { flex: none; display: flex; align-items: center; gap: var(--pub-space-2); min-height: 44px; padding: 0 var(--pub-space-3); box-sizing: border-box; font-size: var(--pub-nav-text); font-weight: var(--pub-weight-bold); white-space: nowrap; }
+.pb-flyout .pb-baum > .pb-baum-knoten + .pb-baum-knoten { margin-top: 0; }
+.pb-flyout[data-art="schild"] { min-width: 0; padding-bottom: 0; pointer-events: none; }
+.pb-flyout-bruecke { position: fixed; z-index: 2; }
+
+.btn.pb-suchsymbol { width: 40px; height: 40px; border-radius: var(--radius-md); color: var(--pub-text); }
+.btn.pb-suchsymbol:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+
+/* Rechte Leiste: oben die Werkzeuge der Seite, das Speichern füllt die Breite bis zum Klappknopf
+   (wie links die Suche); eingeklappt die Werkzeuge als Symbole. */
+.pb-rleiste-werkzeuge { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.pb-leiste .pb-rleiste-werkzeuge .btn-icon { flex: none; width: var(--pub-leiste-zeile); height: var(--pub-leiste-zeile); min-height: 0; color: var(--pub-text); }
+.pb-leiste .pb-rleiste-werkzeuge .btn-icon:disabled { color: var(--pub-text-muted); }
+.pb-rleiste-platz { flex: none; width: var(--pub-leiste-schiene); background: var(--pub-sidebar); border-left: 1px solid var(--pub-border); box-sizing: border-box; }
+.pb-rleiste-schleier { position: fixed; inset: 0; z-index: 45; background: var(--pub-scrim); }
+.pb-rleiste[data-ueber] { position: fixed; top: 0; right: 0; bottom: 0; z-index: 46; width: min(var(--pub-rleiste-breite), 88vw); box-shadow: var(--pub-shadow-dialog); }
+.pb-rleiste[data-neu="1"] { animation: pbRSchublade var(--pub-duration-drawer) var(--pub-ease); }
+.pb-rleiste-schleier[data-neu="1"] { animation: piFade var(--pub-duration-drawer) var(--pub-ease); }
+@keyframes pbRSchublade { from { transform: translateX(100%); } to { transform: none; } }
+/* Handy: die Werkzeuge und der Knopf rechts in der Statusleiste, je 44 px. */
+.pb-rleiste-status { display: flex; align-items: center; gap: 2px; }
+.pb-app[data-modus="handy"] .pb-rleiste-status .btn-icon { width: 44px; height: 44px; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .pb-rleiste[data-neu="1"], .pb-rleiste-schleier[data-neu="1"] { animation: none; } }
+@media (forced-colors: active) { .pb-rleiste[data-ueber] { border-left: 1px solid CanvasText; } }
+
+/* Über dem Inhalt (Tablet) und Schublade (Handy): modal mit Schleier. */
+.pb-nav-platz { flex: none; width: var(--pub-leiste-schiene); background: var(--pub-sidebar); border-right: 1px solid var(--pub-border); box-sizing: border-box; }
+.pb-nav-schleier { position: fixed; inset: 0; z-index: 45; background: var(--pub-scrim); }
+.pb-nav-schleier[data-neu="1"] { animation: piFade var(--pub-duration-drawer) var(--pub-ease); }
+.pb-nav-schublade { position: fixed; top: 0; bottom: 0; left: 0; z-index: 46; display: flex; width: var(--pub-leiste-breite); max-width: 100vw; box-shadow: var(--pub-shadow-dialog); }
+.pb-nav-schublade[data-modus="handy"] { width: var(--pub-nav-drawer-width); }
+.pb-nav-schublade > .pb-nav { flex: 1; min-width: 0; }
+.pb-nav-schublade[data-neu="1"] { animation: pbSchublade var(--pub-duration-drawer) var(--pub-ease); }
+@keyframes pbSchublade { from { transform: translateX(-100%); } to { transform: none; } }
+.pb-menueknopf { flex: none; color: var(--pub-text); }
+.pb-menueknopf:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-menueknopf > i { font-size: var(--pub-icon-size); }
+
+/* Mit dem Finger: jedes Ziel beider Leisten mindestens 44 px (S5); Kopf und Fuß bleiben 48 px. */
+@media (pointer: coarse) {
+  .pb-leiste { --pub-leiste-zeile: 44px; --pub-nav-item-height: 44px; --pub-nav-sub-height: 44px; }
+  .pb-leiste[data-zu="1"] { --pub-leiste-rand: 6px; }
+  .pb-flyout { --pub-nav-sub-height: 44px; }
+  .pb-nav-chevron { width: 44px; height: 44px; margin-right: 0; }
+  .pb-leiste .btn { min-height: 44px; }
+}
+/* Hochkontrast: Fläche und Linien zeichnet das System; Auswahl und Balken bleiben sichtbar. */
+@media (forced-colors: active) {
+  .pb-baum-zeile[data-aktuell="1"], .pb-nav[data-zu] .pb-nav-eintrag[data-aktuell="1"], .pb-nav-fuss > [data-an="1"] { outline: 1px solid Highlight; outline-offset: -1px; forced-color-adjust: none; background: Canvas; }
+  .pb-baum-zeile[data-aktuell="1"] .pb-nav-eintrag, .pb-baum-zeile[data-aktuell="1"] .pb-nav-eintrag > i { color: Highlight; }
+  .pb-baum-zeile[data-aktuell="1"]::before, .pb-nav[data-zu] .pb-nav-eintrag[data-aktuell="1"]::before { background: Highlight; }
+  .pb-baum-knoten > .pb-nav-unter { border-left-color: CanvasText; }
+  .pb-nav-schublade, .pb-flyout { border: 1px solid CanvasText; }
+}
+
+/* Zähler (einheitlich, nur Zahl): Pille mit Petrolrand und Petrolschrift. */
+.pb-zaehler { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: var(--radius-pill); font-family: var(--font-ui); font-size: 12px; font-weight: 600; line-height: 1; color: var(--pub-on-accent); background: var(--pub-accent); display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.pb-zaehler[data-schwebend="1"] { position: absolute; top: 0; right: 0; }
+
+/* ------------------------------------------------------------ Kopfzeile (48 px)
+   Links Zurück und Vor und die Brotkrumen: was über der Seite steht, jedes Glied ein Link (rahmen.js),
+   rechts „Veröffentlichen“. Der Titel steht im Seitenkopf; hier nur im Editor, der keinen hat, und auf
+   dem Handy (Menüknopf, Titel, Suchsymbol). */
+.pb-krumen { position: relative; z-index: 5; flex: none; display: flex; align-items: center; gap: var(--pub-space-3); height: var(--pb-kopfleiste); box-sizing: border-box; padding: 0 var(--pb-rand); background: var(--pub-surface); border-bottom: 1px solid var(--pub-border); }
+/* Zurück und Vor: Das erste Symbol steht bündig mit dem Inhalt der Seite darunter. */
+.pb-verlauf { flex: none; display: flex; align-items: center; gap: 2px; margin-left: calc(-1 * var(--pub-space-2)); }
+.pb-verlauf > .btn-icon { width: 36px; height: 36px; min-height: 0; border-radius: var(--radius-md); color: var(--pub-text); }
+.pb-verlauf > .btn-icon:not(:disabled):hover { background: var(--pub-hover-bg); }
+.pb-verlauf > .btn-icon:disabled { color: var(--pub-text-muted); opacity: .45; }
+.pb-krume { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.pb-krume > i { flex: none; font-size: 16px; }
+.pb-krume-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-krumen > nav { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: var(--pub-text-sm); line-height: 20px; color: var(--pub-text-muted); }
+.pb-krumen > nav .pb-krume > i { color: var(--pub-text-muted); }
+.pb-krumen > nav > ol { flex: 0 1 auto; }
+.pb-krumen > .pb-veroeff-knopf { margin-left: auto; }
+/* Mit Titel (data-titel): „Alle Texte / Stadtklima im Quartier“, dahinter der Stand. */
+.pb-krumen[data-titel] > nav { flex: 0 1 auto; }
+.pb-kopf-titelzeile { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.pb-krumen > nav + .pb-kopf-titelzeile::before { content: "/"; flex: none; margin-right: 6px; font-size: var(--pub-text-sm); color: var(--pub-text-muted); }
+@supports (content: "/" / "") { .pb-krumen > nav + .pb-kopf-titelzeile::before { content: "/" / ""; } }
+.pb-krumen ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pb-krumen li { display: flex; align-items: center; gap: 10px; min-width: 2.5em; flex: 0 1000 auto; }
+.pb-krumen li:first-child { flex: none; }
+.pb-krumen li:last-child { flex-shrink: 1; min-width: 0; }
+/* Reicht der Platz auch ohne die mittleren Glieder nicht, steht vom ersten nur das Symbol da
+   (krumenMessen, data-kurz); sein Name bleibt für Vorlesende und im Tooltip. */
+.pb-krumen li[data-kurz] .pb-krume-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pb-krumen a, .pb-krumen li > span:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-krumen a { max-width: 32ch; padding: 10px 0; color: var(--pub-text-muted); text-decoration: none; border-radius: 4px; }
+.pb-krumen a:hover { color: var(--pub-text); }
+.pb-krumen a:hover .pb-krume-text { text-decoration: underline; text-underline-offset: 4px; }
+.pb-kopf-titel { flex: 0 1 auto; min-width: 0; font-size: var(--pub-text-sm); line-height: 20px; font-weight: var(--pub-weight-medium); color: var(--pub-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-suchknopf { flex: none; display: inline-flex; align-items: center; gap: 8px; width: 248px; height: 34px; box-sizing: border-box; padding: 0 5px 0 10px; border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-surface); box-shadow: var(--pub-shadow-card); cursor: pointer; font-family: inherit; font-size: var(--pub-text-sm); color: var(--pub-text-muted); white-space: nowrap; }
+.pb-suchknopf > i { font-size: 16px; color: var(--pub-text-2); }
+.pb-suchknopf:hover { border-color: var(--pub-control-border); color: var(--pub-text); }
+.pb-suchknopf kbd { margin-left: auto; }
+kbd { font-family: var(--font-ui); font-size: 11.5px; font-weight: 500; line-height: 1; color: var(--pub-text-muted); border: 1px solid var(--pub-border); border-radius: 5px; padding: 3px 5px; background: var(--pub-subtle); }
+@media (max-width: 599px) {
+  .pb-krumen { gap: var(--pub-space-1); padding: 0 var(--pub-space-2); }
+  .pb-krumen > nav { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pb-krumen > nav + .pb-kopf-titelzeile::before { content: none; }
+  .pb-kopf-titel { font-size: var(--pub-text-md); line-height: inherit; font-weight: var(--pub-weight-semibold); }
+  .pb-krumen > .btn.pb-suchsymbol { width: 44px; height: 44px; }
+  /* Neben der Lupe steht auch „Veröffentlichen“ als bloßes Symbol: Der Rahmen füllte sonst den ganzen Kopf. */
+  .pb-krumen > .btn.pb-veroeff-knopf:is(*, :hover) { min-width: 44px; min-height: 44px; padding: 0 var(--pub-space-2); justify-content: center; border-color: transparent; box-shadow: none; background: none; }
+  .pb-krumen > .btn.pb-veroeff-knopf > i { font-size: 20px; }
+  .input { font-size: 16px; }
+}
+
+/* ------------------------------------------------------------ Seite (ab 0.5.0, B.seite)
+   Seitenkopf (Titel 22 px halbfett in der Schrift der Oberfläche, Kontext, Linie, ruhige Aktionen,
+   eine Hauptaktion, Speicherstand rechts), Werkzeugleiste (48 px), Inhalt (24 px) mit Kontextspalte
+   (300 px, Linie links), Statusleiste (32 px, 13 px gedämpft). Stufen des Kopfs misst bausteine.js. */
+.pb-seite { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--pub-surface); container: pb-seite / inline-size; container-name: pb-seite pb-bereich; }
+.pb-seitenkopf { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pub-space-2); min-height: var(--pub-seitenkopf); padding: 10px var(--pb-rand); box-sizing: border-box; border-bottom: 1px solid var(--pub-border); }
+.pb-seitentitel { flex: 0 1 auto; min-width: 0; margin: 0 var(--pub-space-4) 0 0; font-family: var(--font-ui); font-size: var(--pub-text-kopf); font-weight: var(--pub-weight-semibold); line-height: 1.25; letter-spacing: var(--pub-tracking-titel); color: var(--pub-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-seitenkopf[data-rechts] > .pb-seitentitel { margin-right: auto; }
+.pb-seitenkontext, .pb-seitenaktionen, .pb-primaer, .pb-seite-mehr { flex: none; display: flex; align-items: center; gap: var(--pub-space-2); min-width: 0; }
+.pb-seitenaktionen { gap: var(--pub-space-1); flex-wrap: wrap; }
+.pb-kopf-linie { flex: none; width: 1px; height: 28px; margin: 0 var(--pub-space-2); background: var(--pub-border); }
+.pb-seite-mehr { display: none; }
+.pb-seitenkopf .btn { height: 34px; padding-top: 0; padding-bottom: 0; white-space: nowrap; }
+.pb-seitenkopf .btn > i { font-size: var(--pub-icon-size); }
+.btn.pb-aktion { color: var(--pub-text); padding-inline: var(--pub-space-3); }
+.btn.pb-aktion[aria-pressed="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.btn.pb-umrandet { border-color: var(--pub-border-strong); background: var(--pub-surface); box-shadow: var(--pub-shadow-card); }
+.btn.pb-umrandet:hover { border-color: var(--pub-border-strong); background: var(--pub-subtle); }
+.btn.pb-umrandet.pb-hinzu { border-color: var(--pub-accent); color: var(--pub-accent); }
+.pb-primaer .btn-primary { padding-inline: var(--pub-space-4); font-weight: var(--pub-weight-semibold); }
+.pb-knopf-punkt { opacity: .9; }
+.pb-knopf-zahl { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--pub-on-accent) 16%, transparent); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.btn:not(.btn-primary) .pb-knopf-zahl { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.pb-knopf-extern { font-size: 16px !important; }
+.pb-stand { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--pub-text-sm); line-height: 20px; color: var(--pub-text-muted); white-space: nowrap; }
+.pb-stand > i { flex: none; font-size: 16px; }
+.pb-stand[data-fehler="1"], .pb-stand[data-fehler="1"] > i { color: var(--pub-danger); }
+/* Stufen (bausteine.js misst sie nach dem Zeichnen). */
+.pb-seitenkopf[data-stufe]:not([data-stufe="0"]) > .pb-stand { order: -1; flex-basis: 100%; justify-content: flex-end; margin: calc(-1 * var(--pub-space-2)) 0 0; }
+.pb-seitenkopf:is([data-stufe="2"], [data-stufe="3"], [data-handy]) .pb-seitenaktionen > .pb-aktion { display: none; }
+.pb-seitenkopf:is([data-stufe="2"], [data-stufe="3"], [data-handy]) .pb-seitenaktionen:not(:has(> :not(.pb-aktion))) { display: none; }
+.pb-seitenkopf:is([data-stufe="2"], [data-stufe="3"], [data-handy]) > .pb-seite-mehr { display: flex; }
+.pb-seitenkopf:is([data-stufe="3"], [data-handy]) > .pb-seitenkontext { order: 20; flex-basis: 100%; flex-wrap: wrap; }
+.pb-seitenkopf:is([data-stufe="2"], [data-stufe="3"], [data-handy]) > .pb-kopf-linie { display: none; }
+.pb-seitenkopf:is([data-handy]) > .pb-seitentitel { white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+.pb-seitenkopf[data-handy] { padding-block: var(--pub-space-3); min-height: 0; }
+.pb-seitenkopf[data-handy] > .pb-seitentitel { flex: 1 1 0; margin-right: 0; font-size: var(--pub-text-kopf); }
+.pb-seitenkopf[data-handy] > .pb-stand { display: none; }
+/* Handy, Option titelOben (B.seite): Der Titel steht nur in der Kopfzeile des Rahmens, dort mit der Zahl;
+   die h1 bleibt für Vorlesende. Hat der Kopf sonst nichts, nimmt er keinen Platz ein. */
+.pb-seitenkopf[data-titel-oben] > .pb-seitentitel { position: absolute !important; width: 1px; min-width: 0 !important; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pb-seitenkopf[data-titel-oben]:not(:has(> :not(.pb-seitentitel))) { min-height: 0; padding-block: 0; border: 0; }
+.pb-kopf-titel[data-zahl]::after { content: " (" attr(data-zahl) ")"; font-weight: var(--pub-weight-regular); color: var(--pub-text-muted); }
+.pb-menue-info { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; font-size: var(--pub-text-xs); line-height: 1.4; color: var(--pub-text-muted); }
+
+/* Werkzeugleiste: links Gruppen mit feinen Linien, rechts Ansicht, Kontextspalte und Vollbild. */
+.pb-werkzeuge { flex: none; display: flex; align-items: center; gap: var(--pub-space-2); min-height: var(--pub-werkzeugleiste); padding: 5px var(--pb-rand); box-sizing: border-box; border-bottom: 1px solid var(--pub-border); background: var(--pub-surface); }
+.pb-werkzeuge-links, .pb-werkzeuge-rechts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pub-space-2); min-width: 0; }
+.pb-werkzeuge-links { flex: 1 1 auto; }
+.pb-werkzeuge-rechts { flex: none; margin-left: auto; }
+.pb-wz-gruppe { display: flex; align-items: center; gap: var(--pub-space-1); min-width: 0; }
+.pb-wz-linie { flex: none; width: 1px; height: 28px; margin: 0 var(--pub-space-2); background: var(--pub-border); }
+.btn.pb-werkzeug { height: 34px; padding: 0 var(--pub-space-3); color: var(--pub-text); }
+.btn.pb-werkzeug.btn-icon { width: 34px; padding: 0; }
+.btn.pb-werkzeug > i { font-size: var(--pub-icon-size); }
+.btn.pb-werkzeug:hover { background: var(--pub-hover-bg); }
+.btn.pb-werkzeug[aria-pressed="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+/* Viele Ansichten brechen um, statt unter den Knopf der Kontextspalte zu laufen (Handy: die Leiste wischt). */
+.pb-umschalter { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pub-space-1); min-width: 0; }
+.pb-umschalter-knopf { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--pub-space-2); min-width: 34px; height: 34px; padding: 0 var(--pub-space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text); cursor: pointer; font-family: inherit; font-size: var(--pub-text-sm); font-weight: var(--pub-weight-medium); text-decoration: none; white-space: nowrap; }
+.pb-umschalter-knopf > i { font-size: var(--pub-icon-size); }
+.pb-umschalter-knopf:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-umschalter-knopf:is([aria-pressed="true"], [aria-current="page"]) { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+
+/* Inhalt und Kontextspalte. */
+.pb-seite-koerper { flex: 1; min-height: 0; min-width: 0; display: flex; position: relative; }
+.pb-seiteninhalt { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--pub-space-6); padding: var(--pb-innen) var(--pb-rand); box-sizing: border-box; }
+.pb-seiteninhalt[data-randlos="1"] { padding: 0; gap: 0; }
+.pb-kontextspalte { flex: none; width: var(--pub-kontextspalte); min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--pub-space-4); padding: var(--pub-space-6) var(--pub-space-5); box-sizing: border-box; background: var(--pub-sidebar); border-left: 1px solid var(--pub-border); }
+.pb-kontextspalte[data-breit="1"] { width: var(--pub-kontextspalte-breit); }
+.pb-kontext-kopf { display: flex; align-items: center; gap: var(--pub-space-2); }
+.pb-kontext-titel { flex: 1; min-width: 0; margin: 0; font-family: var(--font-ui); font-size: var(--pub-text-lg); font-weight: var(--pub-weight-semibold); line-height: 1.3; color: var(--pub-text); }
+.pb-kontext-inhalt { display: flex; flex-direction: column; gap: var(--pub-space-4); min-width: 0; }
+.pb-kontext-griff { display: none; }
+.pb-kontext-schleier { display: none; }
+/* Tablet: Fläche von rechts über dem Inhalt; Handy: Blatt von unten. */
+.pb-kontextspalte[data-flaeche="tablet"] { position: absolute; top: 0; right: 0; bottom: 0; z-index: 21; width: min(360px, 88%); box-shadow: var(--pub-shadow-menu); animation: pbVonRechts var(--pub-duration-drawer) var(--pub-ease); }
+.pb-kontextspalte[data-flaeche="tablet"] ~ .pb-kontext-schleier, .pb-kontext-schleier:has(+ .pb-kontextspalte[data-flaeche]) { display: block; position: absolute; inset: 0; z-index: 20; background: color-mix(in srgb, var(--pub-scrim) 40%, transparent); }
+.pb-kontextspalte[data-flaeche="handy"] { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; width: auto; max-height: 75dvh; border: 1px solid var(--pub-border); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--pub-shadow-menu); padding: var(--pub-space-2) var(--pb-rand) var(--pub-space-6); animation: pbVonUnten var(--pub-duration-drawer) var(--pub-ease); }
+.pb-kontextspalte[data-flaeche="handy"] > .pb-kontext-griff { display: block; align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--pub-border); }
+.pb-kontext-schleier:has(+ .pb-kontextspalte[data-flaeche="handy"]) { position: fixed; z-index: 70; background: var(--pub-scrim); }
+@keyframes pbVonRechts { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pbVonUnten { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Statusleiste: links der Kontext der Seite, rechts weitere Angaben und das Datum. */
+.pb-statusleiste { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--pub-space-4); height: var(--pub-statusleiste); padding: 0 var(--pb-rand); box-sizing: border-box; border-top: 1px solid var(--pub-border); background: var(--pub-surface); font-size: var(--pub-text-xs); line-height: 18px; color: var(--pub-text-muted); }
+.pb-status-links, .pb-status-rechts { display: flex; align-items: center; gap: var(--pub-space-2); min-width: 0; }
+.pb-status-rechts { margin-left: auto; }
+.pb-status-teil { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+.pb-statusleiste .pb-wz-linie { height: 20px; margin: 0 var(--pub-space-1); }
+
+/* Handy, niedrige Fenster und Zoom 200 %: die Seite rollt als eins, die Werkzeugleiste bleibt oben
+   stehen (waagrecht wischbar), die Statusleiste entfällt (ihr Inhalt steht im Menü „…“). */
+@media (max-width: 599px), (max-height: 600px) {
+  .pb-seite { overflow-x: hidden; overflow-y: auto; }
+  .pb-seite-koerper { flex: none; min-height: auto; }
+  /* Ab 600 px Breite bleibt der Körper eine Zeile (Inhalt, Kontextspalte): Der Inhalt füllt die Breite
+     und wird so hoch wie nötig (Zoom 200 % auf 1440 × 900 = 720 × 450). */
+  .pb-seiteninhalt { flex: 1 1 auto; min-width: 0; min-height: auto; }
+  .pb-seiteninhalt, .pb-inhalt { overflow: visible !important; }
+  .pb-werkzeuge { position: sticky; top: 0; z-index: 4; }
+  /* Seit 0.8.2 stehen die Werkzeuge in der Funktionsleiste; sticky wirkt nur im Elternelement. Darum klebt
+     der Kopf, um den Abstand der Werkzeuge nach oben verschoben: sichtbar bleibt die Zeile der Werkzeuge. */
+  .pb-seitenkopf.pb-funktionsleiste:has(> .pb-werkzeuge) { position: sticky; top: calc(-1 * var(--pb-kopf-werkzeuge, 0px)); z-index: 4; background: var(--pub-surface); }
+  /* Höchstens ein Drittel der Fensterhöhe klebt (bausteine.js, werkzeugAbstand); ist der Kopf ab den
+     Werkzeugen höher, klebt nichts (Stufe „aus“), der Kopf rollt mit. */
+  .pb-seitenkopf.pb-funktionsleiste[data-kleben="aus"] { position: static; }
+}
+@media (max-width: 599px) {
+  .pb-werkzeuge { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .pb-werkzeuge::-webkit-scrollbar { display: none; }
+  .pb-werkzeuge-links, .pb-werkzeuge-rechts, .pb-umschalter { flex-wrap: nowrap; }
+  /* Die Leiste wischt als Ganzes, jedes Werkzeug behält seine Breite (ENTWURF §6). */
+  .pb-werkzeuge-links, .pb-wz-gruppe, .pb-wz-gruppe > *, .pb-umschalter { flex: 0 0 auto; }
+  .pb-statusleiste { display: none; }
+  .pb-seite-koerper { flex-direction: column; }
+}
+@media (pointer: coarse) {
+  .pb-seitenkopf .btn, .btn.pb-werkzeug, .pb-umschalter-knopf { min-height: 44px; height: auto; }
+  .btn.pb-werkzeug.btn-icon { min-width: 44px; }
+}
+@media (forced-colors: active) {
+  .pb-umschalter-knopf:is([aria-pressed="true"], [aria-current="page"]), .btn.pb-werkzeug[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .pb-kontextspalte[data-flaeche] { border: 1px solid CanvasText; }
+}
+
+/* ------------------------------------------------------------ Inhalt ohne B.seite (Übergang aus 0.4.0) */
+.pb-inhalt { min-width: 0; min-height: 0; overflow: auto; position: relative; display: flex; flex-direction: column; gap: var(--pub-space-6); padding: var(--pb-innen) var(--pb-rand) var(--pub-space-12); box-sizing: border-box; }
+.pb-inhalt[data-dicht="1"] { gap: var(--pub-space-6); }
+.pb-inhalt[data-randlos="1"] { padding: 0; gap: 0; }
+:where(.pb-inhalt [id]) { scroll-margin-top: calc(var(--pb-klebt) + var(--pub-space-4)); }
+/* Schmal: alles untereinander, ein Bildlauf für den Inhalt. */
+/* Schmal: alles untereinander, ein Bildlauf für den Inhalt; Filterleisten kleben dann nicht. */
+@container pb-bereich (max-width: 719px) {
+  .pb-inhalt { overflow: visible; }
+  .pb-inhalt { padding: var(--pub-space-6) var(--pb-rand) var(--pub-space-12); }
+  .pb-inhalt[data-randlos="1"] { padding: 0; }
+}
+
+/* ------------------------------------------------------------ Tabelle (B.tabelle)
+   Kopfzeile 13 px gedämpft, Zeilen 56 px mit feiner Linie, keine Kartenrahmen, die Aktion der Zeile
+   rechts als umrandeter Knopf. Spalten mit prio fallen bei schmaler Tabelle weg; unter 640 px stehen
+   die Angaben unter dem Titel. */
+.pb-tabelle-rahmen { min-width: 0; container: pb-tabelle / inline-size; }
+.pb-tabelle { width: 100%; border-collapse: collapse; font-size: var(--pub-text-sm); line-height: 20px; color: var(--pub-text); }
+.pb-tabelle thead th { height: 40px; padding: 0 var(--pub-space-3); font-size: var(--pub-text-xs); font-weight: var(--pub-weight-medium); color: var(--pub-text-muted); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--pub-border); }
+.pb-tabelle tbody tr { border-bottom: 1px solid var(--pub-border); }
+.pb-tabelle tbody :is(td, th) { height: 52px; padding: var(--pub-space-2) var(--pub-space-3); font-weight: var(--pub-weight-regular); text-align: left; vertical-align: middle; }
+.pb-tabelle :is(th, td)[data-erste] { padding-left: var(--pub-space-2); }
+.pb-tabelle :is(th, td)[data-rechts] { text-align: right; font-variant-numeric: tabular-nums; }
+.pb-tabelle tbody tr[data-aktuell="1"] { background: var(--pub-selected-bg); }
+.pb-tabelle-aktion { width: 1%; padding-right: 0 !important; text-align: right !important; white-space: nowrap; display: table-cell; }
+
+.pb-tabelle-aktion > * + * { margin-left: var(--pub-space-2); }
+.btn.pb-zeilenaktion { height: 32px; padding: 0 var(--pub-space-3); border-color: var(--pub-border-strong); background: var(--pub-surface); box-shadow: var(--pub-shadow-card); color: var(--pub-text); font-weight: var(--pub-weight-medium); }
+.btn.pb-zeilenaktion:hover { background: var(--pub-subtle); }
+.btn.pb-zeilenaktion > i { font-size: 18px; }
+.pb-zelle { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; vertical-align: middle; }
+.pb-zelle > i { flex: none; font-size: var(--pub-icon-size); color: var(--pub-text-2); }
+.pb-zelle-text { display: flex; flex-direction: column; min-width: 0; }
+.pb-zelle-text > span { overflow-wrap: anywhere; }
+.pb-zelle-text > small { font-size: var(--pub-text-xs); line-height: 1.35; color: var(--pub-text-muted); }
+.pb-tabelle a.pb-zelle-link { color: var(--pub-text); text-decoration: none; }
+.pb-tabelle a.pb-zelle-link:hover { color: var(--pub-accent); text-decoration: underline; text-underline-offset: 3px; }
+@container pb-tabelle (max-width: 959px) { .pb-tabelle [data-prio="3"] { display: none; } }
+@container pb-tabelle (max-width: 699px) { .pb-tabelle [data-prio="2"] { display: none; } }
+@container pb-tabelle (max-width: 559px) {
+  .pb-tabelle, .pb-tabelle tbody { display: block; }
+  .pb-tabelle thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pb-tabelle tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--pub-space-2); padding: var(--pub-space-3) 0; }
+  .pb-tabelle tbody :is(td, th) { display: block !important; height: auto; padding: 0; }
+  .pb-tabelle tbody :is(td, th)[data-erste] { flex: 1 1 100%; padding: 0 0 4px; }
+  .pb-tabelle tbody td:not(.pb-tabelle-aktion):not([data-erste]) { font-size: var(--pub-text-xs); line-height: 18px; color: var(--pub-text-muted); }
+  .pb-tabelle tbody td:not(.pb-tabelle-aktion):not([data-erste]):not([data-meta-letzte])::after { content: "·"; margin-left: var(--pub-space-2); }
+  .pb-tabelle tbody td[data-leer] { display: none !important; }
+  .pb-tabelle-aktion { flex: 1 1 100%; width: auto; text-align: left !important; padding-top: var(--pub-space-2) !important; white-space: normal; }
+  .pb-tabelle .pb-zelle > i { font-size: 16px; color: var(--pub-text-muted); }
+  .pb-tabelle td .pb-zelle { gap: 4px; }
+}
+
+/* ------------------------------------------------------------ Einstellungszeile (B.einstellung) */
+.pb-einstellung { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pub-space-3) var(--pub-space-6); padding: var(--pub-space-4) 0; border-bottom: 1px solid var(--pub-border); }
+.pb-einstellung-text { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pb-einstellung-titel { font-size: var(--pub-text-sm); font-weight: var(--pub-weight-medium); line-height: 20px; color: var(--pub-text); }
+.pb-einstellung-erklaerung { font-size: var(--pub-text-xs); line-height: 1.5; color: var(--pub-text-muted); text-wrap: pretty; }
+.pb-einstellung-steuerung { flex: 0 1 auto; min-width: 0; max-width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--pub-space-2); }
+.pb-einstellung[data-gefahr="1"] .pb-einstellung-titel { color: var(--pub-danger); }
+
+/* ------------------------------------------------------------ Hinweiszeile (B.hinweis)
+   Eine ruhige Zeile mit Symbol, Text und Link, feine Linien oben und unten; farbig nur Warnung und
+   Fehler. Aufklappbar mit Chevron (zu ⌄, offen ⌃). */
+.pb-zeile-hinweis { display: flex; align-items: flex-start; gap: var(--pub-space-3); padding: var(--pub-space-3) 0; border-top: 1px solid var(--pub-border); border-bottom: 1px solid var(--pub-border); font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-text); }
+.pb-zeile-hinweis + .pb-zeile-hinweis { border-top: 0; margin-top: calc(-1 * var(--pub-space-6)); }
+/* Als Erstes im Inhalt steht die Zeile gleich unter der Linie des Seitenkopfs: keine zweite Linie darüber. */
+.pb-seiteninhalt > .pb-zeile-hinweis:not([data-art]):first-child { border-top: 0; padding-top: 0; }
+/* Nur ein Titel und ein Link: beides auf einer Linie. */
+.pb-zeile-hinweis:not([data-art]):not(:has(.pb-hinweis-satz, .pb-hinweis-mehr)) { align-items: center; }
+.pb-hinweis-symbol { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--pub-text); }
+.pb-hinweis-symbol > i { font-size: var(--pub-icon-size); }
+.pb-zeile-hinweis[data-kachel="1"] { align-items: center; padding: var(--pub-space-4) var(--pub-space-3); }
+.pb-zeile-hinweis[data-kachel="1"] > .pb-hinweis-symbol { width: 52px; height: 52px; border-radius: var(--radius-md); background: var(--pub-hover-bg); }
+.pb-zeile-hinweis[data-kachel="1"] > .pb-hinweis-symbol > i { font-size: 26px; }
+.pb-hinweis-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pb-hinweis-titel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--pub-space-2); }
+.pb-hinweis-titel > b { font-weight: var(--pub-weight-semibold); }
+.pb-hinweis-meta { color: var(--pub-text-muted); }
+.pb-zeile-hinweis:not([data-kachel]) .pb-hinweis-titel > b + .pb-hinweis-meta::before { content: "· "; }
+.pb-hinweis-satz { color: var(--pub-text); text-wrap: pretty; }
+.pb-hinweis-mehr { padding-top: var(--pub-space-2); }
+.pb-hinweis-mehr[hidden] { display: none; }
+.pb-hinweis-aktion { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pub-space-2) var(--pub-space-4); align-self: center; }
+.pb-hinweis-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none; cursor: pointer; font: inherit; font-weight: var(--pub-weight-medium); color: var(--pub-accent); text-decoration: none; }
+.pb-hinweis-link:hover { color: var(--pub-accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+.pb-zeile-hinweis[data-kachel="1"] .pb-hinweis-link { text-decoration: underline; text-underline-offset: 3px; }
+.pb-hinweis-pfeil { font-size: 18px; }
+.pb-hinweis-klapp { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -2px 0 0 -4px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text); cursor: pointer; }
+.pb-hinweis-klapp:hover { background: var(--pub-hover-bg); }
+.pb-hinweis-klapp > i { font-size: 14px; }
+.pb-zeile-hinweis[data-art] { padding: var(--pub-space-3) var(--pub-space-4); border: 0; border-radius: var(--radius-md); }
+.pb-zeile-hinweis[data-art="warnung"] { background: var(--pub-warning-bg); }
+.pb-zeile-hinweis[data-art="warnung"] > .pb-hinweis-symbol { color: var(--pub-warning); }
+.pb-zeile-hinweis[data-art="fehler"] { background: var(--pub-danger-bg); }
+.pb-zeile-hinweis[data-art="fehler"] > .pb-hinweis-symbol { color: var(--pub-danger); }
+@media (max-width: 599px) {
+  .pb-zeile-hinweis { flex-wrap: wrap; }
+  .pb-hinweis-aktion { flex-basis: 100%; padding-left: calc(24px + var(--pub-space-3)); }
+  .pb-zeile-hinweis[data-kachel="1"] .pb-hinweis-aktion { padding-left: 0; }
+  /* Schmal ist der Link ein eigenes Ziel von 44 px, auch ohne Touch (Maus, Stift, kleines Fenster); stärker
+     als die 36 px der Knöpfe bei feinem Zeiger („.pb-app .btn“ weiter unten). */
+  .pb-zeile-hinweis .btn.pb-hinweis-link { min-height: 44px; box-sizing: border-box; }
+}
+
+/* ------------------------------------------------------------ Leerzustand (B.leer) */
+.pb-leer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--pub-space-2) var(--pub-space-4); line-height: 1.5; }
+.pb-leer-satz { flex: 1 1 240px; min-width: 0; text-wrap: pretty; }
+.pb-leer-plus { flex-direction: column; justify-content: center; gap: var(--pub-space-3); padding: var(--pub-space-12) var(--pub-space-6); border: 0; text-align: center; color: var(--pub-text-muted); }
+.pb-leer-plus > .pb-leer-satz { flex: none; }
+.pb-leer-klein { font-size: var(--pub-text-sm); }
+.pb-plus-rund { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--pub-selected-bg); color: var(--pub-accent); cursor: pointer; }
+.pb-plus-rund:hover { background: var(--color-accent-200); }
+.pb-plus-rund > i { font-size: 24px; }
+
+/* Einträge von Listen in der Arbeitsspalte (Bereiche, Abschnitte, Kapitel): dieselbe Formensprache wie die
+   Seitenleiste (ab 0.3.1): Symbol und Beschriftung, die Auswahl mit Fläche, Petrol-Balken und
+   fetter Petrol-Schrift, Untereinträge an der Führungslinie. Etwas kleiner als die Hauptpunkte
+   der Seitenleiste (15 px, Symbol 20 px), weil die Spalte schmaler ist und zum Inhalt gehört. */
+/* Mit Untertitel ist der Eintrag höher; der Balken bleibt bei der ersten Zeile. */
+/* Untereinträge: eingerückt an der Führungslinie (mittig zwischen Symbol und Beschriftung des
+   Elterneintrags), gleiche Klickhöhe; die Linie läuft über die Lücken zwischen den Zeilen. */
+
+/* Abschnittsüberschrift (klein, gedämpft, ohne Versalien) */
+.pb-label { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; line-height: 18px; color: var(--pub-text-2); }
+
+/* Kontrollkästchen-Zeile (Filter) */
+.pb-check { display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--pub-control-min-height); padding: 0 12px; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--pub-text); text-align: left; }
+.pb-check:hover { background: var(--pub-hover-bg); }
+.pb-check-kasten { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid var(--pub-control-border); background: var(--pub-surface); display: flex; align-items: center; justify-content: center; color: var(--pub-on-accent); }
+.pb-check[aria-checked="true"] .pb-check-kasten { border-color: var(--pub-accent); background: var(--pub-accent); }
+.pb-check-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-check-zahl { flex: none; font-size: 13px; color: var(--pub-text-muted); font-variant-numeric: tabular-nums; }
+
+/* Umschalter (Liste/Raster, Meine/Alle): eine umrandete Gruppe, gewählt mit Auswahlfläche */
+.pb-segment { display: flex; gap: 0; padding: 0; border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-surface); overflow: hidden; }
+.pb-segment > button { width: 44px; height: 42px; border: 0; cursor: pointer; border-radius: 0; background: transparent; color: var(--pub-text-muted); display: flex; align-items: center; justify-content: center; }
+.pb-segment > button + button { border-left: 1px solid var(--pub-border); }
+.pb-segment > button:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-segment > button:focus-visible { outline-offset: -2px; }
+.pb-segment > button > i { font-size: var(--pub-icon-size); }
+.pb-segment > button[aria-pressed="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); box-shadow: none; }
+.pb-segment[data-text="1"] > button { width: auto; padding: 0 14px; font-size: 15px; gap: 6px; }
+.pb-segment[data-text="1"] > button[aria-pressed="true"] { font-weight: 600; }
+/* Schmal (Bereiche Eigene / Mit mir geteilt / Alle zugänglichen): umbrechen statt abschneiden;
+   die Fläche dahinter zeichnet die Trennlinien auch zwischen den Zeilen. */
+@media (max-width: 600px) {
+  .pb-segment[data-text="1"] { flex-wrap: wrap; max-width: 100%; gap: 1px; background: var(--pub-border); }
+  .pb-segment[data-text="1"] > button { flex: 1 1 auto; height: auto; min-height: 40px; padding: 6px 12px; font-size: 14px; white-space: nowrap; background: var(--pub-surface); }
+  .pb-segment[data-text="1"] > button + button { border-left: 0; }
+  .pb-segment[data-text="1"] > button[aria-pressed="true"] { background: var(--pub-selected-bg); }
+  .pb-segment[data-text="1"] > button:hover { background: var(--pub-hover-bg); }
+}
+
+/* ------------------------------------------------------------ Knöpfe der Werkzeugleisten */
+.pb-knopf { font-size: 14px; font-weight: 500; padding: 0 12px; height: var(--pub-control-min-height); box-sizing: border-box; white-space: nowrap; flex: none; color: var(--pub-text); }
+.pb-knopf:hover { background: var(--pub-hover-bg); }
+.pb-knopf > i { font-size: 18px; }
+.pb-knopf[data-gefahr="1"] { color: var(--pub-danger); }
+.pb-knopf[data-gefahr="1"]:hover { background: var(--pub-danger-bg); }
+.pb-knopf[aria-pressed="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.btn.pb-iknopf { flex: none; width: var(--pub-control-min-height); height: var(--pub-control-min-height); padding: 0; color: var(--pub-text-muted); }
+.btn.pb-iknopf:hover { color: var(--pub-text); }
+.btn.pb-iknopf > i { font-size: var(--pub-icon-size); }
+.btn.pb-iknopf[data-gefahr="1"] { color: var(--pub-danger); }
+.btn.pb-iknopf[data-gefahr="1"]:hover { background: var(--pub-danger-bg); }
+.btn.pb-iknopf[aria-pressed="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.pb-trenner { flex: none; width: 1px; height: 24px; background: var(--pub-border); margin: 0 4px; }
+.pb-werkzeugleiste { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 12px; margin: 0; background: var(--color-shell); border: 0; border-bottom: 1px solid var(--pub-border); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.pb-knopf .pb-mini { min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--pub-selected-bg); color: var(--pub-selected-text); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.pb-knopf .pb-mini[data-null="1"] { background: var(--pub-hover-bg); color: var(--pub-text-muted); }
+
+.pb-punkte { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.pb-punkte > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 15px; line-height: 1.5; color: var(--pub-text); }
+.pb-punkte > li > i { font-size: 18px; margin-top: 2px; }
+
+/* ------------------------------------------------------------ Menüs, Schwebefenster, Dialoge */
+.pb-schleier { position: fixed; inset: 0; z-index: 30; }
+.pb-menue { position: absolute; z-index: 31; width: 220px; min-width: var(--pub-menu-min-width); box-sizing: border-box; display: flex; flex-direction: column; gap: 1px; padding: 5px; background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--radius-lg); box-shadow: var(--pub-shadow-menu); text-align: left; animation: piPop var(--pub-duration-fast) var(--pub-ease); }
+.pb-menue-eintrag { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-family: inherit; font-size: 14px; color: var(--pub-text); text-align: left; }
+.pb-menue-eintrag:hover { background: var(--pub-hover-bg); }
+/* Mit der Maus 34 px wie in vergleichbaren Programmen, mit dem Finger und auf dem Handy 44 px. */
+@media (pointer: coarse) { .pb-menue-eintrag { min-height: var(--pub-nav-min-height); } }
+.pb-app[data-modus="handy"] :is(.pb-menue-eintrag, .pe-radio > button) { min-height: var(--pub-nav-min-height); }
+.pb-menue-eintrag:focus-visible { outline-offset: -2px; }
+.pb-menue-eintrag > i { font-size: var(--pub-icon-size); flex: none; color: var(--pub-text-2); }
+.pb-menue-eintrag > span { flex: 1; min-width: 0; }
+.pb-menue-eintrag[data-gefahr="1"], .pb-menue-eintrag[data-gefahr="1"] > i { color: var(--pub-danger); }
+.pb-menue-eintrag[data-gefahr="1"]:hover { background: var(--pub-danger-bg); }
+.pb-menue-trenner { height: 1px; background: var(--pub-border); margin: 4px 0; }
+.pb-schwebe { position: absolute; z-index: 31; width: 300px; display: flex; flex-direction: column; gap: 6px; padding: 12px; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--pub-surface); box-shadow: var(--pub-shadow-menu); border: 1px solid var(--pub-border); animation: piPop var(--pub-duration-fast) var(--pub-ease); }
+.pb-modal-schleier { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: var(--pub-scrim); animation: piFade var(--pub-duration-fast) var(--pub-ease); }
+.pb-modal { width: min(600px, 100%); max-height: min(720px, 100%); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; text-align: left; border-radius: var(--pub-radius-dialog); background: var(--pub-surface); box-shadow: var(--pub-shadow-dialog); border: 1px solid var(--pub-border); animation: piPop var(--pub-duration-fast) var(--pub-ease); --color-shell: var(--pub-canvas); }
+.pb-modal-leiste { flex: none; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 8px 10px 8px 24px; box-sizing: border-box; background: var(--pub-surface); border-bottom: 1px solid var(--pub-border); }
+.pb-modal-leiste > .pb-label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: var(--pub-text-lg); color: var(--pub-text); }
+.pb-modal-leiste > .pb-label > i { font-size: var(--pub-icon-size); color: var(--pub-text-2); }
+.pb-modal-inhalt { flex: 1; min-height: 0; overflow-y: auto; }
+.pb-modal-innen { display: flex; flex-direction: column; gap: 24px; padding: 24px clamp(20px, 5vw, 32px) 32px; }
+/* Fenster mit Formular (B.fenster): Titel als Überschrift, Fußleiste mit den Aktionen; die
+   Einblendung nur beim Öffnen, nicht bei jedem Neuaufbau. */
+.pb-modal-schleier[data-still], .pb-modal-schleier[data-still] > .pb-modal { animation: none; }
+.pb-menue[data-still], .pb-schwebe[data-still] { animation: none; }
+/* Zeiger zur auslösenden Schaltfläche (B.schwebe mit `zeiger`, bausteine.js setzt Seite und Lage): ein gedrehtes
+   Quadrat in der Fläche der Ebene, das den Rand unter der Spitze überdeckt. */
+.pb-schwebe[data-zeiger]::before { content: ""; position: absolute; left: calc(var(--pb-zeiger-x, 50%) - 7px); width: 12px; height: 12px; box-sizing: content-box; background: var(--pub-surface); border: 1px solid var(--pub-border); transform: rotate(45deg); pointer-events: none; }
+.pb-schwebe[data-zeiger="oben"]::before { top: -7px; border-right: 0; border-bottom: 0; }
+.pb-schwebe[data-zeiger="unten"]::before { bottom: -7px; border-left: 0; border-top: 0; }
+@media (forced-colors: active) { .pb-schwebe[data-zeiger]::before { background: Canvas; border-color: CanvasText; } }
+.pb-fenster { max-height: min(860px, 100%); }
+.pb-fenster-titel { margin: 0; font-family: inherit; font-weight: 600; letter-spacing: 0; line-height: 1.3; min-width: 0; }
+.pb-fenster-titel > span { min-width: 0; overflow-wrap: anywhere; }
+.pb-fenster-text { margin: 0; font-size: var(--pub-text-sm); line-height: 1.55; color: var(--pub-text-2); max-width: 62ch; text-wrap: pretty; }
+.pb-fenster-fuss { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 12px clamp(16px, 4vw, 24px); border-top: 1px solid var(--pub-border); background: var(--pub-subtle); }
+@media (max-width: 600px) { .pb-modal-schleier:has(> .pb-fenster) { padding: 0; } .pb-fenster { max-height: 100%; height: 100%; border-radius: 0; } }
+/* Schmal (ab 0.3.2): Titel und Schließen in der ersten Zeile, die Aktionen eines Dialogs in einer
+   zweiten, rechtsbündig wie im Fuß; sonst schob ein langer Aktionsknopf das X aus dem Bild. */
+@media (max-width: 600px) {
+  .pb-modal-leiste:has(> .pb-trenner) { flex-wrap: wrap; row-gap: 0; padding-left: var(--pub-space-4); }
+  .pb-modal-leiste:has(> .pb-trenner) > * { order: 2; }
+  .pb-modal-leiste:has(> .pb-trenner) > .pb-label { order: 0; flex: 1 1 0; min-width: 0; white-space: normal; }
+  .pb-modal-leiste:has(> .pb-trenner) > :last-child { order: 1; }
+  .pb-modal-leiste:has(> .pb-trenner)::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+  .pb-modal-leiste:has(> .pb-trenner) > .pb-label + * { margin-left: auto; }
+  .pb-modal-leiste:has(> .pb-trenner) > :not(.pb-label):not(:last-child) { flex-shrink: 1; min-width: 0; max-width: 100%; height: auto; min-height: var(--pub-control-min-height); white-space: normal; text-align: left; }
+  .pb-modal-leiste > .pb-trenner { display: none; }
+}
+/* Der Titel eines Textes ist redaktioneller Text: Serife. */
+.pb-feld { display: flex; flex-direction: column; gap: 8px; }
+.pb-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Schalter: Lage des Knopfs zeigt den Zustand, nicht nur die Farbe */
+.pb-schalter { position: relative; flex: none; width: 40px; height: 24px; border-radius: var(--radius-pill); border: 0; padding: 0; cursor: pointer; background: var(--pub-control-border); transition: background-color var(--pub-duration-fast) var(--pub-ease); }
+.pb-schalter::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--pub-surface); transition: transform var(--pub-duration-fast) var(--pub-ease); }
+.pb-schalter:hover { background: var(--pub-text-muted); }
+.pb-schalter[aria-checked="true"] { background: var(--pub-accent); }
+.pb-schalter[aria-checked="true"]:hover { background: var(--pub-accent-hover); }
+.pb-schalter[aria-checked="true"]::after { transform: translateX(16px); }
+.pb-schalter:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Hinweiszeile: noch nicht angebunden */
+.pb-hinweis { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--pub-border); border-radius: var(--radius-lg); background: var(--pub-subtle); font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-text); }
+.pb-hinweis > i { font-size: var(--pub-icon-size); flex: none; color: var(--pub-accent); }
+/* Fehler beim Laden (B.fehler): rot, rechts „Erneut versuchen“. */
+.pb-fehler { align-items: center; flex-wrap: wrap; background: var(--color-accent-2-100); color: var(--color-accent-2-900); }
+.pb-fehler > i { color: var(--color-accent-2-700); }
+.pb-fehler-text { flex: 1 1 240px; min-width: 0; }
+.pb-fehler-erneut { flex: none; padding-block: 2px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.pb-fehler-erneut:hover { color: inherit; }
+/* Die eine Rückfrage (B.rueckfrage): der endgültige Knopf rot gefüllt, sonst als Warnung. */
+.pb-rueckfrage .pb-fenster-text { margin: 0; overflow-wrap: anywhere; }
+.btn.pb-gefahr { background: var(--pub-danger); border: 1px solid var(--pub-danger); color: #fff; }
+.btn.pb-gefahr:hover:not(:disabled) { background: var(--pub-danger); filter: brightness(.92); }
+.btn.pb-gefahr:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Benachrichtigung */
+.pb-toast { position: absolute; right: 24px; top: calc(var(--pb-kopfleiste) + 12px); z-index: 60; background: var(--pub-text); color: var(--pub-on-accent); padding: 11px 14px 11px 14px; border-radius: 10px; box-shadow: var(--pub-shadow-dialog); font-size: var(--pub-text-sm); line-height: 1.4; display: flex; gap: 10px; align-items: center; max-width: 420px; animation: piPop var(--pub-duration-fast) var(--pub-ease); }
+.pb-toast > i { font-size: var(--pub-icon-size); }
+.pb-toast[data-fehler] > i { color: var(--color-accent-2-300); }
+.pb-toast button { border: 0; background: none; color: var(--color-accent-200); cursor: pointer; font-family: inherit; font-size: var(--pub-text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.pb-toast button:focus-visible { outline-color: var(--pub-on-accent); }
+
+.pb-laden { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; font-size: var(--pub-text-sm); color: var(--pub-text-muted); }
+.pb-laden > i { font-size: 18px; animation: piSpin 1s linear infinite; }
+
+/* Befehlspalette */
+.pb-palette-schleier { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-start; justify-content: center; padding: 12vh 24px 24px; box-sizing: border-box; background: var(--pub-scrim); }
+.pb-palette { display: flex; flex-direction: column; overflow: hidden; background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--pub-radius-dialog); box-shadow: var(--pub-shadow-dialog); }
+.pb-palette label { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; box-sizing: border-box; border-bottom: 1px solid var(--pub-border); }
+.pb-palette label:focus-within { box-shadow: inset 0 -2px 0 var(--pub-accent); }
+.pb-palette input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 18px; color: var(--pub-text); }
+.pb-palette input::placeholder { color: var(--pub-text-muted); }
+.pb-palette-liste { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+.pb-palette-eintrag { display: flex; align-items: center; width: 100%; box-sizing: border-box; border: 0; border-radius: var(--radius-md); background: transparent; cursor: pointer; font-family: inherit; color: var(--pub-text); text-align: left; }
+.pb-palette-eintrag:hover { background: var(--pub-hover-bg); }
+.pb-palette-eintrag[aria-selected="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: 600; }
+.pb-palette-eintrag > i { font-size: var(--pub-icon-size); color: var(--pub-text-2); flex: none; }
+.pb-palette-eintrag > small { margin-left: auto; font-size: 13px; color: var(--pub-text-muted); }
+.pb-palette-gruppe { display: flex; flex-direction: column; gap: 1px; padding: 4px 0; }
+.pb-palette-gruppe-titel { padding: 6px 10px 4px; }
+.pb-palette-fuss { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px; border-top: 1px solid var(--pub-border); font-size: 13px; color: var(--pub-text-muted); background: var(--pub-subtle); }
+
+/* ------------------------------------------------------------ Angleichung der Seitenstile
+ * Viele Seiten bringen eigene Stile mit (P.stil in app/seiten/*.js). Wo diese dem
+ * Designsystem widersprechen (Versalien, Hover in der Auswahlfarbe, Führungslinien,
+ * Pillen statt Feldern, Serife in der Oberfläche), gleichen diese Regeln sie an. Sie
+ * ändern nur Schrift, Farben, Flächen und Konturen. Wird eine Seite überarbeitet,
+ * wandert die Regel in ihren eigenen Stil und fällt hier weg. */
+
+/* Seiten- und Abschnittstitel in der Schrift der Oberfläche (ab 0.5.0, ENTWURF §4): Editor, Hilfe */
+
+/* Kleine Überschriften und Spaltenköpfe ohne Versalien */
+.pb-app :is(.ph-beispiel > span:first-child, .ph-kapitel, .ta-umbruch) { text-transform: none; letter-spacing: 0; font-size: 13px; }
+/* Einstellungen: Abschnitte in Abschnittsgröße */
+.pb-app .pe-ab > h6 { font-size: var(--pub-text-lg); font-weight: 600; color: var(--pub-text); line-height: var(--pub-line-heading); }
+
+/* Hover in der neutralen Hover-Fläche; die Auswahlfläche bleibt der Auswahl vorbehalten. */
+.pb-app :is(.ta-version, .bib-zeile, .web-option):hover { background: var(--pub-hover-bg); }
+.pb-app :is(.web-baustein, .bib-ordner):hover { border-color: var(--pub-control-border); background: var(--pub-hover-bg); }
+.pb-app .tx-zeile:hover { background: var(--pub-hover-bg); }
+.pb-app .web-option[aria-selected=true], .pb-app .web-option[aria-checked=true] { background: var(--pub-selected-bg); }
+
+/* Auswahl in Fläche, Gewicht und Balken wie in der Seitenleiste (ab 0.3.1). */
+.pb-app .web-kind::before { display: none; }
+.pb-app .web-kind { min-height: var(--pub-control-min-height); padding: 0 var(--pub-space-3); border-radius: var(--radius-md); font-size: var(--pub-text-sm); color: var(--pub-text); }
+.pb-app .web-kind:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-app :is(.web-kind[aria-current=page], .web-kind[aria-checked=true])::after { content: ""; position: absolute; left: 0; top: calc(50% - var(--pub-nav-marker-length) / 2); height: var(--pub-nav-marker-length); width: var(--pub-nav-active-marker); border-radius: 2px; background: var(--pub-accent); }
+.pb-app .web-kind[aria-current=page], .pb-app .web-kind[aria-checked=true] { background: var(--pub-selected-bg); }
+/* Suchfelder der Seiten: Feld statt Pille, Feldrand, Fokusrahmen am Feld */
+.pb-app .ph-suche { height: var(--pub-control-min-height); border-radius: var(--radius-md); border-color: var(--pub-control-border); }
+.pb-app .ph-suche:hover { border-color: var(--pub-text); }
+.pb-app .ph-suche:focus-within { border-color: var(--pub-accent); outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+.pb-app .tx-umbenennen { border-color: var(--pub-control-border); }
+
+/* Auswahlgruppen der Einstellungen wie .pb-segment: umrandet, gewählt mit Auswahlfläche */
+.pb-app .pe-radio { gap: 2px; padding: 3px; border: 1px solid var(--pub-border); border-radius: 10px; background: var(--pub-subtle); }
+.pb-app .pe-radio > button { min-height: 30px; border-radius: 7px; font-size: var(--pub-text-sm); color: var(--pub-text); }
+.pb-app .pe-radio > button:hover { background: var(--pub-hover-bg); }
+.pb-app .pe-radio > button[aria-checked=true] { background: var(--pub-surface); color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); box-shadow: 0 1px 2px rgb(16 24 40 / 12%), 0 0 0 1px var(--pub-border); }
+.pb-app .pe-radio[data-klein='1'] > button { min-height: 28px; font-size: 13px; }
+
+/* Bibliothek: klebende Leiste auf der Fläche */
+
+/* Editor wie ein Textprogramm (ab Gestaltung 2): das weiße Blatt liegt mit weichem Schatten auf einer
+   grauen Arbeitsfläche. Der Inhalt des Blatts ist redaktioneller Text und steht in der Serife; die
+   Messung für den Seitenumbruch nutzt dieselben Klassen und damit dieselbe Schrift. */
+.pb-app .ta-blatt-rahmen { box-shadow: 0 0 0 1px rgb(16 24 40 / 6%), 0 2px 8px rgb(16 24 40 / 8%); background: var(--pub-surface); }
+.pb-app[data-modus="handy"] .ta-blatt-rahmen { box-shadow: none; }
+.pb-app .ta-blatt { font-family: var(--font-editorial); --font-heading: var(--font-editorial); --font-body: var(--font-editorial); }
+
+/* Status: Erfolg, Warnung und Gefahr in den Farben des Designsystems; das Symbol unterscheidet zusätzlich. */
+.pb-app .web-pruef > i { color: var(--pub-success); }
+.pb-app .web-pruef[data-warn] > i, .pb-app .web-warn { color: var(--pub-warning); }
+
+/* Kompakte Bedienung mit der Maus; Touchziele bleiben mindestens 44 px groß. */
+@media (pointer: fine) {
+  .pb-app .btn { min-height: 36px; padding-block: 7px; font-size: 14px; }
+  .pb-app .btn-icon { min-height: 36px; padding: 0; }
+  .pb-app .pb-seitenkopf .btn { padding-block: 0; }
+}
+@media (pointer: coarse) {
+  .pb-app .btn, .pb-app .btn-icon, .pb-app .input, .pb-app .pe-radio > button { min-height: 44px; }
+  .pb-app .pb-seitenkopf .btn { height: auto; min-height: 44px; }
+  .pb-suchknopf { min-height: 44px; }
+}
+
+
+/* Die Suchpalette liegt als dauerhafter Dialog neben dem App-Rahmen. Hintergrundantworten
+   ersetzen weder ihr Eingabefeld noch die unveränderte Ergebnisliste. */
+.pb-palette-schleier { animation:none; font-family:var(--font-ui); font-size:var(--pub-text-sm); line-height:var(--pub-line-body); color:var(--pub-text); }
+.pb-palette { animation:none; width:min(600px,100%); max-height:min(76dvh,720px); }
+.pb-palette-eingabe { display:flex; align-items:center; gap:var(--pub-space-2); min-height:56px; padding:6px var(--pub-space-3); border-bottom:1px solid var(--pub-border); }
+.pb-palette-eingabe > i { flex:none; font-size:20px; color:var(--pub-text-muted); }
+.pb-palette-eingabe > input { font-size:16px; }
+.pb-palette-eingabe > kbd { flex:none; white-space:nowrap; }
+.pb-palette-eingabe > .btn { flex:none; }
+.pb-palette-gruppe + .pb-palette-gruppe { border-top:1px solid var(--pub-border); margin-top:4px; padding-top:8px; }
+.pb-palette-gruppe-titel { display:flex; align-items:center; gap:8px; font-size:12px; }
+.pb-palette-gruppe-titel > i { flex:none; font-size:16px; }
+.pb-palette-eintrag { min-height:36px; padding:6px 10px; gap:10px; font-size:14px; }
+.pb-palette-eintrag > span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.pb-palette-gruppe-leer { margin:0; padding:6px 10px; color:var(--pub-text-muted); font-size:12px; }
+/* Kein Treffer in der ganzen Suche: eine Meldung, mittig. */
+.pb-palette-leer { padding:20px 16px; font-size:14px; text-align:center; }
+/* Ohne Tastatur (Finger) helfen die Tastenhinweise der Palette nicht. */
+@media (hover: none) and (pointer: coarse) { .pb-palette-eingabe kbd, .pb-palette-fuss { display:none; } }
+@media(max-width:599px) {
+  .pb-palette-schleier { padding:var(--pub-space-3); align-items:flex-start; }
+  .pb-palette { max-height:calc(100dvh - 24px); }
+  .pb-palette-eingabe { padding-inline:8px; }
+  .pb-palette-eingabe > kbd { display:none; }
+}
+@media(pointer:coarse) { .pb-palette-eintrag { min-height:44px; } }
+.pb-menue[popover], .pb-schwebe[popover] { color:var(--pub-text); font-family:var(--font-ui); font-size:var(--pub-text-sm); z-index:100; overscroll-behavior:contain; overflow-wrap:anywhere; }
+.pb-menue[popover]::backdrop, .pb-schwebe[popover]::backdrop { background:transparent; pointer-events:none; }
+
+.pb-nav-schublade > .pb-nav { width:100%; }
+
+/* Ein gemeinsamer Rahmen für Listen, Menüs und lokale Auswahlen. */
+:is(.pb-menue,.pb-schwebe,.pb-auswahlliste) { border:1px solid var(--pub-border); border-radius:var(--radius-lg); box-shadow:var(--pub-shadow-menu); background:var(--pub-surface); text-align:left; }
+.pb-auswahlliste { display:flex; flex-direction:column; gap:2px; padding:6px; min-width:160px; color:var(--pub-text); font:var(--pub-text-sm,14px) var(--font-body); }
+.pb-auswahlliste::backdrop { background:transparent; }
+.pb-auswahlliste button { display: flex; align-items: center; gap: 10px; min-height: 36px; border: 0; background: transparent; color: inherit; padding: 6px 10px; border-radius: var(--pub-radius-control); text-align: left; font: inherit; cursor: pointer; min-width: 0; white-space: normal; overflow-wrap: anywhere; flex-shrink: 0; }
+.pb-auswahlliste button[aria-selected="true"],.pb-auswahlliste button:hover,.pb-auswahlliste button:focus-visible { background:var(--pub-selected-bg); color:var(--pub-selected-text); }
+.pb-auswahlliste button:disabled { opacity:.5; cursor:default; }
+.pb-auswahlgruppe { padding:8px 10px 4px; color:var(--pub-text-muted); font-size:12px; }
+.btn.pb-erfolg-sanft { background:var(--pub-selected-bg); color:var(--pub-selected-text); border:1px solid var(--pub-border); }
+.btn.pb-warnung-sanft { background:var(--pub-warning-bg); color:var(--pub-warning); border:1px solid var(--pub-warning); }
+.btn:is(.pb-erfolg-sanft,.pb-warnung-sanft):hover:not(:disabled) { filter:brightness(.96); }
+.btn:is(.pb-erfolg-sanft,.pb-warnung-sanft):disabled { opacity:.45; cursor:not-allowed; }
+
+.pb-auswahlliste button>i { width:18px; flex:0 0 18px; font-size:18px; }
+
+/* 0.8.2: Eine gemeinsame Funktionszeile für Übersichts- und Verwaltungsseiten. */
+.pb-seitenkopf.pb-funktionsleiste { min-height:var(--pub-seitenkopf); gap:8px; padding-block:10px; }
+.pb-seitenkopf.pb-funktionsleiste > .pb-seitentitel { display:flex; align-items:center; gap:10px; flex:0 1 auto; margin:0; font-size:var(--pub-text-kopf); font-weight:var(--pub-weight-semibold); line-height:24px; letter-spacing:var(--pub-tracking-titel); }
+.pb-funktionsleiste > .pb-seitentitel > i { flex:none; font-size:20px; color:var(--pub-text-2); }
+.pb-funktionsleiste > .pb-werkzeuge { flex:1 1 auto; min-width:0; min-height:0; padding:0; border:0; background:transparent; flex-wrap:wrap; overflow:visible; }
+.pb-funktionsleiste .pb-werkzeuge-links:empty { display:none; }
+.pb-funktionsleiste .pb-werkzeuge-rechts { margin-left:auto; flex:0 1 auto; flex-wrap:wrap; }
+.pb-funktionsleiste .pb-werkzeuge-links { flex:1 1 auto; flex-wrap:wrap; }
+.pb-funktionsleiste .pb-wz-gruppe { max-width:100%; }
+.pb-funktionsleiste .pb-seitenkontext { max-width:100%; }
+.pb-funktionsleiste .pb-umschalter { flex-wrap:wrap; }
+@media(max-width:599px) {
+  .pb-seitenkopf.pb-funktionsleiste { padding-block:6px; }
+  /* Wie jeder Titel auf dem Handy (E4, oben bei [data-handy]) bricht auch der kompakte um, statt gekürzt zu werden:
+     „Alle Texte (8)“ neben „Neuer Text“ bei 320 px (bis 0.25.0 nowrap, mit DejaVu Sans abgeschnitten). */
+  .pb-seitenkopf.pb-funktionsleiste > .pb-seitentitel { flex:0 1 auto; font-size:var(--pub-text-lg); }
+  .pb-funktionsleiste > .pb-werkzeuge { flex-basis:auto; max-width:100%; }
+}
+
+/* Aktionszellen reservieren die ganze Klickfläche einschließlich des Innenabstands. */
+.pb-tabelle-aktionskopf { min-width:60px; }
+.pb-tabelle .pb-tabelle-aktion { box-sizing:border-box; padding-inline:8px!important; }
+.pb-tabelle-aktion > .pb-menue { max-width:100%; }
+.pb-tabelle-aktion .pb-iknopf { box-sizing:border-box; }
+.pb-tabelle-aktion .pb-iknopf:focus-visible { outline-offset:-2px; }
+@container pb-tabelle (max-width:559px) {
+  .pb-tabelle .pb-tabelle-aktion { padding:4px 0 0!important; }
+}
+
+/* Ein kurzer Leerhinweis braucht keine zusätzliche Karte. */
+.pb-leer { padding:12px 0; border:0; border-radius:0; background:transparent; color:var(--pub-text-muted); font-size:var(--pub-text-sm); }
+.pb-leer-plus { padding-block:24px; font-size:var(--pub-text-sm); }
+
+.pb-begriffslabel { display:inline-flex; align-items:center; gap:6px; box-sizing:border-box; max-width:100%; padding:4px 9px; border:1px solid var(--pub-border); border-radius:var(--radius-pill); background:var(--pub-subtle)!important; color:var(--pub-text)!important; font-family:var(--pub-font-ui); font-size:13px; line-height:20px; white-space:nowrap; text-decoration:none; }
+button.pb-begriffslabel { cursor:pointer; }
+.pb-begriffslabel > i { flex:none; color:var(--pub-text-2); font-size:15px; }
+button.pb-begriffslabel:hover { border-color:var(--pub-border-strong); background:var(--pub-hover-bg)!important; }
+.pb-begriffslabel:focus-visible { outline:2px solid var(--pub-accent); outline-offset:2px; }
+/* Gestaltung 2: Kategorien sind ruhige graue Marken; gewählt (im Editor) werden sie Petrol. */
+.pb-begriffslabel[aria-pressed='true'] { border-color:var(--pub-accent); background:var(--pub-selected-bg)!important; color:var(--pub-selected-text)!important; box-shadow:none; }
+.pb-begriffslabel[aria-pressed='true'] > i { color:inherit; }
+
+.pb-ankerliste { display:flex; flex-direction:column; gap:4px; }
+.pb-anker-eintrag { display:flex; align-items:center; gap:12px; min-height:36px; padding:6px 10px; box-sizing:border-box; border-radius:var(--radius-md); color:var(--pub-text); font-size:var(--pub-text-sm); line-height:20px; text-decoration:none; }
+.pb-anker-eintrag > i { flex:none; font-size:var(--pub-icon-size); }
+.pb-anker-eintrag:hover { background:var(--pub-hover-bg); }
+.pb-anker-eintrag[aria-current] { color:var(--pub-selected-text); background:var(--pub-selected-bg); font-weight:var(--pub-weight-semibold); }
+.pb-anker-eintrag[aria-current] > i { color:inherit; }
+.pb-anker-eintrag > i { color:var(--pub-text-2); }
+
+.pb-funktionsleiste .pb-wz-gruppe { flex:0 1 auto; min-width:0; }
+.pb-funktionsleiste :is(.pb-werkzeuge-links,.pb-wz-gruppe,.pb-wz-gruppe > .pb-umschalter) { max-width:100%; }
+.pb-funktionsleiste .pb-wz-gruppe > .pb-umschalter { flex:0 1 auto; }
+@media(max-width:599px) {
+  .pb-funktionsleiste > .pb-werkzeuge { order:10; flex:1 1 100%; }
+  .pb-funktionsleiste .pb-werkzeuge-links { flex:1 1 0; }
+}
+.pb-menue-anker { flex:0 0 auto; box-sizing:border-box; max-width:100%; }
+.pb-menue-anker > .pb-iknopf:focus-visible { outline-offset:-2px; }
+.pb-funktionsleiste .pb-seitentitel > .bib-ordner-symbol { font-size:20px; }
+.pb-funktionsleiste .pb-seitentitel > .bib-ordner-bild { width:22px; height:22px; }
+.pb-begriffsname { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pb-funktionsleiste .pb-wz-gruppe > :is(label,.input) { flex:0 1 auto; min-width:0; max-width:100%; }
+
+/* Ab 0.8.3: Gedämpfter Text auf Auswahl- und Hoverflächen (helles Petrol, Begriffslabels, Mini-Zähler,
+   überfahrene Zeilen) erreicht mindestens 4,5 : 1 wie auf allen anderen Flächen; diese Flächen setzen
+   dafür einen dunkleren gedämpften Ton für ihren Inhalt. */
+:root { --pb-text-muted-auswahl: #56656a; }
+.pb-begriffslabel, .pb-mini, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="true"],
+.pb-tabelle tbody tr:hover, .tx-zeile:hover, .bib-zeile:hover, .pb-menue-eintrag:hover { --pub-text-muted: var(--pb-text-muted-auswahl); --color-neutral-600: var(--pb-text-muted-auswahl); --color-neutral-700: var(--pb-text-muted-auswahl); }
+
+/* Ab 0.8.3: Die Funktionsleiste bricht auf dem Handy auch innerhalb einer Werkzeuggruppe um (Suche und
+   Filter), statt rechts aus dem Bild zu ragen; Trennlinien entfallen dort. */
+@media (max-width: 599px) {
+  .pb-funktionsleiste .pb-wz-gruppe { flex-wrap: wrap; }
+  .pb-funktionsleiste .pb-wz-gruppe > * { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .pb-funktionsleiste .pb-werkzeuge-links > .pb-wz-linie { display: none; }
+}
+
+/* Ab 0.8.3: Touchziele bleiben auch bei Kategoriefeldern und den Zeilen der Bibliothek mindestens
+   44 px groß. */
+@media (pointer: coarse) {
+  .pb-app :is(.tx-feld, .bib-ordner-link, .bib-zeile-haupt) { min-height: 44px; }
+  .pb-app .bib-ordner-link { display: inline-flex; align-items: center; }
+}
+/* Ab 0.8.3: Wird eine Tabelle knapp, zeigen Zeilenaktionen mit Symbol nur noch das Symbol; die
+   Beschriftung bleibt für Vorlesende. Gestapelt (unter 560 px) steht sie wieder sichtbar da. */
+@container pb-tabelle (min-width: 560px) and (max-width: 799px) {
+  .pb-tabelle-aktion .btn.pb-zeilenaktion:has(> i) { width: 40px; padding: 0; justify-content: center; }
+  .pb-tabelle-aktion .btn.pb-zeilenaktion:has(> i) > span:not(.pb-knopf-punkt, .pb-knopf-zahl) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* 0.18.0: Leerzustand mit Symbol und nächstem Schritt (B.leer mit icon). */
+.pb-leer[data-bild="1"] { flex-direction:column; flex-wrap:nowrap; align-items:center; justify-content:center; gap:var(--pub-space-2); padding:var(--pub-space-8) var(--pub-space-6); text-align:center; }
+.pb-leer-symbol { flex:none; display:flex; align-items:center; justify-content:center; width:48px; height:48px; margin-bottom:var(--pub-space-1); border-radius:12px; background:var(--pub-subtle); border:1px solid var(--pub-border); color:var(--pub-text-2); }
+.pb-leer-symbol > i { font-size:24px; }
+.pb-leer-titel { font-size:var(--pub-text-lg); font-weight:var(--pub-weight-semibold); color:var(--pub-text); }
+.pb-leer[data-bild="1"] > .pb-leer-satz { flex:none; max-width:56ch; }
+.pb-leer[data-bild="1"] > :is(.btn, a.btn, .pb-leer-aktionen) { margin-top:var(--pub-space-2); }
+.pb-leer-aktionen { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--pub-space-2); }
+
+/* ------------------------------------------------------------ Navigation ab 0.25.0 (ENTWURF-0.25.0 E1 bis E4) */
+/* Brotkrumen (E3): Trenner „/“ per CSS und für Vorlesende verborgen; lange Glieder mit Ellipse, zu
+   wenig Platz: mittlere Segmente als „…“ mit Ausklappmenü (rahmen.js, krumenMessen). */
+.pb-krumen ol { flex-wrap: nowrap; overflow: hidden; }
+.pb-krumen ol > li + li::before { content: "/"; flex: none; color: var(--pub-text-muted); }
+@supports (content: "/" / "") { .pb-krumen ol > li + li::before { content: "/" / ""; } }
+.pb-krumen li[hidden] { display: none; }
+.pb-krume { max-width: 32ch; }
+.pb-krumen-mehr { position: relative; flex: none !important; min-width: 0 !important; }
+.pb-krumen-knopf { min-width: 32px; height: 32px; padding: 0 var(--pub-space-1); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--pub-text-muted); font: inherit; cursor: pointer; }
+.pb-krumen-knopf:hover, .pb-krumen-knopf[aria-expanded="true"] { background: var(--pub-hover-bg); color: var(--pub-text); }
+/* Oben am Knopf ausgerichtet (align-self), damit auch viele Einträge darunter beginnen. */
+.pb-krumen-menue { position: fixed; z-index: 30; align-self: flex-start; list-style: none; margin: 36px 0 0; padding: 5px; min-width: 180px; max-width: 320px; background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--radius-lg); box-shadow: var(--pub-shadow-menu); }
+.pb-krumen-menue > li[hidden] { display: none; }
+.pb-krumen-menue > li + li::before { content: none; }
+.pb-krumen-menue > li > * { flex: 1; min-width: 0; max-width: none; display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 8px 10px; border-radius: var(--radius-md); color: var(--pub-text); text-decoration: none; }
+.pb-krumen-menue i { flex: none; font-size: 16px; color: var(--pub-text-muted); }
+.pb-krumen-menue a:hover { background: var(--pub-hover-bg); }
+
+/* Seitenkopf (E4): Reiter neben dem Titel, rechts Umschalter und Filter. Ob die Reiter neben Titel und rechte
+   Gruppe passen, misst bausteine.js an ihrem Überlauf (die Leiste rollt dafür, ohne sichtbare Leiste); passen
+   sie nicht, stehen sie in einer eigenen Zeile und brechen um (data-reiter-zeile, unten). */
+.pb-reiter { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.pb-reiter::-webkit-scrollbar { display: none; }
+.pb-reiter-eintrag { flex: none; display: inline-flex; align-items: center; gap: var(--pub-space-1); min-height: 30px; padding: 0 var(--pub-space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--pub-text-muted); font: inherit; font-size: var(--pub-text-sm); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.pb-reiter-eintrag:hover { background: var(--pub-hover-bg); color: var(--pub-text); }
+.pb-reiter-eintrag:is([aria-current="page"], [aria-pressed="true"]) { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); }
+.pb-reiter-eintrag:focus-visible { outline-offset: -2px; }
+.pb-seitenkopf[data-reiter] > .pb-seitentitel { margin-right: var(--pub-space-2); }
+.pb-kopf-rechts { flex: none; display: flex; align-items: center; gap: var(--pub-space-2); }
+
+/* Seitenkopf nach E4, zentral für jede Seite (ab 0.25.0): links Titel, Reiter oder Filter, Kontext und die
+   Werkzeuge (sie füllen die Mitte); rechts in fester Reihenfolge Umschalter und Filter, Sekundäraktionen,
+   „⋯“ und ganz außen die Primäraktion, danach höchstens der Speicherstand (er bleibt rechtsbündig, auch in
+   einer eigenen Zeile). Genau das erste sichtbare Element der rechten Gruppe trägt den automatischen Rand: Es
+   schiebt die Gruppe nach rechts, auch nach einem Umbruch, und links trägt nichts einen. So steht nie eine
+   Aktion in der Mitte. Der einzeilige
+   Kopf des Texteditors (data-einzeilig) ordnet sich selbst (Stufen, bausteine.js; seiten-schreiben.css). */
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > .pb-seitentitel { margin-right: 0; }
+.pb-seitenkopf[data-rechts][data-reiter]:not([data-einzeilig]) > .pb-seitentitel { margin-right: var(--pub-space-2); }
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > :is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer) { margin-left: 0; }
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > :is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer):not(:is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer) ~ *) { margin-left: auto; }
+/* Stehen die Sekundäraktionen im Menü „⋯“ (Stufe 2, Handy), ist ihre Hülle leer und unsichtbar: Dann schiebt „⋯“. */
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]):is([data-stufe="2"], [data-stufe="3"], [data-handy]) > .pb-seitenaktionen:not(:has(> :not(.pb-aktion))):not(:is(.pb-kopf-rechts) ~ *) + .pb-seite-mehr { margin-left: auto; }
+/* Die Linie trennt Kontext und Aktionen nur, wo beide nebeneinander stehen (im einzeiligen Kopf). */
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > .pb-kopf-linie { display: none; }
+/* Den freien Platz der ersten Zeile nimmt das letzte Element links (Werkzeuge, sonst Kontext, sonst Reiter, sonst
+   der Titel). Es wächst von 0 an und erzwingt so nie selbst einen Umbruch: Eher kürzt der Titel und rollen die
+   Reiter, als dass „⋯“ und Primäraktion auseinanderfallen. Schmal stehen Reiter, Kontext und Werkzeuge in eigenen
+   Zeilen; dort füllt der Titel die erste. */
+@media (min-width: 600px) {
+  .pb-seitenkopf[data-rechts]:not([data-einzeilig]):not(:has(> :is(.pb-reiter, .pb-seitenkontext, .pb-werkzeuge))) > .pb-seitentitel,
+  .pb-seitenkopf[data-rechts]:not([data-einzeilig]):not(:has(> :is(.pb-seitenkontext, .pb-werkzeuge))) > .pb-reiter,
+  .pb-seitenkopf[data-rechts]:not([data-einzeilig]):not(:has(> .pb-werkzeuge)) > .pb-seitenkontext { flex: 1 1 0; min-width: min(8rem, 35%); }
+}
+@media (max-width: 599px) {
+  .pb-seitenkopf[data-rechts]:not([data-einzeilig]) > .pb-seitentitel { flex: 1 1 0; min-width: 3rem; }
+}
+/* Ab 0.25.1: Reiter werden nie abgeschnitten. Bis 0.25.0 rollten sie ohne sichtbare Leiste, und etwa „Künstliche
+   Intelligenz“ endete in Einstellungen › Betrieb bei 1440 px unter den Aktionen. Passen sie nicht neben Titel und
+   rechte Gruppe, stehen sie in einer eigenen Zeile direkt darunter, die ganze Breite, und brechen dort um, wenn
+   auch die nicht reicht. Schmal ebenso. Die
+   zweite Liste ist so genau wie die Regel für die erste Zeile (min-width: 600px) und steht nach ihr. */
+.pb-seitenkopf[data-reiter-zeile]:not([data-einzeilig]) > .pb-reiter,
+.pb-seitenkopf[data-rechts][data-reiter-zeile]:not([data-einzeilig]):not(:has(> :is(.pb-seitenkontext, .pb-werkzeuge))) > .pb-reiter { order: 5; flex: 1 1 100%; flex-wrap: wrap; overflow: visible; }
+.pb-seitentitel-zahl { color: var(--pub-text-muted); font-weight: var(--pub-weight-regular); }
+@media (pointer: coarse) { .pb-reiter-eintrag { min-height: 44px; } }
+@media (max-width: 599px) { .pb-seitenkopf > .pb-reiter { order: 15; flex: 1 1 100%; flex-wrap: wrap; overflow: visible; } }
+@media (forced-colors: active) { .pb-reiter-eintrag:is([aria-current="page"], [aria-pressed="true"]) { outline: 1px solid Highlight; outline-offset: -1px; } }
+
+/* Skelett-Zeilen (E4): erst nach 300 ms sichtbar (bausteine.js), ohne Bewegung bei weniger Bewegung. */
+.pb-skelett { display: flex; flex-direction: column; gap: var(--pub-space-2); padding: var(--pub-space-2) 0; visibility: hidden; }
+.pb-skelett[data-sichtbar="1"] { visibility: visible; }
+.pb-skelett[data-art="kacheln"] { flex-direction: row; flex-wrap: wrap; }
+.pb-skelett[data-art="kacheln"] > .pb-skelett-zeile { flex: 1 1 220px; height: 120px; }
+.pb-skelett-zeile { display: flex; align-items: center; gap: var(--pub-space-3); min-height: 44px; padding: 0 var(--pub-space-2); border-bottom: 1px solid var(--pub-border); }
+.pb-skelett-punkt { flex: none; width: 20px; height: 20px; border-radius: 6px; background: var(--pub-hover-bg); }
+.pb-skelett-balken { height: 10px; border-radius: var(--radius-pill); background: var(--pub-hover-bg); animation: pbSkelett 1.4s ease-in-out infinite; }
+@keyframes pbSkelett { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.pb-zeilen-mehr > i { font-size: var(--pub-icon-size); }
+
+/* Gestaltung 2: Auf dem Handy nennt die obere Leiste die Seite schon. Ein Seitenkopf, der nur den Titel
+   trägt (keine Reiter, Werkzeuge, Aktionen oder Menü „⋯“), wiederholt ihn nicht sichtbar; als Überschrift
+   für Vorlesende bleibt er da. */
+.pb-app[data-modus="handy"] .pb-seitenkopf:not(:has(> :is(.pb-reiter, .pb-seitenkontext, .pb-werkzeuge, .pb-kopf-rechts, .pb-seitenaktionen, .pb-primaer))):not(:has(> .pb-seite-mehr > *)) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

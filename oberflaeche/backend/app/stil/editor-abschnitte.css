@@ -1,0 +1,512 @@
+/* Publisher · Bausteine der Website im Blatt des Editors (editor_bausteine.js, editor_abschnitte.js, bloecke.js)
+ *
+ * Ein Baustein sieht im Blatt aus wie sein Abschnitt auf der Website, und man schreibt direkt darin: Der
+ * Aufbau (Raster, Reihenfolge, was mittig steht) folgt themes/basis.css und themes/textbausteine.css, die
+ * Maße sind auf die Breite des Blatts verkleinert. Nichts ist ein Formular: Ein Feld hat die Schrift seines
+ * Texts und keinen Kasten; Werkzeuge liegen außerhalb des Textflusses und erscheinen mit Zeiger oder Fokus.
+ *
+ *   1  Farben und Maße (--bs-*)      je Blatt, je Hintergrund eines Abschnitts
+ *   2  Das Blatt einer Seite         Farben, Schrift und Rundungen der Website (data-website am Rahmen)
+ *   3  Der Abschnitt                 Hintergrund, Breite, Abstand, Ausrichtung, Platz für seine Leiste
+ *   4  Felder, Knopf, Bild           die Teile, aus denen jeder Baustein besteht
+ *   5  Werkzeuge                     Link, Bild, Menü eines Eintrags, „+“
+ *   6  Die Bausteine
+ *   7  Eigenheiten der Themes
+ *   8  Drucklayout und Druck         Maße in Punkt, Zeilenhöhen in ganzen Pixeln
+ *
+ * Die Datei lädt nach seiten-schreiben.css. Drucklayout, Druckbogen und PDF nutzen dieselben Regeln (ohne
+ * Abfragen von Fenster- oder Behälterbreite), damit Bildschirm und Papier gleich bleiben. */
+
+/* ------------------------------------------------------------ 1 Farben und Maße */
+/* Die Farben der Oberfläche für alles, was im Blatt schwebt (Menüs, Aufklappfelder, Werkzeuge): Das Blatt
+   einer Seite und ein dunkler Abschnitt setzen die Werte für ihren Text neu. */
+.ta-editor { --ui-surface: var(--pub-surface); --ui-text: var(--pub-text); --ui-text-2: var(--pub-text-2); --ui-muted: var(--pub-text-muted); --ui-accent: var(--pub-accent); --ui-on-accent: var(--pub-on-accent); --ui-border: var(--pub-border);
+  --ui-control: var(--pub-control-border); --ui-hover: var(--pub-hover-bg); --ui-subtle: var(--pub-subtle); --ui-danger: var(--pub-danger); --ui-danger-bg: var(--pub-danger-bg); --ui-selected: var(--pub-selected-bg); --ui-selected-text: var(--pub-selected-text); }
+/* Grundwerte: Papier oder Oberfläche. Auf dem Blatt einer Seite gelten die Farben der Website (Teil 2). */
+:is(.ta-blatt, .ta-fluss, .ta-lese-spalte) { --bs-bg: var(--pub-surface, #fff); --bs-fg: var(--pub-text, #1b2629); --bs-akzent: var(--pub-accent, #006b73); --bs-knopf: var(--pub-accent, #006b73);
+  --bs-rund: 8px; --bs-rund-klein: 6px; --bs-rund-knopf: 8px; --bs-gewicht: 600; --bs-laufweite: -0.01em; --bs-fuellung: 100%;
+  --bs-h1: 32px; --bs-h1-z: 1.1; --bs-h2: 24px; --bs-h2-z: 1.18; --bs-h3: 17px; --bs-h3-z: 1.3; --bs-lead: 17px; --bs-lead-z: 1.55; --bs-text: 15px; --bs-text-z: 1.6; --bs-klein: 13px; --bs-klein-z: 1.45;
+  --bs-zahl: 30px; --bs-zahl-z: 1.1; --bs-luecke: 20px; --bs-reihe: 10px; --bs-karte: 20px; --bs-innen-y: 40px; --bs-innen-x: 36px; --bs-rand-l: 72px; --bs-rand-r: 72px; }
+.ta-lese-spalte { --bs-bg: var(--ta-lese-grund, #fff); --bs-fg: var(--ta-lese-text, #1b2629); --bs-akzent: var(--color-accent-700); --bs-knopf: var(--color-accent-700); }
+.pb-app[data-modus="handy"] .ta-blatt { --bs-h1: 28px; --bs-h2: 23px; --bs-luecke: 16px; --bs-karte: 18px; --bs-innen-y: 28px; --bs-innen-x: 18px; --bs-rand-l: 16px; --bs-rand-r: 16px; }
+/* Abstufungen wie in themes/basis.css (--f-n…, --f-a…). Sie stehen an jedem Element, an dem die
+   Grundfarben wechseln: Eine abgeleitete Variable rechnet dort, wo sie steht. */
+:is(.ta-blatt, .ta-fluss, .ta-lese-spalte), .ta-blatt-rahmen[data-website] > .ta-blatt, .ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) > .ta-zinhalt {
+  --bs-flaeche: color-mix(in oklab, var(--bs-fg) 4%, var(--bs-bg)); --bs-erhaben: color-mix(in oklab, var(--bs-fg) 2%, var(--bs-bg));
+  --bs-n200: color-mix(in oklab, var(--bs-fg) 10%, var(--bs-bg)); --bs-n300: color-mix(in oklab, var(--bs-fg) 17%, var(--bs-bg)); --bs-n500: color-mix(in oklab, var(--bs-fg) 40%, var(--bs-bg)); --bs-n600: color-mix(in oklab, var(--bs-fg) 52%, var(--bs-bg));
+  --bs-n700: color-mix(in oklab, var(--bs-fg) 70%, var(--bs-bg)); --bs-n800: color-mix(in oklab, var(--bs-fg) 80%, var(--bs-bg));
+  --bs-a100: color-mix(in oklch, var(--bs-akzent) 12%, var(--bs-bg)); --bs-a200: color-mix(in oklch, var(--bs-akzent) 24%, var(--bs-bg)); --bs-a300: color-mix(in oklch, var(--bs-akzent) 42%, var(--bs-bg));
+  --bs-a700: color-mix(in oklch, var(--bs-akzent) 82%, var(--bs-fg)); --bs-a800: color-mix(in oklch, var(--bs-akzent) 66%, var(--bs-fg)); --bs-a900: color-mix(in oklch, var(--bs-akzent) 48%, var(--bs-fg));
+  --bs-versatz: color-mix(in srgb, var(--bs-fg) 6%, var(--bs-bg)); --bs-auf: var(--bs-bg); /* Schrift auf der Farbe der Knöpfe */ }
+
+/* ------------------------------------------------------------ 2 Das Blatt einer Seite */
+.ta-blatt-rahmen[data-website] > .ta-blatt { --bs-bg: var(--web-bg, var(--ui-surface)); --bs-fg: var(--web-fg, var(--ui-text)); --bs-akzent: var(--web-akzent, var(--ui-accent)); --bs-knopf: var(--web-knopf, var(--ui-accent));
+  --bs-rund: var(--web-rund, 8px); --bs-rund-klein: var(--web-rund-klein, 6px); --bs-rund-knopf: var(--web-rund-knopf, 8px); --bs-gewicht: var(--web-gewicht, 600); --bs-laufweite: var(--web-laufweite, -0.01em); --bs-fuellung: var(--web-knopf-fuellung, 100%);
+  --bs-h1: 36px; --bs-h1-z: 1.08; --bs-h2: 26px; --bs-h3: 18px; --bs-rand-l: 44px; --bs-rand-r: 44px;
+  padding: 48px var(--bs-rand-r) 96px var(--bs-rand-l); background: var(--bs-bg); color: var(--bs-fg); color-scheme: var(--web-helligkeit, light); }
+.pb-app[data-modus="handy"] .ta-blatt-rahmen[data-website] > .ta-blatt { --bs-h1: 30px; --bs-h2: 24px; --bs-rand-l: 16px; --bs-rand-r: 16px; padding: 24px var(--bs-rand-r) 48px var(--bs-rand-l); }
+.pb-app .ta-blatt-rahmen[data-website] { background: var(--web-bg, var(--ui-surface)); }
+.pb-app .ta-blatt-rahmen[data-website] > .ta-blatt { font-family: var(--web-schrift, var(--font-editorial)); --font-body: var(--web-schrift, var(--font-editorial)); --font-heading: var(--web-kopf, var(--font-editorial)); }
+/* Was die Schreibfelder und die übrigen Blöcke an Farben nutzen, folgt dem Grund, auf dem sie stehen. */
+.ta-blatt-rahmen[data-website] > .ta-blatt, .ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) > .ta-zinhalt {
+  --pub-surface: var(--bs-bg); --pub-text: var(--bs-fg); --pub-text-2: var(--bs-n800); --pub-text-muted: var(--bs-n700); --pub-accent: var(--bs-a700); --pub-border: var(--bs-n300); --pub-control-border: var(--bs-n500); --pub-subtle: var(--bs-flaeche); --pub-hover-bg: var(--bs-n200);
+  --color-text: var(--bs-fg); --color-raised: var(--bs-bg); --color-accent: var(--bs-a700); --color-accent-100: var(--bs-a100); --color-accent-300: var(--bs-a300); --color-accent-700: var(--bs-a700); --color-accent-800: var(--bs-a800); --color-accent-900: var(--bs-a900);
+  --color-neutral-200: var(--bs-n200); --color-neutral-300: var(--bs-n300); --color-neutral-400: var(--bs-n500); --color-neutral-700: var(--bs-n700); --color-neutral-800: var(--bs-n800); }
+.ta-blatt-rahmen[data-website] :is(.ta-titel, .ta-h1, .ta-h2) { font-weight: var(--bs-gewicht); letter-spacing: var(--bs-laufweite); }
+/* Zurück zu den Farben der Oberfläche: alles Schwebende, wo immer es im Blatt steht. */
+.ta-blatt :is(.pb-menue, .pb-schwebe, .bs-ui) { --pub-surface: var(--ui-surface); --pub-text: var(--ui-text); --pub-text-2: var(--ui-text-2); --pub-text-muted: var(--ui-muted); --pub-accent: var(--ui-accent); --pub-on-accent: var(--ui-on-accent); --pub-border: var(--ui-border);
+  --pub-control-border: var(--ui-control); --pub-hover-bg: var(--ui-hover); --pub-subtle: var(--ui-subtle); --pub-selected-bg: var(--ui-selected); --pub-selected-text: var(--ui-selected-text); --color-text: var(--ui-text); --color-raised: var(--ui-surface); color-scheme: light; }
+.ta-blatt :is(.pb-menue, .pb-schwebe) { color: var(--ui-text); font-weight: 400; font-style: normal; letter-spacing: 0; line-height: 1.4; text-align: left; text-transform: none; }
+
+/* ------------------------------------------------------------ 3 Der Abschnitt */
+.ta-zeile[data-hg="sanft"] > .ta-zinhalt { --bs-bg: color-mix(in oklab, var(--web-fg, var(--pub-text)) 5%, var(--web-bg, var(--pub-surface))); --bs-fg: var(--web-fg, var(--pub-text)); --bs-akzent: var(--web-akzent, var(--pub-accent)); --bs-knopf: var(--web-knopf, var(--pub-accent));
+  --bs-auf: var(--web-bg, #fff); --bs-flaeche: var(--web-bg, #fff); --bs-erhaben: var(--web-bg, #fff); --bs-versatz: color-mix(in srgb, var(--bs-fg) 11%, var(--web-bg, #fff)); }
+.ta-zeile[data-hg="akzent"] > .ta-zinhalt { --bs-bg: var(--web-akzent-grund, var(--color-accent-800)); --bs-fg: var(--web-bg, #fff); --bs-akzent: var(--web-bg, #fff); }
+.ta-zeile[data-hg="dunkel"] > .ta-zinhalt { --bs-bg: var(--web-dunkel-grund, #142226); --bs-fg: var(--web-dunkel-text, #f2f7f7); --bs-akzent: var(--web-dunkel-akzent, #a6cdd0); color-scheme: dark; }
+.ta-zeile:is([data-hg="akzent"], [data-hg="dunkel"]) > .ta-zinhalt { --bs-knopf: var(--bs-akzent); --bs-flaeche: transparent; --bs-erhaben: var(--bs-bg); --bs-versatz: transparent;
+  --bs-n200: color-mix(in oklab, var(--bs-fg) 24%, var(--bs-bg)); --bs-n300: color-mix(in oklab, var(--bs-fg) 38%, var(--bs-bg)); --bs-n500: color-mix(in oklab, var(--bs-fg) 60%, var(--bs-bg)); --bs-n600: var(--bs-fg); --bs-n700: color-mix(in oklab, var(--bs-fg) 84%, var(--bs-bg)); --bs-n800: var(--bs-fg);
+  --bs-a100: transparent; --bs-a200: color-mix(in oklch, var(--bs-akzent) 30%, var(--bs-bg)); --bs-a300: color-mix(in oklch, var(--bs-akzent) 50%, var(--bs-bg)); --bs-a700: var(--bs-akzent); --bs-a800: var(--bs-akzent); --bs-a900: var(--bs-fg); }
+.ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) > .ta-zinhalt { padding: var(--bs-innen-y) var(--bs-innen-x); border: 0; border-radius: var(--bs-rund); background: var(--bs-bg); color: var(--bs-fg); }
+.ta-zeile[data-abstand="klein"] { --bs-innen-y: 20px; }
+.ta-zeile[data-abstand="gross"] { --bs-innen-y: 68px; }
+
+/* Im Weblayout einer Seite stehen die Abschnitte mit der Luft der Website übereinander (themes/basis.css,
+   --abstand-y: am Computer 64 px, auf dem Handy 36 px; klein und groß in deren Verhältnis). Die Leiste des
+   gewählten Abschnitts steht neben dem Blatt oder am Rand der Fläche und braucht hier keinen Platz. */
+.ta-blatt-rahmen[data-website] { --abschnitt-luft: 64px; }
+.pb-app[data-modus="handy"] .ta-blatt-rahmen[data-website] { --abschnitt-luft: 36px; }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-abschnitt] { margin-top: var(--abschnitt-luft); }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-abschnitt][data-abstand="klein"] { margin-top: calc(var(--abschnitt-luft) * .6); }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-abschnitt][data-abstand="gross"] { margin-top: calc(var(--abschnitt-luft) * 1.5); }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-hg="keiner"][data-abstand="gross"] { padding-bottom: 32px !important; }
+.ta-blatt-rahmen[data-website] .ta-titel + .ta-zeile[data-abschnitt] { margin-top: calc(var(--abschnitt-luft) * .5); }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-abschnitt] + .ta-zeile:not([data-abschnitt]) { margin-top: calc(var(--abschnitt-luft) * .6); }
+/* In Texten und Beiträgen reicht das Polster der Zeile (PAD in seiten/text.js, wie der Satz des Drucklayouts). */
+
+/* Breite: schmal eine Lesespalte in der Mitte; breit und voll ragen (im Weblayout) in den Rand des Blatts,
+   voll bis an seine Kante. Die Zeile selbst bleibt, wo sie ist: An ihr stehen Griff und Leiste. */
+.ta-zeile[data-breite="schmal"] > .ta-zinhalt > * { max-width: 480px; margin-inline: auto; }
+.ta-blatt-rahmen[data-fliessend] .ta-zeile[data-breite="breit"] > .ta-zinhalt { margin-left: calc(var(--bs-rand-l) * -.5); margin-right: calc(var(--bs-rand-r) * -.5); }
+.ta-blatt-rahmen[data-fliessend] .ta-zeile[data-breite="voll"]:not([data-hg="keiner"]) > .ta-zinhalt { margin-left: calc(var(--bs-rand-l) * -1); margin-right: calc(var(--bs-rand-r) * -1); padding-left: var(--bs-rand-l); padding-right: var(--bs-rand-r); border-radius: 0; }
+.ta-zeile:is([data-breite="breit"], [data-breite="voll"]):not([data-hg="keiner"]) .ta-griff { background: var(--ui-surface); color: var(--ui-text); box-shadow: 0 0 0 1px var(--ui-border); }
+.ta-zeile[data-ausrichtung="mitte"] > .ta-zinhalt { text-align: center; }
+
+/* Gewählt: ein feiner Rahmen mit Abstand, unter der Leiste. */
+.ta-zeile[data-gewaehlt] > .ta-zinhalt { box-shadow: none; outline: 1.5px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); outline-offset: 4px; }
+/* Sentimental: Der Versatz der Karten (6px) steht über den Abschnitt hinaus und würde den Rahmen verdecken. */
+[data-website="sentimental"] .ta-zeile[data-gewaehlt] > .ta-zinhalt { outline-offset: 8px; }
+
+/* ------------------------------------------------------------ 4 Felder, Knopf, Bild */
+.bs { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-family: var(--font-body); font-size: var(--bs-text); line-height: var(--bs-text-z); color: var(--bs-fg); }
+/* Ein schlichtes Feld: Die Abschrift (::after, data-wert) hält Breite und Höhe, das Eingabefeld liegt genau
+   darüber. Beide erben dieselbe Schrift, also brechen sie gleich um. Oben und unten
+   hat das Eingabefeld 4 px mehr: Bei enger Zeilenhöhe schnitte es sonst Unterlängen ab. */
+.bs-feld { position: relative; display: block; min-width: 0; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: wrap; hyphens: manual; }
+.bs-feld:not([data-fest], [data-punkte])::after { content: attr(data-wert) " "; visibility: hidden; }
+.bs-eingabe { position: absolute; inset: -4px 0; box-sizing: border-box; width: 100%; height: calc(100% + 8px); min-height: 0; margin: 0; padding: 4px 0; border: 0; border-radius: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; word-spacing: inherit; text-align: inherit; text-transform: inherit; text-rendering: inherit; text-indent: inherit; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: wrap; hyphens: manual; resize: none; overflow: hidden; caret-color: var(--bs-a700); }
+.bs-eingabe::placeholder { color: var(--pub-text-muted); opacity: 1; }
+/* Der Fokus: der einzige Kasten, den ein Feld je hat. */
+.bs .ta-ed:focus, .bs-feld:focus-within { outline: 1.5px solid var(--bs-a700); outline-offset: 4px; border-radius: 1px; }
+.bs .ta-ed { color: inherit; }
+.bs :is(.bs-h1, .bs-h2, .bs-zahl, .bs-preis) { font-family: var(--font-heading); font-weight: var(--bs-gewicht); letter-spacing: var(--bs-laufweite); color: var(--bs-ueberschrift, inherit); }
+.bs .bs-h1 { font-size: var(--bs-h1); line-height: var(--bs-h1-z); }
+.bs .bs-h2 { font-size: var(--bs-h2); line-height: var(--bs-h2-z); }
+.bs .bs-h3 { font-family: var(--font-body); font-size: var(--bs-h3); line-height: var(--bs-h3-z); font-weight: 600; }
+.bs .bs-lead { font-size: var(--bs-lead); line-height: var(--bs-lead-z); color: var(--bs-n800); }
+.bs .bs-text { font-size: var(--bs-text); line-height: var(--bs-text-z); }
+.bs .bs-stark { font-size: var(--bs-text); line-height: var(--bs-text-z); font-weight: 600; }
+.bs .bs-klein { font-size: var(--bs-klein); line-height: var(--bs-klein-z); color: var(--bs-n700); }
+.bs .bs-unterschrift, .bl-galerie .bs-unterschrift { font-family: var(--font-body); font-size: var(--bs-klein); line-height: var(--bs-klein-z); color: var(--bs-n700); }
+.bs-kopf { display: flex; flex-direction: column; gap: 8px; max-width: 520px; margin-bottom: 8px; }
+.bs-hinweis { margin: 0; font-family: var(--font-ui); font-size: var(--bs-klein); line-height: var(--bs-klein-z); color: var(--bs-n700); }
+
+/* Der Knopf wie auf der Website; sein Text ist das Feld. Leer bleibt er als Umriss stehen, damit man ihn findet. */
+.bs-knopf-platz { position: relative; display: inline-flex; align-self: flex-start; max-width: calc(100% - 38px); margin-top: 4px; }
+.bs-knopf { box-sizing: border-box; display: block; min-width: 0; max-width: 100%; border-radius: var(--bs-rund-knopf); font-size: var(--bs-text); line-height: 1.35; text-align: center; background: color-mix(in srgb, var(--bs-knopf) var(--bs-fuellung), transparent); color: color-mix(in srgb, var(--bs-auf) var(--bs-fuellung), var(--bs-knopf)); box-shadow: inset 0 0 0 1.5px var(--bs-knopf); }
+.bs-knopf > .bs-feld { padding: 10px 20px; border-radius: inherit; }
+.bs-knopf .bs-eingabe { inset: 0; height: 100%; padding: inherit; border-radius: inherit; caret-color: currentColor; }
+.bs-knopf > .bs-feld:focus-within { outline-offset: 3px; border-radius: inherit; }
+.bs-knopf:has(:placeholder-shown) { background: transparent; color: var(--bs-n800); box-shadow: none; outline: 1.5px dashed var(--bs-n500); outline-offset: -1.5px; }
+/* „Link“ steht rechts neben dem Knopf und deckt seinen Text nicht zu; der breite Knopf eines Angebots trägt ihn an der Ecke. */
+.bs-knopf-link { position: absolute; left: calc(100% + 6px); top: calc(50% - 16px); z-index: 2; }
+.bs-angebot-knopf .bs-knopf-link { left: auto; right: -10px; top: -16px; }
+
+/* Ein Bild im Zuschnitt seines Platzes. Leer ist der Platz selbst der Knopf, gefüllt wie der Bildplatz der Website. */
+.bs-bild { position: relative; box-sizing: border-box; display: block; width: 100%; min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; aspect-ratio: 4 / 3; border-radius: var(--bs-rund); background: var(--bs-n200); overflow: visible; }
+.bs-bild > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.bs-bild > i { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; color: var(--bs-n700); }
+.bs-bild-leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: linear-gradient(135deg, var(--bs-a200), var(--bs-a100) 70%); color: var(--bs-a900); font-family: var(--font-ui); font-size: 13px; font-weight: 500; line-height: 1.35; letter-spacing: 0; text-align: center; cursor: pointer; }
+.bs-bild-leer > i { position: static; font-size: 24px; color: inherit; }
+.bs-bild-leer > span { max-width: 100%; padding: 0 8px; box-sizing: border-box; }
+.bs-bild-leer:hover { box-shadow: inset 0 0 0 1.5px var(--bs-a700); }
+.bs-bild-knopf { cursor: pointer; }
+.bs :is(.bs-bild-leer, .bs-bild-knopf):focus-visible { outline: 2px solid var(--bs-a700); outline-offset: 3px; }
+/* Das Bild eines Blocks (text.js › blockBild) in Aufmacher und Kontaktformular und auf dem Blatt einer Seite. */
+.ta-bildblock { position: relative; }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-bild-leer { height: auto !important; aspect-ratio: 4 / 3; border: 0; border-radius: var(--bs-rund); background: linear-gradient(135deg, var(--bs-a200), var(--bs-a100) 70%); }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-bild-leer .btn { flex-direction: column; gap: 6px; height: auto; padding: 10px 14px; color: var(--bs-a900); font-size: 13px; }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-bild-leer .btn > i { font-size: 24px; }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-bild-leer .btn:hover { background: color-mix(in srgb, var(--bs-a700) 12%, transparent); }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-blockbild-rahmen { height: auto !important; border-radius: var(--bs-rund); overflow: hidden; background: var(--bs-n200); }
+:is(.bs, .ta-blatt-rahmen[data-website]) .ta-blockbild { display: block; width: 100%; height: auto; max-height: none; }
+.bs-aufmacher .ta-blockbild-rahmen { aspect-ratio: 4 / 3; }
+.bs-aufmacher .ta-blockbild { height: 100%; object-fit: cover; }
+
+/* ------------------------------------------------------------ 5 Werkzeuge */
+.bs-ui { font-family: var(--font-ui); font-size: 13px; font-weight: 400; font-style: normal; line-height: 1.4; letter-spacing: 0; text-align: left; text-transform: none; color: var(--ui-text); }
+.bs-wz { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--ui-text-2); cursor: pointer; }
+.bs-wz > i { font-size: 16px; }
+.bs-wz:is(:hover, [aria-expanded="true"]):not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
+.bs-wz:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 0; }
+.bs-wz[data-an] { color: var(--ui-accent); }
+.bs-wz[data-falsch] { color: var(--ui-danger); }
+.bs-wz[data-gefahr]:hover { background: var(--ui-danger-bg); color: var(--ui-danger); }
+.bs-wz:disabled { opacity: .4; cursor: default; }
+/* Sichtbar mit dem Zeiger über ihrem Teil, mit dem Fokus darin und solange ihr Menü offen ist. Unsichtbar
+   nehmen sie keinen Klick an, bleiben aber mit der Tastatur erreichbar. */
+:is(.bs-werkzeuge, .bs-bild-werkzeuge, .bs-knopf-link, .bs-blase-weg, .bl-bild-knoepfe) { display: flex; gap: 1px; padding: 2px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-surface); box-shadow: var(--pub-shadow-menu); opacity: 0; pointer-events: none; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
+:is(.bs-eintrag, .bs-tafel):is(:hover, :focus-within) > .bs-werkzeuge, :is(.bs-bild, .ta-bildblock, .bl-bild-flaeche):is(:hover, :focus-within) > :is(.bs-bild-werkzeuge, .bl-bild-knoepfe), .bs-knopf-platz:is(:hover, :focus-within) > .bs-knopf-link, .bs-blase:is(:hover, :focus-within) > .bs-blase-weg,
+.bs-knopf-link:has([data-falsch]), :is(.bs-werkzeuge, .bs-bild-werkzeuge, .bs-knopf-link, .bl-bild-knoepfe):has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
+/* An der oberen Kante des Eintrags, halb darüber: So liegt nichts über seinem Text. */
+.bs-eintrag { position: relative; }
+.bs-werkzeuge { position: absolute; right: 8px; top: -13px; z-index: 3; }
+.bs-bild-werkzeuge, .pb-app .bl-bild-knoepfe { max-width: calc(100% - 16px); box-sizing: border-box; flex-wrap: wrap; position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; z-index: 2; }
+.bs-blase-weg { position: absolute; right: -10px; top: -14px; z-index: 2; }
+.bs-neu { position: relative; z-index: 2; display: flex; justify-content: center; height: 32px; margin: -8px 0 -18px; opacity: 0; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
+.ta-zeile:is(:hover, :focus-within, [data-gewaehlt]) .bs-neu, .bs:not(:has(.bs-eintrag)) > .bs-neu { opacity: 1; }
+.bs-neu-knopf { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 9px; border: 1px solid var(--ui-border); border-radius: var(--radius-pill); background: var(--ui-surface); color: var(--ui-text-2); font: inherit; cursor: pointer; }
+.bs-neu-knopf:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+.bs-neu-knopf:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.bs-neu-knopf > i { font-size: 15px; }
+/* In einer Fläche mit eigenem Hintergrund sitzt „+“ mitten auf ihrer unteren Kante und macht sie nicht höher:
+   Der Rand darunter hebt Lücke (14 px), Abstand und Höhe genau auf. */
+.ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) .bs-neu { margin: calc(var(--bs-innen-y) - 30px) 0 calc(var(--bs-innen-y) * -1 - 16px); }
+/* Das Aufklappfeld für Ziel und Bildbeschreibung. */
+.bs-aufklapp { display: flex; flex-direction: column; gap: 6px; }
+.bs-aufklapp > span { font-size: var(--pub-text-xs); font-weight: var(--pub-weight-semibold); color: var(--ui-muted); }
+.bs-aufklapp > .input { width: 100%; }
+.bs-hilfe { margin: 0; font-size: var(--pub-text-xs); line-height: 1.45; color: var(--ui-muted); }
+.bl-fehler.bs-ui, .pb-schwebe .bl-fehler { margin: 0; color: var(--ui-danger); }
+.bs > .bl-fehler.bs-ui, .bs-eintrag > .bl-fehler.bs-ui, .bs-spalte > .bl-fehler.bs-ui, .bs-angebot-knopf > .bl-fehler.bs-ui { padding: 6px 10px; border-radius: 6px; background: var(--ui-danger-bg); text-align: left; }
+/* Mit dem Finger wählt ein Tipp in den Text den Eintrag, damit sind seine Werkzeuge da (Fokus). Bilder und
+   Knöpfe außerhalb eines Eintrags zeigen ihre Werkzeuge, solange der Baustein gewählt ist. */
+@media (hover: none) { :is(.bs-eintrag, .bl-bild):focus-within :is(.bs-bild-werkzeuge, .bs-knopf-link, .bl-bild-knoepfe), .ta-zeile:is(:focus-within, [data-gewaehlt]) :is(.ta-bildblock > .bs-bild-werkzeuge, :is(.bs-spalte, .bs-aufruf) > .bs-knopf-platz > .bs-knopf-link) { opacity: 1; pointer-events: auto; } }
+@media (pointer: coarse) {
+  .bs-wz { width: 40px; height: 40px; }
+  /* Vier Werkzeuge passen auch auf ein Bild in halber Breite des Handys nebeneinander. */
+  .bs-bild-werkzeuge, .pb-app .bl-bild-knoepfe { max-width: 100%; left: 2px; bottom: 2px; gap: 0; padding: 1px; }
+  .bs-knopf-link { top: calc(50% - 23px); }
+  .bs-neu-knopf { min-height: 44px; padding: 0 18px 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.bs-werkzeuge, .bs-bild-werkzeuge, .bs-knopf-link, .bs-blase-weg, .bl-bild-knoepfe, .bs-neu) { transition: none; } }
+
+/* Die Leiste des gewählten Abschnitts (Ort: text.js › leisteLegen). An der Werkzeugleiste steht sie in einer Zeile, solange der
+   Platz reicht; steht dort auch die Einstellung des Bausteins (Bildseite, Spalten …), entfällt die Zusammenfassung der Gestaltung. */
+.ta-blockleiste:has(.ta-abschnitt-leiste) { flex-wrap: wrap; gap: 2px 0; min-height: 40px; padding: 0 4px 0 0; white-space: nowrap; }
+.ta-blockleiste > .ta-abschnitt-leiste { flex: 0 0 auto; gap: 6px; padding: 0 0 0 12px; }
+.ta-blockleiste .ta-abschnitt-knoepfe { gap: 0; margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--pub-border); }
+@media not (pointer: coarse) { .ta-blockleiste .ta-abschnitt-knoepfe :is(.btn, .btn-icon) { min-height: 32px; height: 32px; } .ta-blockleiste .ta-abschnitt-knoepfe .btn-icon { width: 32px; min-width: 32px; } }
+.ta-abschnitt-gestalten { gap: 6px; min-width: 0; }
+/* Das Fenster „Gestaltung“: Text darf umbrechen, die Muster zeigen die Farben der Website. */
+.ta-blockleiste .abs-gestaltung { white-space: normal; }
+.ta-blockleiste .abs-gestaltung .abs-g-hinweis { margin: 0; font-size: var(--pub-text-xs); line-height: 1.45; color: var(--pub-text-muted); }
+.ta-blockleiste .abs-radio > button { justify-content: center; text-align: center; }
+.ta-blockleiste .abs-farbe[data-hg="sanft"] { background: color-mix(in oklab, var(--web-fg, var(--pub-text)) 5%, var(--web-bg, var(--pub-surface))); }
+.ta-blockleiste .abs-farbe[data-hg="akzent"] { background: var(--web-akzent-grund, var(--pub-accent)); border-color: transparent; }
+.ta-blockleiste .abs-farbe[data-hg="dunkel"] { background: var(--web-dunkel-grund, var(--color-neutral-800)); border-color: transparent; }
+.ta-abschnitt-gestalten > .ta-abschnitt-gestaltung { flex: 0 1 auto; max-width: 200px; font-weight: 400; }
+.ta-blockleiste:not([data-abschnitt]) .ta-abschnitt-gestaltung { display: none; }
+.ta-blockleiste > .ta-abschnitt-leiste ~ * { flex: none; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--pub-border); }
+.ta-blockleiste > .ta-abschnitt-leiste ~ .ta-bl-knopf ~ .ta-bl-knopf { margin-left: 0; padding-left: 8px; border-left: 0; }
+.ta-blockleiste > .ta-abschnitt-leiste ~ .bl-leiste { flex-wrap: nowrap; }
+/* Galerie und Kontaktformular bringen viel mit: Dort steht „Gestaltung“ als Symbol (Name im aria-label). */
+.ta-blockleiste:has(.ta-abschnitt-leiste):is(:has([data-k="bl-anordnung-raster"]), :has(.bs-leiste-schalter)):not([data-lage="neben"]) :is(.ta-abschnitt-knopftext, .ta-abschnitt-pfeil) { display: none; }
+.ta-blockleiste > .ta-abschnitt-leiste ~ .bl-leiste:has([data-k="bl-anordnung-raster"]) > span:first-child { display: none; }
+.bs-leiste-schalter { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+/* Auf dem Handy steht „Gestaltung“ als Symbol. Bringt der Baustein eigene Einstellungen mit, reicht die Leiste über die ganze
+   Breite: oben Art und „Gestaltung“ (Verschieben und Duplizieren im Menü am Griff), darunter die Einstellungen. */
+.pb-app[data-modus="handy"] .ta-blockleiste > .ta-abschnitt-leiste { flex-shrink: 1; gap: 0; max-width: 100%; }
+.pb-app[data-modus="handy"] .ta-blockleiste .ta-abschnitt-art { flex: 0 1 auto; min-width: 0; }
+.pb-app[data-modus="handy"] .ta-blockleiste .ta-abschnitt-art > span { overflow: hidden; text-overflow: ellipsis; }
+.pb-app[data-modus="handy"] .ta-blockleiste :is(.ta-abschnitt-gestaltung, .ta-abschnitt-pfeil, .ta-abschnitt-knopftext) { display: none; }
+.pb-app[data-modus="handy"] .ta-blockleiste:not([data-abschnitt]):has(.ta-abschnitt-leiste) { width: calc(100% - 16px); gap: 0 var(--pub-space-3); padding: 0 var(--pub-space-3) var(--pub-space-1); }
+.pb-app[data-modus="handy"] .ta-blockleiste:not([data-abschnitt]) > .ta-abschnitt-leiste { flex: 1 0 100%; padding: 0; }
+.pb-app[data-modus="handy"] .ta-blockleiste:not([data-abschnitt]) .ta-abschnitt-knoepfe { margin-left: auto; padding: 0; border: 0; }
+.pb-app[data-modus="handy"] .ta-blockleiste:not([data-abschnitt]) .ta-abschnitt-knoepfe > .btn-icon { display: none; }
+.pb-app[data-modus="handy"] .ta-blockleiste > .ta-abschnitt-leiste ~ * { flex: 0 1 auto; margin: 0; padding: 0; border: 0; }
+.pb-app[data-modus="handy"] .ta-blockleiste > .ta-abschnitt-leiste ~ .ta-bl-knopf ~ .ta-bl-knopf { padding: 0; justify-content: center; }
+.pb-app[data-modus="handy"] .ta-blockleiste > .ta-abschnitt-leiste ~ .bl-leiste { flex-wrap: wrap; row-gap: 4px; }
+.pb-app[data-modus="handy"] .ta-blockleiste .bs-leiste-schalter { white-space: normal; }
+/* Neben dem Blatt ist sie eine schmale Karte: Art, „Gestaltung“ mit ihrer Zusammenfassung, Verschieben und Duplizieren, darunter
+   die Einstellungen des Bausteins, je durch eine Linie getrennt. */
+.ta-blockleiste[data-lage="neben"]:has(.ta-abschnitt-leiste) { flex-wrap: nowrap; gap: 0; padding: 0; white-space: normal; }
+.ta-blockleiste[data-lage="neben"] > .ta-abschnitt-leiste { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-art { min-height: 40px; padding: 0 12px; font-size: var(--pub-text-sm); }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-knoepfe { flex-wrap: wrap; margin: 0; padding: 4px; border-left: 0; border-top: 1px solid var(--pub-border); }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-knoepfe > .pb-menue-anker { flex: 1 1 100%; }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-gestalten { width: 100%; display: grid; grid-template-columns: 20px minmax(0, 1fr) 16px; justify-items: start; column-gap: 8px; height: auto; min-height: 36px; padding: 6px 8px; }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-gestalten > .ta-abschnitt-gestaltung { display: block; grid-area: 2 / 2; max-width: 100%; }
+.ta-blockleiste[data-lage="neben"] .ta-abschnitt-gestalten > .ta-abschnitt-pfeil { grid-area: 1 / 3; }
+.ta-blockleiste[data-lage="neben"] > .ta-abschnitt-leiste ~ * { margin: 0; padding: 8px 12px; border-left: 0; border-top: 1px solid var(--pub-border); }
+.ta-blockleiste[data-lage="neben"] > .ta-abschnitt-leiste ~ .ta-bl-knopf { justify-content: flex-start; border-radius: 0; }
+.ta-blockleiste[data-lage="neben"] > .ta-abschnitt-leiste ~ .ta-bl-knopf ~ .ta-bl-knopf { padding: 8px 12px; border-top: 0; }
+.ta-blockleiste[data-lage="neben"] > .ta-abschnitt-leiste ~ .bl-leiste { flex-wrap: wrap; }
+
+/* ------------------------------------------------------------ 6 Die Bausteine */
+/* Aufmacher: Text links, Bild rechts (1,1 zu 0,9); wird es eng, das Bild darunter in voller Breite
+   (dafür muss jeder Anteil mindestens 1 sein). */
+.bs-aufmacher { flex-flow: row wrap; align-items: center; gap: 24px 32px; }
+.bs-spalte { flex: 11 1 270px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.bs-seitenbild { flex: 9 1 230px; min-width: 0; }
+.bs-knopf-platz + .bl-fehler { margin-top: 4px; }
+/* Mittig ohne Bild steht der Aufmacher wie auf der Website allein in einer Spalte; das Bild bietet ein leiser Knopf oben rechts an. */
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] { position: relative; justify-content: center; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] > .bs-spalte { flex: 0 1 520px; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] > .bs-seitenbild, .bs-kontaktformular[data-bild="0"] .bs-seitenbild { position: absolute; right: 8px; top: -16px; z-index: 2; opacity: 0; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
+.ta-zeile:is(:hover, :focus-within, [data-gewaehlt]) .bs-seitenbild { opacity: 1 !important; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer, .bs-kontaktformular[data-bild="0"] .ta-bildblock .ta-bild-leer { aspect-ratio: auto; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-surface); }
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer .btn, .bs-kontaktformular[data-bild="0"] .ta-bild-leer .btn { flex-direction: row; padding: 5px 10px; color: var(--ui-text-2); }
+.ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer .btn > i, .bs-kontaktformular[data-bild="0"] .ta-bild-leer .btn > i { font-size: 16px; }
+
+/* Aufruf: eine Fläche mit wenig Text und einem Knopf, mittig. Abschnitt: dieselbe Fläche, linksbündig. */
+.bs-aufruf { align-items: center; gap: 12px; padding: 36px 32px; border-radius: var(--bs-rund); background: var(--bs-a100); color: var(--bs-a900); text-align: center; }
+.bs-aufruf > :is(.bs-h2, .bs-text) { width: 100%; max-width: 500px; }
+.bs-aufruf .bs-knopf-platz { align-self: center; }
+.bs .ta-ed, .bs .bs-lead { min-width: 0; }
+.ta-website.bs-abschnitt { gap: 12px; padding: 32px; border: 0; border-radius: var(--bs-rund); background: var(--bs-a100); color: var(--bs-a900); }
+.bs-abschnitt[data-hintergrund="kraeftig"] { --pub-text-muted: color-mix(in srgb, var(--bs-bg) 82%, var(--bs-knopf)); --bs-a700: var(--bs-bg); background: var(--bs-knopf); color: var(--bs-bg); }
+.ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) :is(.bs-aufruf, .bs-abschnitt) { padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; box-shadow: none; }
+
+/* Karten nebeneinander: höchstens drei in einer Reihe, genau drei nie als zwei und eine. */
+.ta-sammlung.bs { display: flex; }
+.bs-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(172px, calc((100% - 2 * var(--bs-luecke)) / 3))), 1fr)); gap: var(--bs-luecke); }
+:is(.bs-raster, .bs-liste)[data-anzahl="3"] { display: flex; flex-wrap: wrap; }
+:is(.bs-raster, .bs-liste)[data-anzahl="3"] > .bs-eintrag { flex: 1 1 calc((500px - 100%) * 999); }
+.ta-sammlung-eintrag.bs-eintrag { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow-wrap: anywhere; }
+.ta-sammlung-eintrag.bs-karte { gap: 8px; padding: var(--bs-karte); border-radius: var(--bs-rund); background: var(--bs-flaeche); }
+.bs-karte > .bs-karte-bild { aspect-ratio: 3 / 2; margin-bottom: 4px; border-radius: var(--bs-rund-klein); }
+
+/* Kennzahlen: die Zahl groß in der Schrift der Überschriften und der Akzentfarbe, die Beschriftung darunter. */
+.bs-zahlen { display: flex; flex-wrap: wrap; gap: 16px; }
+.ta-sammlung-eintrag.bs-zahlfeld { flex: 1 1 140px; gap: 4px; padding: 16px 20px; border-radius: var(--bs-rund); background: var(--bs-flaeche); }
+.bs .bs-zahl { --bs-ueberschrift: var(--bs-a800); font-size: var(--bs-zahl); line-height: var(--bs-zahl-z); font-variant-numeric: tabular-nums; }
+.bs-zahlfeld .bs-text { color: var(--bs-n800); }
+
+.pb-app[data-modus="handy"] .bs-zahlen { gap: 12px; }
+.pb-app[data-modus="handy"] .ta-sammlung-eintrag.bs-zahlfeld { padding: 14px; }
+.pb-app[data-modus="handy"] .bs-zahlfeld .bs-text { font-size: 14px; }
+
+/* Fragen: feine Linien, die Frage fett mit dem Pluszeichen der Website; die Antwort steht zum Schreiben offen darunter. */
+.bs-fragen { gap: 0; }
+.ta-sammlung-eintrag.bs-frage { gap: 6px; padding: 14px 0; border-bottom: 1px solid var(--bs-n300); }
+.bs-frage:first-child { border-top: 1px solid var(--bs-n300); }
+.bs .bs-frage-titel { font-size: var(--bs-text); line-height: var(--bs-text-z); font-weight: 600; padding-right: 32px; }
+.bs-frage::after { content: "\2212"; position: absolute; right: 4px; top: 10px; font-size: 20px; line-height: 28px; color: var(--bs-a800); }
+.bs-frage .bs-text { max-width: 560px; color: var(--bs-n800); }
+.bs:is(.bs-fragen, .bs-zeitleiste) > .bs-neu { top: 14px; }
+
+/* Zeitleiste: Punkte an einer Linie. Schritte: Nummern im Kreis. */
+.bs-zeitleiste { gap: 0; }
+.ta-sammlung-eintrag.bs-zeitpunkt { gap: 2px; padding: 0 0 20px 28px; }
+.bs-zeitpunkt::before { content: ""; position: absolute; left: 0; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--bs-a700); }
+.bs-zeitpunkt:has(+ .bs-zeitpunkt)::after { content: ""; position: absolute; left: 5px; top: 22px; bottom: 0; width: 2px; border-radius: 1px; background: var(--bs-a200); }
+.bs .bs-zeit { font-size: var(--bs-klein); line-height: 22px; font-weight: 600; letter-spacing: .03em; color: var(--bs-a800); }
+.bs-zeitpunkt:not(:has(+ .bs-zeitpunkt)), .bs-schritt:not(:has(+ .bs-schritt)) { padding-bottom: 0; }
+.ta-sammlung-eintrag.bs-schritt { gap: 2px; min-height: 30px; padding: 0 0 18px 44px; }
+.bs-schritt-nr { position: absolute; left: 0; top: -3px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: min(var(--bs-rund-knopf), 15px); background: var(--bs-a100); color: var(--bs-a800); font-size: 13px; font-weight: 600; line-height: 1; }
+.ta-zeile:is([data-hg="akzent"], [data-hg="dunkel"]) .bs-schritt-nr { box-shadow: inset 0 0 0 1px var(--bs-n300); }
+
+/* Stimmen, Personen, Angebote: drei nebeneinander, eine unvollständige Zeile steht mittig. */
+.bs-liste { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: var(--bs-luecke); }
+.bs-liste > .bs-eintrag { flex: 0 0 max(calc((100% - 2 * var(--bs-luecke)) / 3), min(100%, 180px)); }
+.pb-app[data-modus="handy"] .bs-liste > .bs-eintrag { flex: 1 1 100%; }
+.ta-sammlung-eintrag.bs-stimme { gap: 14px; padding: 22px; border-radius: var(--bs-rund); background: var(--bs-flaeche); }
+.bs .bs-zitat { font-size: var(--bs-lead); line-height: var(--bs-lead-z); }
+.bs-stimme::before { content: "\201C"; display: block; height: 22px; font: 400 48px/48px Georgia, "Times New Roman", serif; color: var(--bs-a800); }
+.bs-stimme:lang(de)::before { content: "\201E"; line-height: 4px; }
+.bs-liste[data-art="stimmen"][data-anzahl="1"] > .bs-eintrag { flex: 0 1 560px; }
+.bs-stimme-quelle { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: auto; }
+.bs-stimme-quelle > .pb-menue-anker { flex: none; }
+.bs-stimme-bild { flex: none; width: 44px; height: 44px; aspect-ratio: 1; border-radius: 50%; }
+.bs-stimme-bild > i { font-size: 18px; }
+.bs-stimme-wer { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.bs .bs-stimme-name { font-size: 14px; line-height: 1.4; font-weight: 600; }
+.bs-liste[data-art="personen"] { justify-content: flex-start; align-items: flex-start; }
+.pb-app[data-modus="handy"] .bs-liste[data-art="personen"] > .bs-eintrag { flex: 0 0 calc((100% - var(--bs-luecke)) / 2); }
+.ta-sammlung-eintrag.bs-person { gap: 4px; }
+.bs-person > .bs-person-bild { aspect-ratio: 4 / 5; margin-bottom: 8px; }
+.bs .bs-rolle { font-size: var(--bs-klein); line-height: var(--bs-klein-z); font-weight: 600; color: var(--bs-a800); }
+.bs .bs-person-text { font-size: 14px; line-height: 1.55; color: var(--bs-n800); }
+.ta-sammlung-eintrag.bs-angebot { gap: 10px; padding: 22px var(--bs-karte); border: 1px solid var(--bs-n300); border-radius: var(--bs-rund); background: var(--bs-erhaben); }
+.bs-liste[data-art="angebote"] { margin-top: 6px; }
+.ta-sammlung-eintrag.bs-angebot[data-hervorgehoben] { border-color: var(--bs-akzent); box-shadow: 0 0 0 1px var(--bs-akzent), 0 6px 20px color-mix(in srgb, var(--bs-fg) 12%, transparent); }
+.bs-marke { position: absolute; left: var(--bs-karte); top: 0; transform: translateY(-50%); padding: 2px 11px; border-radius: var(--bs-rund-knopf); background: var(--bs-knopf); color: var(--bs-auf); font-family: var(--font-ui); font-size: 12px; font-weight: 600; line-height: 1.6; letter-spacing: .02em; white-space: nowrap; }
+.bs .bs-preis { font-size: 23px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.bs-angebot .bs-text { color: var(--bs-n800); }
+.bs .bs-punkte { font-size: 14px; line-height: 24px; }
+.bs-punkte-spiegel > span { position: relative; display: block; min-height: 24px; padding-left: 22px; color: transparent; }
+.bs-feld[data-fest] .bs-punkte-spiegel > span { color: inherit; }
+.bs-punkte-spiegel > span::before { content: ""; position: absolute; left: 1px; top: 7px; width: 9px; height: 5px; border-left: 2px solid var(--bs-a800); border-bottom: 2px solid var(--bs-a800); transform: rotate(-45deg); }
+.bs-punkte > .bs-eingabe { padding-left: 22px; }
+.bs-angebot-knopf { display: flex; flex-direction: column; gap: 6px; margin-top: auto; padding-top: 6px; }
+.bs-angebot-knopf > .bs-knopf-platz { display: flex; align-self: stretch; max-width: 100%; }
+.bs-angebot-knopf .bs-knopf { flex: 1; }
+
+/* Neueste Beiträge und Kontaktformular zeigen, was die Website dort baut; bedient wird es nicht. */
+.bs-teaser-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(172px, calc((100% - 2 * var(--bs-luecke)) / 3))), 1fr)); gap: var(--bs-luecke); }
+.bs-teaser { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.bs .bs-datum { color: var(--bs-a800); }
+.bs-teaser-bild { display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 4px; object-fit: cover; border-radius: var(--bs-rund-klein); background: linear-gradient(135deg, var(--bs-a200), var(--bs-a100) 70%); }
+.bs-anriss { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--bs-n800); }
+.bs-strich { height: 10px; border-radius: 5px; background: var(--bs-n200); }
+.bs-strich + .bs-strich { width: 60%; }
+.bs-kontaktformular { position: relative; }
+.bs-formular-spalten { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 32px; margin-top: 8px; }
+.bs-formular { flex: 1 1 250px; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px 16px; text-align: left; }
+.bs-kontaktformular[data-bild="0"] .bs-formular { max-width: 520px; }
+.bs-formfeld { flex: 1 1 100%; display: flex; flex-direction: column; gap: 5px; }
+.bs-kontaktformular[data-bild="0"] .bs-formfeld:not([data-breit]) { flex: 1 1 180px; }
+.bs-formkasten { box-sizing: border-box; height: 38px; border: 1px solid var(--bs-n600); border-radius: var(--bs-rund-klein); background: var(--bs-erhaben); }
+.bs-formkasten[data-hoch] { height: 104px; }
+
+/* Folge: Bildtafeln mit Unterschrift; Gesprochenes mit einer spitzen Ecke, Gedachtes gestrichelt, Erzähltes an einer Linie. */
+.bs-folge-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, calc((100% - 16px) / 2))), 1fr)); gap: 20px 16px; }
+.bs-folge-raster[data-spalten="1"] { grid-template-columns: minmax(0, 1fr); }
+.bs-folge-raster[data-spalten="3"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(172px, calc((100% - 32px) / 3))), 1fr)); }
+.ta-sammlung-eintrag.bs-tafel { gap: 10px; padding: 12px; border: 1px solid var(--bs-n300); border-radius: var(--bs-rund); }
+.bs-tafel > .bs-bild { border-radius: 0; }
+.bs-tafel > .bs-bild:not(.bs-bild-leer) { aspect-ratio: auto; background: none; }
+.bs-tafel > .bs-bild:not(.bs-bild-leer) > img { position: static; height: auto; }
+.bs-blase { position: relative; box-sizing: border-box; align-self: flex-start; max-width: 100%; margin: 0; padding: 6px 14px; border: 1px solid var(--bs-n500); border-radius: 16px 16px 16px 4px; background: var(--bs-erhaben); color: inherit; }
+.ta-bildblase.bs-blase[data-art="gedanke"] { border-style: dashed; border-radius: 16px; }
+.ta-bildblase.bs-blase[data-art="erzaehlung"] { align-self: stretch; padding: 2px 0 2px 12px; border: 0; border-left: 2px solid var(--bs-a300); border-radius: 0; background: none; color: var(--bs-n800); font-style: italic; }
+.bs .bs-blase-text { font-size: 14px; line-height: 1.45; }
+
+/* Galerie als Raster oder Streifen (bloecke.js): Bilder im Zuschnitt 4 zu 3, die Unterschrift als Text darunter. */
+.bl-galerie > .bl-raster { gap: 16px; }
+.pb-app[data-modus="handy"] .bl-galerie[data-spalten="3"][data-anordnung="raster"] > .bl-raster { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.bl-galerie .bl-bild-flaeche { overflow: visible; border-radius: var(--bs-rund, var(--radius-md)); background: var(--bs-n200, var(--color-neutral-200)); }
+.bl-galerie .bl-bild-flaeche > img { border-radius: inherit; }
+.ta-blatt-rahmen[data-website] .bl-leer { border: 0; border-radius: var(--bs-rund); padding: 40px 18px; background: linear-gradient(135deg, var(--bs-a200), var(--bs-a100) 70%); color: var(--bs-a900); }
+
+/* Bild und Text, Spalten und das einzelne Bild auf dem Blatt einer Seite. */
+.ta-blatt-rahmen[data-website] .ta-zeile:is([data-art="bild_text"], [data-art="spalten"]) .ta-zweier { gap: 32px; }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-art="bild_text"] .ta-zweier { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: center; }
+.pb-app[data-modus="handy"] .ta-blatt-rahmen[data-website] .ta-zeile:is([data-art="bild_text"], [data-art="spalten"]) .ta-zweier { grid-template-columns: minmax(0, 1fr) !important; gap: 18px !important; }
+.pb-app[data-modus="handy"] .ta-blatt-rahmen[data-website] .ta-zeile[data-art="bild_text"] .ta-zweier > .ta-bildblock { order: -1; }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-art="abbildung"] .ta-unterschrift { padding-top: 6px; font-size: var(--bs-klein); font-style: normal; color: var(--bs-n700); }
+.ta-blatt-rahmen[data-website] .ta-zeile[data-art="abbildung"] .ta-bild-leer { aspect-ratio: 16 / 9; }
+
+/* Mittig ausgerichtet stehen Texte, Karten und ihre Teile in der Mitte; Formulare, Listen, Fragen und Zeitleiste bleiben links. */
+.ta-zeile[data-ausrichtung="mitte"] :is(.bs-kopf, .bs-frage .bs-text) { margin-inline: auto; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-knopf-platz { align-self: center; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-angebot-knopf > .bs-knopf-platz { align-self: stretch; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-stimme::before { align-self: center; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-stimme-quelle { justify-content: center; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-stimme-quelle > .bs-stimme-wer { flex: 0 1 auto; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-liste[data-art="personen"] { justify-content: center; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-marke { left: 50%; transform: translate(-50%, -50%); }
+.ta-zeile[data-ausrichtung="mitte"] :is(.bs-fragen, .bs-zeitleiste, .bs-punkte, .bs-formular) { text-align: left; }
+.ta-zeile[data-ausrichtung="mitte"] .bs-kontaktformular[data-bild="0"] .bs-formular-spalten { justify-content: center; }
+
+/* ------------------------------------------------------------ 7 Eigenheiten der Themes */
+/* Nur was den Aufbau trägt: Sentimental legt Karten mit feiner Linie und versetztem Schatten aufs Blatt und
+   setzt den Aufruf links; Linie, Atelier und Portfolio zeichnen statt der Fläche eine Linie darüber. */
+[data-website="sentimental"] :is(.bs-karte, .bs-stimme, .bs-angebot, .bs-aufruf), [data-website="sentimental"] .ta-zeile[data-hg="keiner"] .bs-kontaktformular { border: 1px solid var(--bs-n200); border-radius: var(--bs-rund-klein); background: var(--bs-karte-grund, var(--bs-bg)); box-shadow: 6px 6px 0 var(--bs-versatz); }
+[data-website="sentimental"] .ta-zeile[data-hg="sanft"] { --bs-karte-grund: var(--web-bg, #fff); }
+[data-website="sentimental"] .ta-zeile:is([data-hg="akzent"], [data-hg="dunkel"]) { --bs-karte-grund: transparent; }
+[data-website="sentimental"] .bs-angebot[data-hervorgehoben] { padding: 21px calc(var(--bs-karte) - 1px); border: 2px solid var(--bs-akzent); box-shadow: 6px 6px 0 var(--bs-versatz); }
+[data-website="sentimental"] .ta-zeile[data-hg="keiner"] .bs-kontaktformular { padding: 28px; }
+[data-website="sentimental"] .ta-zeile[data-hg="keiner"] .bs-aufruf { padding: 32px; color: var(--bs-fg); }
+[data-website="sentimental"] .bs-aufruf .bs-text { color: var(--bs-n800); }
+[data-website="sentimental"] .ta-zeile:is([data-hg="sanft"], [data-hg="akzent"], [data-hg="dunkel"]) .bs-aufruf { border: 0; background: none; box-shadow: none; }
+:is([data-website="sentimental"], [data-website="atelier"], [data-website="portfolio"]) .ta-zeile[data-ausrichtung="links"] .bs-aufruf { align-items: flex-start; text-align: left; }
+:is([data-website="sentimental"], [data-website="atelier"], [data-website="portfolio"]) .ta-zeile[data-ausrichtung="links"] .bs-aufruf .bs-knopf-platz { align-self: flex-start; }
+:is([data-website="linie"], [data-website="atelier"], [data-website="portfolio"]) :is(.bs-karte, .bs-stimme, .bs-angebot) { padding: 16px 0 0; border: 0; border-top: 2px solid var(--bs-fg); border-radius: 0; background: none; box-shadow: none; }
+[data-website="atelier"] :is(.bs-karte, .bs-stimme, .bs-angebot) { border-top: 1px solid var(--bs-n300); }
+:is([data-website="linie"], [data-website="atelier"], [data-website="portfolio"]) .bs-angebot[data-hervorgehoben] { border-color: var(--bs-fg); box-shadow: inset 0 3px 0 var(--bs-fg); }
+:is([data-website="linie"], [data-website="atelier"], [data-website="portfolio"]) .bs-marke { left: auto; right: 0; top: 1px; transform: none; border-radius: 0; }
+[data-website="linie"] .ta-zeile[data-hg="keiner"] .bs-aufruf { --bs-knopf: var(--bs-bg); --pub-text-muted: var(--bs-n300); background: var(--bs-fg); color: var(--bs-bg); }
+[data-website="linie"] .ta-zeile[data-hg="keiner"] .bs-aufruf .bs-knopf { color: var(--bs-fg); }
+:is([data-website="atelier"], [data-website="portfolio"]) .ta-zeile[data-hg="keiner"] .bs-aufruf { padding: 24px 0 0; border-top: 1px solid var(--bs-n300); border-radius: 0; background: none; color: var(--bs-fg); }
+[data-website="portfolio"] :is(.bs-karte-bild, .bs-person-bild) { aspect-ratio: 1; border-radius: var(--bs-rund-klein); }
+/* Kleine Angaben und Knöpfe setzt Sentimental in der Schrift der Oberfläche, die Nummern im Kreis. */
+[data-website="sentimental"] :is(.bs-knopf, .bs-stimme-quelle, .bs-rolle, .bs-punkte, .bs-datum, .bs-schritt-nr, .bs-unterschrift) { font-family: var(--font-ui); }
+[data-website="sentimental"] .bs-knopf { font-size: 14.5px; font-weight: 600; }
+[data-website="sentimental"] .bs-schritt-nr { border: 1px solid var(--bs-akzent); border-radius: 50%; background: none; box-shadow: none; }
+[data-website="sentimental"] .bs-datum { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+[data-website="sentimental"] .bs-datum::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+:is([data-website="linie"], [data-website="atelier"]) :is(.bs-rolle, .bs-datum, .bs-marke) { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; }
+[data-website="linie"] .bs-marke { background: var(--bs-fg); color: var(--bs-bg); }
+[data-website="atelier"] :is(.bs-rolle, .bs-datum) { color: var(--bs-n700); font-weight: 400; }
+[data-website="atelier"] .bs-marke { top: 0; transform: translateY(-50%); padding: 0 0 0 12px; background: var(--bs-bg); color: var(--bs-fg); }
+[data-website="atelier"] .bs-h3 { font-family: var(--font-heading); font-weight: 400; }
+[data-website="atelier"] .ta-sammlung-eintrag.bs-zahlfeld { padding: 16px 0 0; border-top: 1px solid var(--bs-n300); border-radius: 0; background: none; }
+[data-website="atelier"] .bs-zahl { --bs-ueberschrift: var(--bs-fg); }
+[data-website="atelier"] .bs-schritt-nr { border: 1px solid var(--bs-n500); background: none; box-shadow: none; color: var(--bs-fg); font-weight: 400; }
+[data-website="atelier"] .bs-teaser-raster { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(172px, calc((100% - var(--bs-luecke)) / 2))), 1fr)); }
+[data-website="portfolio"] .bs-teaser-bild { aspect-ratio: 1; }
+[data-website="fluss"] .bs-teaser { padding: 16px; border-radius: var(--bs-rund); background: var(--bs-flaeche); }
+[data-website="satz"] .bs-teaser-raster { grid-template-columns: minmax(0, 1fr); }
+[data-website="satz"] .bs-teaser { align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--bs-n200); text-align: center; }
+[data-website="satz"] .bs-teaser-bild { max-width: 440px; }
+[data-website="satz"] .bs-stimme { padding: 0 0 18px; border-bottom: 1px solid var(--bs-n200); border-radius: 0; background: none; text-align: center; }
+[data-website="satz"] .bs-stimme::before { align-self: center; }
+[data-website="satz"] .bs-stimme-quelle { justify-content: center; }
+[data-website="satz"] .bs-stimme-quelle > .bs-stimme-wer { flex: 0 1 auto; }
+[data-website="satz"] :is(.bs-abschnitt, .bs-kopf, .bs-textliste > .bs-h2) { text-align: center; }
+[data-website="satz"] .bs-kopf { margin-inline: auto; }
+[data-website="satz"] .bs-h3 { font-weight: 400; }
+[data-website="fluss"] .ta-zeile[data-hg="keiner"] .bs-aufmacher { padding: 28px; border-radius: var(--bs-rund); background: var(--bs-flaeche); }
+[data-website="fluss"] .bs-stimme { background: var(--bs-a100); }
+[data-website="fluss"] .bs-stimme .bs-bild-leer { background: var(--bs-a200); }
+[data-website="fluss"] .bs-angebot:not([data-hervorgehoben]) { border-color: transparent; background: var(--bs-flaeche); }
+/* Der Aufmacher: Linie und Satz setzen das Bild breit unter den Text, Atelier darüber; Portfolio und Fluss
+   teilen die Zeile zur Hälfte. */
+:is([data-website="linie"], [data-website="satz"], [data-website="atelier"]) .bs-aufmacher[data-bild="1"], :is([data-website="linie"], [data-website="satz"], [data-website="atelier"]) .ta-zeile[data-ausrichtung="links"] .bs-aufmacher { flex-flow: column nowrap; align-items: stretch; }
+:is([data-website="linie"], [data-website="satz"], [data-website="atelier"]) .bs-aufmacher > :is(.bs-spalte, .bs-seitenbild) { flex: none; }
+[data-website="linie"] .bs-aufmacher :is(.ta-blockbild-rahmen, .ta-bild-leer) { aspect-ratio: 21 / 9; }
+[data-website="satz"] .bs-aufmacher :is(.ta-blockbild-rahmen, .ta-bild-leer) { aspect-ratio: 2; }
+[data-website="satz"] .bs-aufmacher { text-align: center; }
+[data-website="satz"] .bs-aufmacher .bs-knopf-platz { align-self: center; }
+[data-website="atelier"] .bs-aufmacher > .bs-seitenbild { order: -1; }
+[data-website="atelier"] .bs-aufmacher :is(.ta-blockbild-rahmen, .ta-bild-leer) { aspect-ratio: 3 / 2; }
+[data-website="portfolio"] .bs-aufmacher { align-items: flex-end; }
+:is([data-website="portfolio"], [data-website="fluss"]) .bs-aufmacher > .bs-seitenbild { flex: 1 1 250px; }
+[data-website="portfolio"] .bs-aufmacher :is(.ta-blockbild-rahmen, .ta-bild-leer) { aspect-ratio: 4 / 5; }
+[data-website="fluss"] .bs-aufmacher :is(.ta-blockbild-rahmen, .ta-bild-leer) { aspect-ratio: 1; }
+[data-website="portfolio"] .bs-aufruf .bs-h2 { font-size: var(--bs-h1); line-height: 1.06; }
+
+/* ------------------------------------------------------------ 8 Drucklayout und Druck */
+/* Maße in Punkt, Zeilenhöhen in ganzen Pixeln (Vielfache von 0,75 pt), wie der übrige Satz. „+“ liegt unter dem
+   Baustein außerhalb des Flusses: Im Druck bleibt dort keine Lücke. */
+.ta-fluss { --bs-h1: 21pt; --bs-h1-z: 25.5pt; --bs-h2: 16pt; --bs-h2-z: 21pt; --bs-h3: 12pt; --bs-h3-z: 16.5pt; --bs-lead: 12pt; --bs-lead-z: 18pt; --bs-text: 10.5pt; --bs-text-z: 15.75pt; --bs-klein: 9pt; --bs-klein-z: 13.5pt; --bs-zahl: 21pt; --bs-zahl-z: 25.5pt;
+  --bs-luecke: 12pt; --bs-karte: 12pt; --bs-innen-y: 18pt; --bs-innen-x: 18pt; }
+.ta-fluss .ta-zeile[data-abstand="klein"] { --bs-innen-y: 9pt; }
+.ta-fluss .ta-zeile[data-abstand="gross"] { --bs-innen-y: 30pt; }
+.ta-fluss > .ta-zeile:is([data-art="aufmacher"], [data-art="aufruf"], [data-art="karten"], [data-art="kennzahlen"], [data-art="fragen"], [data-art="zeitleiste"], [data-art="abschnitt"], [data-art="stimmen"], [data-art="personen"], [data-art="angebote"], [data-art="textliste"], [data-art="kontaktformular"]) { padding-top: 12pt; }
+/* Auf Akzent und Dunkel haben Karten im Satz des Papiers weder Fläche noch Rand: Der Platz gehört dem Text. */
+.ta-fluss .ta-zeile:is([data-hg="akzent"], [data-hg="dunkel"]) :is(.bs-karte, .bs-stimme, .bs-zahlfeld) { padding: 0; }
+.ta-fluss .bs-knopf { line-height: 15pt; }
+.ta-fluss .bs-preis { font-size: 16pt; line-height: 21pt; }
+.ta-fluss .bs-stimme-name { font-size: 10pt; line-height: 15pt; }
+.ta-fluss .bs-person-text { font-size: 9.75pt; line-height: 15pt; }
+.ta-fluss .bs-blase-text { font-size: 9.75pt; line-height: 15pt; }
+.ta-fluss .bs-marke { line-height: 18px; }
+.ta-fluss :is(.bs, .bs-karten, .bs-raster, .bs-liste) { overflow-wrap: anywhere; }
+.ta-fluss .bs { position: relative; }
+.ta-fluss .bs-werkzeuge { top: -5px; }
+.ta-fluss .bs-neu { position: absolute; left: 0; right: 0; top: 100%; z-index: 3; margin: 0; }
+.ta-fluss .ta-zeile:not(:is(:hover, :focus-within, [data-gewaehlt])) .bs-neu { pointer-events: none; }
+/* Leere Plätze und Platzhalter drucken nicht; ein Bild, das zugleich Knopf ist, druckt. */
+.ta-druckbogen .bs .bs-bild-knopf { visibility: visible; }
+.ta-druckbogen :is(.bs-knopf:has(:placeholder-shown), .bs-hinweis, .bs-teaser[data-leer]) { visibility: hidden; }
+.ta-druckbogen .bs-eingabe:placeholder-shown { visibility: hidden; }
+.ta-druckbogen .bs-feld:has(> .bs-eingabe:placeholder-shown) .bs-punkte-spiegel { visibility: hidden; }
+
+/* Hoher Kontrast: Flächen tragen nichts, was nicht auch Linie oder Text ist. */
+@media (forced-colors: active) {
+  .bs-knopf, .bs-marke, .bs-bild-leer, .bs-formkasten, .bs-karte, .bs-stimme, .bs-zahlfeld, .bs-aufruf, .bs-abschnitt { border: 1px solid CanvasText; }
+  .bs .ta-ed:focus, .bs-feld:focus-within { outline-color: Highlight; }
+  .bs-zeitpunkt::before, .bs-zeitpunkt::after { background: CanvasText; }
+}

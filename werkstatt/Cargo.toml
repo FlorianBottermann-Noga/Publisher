@@ -1,0 +1,36 @@
+[package]
+name = "publisher-werkstatt"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.94"
+description = "SlowAutomatics Publisher: die Werkstatt (Programmfenster um den Kern)"
+license-file = "../LICENSE.md"
+publish = false
+
+[[bin]]
+name = "publisher"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+publisher = { path = ".." }
+# Programmfenster mit der Web-Engine des Systems (docs/UMBAU.md › 2.2, E9). Nur was die Werkstatt
+# braucht: kein D-Bus (libdbus), keine eingebetteten Dateien (Kompression), keine Fähigkeiten zur
+# Laufzeit (dynamic-acl); die Oberfläche kommt über das eigene Protokoll aus dem Kern. Dazu das
+# Symbol im Infobereich (tray-icon; unter Linux lädt es libayatana-appindicator3 zur Laufzeit).
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "x11", "tray-icon"] }
+# Der Dialog des Systems zum Wählen eines Ordners oder einer Datei (Sicherungen, docs/UMBAU.md ›
+# 12.4, Schritt 3). Unter Linux über GTK3 wie das Fenster, ohne XDG-Portal und Wayland-Bibliotheken.
+rfd = { version = "0.18", default-features = false, features = ["gtk3", "common-controls-v6"] }
+axum = { version = "0.8", default-features = false }
+tower = { version = "0.5", default-features = false, features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+
+# Unter Linux schreibt WebKitGTK das PDF eines Texts über „In Datei drucken“ und bekommt für den
+# Druckdialog das Blatt ohne Ränder: die Bindungen, die Tauri ohnehin mitbringt, in derselben Fassung.
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "3.1", features = ["v2_40"] }
+gtk = "0.19"

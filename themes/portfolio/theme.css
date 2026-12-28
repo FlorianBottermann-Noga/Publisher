@@ -1,0 +1,80 @@
+/* Portfolio: das Werkraster. Arbeiten stehen als gleich große Kacheln dicht nebeneinander, die ganze
+   Kachel führt zum Beitrag; dazu eine kräftige Grotesk mit großem Namen. */
+.theme-portfolio {
+  --t-schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --t-gewicht-kopf: 700;
+  --t-laufweite-kopf: -0.035em;
+  --t-rund-knopf: 4px;
+  --t-rund-gross: 4px;
+  --t-rund-mittel: 2px;
+  --t-nav-groesse: 14px;
+  --t-marke-gewicht: 800;
+  --t-kopflinie: 1px solid transparent;
+  --breite: 1360px;
+  --gr-h1: clamp(2.5rem, 1.2rem + 5.2vw, 5.5rem);
+  --raster-luecke: clamp(10px, 1.4vw, 18px);
+  --zitat-band: 0;
+  --streifen-hoehe: clamp(200px, 46cqw, 520px);
+}
+/* Der sehr große Titel trennt ein Wort, das nicht in die Zeile passt, mit Trennstrich. */
+.theme-portfolio .titel-gross { line-height: 1.04; hyphens: auto; hyphenate-limit-chars: 12 5 5; }
+.theme-portfolio .hauptnavigation a { font-weight: 500; }
+.theme-portfolio .kicker { font-size: 12px; color: var(--f-n700); }
+
+/* Der Aufmacher: groß gesetzter Titel unten links, daneben ein hohes Bild. */
+.theme-portfolio .aufmacher-raster { align-items: end; }
+/* Das Hochformat nur neben dem Titel (ab 1000 px); untereinander ein Querformat, das den Bildschirm nicht füllt. */
+.theme-portfolio .aufmacher-raster .bild, .theme-portfolio .aufmacher-raster .bild-platz { aspect-ratio: 3 / 2; }
+@media (min-width: 1000px) {
+  .theme-portfolio .aufmacher-raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .theme-portfolio .aufmacher-raster .bild, .theme-portfolio .aufmacher-raster .bild-platz { aspect-ratio: 4 / 5; }
+  /* Bei schmaler Seitenbreite (Eigenes Design) reicht die halbe Spalte dem Titel nicht: untereinander. */
+  .theme-portfolio.d-breite-schmal .aufmacher-raster { grid-template-columns: minmax(0, 1fr); }
+  .theme-portfolio.d-breite-schmal .aufmacher-raster .bild, .theme-portfolio.d-breite-schmal .aufmacher-raster .bild-platz { aspect-ratio: 3 / 2; }
+}
+
+/* Beiträge als Kacheln: quadratisches Bild, Titel darunter, die ganze Kachel ist der Link. */
+.theme-portfolio .teaser-raster { gap: calc(var(--raster-luecke) * 2.4) var(--raster-luecke); }
+.theme-portfolio .teaser { position: relative; gap: 6px; --platz-sv: 1 / 1; }
+.theme-portfolio .teaser::before { margin-bottom: 6px; }
+.theme-portfolio .teaser .teaser-bild { order: -1; aspect-ratio: 1 / 1; margin-bottom: 6px; border-radius: var(--t-rund-mittel); transition: opacity .2s ease; }
+.theme-portfolio .teaser .teaser-titel { font-size: calc(var(--gr-text) * 1.05); font-weight: 700; letter-spacing: -0.01em; }
+.theme-portfolio .teaser .teaser-titel a::after { content: ""; position: absolute; inset: 0; }
+.theme-portfolio .teaser .teaser-titel a:focus-visible { outline: none; }
+.theme-portfolio .teaser:focus-within { outline: 2px solid var(--f-a700); outline-offset: 4px; border-radius: var(--t-rund-mittel); }
+.theme-portfolio .teaser :is(.kicker a, .anriss a) { position: relative; z-index: 1; }
+.theme-portfolio .teaser:hover .teaser-bild { opacity: .82; }
+.theme-portfolio .teaser .anriss { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; color: var(--f-n700); }
+@media (prefers-reduced-motion: reduce) { .theme-portfolio .teaser .teaser-bild { transition: none; } }
+.theme-portfolio .teaser-zeile .teaser-bild { aspect-ratio: 1 / 1; }
+
+/* Galerie: dichtes Raster gleich großer, quadratischer Ausschnitte. */
+.theme-portfolio .galerie .galerie-raster { gap: var(--raster-luecke); }
+.theme-portfolio .galerie:not(.galerie-streifen, .galerie-spalten-1) .galerie-bild { aspect-ratio: 1 / 1; }
+.theme-portfolio :is(.galerie-link, .galerie-bild) { border-radius: var(--t-rund-mittel); }
+.theme-portfolio .galerie-unterschrift { font-size: 13px; }
+
+/* Karten zeigen ihr Bild wie Kacheln, ohne Fläche. */
+.theme-portfolio .karte { padding: 0; background: transparent; --platz-sv: 1 / 1; }
+.theme-portfolio .karte-bild { aspect-ratio: 1 / 1; }
+/* Ohne jedes Bild im Raster: Karten als Text unter einer kräftigen Linie. */
+.theme-portfolio .karten:not(:has(.karte-bild)) .karte { padding-top: 16px; border-top: 2px solid var(--f-fg); border-radius: 0; }
+.theme-portfolio .person-bild { aspect-ratio: 1 / 1; border-radius: var(--t-rund-mittel); }
+.theme-portfolio .person { --platz-sv: 1 / 1; }
+.theme-portfolio .person::before { border-radius: var(--t-rund-mittel); }
+.theme-portfolio .stimme-figur { background: transparent; padding: 18px 0 0; border-top: 2px solid var(--f-fg); border-radius: 0; }
+/* Angebote wie Karten und Stimmen: ohne Fläche unter der kräftigen Linie; das empfohlene mit breiterer
+   Linie (nach innen, damit nichts verrutscht) und dem Zeichen am rechten Ende der Linie. */
+.theme-portfolio .angebot { padding: 18px 0 0; border-width: 2px 0 0; border-color: var(--f-fg); border-radius: 0; background: transparent; }
+.theme-portfolio .angebot.hervorgehoben { border-color: var(--f-fg); box-shadow: inset 0 4px 0 var(--f-fg); }
+.theme-portfolio .angebot-marke { top: 1px; right: 0; left: auto; }
+/* Gliederung ohne Fläche, an der Linie. */
+.theme-portfolio .gliederung { padding: 4px 0 4px 20px; border-left: 2px solid var(--f-fg); background: transparent; }
+
+.theme-portfolio .block-zitat { background: transparent; box-shadow: none; }
+.theme-portfolio .zitat blockquote { font-style: normal; font-weight: 700; letter-spacing: -0.02em; }
+.theme-portfolio .aufruf { align-items: flex-start; padding: var(--luecke) 0 0; border-top: 2px solid var(--f-fg); border-radius: 0; background: transparent; color: var(--f-fg); text-align: left; }
+.theme-portfolio .aufruf .titel { font-size: clamp(2rem, 1rem + 3vw, 3.5rem); line-height: 1.04; }
+/* Nach einer Trennlinie braucht der Aufruf keine zweite Linie. */
+.theme-portfolio .block-umbruch + .block-aufruf .aufruf { padding-top: 0; border-top: 0; }
+.theme-portfolio .fuss { border-top: 0; }

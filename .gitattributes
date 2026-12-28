@@ -1,0 +1,8 @@
+# Zeilenenden: LF auf allen Systemen, damit Vergleiche und Vorlagen (briefkasten.php) byte-gleich sind.
+* text=auto eol=lf
+*.woff2 binary
+*.ttf binary
+*.jpg binary
+*.png binary
+*.ico binary
+*.ttf binary

@@ -1,0 +1,226 @@
+/* Seitenstile von Paket E (Einstellungen, Hilfe, Protokoll) ab 0.5.0.
+   Jedes Paket der Fassung 0.5.0 schreibt die Stile seiner Seiten nur in seine eigene Datei
+   (docs/OBERFLAECHE.md, „Layout“); Rahmen, Tokens und Bausteine stehen in
+   gemeinsam/stil/broadsheet.css und publisher.css und bleiben Paket G vorbehalten.
+   Nur Tokens des Designsystems, keine eigenen Farben. Bis 0.4.0 standen diese Regeln als P.stil in
+   den Seiten; ab 0.5.0 stehen sie hier. */
+
+/* ------------------------------------------------------------ Einstellungsseiten (ENTWURF §3, §4) */
+/* Abschnitte und ihre Linien nutzen die Hauptfläche; einzelne Erklärungstexte bleiben lesbar. */
+.pe-seite > * { width: 100%; max-width: none; }
+.pe-seite > .pe-intro { max-width: 72ch; }
+.pe-intro { margin: 0; font-size: var(--pub-text-sm); line-height: 1.55; color: var(--pub-text-muted); text-wrap: pretty; }
+.pe-klein { font-size: var(--pub-text-xs); line-height: 1.5; color: var(--pub-text-muted); }
+.pe-ab { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: var(--pub-space-4); }
+.pe-ab + .pe-ab { margin-top: var(--pub-space-4); }
+.pe-ab-titel { margin: 0 0 var(--pub-space-1); padding-bottom: var(--pub-space-3); border-bottom: 1px solid var(--pub-border); font-size: var(--pub-text-lg); font-weight: var(--pub-weight-semibold); line-height: var(--pub-line-heading); color: var(--pub-text); display: flex; align-items: baseline; gap: var(--pub-space-2); }
+.pe-ab-titel:focus { outline: none; }
+.pe-ab-titel:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 4px; border-radius: 4px; }
+.pe-ab > .pe-intro { margin: var(--pub-space-2) 0 var(--pub-space-1); }
+.pe-zeilen { display: flex; flex-direction: column; min-width: 0; }
+.pe-absatz { display: block; }
+.pe-absatz + .pe-absatz { margin-top: 2px; }
+/* Einstellungszeilen (B.einstellung): jede mit feiner Linie darunter, auch die letzte eines Abschnitts. */
+.pe-seite .pb-einstellung-titel { display: inline-flex; align-items: center; gap: var(--pub-space-2); flex-wrap: wrap; font-size: var(--pub-text-sm); }
+.pe-seite .pb-einstellung-titel label { cursor: pointer; }
+.pe-seite .pb-einstellung-erklaerung { max-width: 64ch; }
+/* Lange Adressen und Ordnerpfade in Hinweisen (Diagnose, Sicherung) brechen um, statt die Seite zu verbreitern. */
+.pe-seite .pb-zeile-hinweis a { overflow-wrap: anywhere; min-width: 0; }
+.pe-wert { font-size: var(--pub-text-sm); color: var(--pub-text); text-align: right; overflow-wrap: anywhere; }
+/* Einstellungen › Sprache › Anrede und Name: Feld und „Speichern“ in einer Zeile. */
+.pe-name-steuerung { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--pub-space-2); max-width: min(420px, 100%); }
+.pe-name-steuerung > .input { flex: 1 1 200px; min-width: 0; }
+
+/* Optionsgruppen (Sprache, Fristen, Zeitplan): ruhige Umschalter wie in der Werkzeugleiste. */
+.pe-radio { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--pub-border); border-radius: var(--pub-radius-control); background: var(--pub-surface); max-width: 100%; }
+.pe-radio > button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--pub-text); font: inherit; font-size: var(--pub-text-sm); cursor: pointer; white-space: nowrap; }
+.pe-radio > button:hover:not(:disabled) { background: var(--pub-hover-bg); }
+.pe-radio > button[aria-checked=true] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-medium); }
+.pe-radio > button:disabled { cursor: default; color: var(--pub-text-muted); }
+.pe-radio > button:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 1px; }
+
+/* Knöpfe: umrandet (zweite Aktion), mit Petrolrand für die wichtigere; ruhig ohne Rand. */
+.btn.pe-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--pub-space-2); }
+.btn.pe-btn > i { font-size: 18px; }
+.btn.pe-btn[data-art='akzent'] { border-color: var(--pub-accent); color: var(--pub-accent); }
+.pe-knopfzeile { display: flex; flex-wrap: wrap; gap: var(--pub-space-2); align-items: center; }
+
+/* Tabellen der Einstellungen (Sicherungen) nutzen B.tabelle. */
+.pe-st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--pub-text); }
+/* Längere Stände dürfen in Tabellen umbrechen, sonst ragt die Tabelle bei breiter Systemschrift über;
+   der Punkt steht dann vor der ersten Zeile. */
+.pb-tabelle .pe-st { white-space: normal; align-items: flex-start; }
+.pb-tabelle .pe-st::before { margin-top: 0.45em; }
+.pe-st::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--pub-success); }
+.pe-st[data-status='laeuft']::before { background: var(--pub-control-border); }
+.pe-st[data-status='fehlgeschlagen']::before { background: var(--pub-danger); }
+.pe-st[data-status='fehlgeschlagen'] { color: var(--pub-danger); }
+.pe-fremd { margin-left: 6px; color: var(--pub-danger); }
+/* Herunterladen und das Menü (Zurücksetzen) einer Sicherung stehen nebeneinander; der Anker
+   bringt `display:flex` im Attribut `style` mit. */
+[data-k='pe-sicherungen'] .pb-tabelle-aktion > .pb-menue-anker { display: inline-flex !important; }
+[data-k='pe-sicherungen'] .pb-tabelle-aktion > * { vertical-align: middle; }
+
+/* Diagnose */
+.pe-diag-symbol { font-size: 20px; }
+.pe-diag[data-status='ok'] .pe-diag-symbol { color: var(--pub-success); }
+.pe-diag[data-status='warnung'] .pe-diag-symbol { color: var(--pub-warning); }
+.pe-diag[data-status='fehler'] .pe-diag-symbol { color: var(--pub-danger); }
+.pe-diag-stufe { font-size: var(--pub-text-xs); color: var(--pub-text-muted); white-space: nowrap; }
+.pe-diag[data-status='fehler'] .pe-diag-stufe { color: var(--pub-danger); }
+.pe-diag[data-status='warnung'] .pe-diag-stufe { color: var(--pub-warning); }
+
+@media (max-width: 599px) {
+  .pe-radio { display: flex; }
+  .pe-radio > button { flex: 1 1 auto; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .pe-st::before { forced-color-adjust: none; background: CanvasText; }
+}
+
+/* ------------------------------------------------------------ Übernommen aus den Seiten (bis 0.4.0 P.stil) */
+/* Den Wiederherstellungsschlüssel zeigt ab 1.0.0 die Werkstatt (seiten-werkstatt.css). */
+
+/* aus einstellungen_audit.js (Protokoll) */
+.au-liste { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; border-top:1px solid var(--pub-border); }
+.au-eintrag { border-bottom:1px solid var(--pub-border); }
+.au-kopf { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; width:100%; padding:10px 4px; border:0; background:transparent; font:inherit; font-size:14.5px; text-align:left; cursor:pointer; color:inherit; }
+.au-kopf:hover { background:var(--color-neutral-100); }
+.au-nr { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; color:var(--color-neutral-700); min-width:44px; }
+.au-zeit { font-size:13.5px; color:var(--color-neutral-800); white-space:nowrap; }
+.au-was { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:baseline; flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
+.au-res { font-size:13px; color:var(--color-neutral-700); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; }
+.au-chip { display:inline-flex; padding:1px 8px; border-radius:var(--radius-pill); font-size:12px; font-weight:600; background:var(--color-neutral-100); color:var(--color-neutral-800); white-space:nowrap; }
+.au-chip[data-ergebnis='erfolgreich'] { background:var(--color-accent-100); color:var(--color-accent-800); }
+.au-chip[data-ergebnis='fehlgeschlagen'] { background:var(--color-accent-2-100); color:var(--color-accent-2-800); }
+.au-detail { padding:4px 4px 14px 48px; font-size:13.5px; }
+.au-detail dl { display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:4px 14px; margin:0 0 10px; }
+.au-detail dt { color:var(--color-neutral-700); }
+.au-detail dd { margin:0; overflow-wrap:anywhere; }
+.au-mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; }
+@media (max-width: 640px) { .au-detail { padding-left:4px; } .au-detail dl { grid-template-columns:1fr; } }
+
+/* aus hilfe.js (hilfe) */
+.ph-schritte{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ph-schritte>li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;line-height:1.6}
+.ph-schritte>li>span:last-child{padding-top:1px}
+.ph-beispiel>span:first-child{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--color-neutral-700)}
+.ph-beispiel>span:first-child>i{font-size:14px;color:var(--color-accent-700)}
+.ph-beispiel>span:last-child{font-size:15px;line-height:1.6;font-style:italic;color:var(--color-neutral-900);text-wrap:pretty}
+mark.ph-treffer{background:var(--color-accent-100);color:inherit;border-radius:2px;padding:0 1px}
+
+/* ------------------------------------------------------------ Ab 0.5.0 neu gefasst */
+/* Protokoll: Ergebnis der Prüfung als Zeile, Symbol in der Farbe des Zustands. */
+.au-status-symbol { font-size: 20px; color: var(--pub-text-muted); }
+.au-status[data-status='ok'] .au-status-symbol { color: var(--pub-success); }
+.au-status[data-status='bruch'] .au-status-symbol { color: var(--pub-danger); }
+/* Am Handy jedes Ziel der Prüfung ab 44 px (auch „Jetzt prüfen“, bis 0.22 36 px). */
+.pb-app[data-modus="handy"] #pe-audit-integritaet .pe-btn { min-height: 44px; }
+
+/* ------------------------------------------------------------ Hilfe (ab 0.5.0) */
+/* Schmal: Suche und „Kapitel“ in einer Zeile, die oben kleben bleibt; die Liste klappt darunter auf.
+   `top` zählt ab dem Innenabstand des Rollbereichs. Rollt die Seite als eins (Handy, niedrige Fenster),
+   hat er keinen: --ph-oben gleicht das aus. */
+.ph-inhalt { --ph-oben: calc(-1 * var(--pb-innen)); }
+@media (max-width: 599px), (max-height: 600px) { .ph-inhalt { --ph-oben: 0px; } }
+.ph-inhalt { align-items: stretch; }
+.ph-teile { display: flex; flex-direction: column; gap: var(--pub-space-5); }
+.ph-spalte { display: flex; flex-direction: column; gap: var(--pub-space-8); min-width: 0; width: 100%; max-width: 760px; }
+.ph-leiste { position: sticky; z-index: 2; top: var(--ph-oben); display: flex; flex-direction: column; gap: var(--pub-space-3); margin: calc(-1 * var(--pb-innen)) calc(-1 * var(--pb-rand)) 0; padding: var(--pub-space-3) var(--pb-rand); background: var(--pub-canvas); border-bottom: 1px solid var(--pub-border); }
+.ph-leiste-kopf { display: flex; align-items: center; gap: var(--pub-space-2); }
+.ph-liste-knopf { flex: none; min-height: var(--pub-control-min-height); }
+.ph-leiste:not([data-auf]) > .ph-kapitelliste { display: none; }
+.ph-leiste > .ph-kapitelliste { max-height: 60vh; max-height: 60dvh; overflow-y: auto; }
+/* Ab 900 px stehen Suche und Kapitel links und bleiben beim Rollen stehen. */
+@media (min-width: 900px) {
+  .ph-teile { display: grid; grid-template-columns: minmax(200px, 248px) minmax(0, 1fr); gap: clamp(var(--pub-space-6), 4vw, 56px); align-items: start; }
+  .ph-leiste { top: calc(var(--ph-oben) + var(--pb-innen)); margin: 0; padding: 0; border: 0; gap: var(--pub-space-4); }
+  .ph-leiste > .ph-kapitelliste, .ph-leiste:not([data-auf]) > .ph-kapitelliste { display: flex; max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); }
+  .ph-liste-knopf { display: none; }
+  .ph-spalte { padding-top: 7px; }
+}
+.ph-lead { margin: 0; max-width: 80ch; font-size: var(--pub-text-md); line-height: 1.6; color: var(--pub-text-muted); text-wrap: pretty; }
+.ph-block { display: flex; flex-direction: column; gap: var(--pub-space-3); padding-top: var(--pub-space-6); border-top: 1px solid var(--pub-border); }
+.ph-block > h2 { margin: 0; font-size: var(--pub-text-lg); font-weight: var(--pub-weight-semibold); line-height: var(--pub-line-heading); color: var(--pub-text); }
+.ph-block > p { margin: 0; max-width: 80ch; font-size: var(--pub-text-sm); line-height: 1.65; color: var(--pub-text); text-wrap: pretty; }
+.ph-schritte > li > span:last-child, .ph-beispiel > span:last-child { max-width: 80ch; }
+.ph-schritte > li > span:first-child { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--pub-border); color: var(--pub-text-muted); font-size: 12px; font-weight: var(--pub-weight-semibold); display: flex; align-items: center; justify-content: center; }
+.ph-punkte { gap: 8px; }
+.ph-punkte > li { grid-template-columns: 6px minmax(0, 1fr); }
+.ph-punkte > li > span:first-child { width: 6px; height: 6px; margin-top: 10px; border: 0; background: var(--pub-text-muted); }
+.ph-beispiel { display: flex; flex-direction: column; gap: 6px; padding: var(--pub-space-3) var(--pub-space-4); border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-subtle); }
+.ph-kapitel { align-self: flex-start; border: 0; background: transparent; padding: 0; cursor: pointer; font: inherit; font-size: var(--pub-text-xs); color: var(--pub-accent); text-decoration: underline; text-underline-offset: 3px; }
+.ph-weiter { display: flex; justify-content: flex-end; }
+.ph-suche { display: flex; flex: 1 1 auto; align-items: center; gap: var(--pub-space-2); width: 100%; min-width: 0; height: 40px; box-sizing: border-box; padding: 0 4px 0 12px; border: 1px solid var(--pub-control-border); border-radius: var(--pub-radius-control); background: var(--pub-surface); }
+.ph-suche:focus-within { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 1px; }
+.ph-suche > i { font-size: 18px; color: var(--pub-text-muted); }
+.ph-suche > input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: var(--pub-text-sm); color: var(--pub-text); }
+.ph-suche > input::-webkit-search-cancel-button { display: none; }
+.ph-leeren { flex: none; width: 32px; height: 32px; padding: 0; color: var(--pub-text-muted); }
+.ph-kapitelliste { display: flex; flex-direction: column; gap: 2px; }
+.ph-kapitel-eintrag { position: relative; display: flex; align-items: center; gap: var(--pub-space-3); min-height: 36px; padding: 0 var(--pub-space-3); border-radius: var(--pub-radius-control); font-size: var(--pub-text-sm); color: var(--pub-text); text-decoration: none; }
+.ph-kapitel-eintrag > i { font-size: 18px; color: var(--pub-text-muted); flex: none; }
+.ph-kapitel-eintrag:hover { background: var(--pub-hover-bg); }
+.ph-kapitel-eintrag[aria-current='page'] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-medium); }
+.ph-kapitel-eintrag[aria-current='page']::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; border-radius: 2px; background: var(--pub-accent); }
+.ph-kapitel-eintrag[aria-current='page'] > i { color: var(--pub-accent); }
+.ph-kapitel-eintrag:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 1px; }
+@media (pointer: coarse) { .ph-kapitel-eintrag { min-height: 44px; } }
+
+/* Gestapelte Tabellen (schmal): Stand ohne eigenen Punkt. */
+@container pb-tabelle (max-width: 559px) {
+  .pe-st::before { display: none; }
+}
+/* Die kompakten Optionen bleiben auf Touchflächen mit mindestens 44 px erreichbar. */
+@media (pointer: coarse) {
+  .pe-radio > button { min-height: 44px; box-sizing: border-box; }
+  .ph-leeren { min-width: 44px; min-height: 44px; }
+}
+
+/* ------------------------------------------------------------ 0.18.0: Spalte und Karten */
+/* Einstellungsseiten stehen in einer lesbaren Spalte statt über die ganze Breite: Beschriftung und
+   Steuerung einer Zeile bleiben beieinander. Jeder Abschnitt ist eine Karte (Linie und Radius des
+   Designsystems); die Überschrift steht in der Karte, die letzte Zeile endet ohne Linie. */
+.pe-seite { --pe-spalte: 880px; }
+.pe-seite > * { max-width: var(--pe-spalte); margin-inline: auto; }
+.pe-seite > .pe-intro { max-width: min(72ch, var(--pe-spalte)); }
+.pe-seite .pe-ab:not(.pe-ab .pe-ab) { padding: var(--pub-space-6); border: 1px solid var(--pub-border); border-radius: var(--pub-radius-card); background: var(--pub-surface); box-shadow: var(--pub-shadow-card); box-sizing: border-box; }
+.pe-seite .pe-ab + .pe-ab { margin-top: 0; }
+.pe-seite .pe-ab:not(.pe-ab .pe-ab) > .pe-ab-titel { margin: 0; padding-bottom: 0; border-bottom: 0; }
+.pe-seite .pe-ab > .pe-ab-titel + :is(.pe-intro, .pe-absatz, p) { margin-top: var(--pub-space-2); }
+.pe-seite .pe-ab > .pe-ab-titel + :is(.pb-tabelle-rahmen, .pb-tabelle, table, form, .pb-zeile-hinweis, .pb-leer, ul, ol, dl, div:not(.pb-einstellung)) { margin-top: var(--pub-space-3); }
+.pe-seite .pe-ab > .pb-einstellung:last-child, .pe-seite .pe-ab > :last-child > .pb-einstellung:last-child { border-bottom: 0; padding-bottom: 0; }
+.pe-seite .pe-ab > .pb-einstellung:first-child { padding-top: 0; }
+/* Breite Steuerungen (Auswahl mit vielen Stufen) rücken unter ihre Erklärung, statt sie zusammenzudrücken. */
+.pe-seite .pb-einstellung-text { flex-basis: 320px; }
+@media (max-width: 599px) {
+  .pe-seite .pe-ab:not(.pe-ab .pe-ab) { padding: var(--pub-space-4); }
+}
+
+/* Gruppen in einem Abschnitt (h3) und eingeklappte Teile (Alle Sicherungen, Protokoll). */
+.pe-seite .pe-ab .pe-ab { margin-top: var(--pub-space-5); }
+.pe-seite .pe-ab .pe-ab > .pe-ab-titel { margin: 0; padding-bottom: 0; border-bottom: 0; font-size: var(--pub-text-md); }
+.pe-seite .pe-ab .pe-ab > :is(ul, ol) + .pe-knopfzeile { margin-top: var(--pub-space-3); }
+/* Liste oder Hinweis nach der Einleitung: Die Linie darüber hält Abstand zum Text. */
+.pe-seite .pe-ab > .pe-intro + :is(ul, ol, .pb-zeile-hinweis) { margin-top: var(--pub-space-3); }
+.pe-klappe { display: flex; align-items: center; gap: var(--pub-space-2); width: 100%; min-height: 40px; margin-top: var(--pub-space-3); padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); color: var(--pub-text); text-align: left; cursor: pointer; }
+.pe-klappe > i { font-size: 16px; color: var(--pub-text-muted); }
+.pe-klappe:hover { color: var(--pub-accent); }
+.pe-klappe:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: 2px; border-radius: 4px; }
+.pe-klappe-inhalt { display: flex; flex-direction: column; gap: var(--pub-space-3); min-width: 0; }
+/* Über Publisher: Hilfe und Rechtstexte als Verweise in einer Zeile. */
+.pe-verweise { list-style: none; margin: var(--pub-space-3) 0 var(--pub-space-2); padding: 0; display: flex; flex-wrap: wrap; gap: var(--pub-space-2) var(--pub-space-5); }
+.pe-verweis { display: inline-flex; align-items: center; gap: var(--pub-space-2); min-height: 32px; font-size: var(--pub-text-sm); color: var(--pub-accent); text-decoration: underline; text-underline-offset: 3px; }
+.pe-verweis > i { font-size: 18px; }
+@media (pointer: coarse) { .pe-klappe, .pe-verweis { min-height: 44px; } }
+
+/* ------------------------------------------------------------ Updates (einstellungen_updates.js) */
+.upd-unter { margin: var(--pub-space-4) 0 var(--pub-space-1); font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); line-height: var(--pub-line-heading); color: var(--pub-text); }
+.upd-neuerungen { display: flex; flex-direction: column; gap: var(--pub-space-2); max-width: 72ch; font-size: var(--pub-text-sm); line-height: 1.55; color: var(--pub-text); }
+.upd-neuerungen > p { margin: 0; overflow-wrap: anywhere; }
+.upd-form { max-width: 560px; margin-top: var(--pub-space-3); }
+.upd-schutz { display: flex; align-items: flex-start; gap: var(--pub-space-2); margin: var(--pub-space-3) 0 0; max-width: 72ch; }
+.upd-schutz > i { flex: none; margin-top: 2px; }
+.pe-einstellungen .btn > .sym-circle-notch, .pb-fenster[data-k^="upd-"] .btn > .sym-circle-notch { animation: piSpin 1s linear infinite; }
+/* Ab 1.0.0: Gliederung auf der Website, bei welchen Arten von Texten (Du und Publisher). */
+.pe-gliederung { display: flex; flex-wrap: wrap; gap: 4px 16px; }

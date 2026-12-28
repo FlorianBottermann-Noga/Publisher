@@ -1,0 +1,31 @@
+/* Publisher-Themenschicht über Broadsheet: Flächen des Rahmens, Bewegung und Feinheiten,
+   die für alle Seiten gelten. Die Werte selbst stehen in broadsheet.css (Designsystem 1.0). */
+:root {
+  /* Die Seitenleiste ist die getönte Fläche; Inhalt und Kopfleiste liegen auf der hellen Fläche. */
+  --color-shell: var(--pub-sidebar);
+  --color-shell-hover: var(--pub-hover-bg);
+  --color-raised: var(--pub-surface);
+  --radius-pill: 999px;
+  --ease: var(--pub-ease);
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+button, a, input, textarea, select { transition: background-color var(--pub-duration-fast) var(--ease), color var(--pub-duration-fast) var(--ease), border-color var(--pub-duration-fast) var(--ease); }
+
+/* Tags bleiben rund; Knöpfe und Felder haben den Radius der Bedienelemente (broadsheet.css). */
+.tag { border-radius: var(--radius-pill); }
+
+.table { border-collapse: separate; border-spacing: 0; background: var(--pub-surface); border: 1px solid var(--pub-border); border-radius: var(--radius-lg); overflow: hidden; }
+.table tbody tr { transition: background-color var(--pub-duration-fast) var(--ease); }
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Button groups: rows that contain only buttons align right (opt out with data-align="start") */
+div:has(> .btn):not(:has(> :not(.btn))):not([data-align="start"]) { justify-content: flex-end; }
+
+::selection { background: var(--color-accent-200); }
+* { scrollbar-width: thin; scrollbar-color: #b3bcbe transparent; }
+
+nav[aria-label="Module"]::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --pub-duration-fast: 0ms; }
+}

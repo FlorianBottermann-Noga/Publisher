@@ -1,0 +1,330 @@
+/* Broadsheet: Gestaltungssystem des Publishers (Tokens und Grundklassen).
+   Ab 1.0.0 gilt die Gestaltung 2 (docs/OBERFLAECHE.md › Gestaltung): eine ruhige Werkbank nach dem
+   Vorbild heutiger Arbeitsprogramme. Inhalte vorn, ein zurückhaltender Rahmen, eine Akzentfarbe
+   (Petrol), Hierarchie durch Schrift und Weißraum statt durch Linien und Kästen. Die Seiten benutzen
+   weiter die eingeführten Namen (--color-*, --font-*, --radius-*, --shadow-*); sie zeigen auf die
+   Werte hier (--pub-*). Die Schriften kommen lokal aus ../schriften/ (Serife) und vom System. */
+
+:root {
+  /* ---------------------------------------------- Farben (Gestaltung 2, verbindlich)
+     Neutrale Stufen in einer leicht kühlen Tönung, passend zum Petrol. Schrift hält auf allen Flächen
+     AA (4,5:1), Feldränder 3:1 (gemessen in tests/oberflaeche). */
+  --pub-canvas: #ffffff;
+  --pub-sidebar: #f6f7f7;
+  --pub-surface: #ffffff;
+  --pub-subtle: #f3f5f5;           /* ruhige Fläche in der Seite: Fuß eines Fensters, Felder in Gruppen */
+  --pub-blattgrund: #eceff0;       /* Arbeitsfläche hinter dem Blatt im Editor (wie ein Textprogramm) */
+  --pub-text: #1b2629;
+  --pub-text-2: #4a585c;           /* zweite Stufe: Beschreibungen */
+  --pub-text-muted: #5f6d71;       /* Metadaten, AA auch auf Auswahl und Überfahren */
+  --pub-accent: #006b73;
+  --pub-accent-hover: #00565d;
+  --pub-on-accent: #ffffff;
+  --pub-selected-bg: #e6f2f2;
+  --pub-selected-text: #00646b;
+  --pub-hover-bg: #eef1f1;
+  --pub-pressed-bg: #e4e8e9;
+  --pub-border: #e2e6e7;           /* Haarlinie zwischen Bereichen und um Karten */
+  --pub-border-strong: #d5dbdc;    /* Rand ruhiger Knöpfe */
+  --pub-control-border: #808d90;   /* Feldrand: 3:1 auf Weiß und auf der Leiste */
+  --pub-placeholder: #eef1f1;
+  --pub-danger: #b42318;
+  --pub-success: #067647;
+  --pub-warning: #9a4d05;
+  --pub-brand-gold: #b88d28;
+  /* Helle Flächen zu Gefahr, Erfolg und Warnung; die Schriftfarbe darauf hält AA. */
+  --pub-danger-bg: #fdf1f0;
+  --pub-success-bg: #ebf7f1;
+  --pub-warning-bg: #fdf5e7;
+
+  /* ---------------------------------------------- Schrift
+     Oberfläche in der Systemschrift; die Serife nur für Marke und redaktionellen Text. Stufen:
+     12 (Kleinstes), 13 (Metadaten), 14 (Oberfläche), 16 (Abschnitt), 20 (Titel klein), 24 (Seitentitel). */
+  --pub-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pub-font-editorial: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --pub-text-xs: 0.8125rem;  /* 13px: Metadaten */
+  --pub-text-sm: 0.875rem;   /* 14px */
+  --pub-text-md: 0.875rem;
+  --pub-text-lg: 1rem;       /* 16px: Abschnitte */
+  --pub-text-xl: 1.5rem;     /* 24px: Seitentitel */
+  --pub-weight-regular: 400;
+  --pub-weight-medium: 500;
+  --pub-weight-semibold: 600;
+  --pub-line-body: 1.5;
+  --pub-line-heading: 1.25;
+  --pub-tracking-titel: -0.012em;
+
+  --pub-space-1: 4px;
+  --pub-space-2: 8px;
+  --pub-space-3: 12px;
+  --pub-space-4: 16px;
+  --pub-space-6: 24px;
+  --pub-space-8: 32px;
+  --pub-space-12: 48px;
+
+  --pub-sidebar-width: 264px;
+  --pub-header-min-height: 72px;
+  --pub-page-padding: 32px;
+  --pub-grid-gap: 24px;
+  --pub-card-padding: 20px;
+  --pub-control-min-height: 44px;  /* Ziel für den Finger (WCAG 2.5.5); mit der Maus 36 px, publisher.css */
+  --pub-nav-min-height: 44px;
+  --pub-nav-active-marker: 0px;    /* ab Gestaltung 2 ohne Balken: Fläche und Farbe zeigen die Auswahl */
+  --pub-icon-size: 18px;
+  --pub-radius-control: 8px;
+  --pub-radius-card: 12px;
+  --pub-radius-dialog: 14px;
+  --pub-focus-width: 2px;
+  --pub-focus-offset: 2px;
+  --pub-menu-min-width: 208px;
+  /* Tiefe sparsam: Karten liegen mit einer Haarlinie, Menüs und Fenster schweben weich. */
+  --pub-shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
+  --pub-shadow-menu: 0 12px 32px -8px rgb(16 24 40 / 18%), 0 2px 6px rgb(16 24 40 / 6%);
+  --pub-shadow-dialog: 0 24px 56px -12px rgb(16 24 40 / 24%), 0 2px 8px rgb(16 24 40 / 6%);
+  --pub-duration-fast: 140ms;
+  --pub-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------------------------------------------- abgeleitet (ab 0.5.0, Layout nach ENTWURF-0.5.0.md)
+     Maße der Bildvorlagen (Website › Seiten, Text › Manuskript); Raster 4 px. Sie zeigen auf die
+     Werte oben, damit keine Seite eigene Farben oder Maße erfindet. */
+  --pub-space-5: calc(var(--pub-space-4) + var(--pub-space-1));            /* 20px */
+  /* Seitenleisten-Standard (ab 1.0.0, docs/OBERFLAECHE.md › Seitenleisten): linke und rechte Leiste
+     folgen denselben Maßen. Kopf und Fuß stehen auf einer Höhe mit Kopfzeile und Statusleiste, der
+     Klappknopf außen an derselben Stelle, offen wie eingeklappt. */
+  --pub-leiste-breite: 264px;                                               /* links offen */
+  --pub-rleiste-breite: 320px;                                              /* rechts offen (Angaben eines Texts brauchen Platz) */
+  --pub-leiste-schiene: 56px;                                               /* eingeklappt */
+  --pub-leiste-rand: 10px;                                                  /* Innenrand waagrecht: Knopf mittig in der Schiene */
+  --pub-leiste-zeile: 34px;                                                 /* Eintrag; mit dem Finger 44 px */
+  --pub-leiste-kopf: 48px;                                                  /* = Kopfzeile */
+  --pub-leiste-fuss: 48px;                                                  /* = Statusleiste */
+  --pub-leiste-einzug: 18px;                                                /* Führungslinie unter der Mitte des Symbols */
+  --pub-leiste-abstand: var(--pub-space-2);                                 /* zwischen Bereichen und Abschnitten */
+  --pub-nav-width: var(--pub-leiste-breite);
+  --pub-nav-width-mittel: var(--pub-leiste-breite);
+  --pub-nav-rail-width: var(--pub-leiste-schiene);
+  --pub-nav-drawer-width: min(85vw, 320px);                                 /* Schublade auf dem Handy */
+  --pub-nav-item-height: var(--pub-leiste-zeile);
+  --pub-nav-sub-height: var(--pub-leiste-zeile);
+  --pub-nav-icon-size: var(--pub-icon-size);                                /* 18px */
+  --pub-nav-icon-gap: var(--pub-space-3);                                   /* 12px zwischen Symbol und Text */
+  --pub-nav-gap: calc(var(--pub-space-1) + 2px);                            /* 6px zwischen Bereichen */
+  --pub-nav-text: var(--pub-text-sm);                                       /* 14px in beiden Leisten */
+  --pub-nav-sub-text: var(--pub-text-sm);
+  --pub-weight-bold: 700;                                                   /* wie die Wortmarke */
+  --pub-nav-marker-length: var(--pub-space-6);                              /* 24px: Balken der Auswahl */
+  --pub-kopfzeile: 48px;
+  --pub-kopfzeile-handy: 48px;
+  --pub-seitenkopf: 56px;
+  --pub-werkzeugleiste: 48px;
+  --pub-statusleiste: var(--pub-leiste-fuss);                               /* Linie auf einer Höhe mit dem Fuß der Leisten */
+  --pub-kontextspalte: 320px;
+  --pub-kontextspalte-breit: var(--pub-rleiste-breite);
+  --pub-main-padding: var(--pub-space-6);                                   /* 24px Innenabstand des Hauptbereichs */
+  --pub-text-title: 1.5rem;                                                 /* 24px großer Titel (Hilfe, Einrichtung) */
+  --pub-text-kopf: 1.125rem;                                                /* 18px Titel im Seitenkopf */
+  /* Führungslinie der Unterpunkte: zwischen Linie und Feldrand, wie in der Vorlage. Sie trägt
+     keine eigene Bedeutung (Einzug und Gruppe zeigen die Ebene), darum ohne 3:1-Pflicht. */
+  --pub-nav-guide: color-mix(in srgb, var(--pub-control-border) 20%, var(--pub-border));
+  --pub-scrim: rgb(16 24 40 / 36%);                                         /* Schleier wie bei Fenstern */
+  --pub-duration-drawer: calc(var(--pub-duration-fast) * 2);                /* Schublade fährt ein */
+
+  /* ---------------------------------------------- eingeführte Namen → Designsystem */
+  --color-bg: var(--pub-canvas);
+  --color-surface: var(--pub-sidebar);
+  --color-text: var(--pub-text);
+  --color-accent: var(--pub-accent);
+  --color-accent-2: var(--pub-danger);
+  --color-divider: var(--pub-border);
+
+  /* Neutrale Stufen in der kühlen Tönung der Schriftfarbe. 400 ist der Feldrand (3:1 auf
+     Weiß), ab 500 halten die Stufen als Schrift AA auf Weiß und auf der Fläche. */
+  --color-neutral-100: var(--pub-subtle);
+  --color-neutral-200: var(--pub-hover-bg);
+  --color-neutral-300: var(--pub-border);
+  --color-neutral-400: var(--pub-control-border);
+  --color-neutral-500: var(--pub-text-muted);
+  --color-neutral-600: var(--pub-text-muted);
+  --color-neutral-700: var(--pub-text-2);
+  --color-neutral-800: #2f3d41;
+  --color-neutral-900: var(--pub-text);
+
+  /* Petrol: 100 ist die Auswahlfläche, 700 und 800 die Auswahlschrift, 600 das Hover. */
+  --color-accent-100: var(--pub-selected-bg);
+  --color-accent-200: #c6e1e5;
+  --color-accent-300: #8ec2c9;
+  --color-accent-400: #4f9aa4;
+  --color-accent-500: #1d7681;
+  --color-accent-600: var(--pub-accent-hover);
+  --color-accent-700: var(--pub-accent);
+  --color-accent-800: var(--pub-selected-text);
+  --color-accent-900: #0b3a41;
+
+  /* Die zweite Akzentfarbe steht in allen Seiten für Gefahr und Fehler. */
+  --color-accent-2-100: var(--pub-danger-bg);
+  --color-accent-2-200: #f0d4d4;
+  --color-accent-2-300: #dfa9a9;
+  --color-accent-2-400: #cc7d7d;
+  --color-accent-2-500: #b85454;
+  --color-accent-2-600: var(--pub-danger);
+  --color-accent-2-700: var(--pub-danger);
+  --color-accent-2-800: #8a2c2c;
+  --color-accent-2-900: #5c1f1f;
+
+  /* Gelb steht in den Seiten für Warnungen: Warnfarbe des Designsystems (AA auf Weiß). */
+  --color-process-yellow: var(--pub-warning);
+
+  --font-ui: var(--pub-font-ui);
+  --font-editorial: var(--pub-font-editorial);
+  --font-heading: var(--pub-font-ui);
+  --font-heading-weight: 600;
+  --font-body: var(--pub-font-ui);
+
+  --space-1: var(--pub-space-1);
+  --space-2: var(--pub-space-2);
+  --space-3: var(--pub-space-3);
+  --space-4: var(--pub-space-4);
+  --space-6: var(--pub-space-6);
+  --space-8: var(--pub-space-8);
+
+  --radius-sm: 6px;
+  --radius-md: var(--pub-radius-control);
+  --radius-lg: var(--pub-radius-card);
+
+  /* Karten liegen mit einer Haarlinie; Menüs, Popover und Dialoge schweben. */
+  --shadow-sm: var(--pub-shadow-card);
+  --shadow-md: var(--pub-shadow-menu);
+  --shadow-lg: var(--pub-shadow-menu);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+
+.halftone{position:relative;filter:grayscale(0.35) contrast(1.15);overflow:hidden}
+.halftone::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(0,0,0,0.22) 30%,transparent 32%);
+  background-size:3px 3px;mix-blend-mode:multiply}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: 16px; line-height: var(--pub-line-body); font-weight: 400; }
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  line-height: var(--pub-line-heading); letter-spacing: 0; margin: 0 0 var(--space-2);
+}
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+h3 { font-size: 18px; }
+h4 { font-size: 16px; }
+h5 { font-size: 15px; }
+h6 { font-size: 13px; color: var(--pub-text-muted); }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-accent); text-underline-offset: 3px; }
+img { display: block; max-width: 100%; }
+figure { margin: 0; }
+figcaption { font-size: 13px; margin-top: var(--space-1); color: var(--pub-text-muted); }
+.text-muted { color: var(--pub-text-muted); }
+:focus { outline: none; }
+:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+::selection { background: var(--color-accent-200); }
+
+.hr {
+  height: 1px; border: 0; margin: var(--space-4) 0;
+  background: var(--color-divider);
+}
+
+/* Knöpfe: 36 px hoch aus Schrift und Innenabstand (mit dem Finger 44 px, publisher.css), damit Seiten
+   mit eigener Höhe (kleine Symbolknöpfe in dichten Leisten) sie weiter festlegen können. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  cursor: pointer; text-decoration: none;
+  font-family: var(--font-ui); font-weight: var(--pub-weight-medium);
+  font-size: 14px; line-height: 20px; color: var(--color-text);
+  background: transparent; border: 1px solid transparent;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+}
+.btn svg { display: block; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--pub-accent); color: var(--pub-on-accent); box-shadow: 0 1px 2px rgb(16 24 40 / 10%), inset 0 1px 0 rgb(255 255 255 / 10%); }
+.btn-primary:hover { background: var(--pub-accent-hover); color: var(--pub-on-accent); }
+.btn-primary:active { background: var(--pub-accent-hover); }
+.btn-primary:disabled:hover { background: var(--pub-accent); }
+.btn-secondary { background: var(--pub-surface); border-color: var(--pub-border-strong); box-shadow: var(--pub-shadow-card); }
+.btn-secondary:hover { background: var(--pub-subtle); }
+.btn-secondary:active { background: var(--pub-pressed-bg); }
+.btn-secondary:disabled:hover { background: var(--pub-surface); }
+.btn-ghost { color: var(--pub-accent); padding-inline: var(--space-3); }
+.btn-ghost:hover { background: var(--pub-hover-bg); }
+.btn-ghost:active { background: var(--pub-pressed-bg); }
+.btn-ghost:disabled:hover { background: transparent; }
+.btn-icon { width: 44px; height: 44px; padding: 0; }
+
+.field > label {
+  display: block; font-size: 13px; font-weight: var(--pub-weight-medium); margin-bottom: 6px;
+  color: var(--pub-text);
+}
+/* Felder: weiß, 1 px Feldrand (3:1 zur Fläche), 38 px hoch aus Zeilenhöhe und Innenabstand (mit dem
+   Finger 44 px, publisher.css). */
+.input {
+  width: 100%; padding: 8px 11px; font: inherit;
+  font-size: 14px; line-height: 20px; color: var(--color-text); caret-color: var(--color-accent);
+  background: var(--pub-surface);
+  border: 1px solid var(--pub-control-border); border-radius: var(--radius-md);
+}
+.input::placeholder { color: var(--pub-text-muted); opacity: 1; }
+.input:hover { border-color: var(--pub-text-2); }
+.input:focus-visible { border-color: var(--pub-accent); outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+.input:disabled { background: var(--pub-canvas); color: var(--pub-text-muted); border-color: var(--pub-border); }
+textarea.input { min-height: 90px; resize: vertical; }
+
+/* Karten: weiß, Haarlinie, 12 px Radius, ein Hauch Schatten. */
+.card {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--pub-card-padding); border-radius: var(--radius-lg); background: var(--pub-surface);
+  border: 1px solid var(--pub-border); box-shadow: var(--pub-shadow-card);
+}
+
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px;
+  padding: 2px 10px; font-weight: 500;
+  border-radius: 999px;
+}
+.tag-accent { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.tag-accent-2 { background: var(--pub-danger-bg); color: var(--pub-danger); }
+.tag-neutral { background: var(--pub-hover-bg); color: var(--pub-text); }
+
+.nav {
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: none;
+}
+.nav a { color: inherit; text-decoration: none; font-size: 15px; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--color-accent); }
+
+.table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.table th {
+  text-align: left; font-size: 13px; font-weight: 500;
+  color: var(--pub-text-muted);
+  padding: var(--space-3); border-bottom: 1px solid var(--pub-border);
+}
+.table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--pub-border);
+}
+.table tbody tr:hover { background: var(--pub-hover-bg); }
+
+.dialog {
+  width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-6); border-radius: var(--pub-radius-dialog);
+  background: var(--pub-surface); border: 1px solid var(--pub-border); box-shadow: var(--pub-shadow-dialog);
+}
+
+/* Mit dem Finger sind Knöpfe und Felder überall mindestens 44 px hoch (auch außerhalb des App-Rahmens,
+   etwa in der Einrichtung); mit der Maus bleiben sie kompakt. */
+@media (pointer: coarse) {
+  .btn, .btn-icon, .input { min-height: var(--pub-control-min-height); }
+}

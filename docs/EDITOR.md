@@ -1,0 +1,424 @@
+# Manuskript und Schreibprüfung ab 0.6.0
+
+Die ursprünglichen Blockkennungen, Revisionen, Freigaben und Konfliktprüfungen
+bleiben erhalten. Neue Migration 0095 ergänzt ausschließlich persönliche Prüfeinstellungen.
+
+## Schreiben und Seiten
+
+Ab 1.0.0 hat der Editor eine Werkzeugleiste (unten, „Werkzeugleiste“). Die Formatvorlagen sind
+Standard, Überschrift 1 bis 4 und Zitat; die numerische Überschriftenebene wird in Speicherung,
+Version, Vorschau, Website sowie PDF/Word-Ausgabe erhalten. Strg+Alt+F setzt eine Fußnote an der
+Schreibmarke; Strg+B, Strg+I, Strg+U und Strg+Umschalt+K bleiben. Der Text beginnt mit seinem Titel und
+einem leeren Absatz; ein geleerter Titel wird als „Ohne Titel“ gespeichert, denn jeder Text braucht im
+Kern einen Namen.
+
+Eingefügt wird über die Galerie („Einfügen“ in der Leiste, `text-baustein`; „+“ am leeren Absatz,
+`text-plus-<block>`) oder mit „/“ als erstem Zeichen eines leeren Absatzes (unten, „Einfügen“). Was man
+wählt, tritt an die Stelle des leeren Absatzes, sonst kommt es nach dem gewählten Baustein.
+
+Ab Etappe 2d (V9) fließt der Text auf jeder Breite: eine Spalte in Blattbreite (794 px), die mit
+dem Text wächst, ohne Seiten und Zoom; auf dem Handy in voller Breite. Die Ansicht wählt die
+Statusleiste: Weblayout (der Fließtext) oder Drucklayout (`text-ansicht-fliessend`,
+`text-ansicht-einzeln`; auf dem Handy immer Fließtext). Das Drucklayout zeigt das Blatt in
+Papiergröße mit Blättern, Zoom, Einpassen und Seitenumbruch; die Gliederung nennt dort Seitenzahlen.
+Ab 1.0.0 bricht die Web-Engine die Seiten selbst um, zeilengenau, und gedruckt wird genau dieser
+Satz (unten: „Drucklayout“, „Drucken und PDF“). Doppelseite und Lineal gibt es nicht mehr; wer die
+Doppelseite gemerkt hatte, sieht das Drucklayout. Die Ansicht (`publisher.editor.ansicht`) und die
+Gliederungstiefe werden im Browser gemerkt.
+
+Enter teilt einen Textabsatz. Umschalt+Enter fügt einen Zeilenumbruch ein. In der Zitatquelle und
+in der letzten Tabellenzeile führt Enter zu einem Standardabsatz. Eine leere Schrittzeile
+beendet die Schrittliste. Tab und Umschalt+Tab bewegen sich durch Tabellenzellen; Tab am Ende ergänzt eine Zeile. Strg+Enter
+(macOS: Cmd+Enter) oder „Absatz darunter“ im Menü am Griff eines Bausteins legen dahinter einen
+Standardabsatz an. Bestehende Quellen und die zweite Spalte werden dabei erhalten. Rückgängig und Wiederholen
+umfassen auch Strukturänderungen und angenommene Schreibkorrekturen.
+
+## Gliederung
+
+Ab Etappe 2d steht die Gliederung zuunterst in der rechten Seitenleiste (docs/OBERFLAECHE.md,
+„Ein Text, eine Seite“). Ihre Sprungliste liest die aktuellen Überschriften H1 bis H4 und zeigt im
+Drucklayout die Seite, auf der die Überschrift steht. Ein Klick zeigt diese Seite und setzt die
+Schreibmarke in die Überschrift. Eingeklappt nennt die Karte die Zahl der Überschriften.
+
+Ab 1.0.0 zeigt die Karte darüber den Schalter „Auf der Website zeigen“ (`text-gliederung-schalter`,
+`text_gliederung_setzen`, docs/TEXTE.md): Eingeschaltet zeigt die Website ein Inhaltsverzeichnis aus
+den Überschriften H1 bis H3, wahlweise „Über dem Text“ oder „Links neben dem Text“
+(`text-gliederung-oben`, `text-gliederung-links`), bei Seiten und Beiträgen und in jedem Theme.
+Vorgegeben ist er aus; in der Blogübersicht und im Feed steht sie nie.
+Einstellungen › Du und Publisher wählt, bei welchen Arten von Texten (nur hier, Seiten, Beiträge)
+der Schalter erscheint (`pe-gliederung-<ort>`, `publisher.editor.gliederungAngebot`); ist die
+Gliederung eines Texts an, bleibt er dort, damit sie sich ausschalten lässt.
+
+## Lokale Schreibprüfung
+
+Die Prüfung läuft nach einer Schreibpause auf dem eigenen Publisher-Server und verwendet die
+Sprache der Textfassung, unabhängig von der Menüsprache. Manuskripte und Wörter verlassen die
+Installation nicht. Unveränderte Grundwörterbücher stehen unter `woerterbuecher/`; Quellenstände,
+Prüfsummen und die gewählten Lizenzen nennt `QUELLEN.json`. Die dortigen Lizenzen werden mit dem
+Abbild ausgeliefert. Spellbook wird unverändert unter MPL-2.0 verwendet. Der deutsche Wortschatz
+steht unter CC0; englischer Wortschatz unter seinen SCOWL-Lizenzen, Französisch und Spanisch unter
+MPL-2.0. Das deutsche Wörterbuch ergänzt eine begrenzte Prüfung zusammengesetzter Wörter.
+
+Rote Wellenlinien markieren mögliche Rechtschreibfehler, blaue eindeutige Abstandsfehler bei
+Satzzeichen, doppelte Kommas und mögliche Wortwiederholungen. Französische Satzzeichen beachten
+den geschützten Abstand. Es handelt sich um Wörterbuch- und Regelprüfung, keine vollständige
+semantische Grammatikprüfung. Vorschläge werden erst durch die bewusste Auswahl übernommen.
+
+Rechtsklick auf eine Markierung oder Umschalt+F10 an der Stelle öffnet Vorschläge sowie Einmal
+ignorieren, Immer ignorieren und Zum Wörterbuch hinzufügen. Letzteres steht bei Wörtern zur
+Verfügung. Einmal ignorieren gilt für diese Fundstelle bis zur nächsten Änderung. Dauerhafte
+Wörter und Ausnahmen werden je Konto und Sprache gespeichert. Die Wörterbuchansicht im Menü
+Schreibprüfung erlaubt ihr Entfernen; auch das Ausschalten der Prüfung ist dort möglich.
+
+Die unveränderlichen Wörterbücher werden gemeinsam gelesen. Persönliche Einträge stammen immer
+aus dem Sitzungskonto, nie aus einer übergebenen Konto-ID. Kontolöschung entfernt sie per
+Fremdschlüssel. Die Schreibprüfung ändert keinen Manuskriptinhalt und keine Revision. UTF-16-Offsets
+passen auch bei Emoji und kombinierten Akzenten zum Browser. Sichtbare Felder werden verzögert
+geprüft; überholte Antworten und Ergebnisse eines vorherigen Kontos werden verworfen. Markierungen
+verwenden die CSS Highlight API, bei älteren Browsern reine Textspannen mit erhaltener Auswahl.
+
+Grenzen der Rechnung (ab 0.8.3, `crate::plaetze`): Höchstens zwei Prüfungen oder
+Vorschlagsrechnungen laufen zugleich (je Konto zwei, Vorschläge je Konto eine). Ein Platz bleibt
+belegt, bis die Rechnung fertig ist, auch wenn die Anfrage vorher abbricht; wer keinen Platz
+bekommt, erhält 429 `schreibpruefung_belegt`. Vorschläge der Wörterbücher (Englisch,
+Französisch, Spanisch) gibt es für Wörter bis 32 Buchstaben, die Ähnlichkeitssuche über die ganze
+Wortliste bis 20 Buchstaben; längere Wörter bekommen sofort eine leere Liste. So kostet ein Wort
+auch im ungünstigsten Fall deutlich unter einer Sekunde Rechenzeit.
+
+## Ergänzungen ab 0.7.0
+
+Zeichenformate werden als geprüfte UTF-16-Bereiche in `daten.formate` gespeichert, niemals als
+fremdes HTML. Felder sind `t` (Blocktext), `q` (Zitatquelle), `r` (rechte Spalte), `s<N>`
+(Schritt), `c<Zeile>_<Spalte>` (Tabelle), `p<N>_u` und `p<N>_b<M>` (Bildunterschrift und
+Bildtexte) sowie `e<N>_<Feld>` (Sammlungen). Nur bekannte Formate, sichere Linkadressen und
+gültige Zeichengrenzen werden angenommen. Eine Fußnote kann unmittelbar an der Schreibmarke
+stehen. Der Textinhalt bleibt Klartext für Suche, Kommentare und bestehende Analysewege.
+Absatzteilung, Zusammenführen, Änderungen und Rückgängig führen die Zeichenbereiche mit.
+Die Rechtschreibprüfung bewahrt diese Formate auch ohne CSS Highlight API.
+
+Ein Word-Dokument enthält echte Word-Fußnoten und Hyperlink-Beziehungen (ab 1.0.0 über Exportieren ›
+Als Word speichern, `werkstatt_text_speichern_als`). Die Ausgaben von 0.7.0 als PDF mit eigenem Satz und als
+eigenständige HTML-Datei gibt es ab 1.0.0 nicht mehr: Das PDF ist der Druck des Drucklayouts (unten,
+„Drucken und PDF“), in der Schrift des Editors, die Anmerkungen stehen wie dort unter ihrem Baustein.
+
+Die Bausteinfamilien wurden anhand PageSetter, Stand
+`40510b7a9abe483927f75bdbb4356147f456a361`, geprüft: `modelle.py`, `blockbaum.py`,
+`static/js/studio.js`, `templates/blockinhalt.html`, `templates/render.html`, `export.py` und
+die Webstile. Publisher übernimmt die Inhaltslogik als eigene strukturierte Familien:
+Bildfolge (einschließlich Bildstreifen, Bilddialog, Bildmoment und 4/6/9-Bildraster), Karten,
+Kennzahlen, Fragen/Antworten, Zeitleiste und Checkliste. Sprechblasen, Gedankenblasen und
+Erzählkästen sind Bildtexte. Bestehende Galerie, Bild/Text, Tabelle, Spalten, Einbettung und
+Infokasten bleiben erhalten. Kapitelauftakt, Randnotiz und Vergleich verwenden die bestehenden
+Blockarten. Ab Etappe 2d (docs/VEREINFACHUNG.md 4.3) gibt es keine Einträge mehr für
+Kapitelauftakt, Randnotiz und Vergleich; bestehende Blöcke bleiben unverändert. Ab Etappe 3 ist die
+Bildfolge die Galerie mit der Anordnung „Folge“ (`galerie {anordnung: "folge"}`), „Text + Bild“ ist
+„Bild und Text“ mit dem Bild rechts (`bild_text {bildseite: "rechts"}`); ältere Blöcke kommen beim Lesen
+in dieser Form an (`bloecke::neue_form`). Formulare und Seitennavigation aus PageSetter bleiben Website-Funktionen; sie werden
+nicht als scheinbar aktive Manuskriptformulare dargestellt. Alle neuen Medienverweise durchlaufen
+die bestehenden Rechteprüfungen und die positive Veröffentlichungsprojektion.
+
+Die Website lädt für die neuen Inhaltsklassen zusätzlich `themes/textbausteine.css`. Die
+eingefrorene `basis.css` und die vorhandenen Theme-Dateien bleiben bytegleich; der Zusatzstil
+verwendet ausschließlich die neuen Bausteinklassen und Fußnoten.
+
+Hauptgruppenverhalten und die zuletzt gewählte Gruppe der Galerie werden in diesem Browser gemerkt.
+Das eigene Anordnen der Palette (0.7.0) gibt es ab 1.0.0 nicht mehr: Die Galerie hat eine feste Folge.
+Der Navigationsbereich Texte liest die fünf tatsächlichen Bearbeitungen
+aus der Textliste und führt ein direkt geöffnetes älteres Projekt innerhalb dieser fünf Plätze mit,
+damit seine Unterseiten erreichbar bleiben. Die Liste aktualisiert sich nach dem Speichern und beim Zurückkehren ins Fenster sowie
+im aktiven Fenster alle 30 Sekunden. Das Schließen eines Hauptbereichs bleibt ausdrücklich möglich.
+
+Aufklappende Flächen verwenden `B.platzieren` beziehungsweise `B.verankern`: Koordinaten und Grenzen
+stammen aus `visualViewport`, Flächen wechseln nach oben und erhalten bei Bedarf eigenen Scrollraum.
+Menüs und Schwebefenster verwenden die Popover-Top-Layer, damit transformierte Papierseiten sie
+nicht skalieren oder abschneiden. Ältere Browser erhalten einen Portal-Rückweg. Resize, Scrollen
+und Inhaltsänderungen führen die Lage nach; Escape führt zum Auslöser zurück. Dieselbe Logik gilt
+auch für Schreibprüfung, Quellenaktionen, Hinweisfenster und Personen-/Verlaufsübersichten.
+
+Die Anpassungen sind additive Blockdaten und persönliche Browserpräferenzen. Es gibt keine
+Änderung bestehender Datenbankmigrationen; der Schemastand bleibt 95.
+
+Ab Etappe 3 stehen Spalten zu zweit oder zu dritt (`spalten {spalten?: 3, mitte?, rechts}`, die
+mittlere Spalte trägt Formate unter `m`), Fragen klappen auf der Website auf (`<details>`), und
+Karten tragen je ein Bild aus der Bibliothek und ein Ziel wie der Knopf (`eintraege[] {medien?,
+alt?, link?}`). Die öffentliche Fassung eines Texts nennt die Bilder von Galerien und Karten nur
+als Kopie der Veröffentlichung, nie mit ihrer Kennung in der Bibliothek. Der Abschnitt mit
+Hintergrund (`abschnitt {titel?, hintergrund?: "kraeftig"}`, Text im Block) und „Zeitleiste oder
+Schritte“ (`zeitleiste {form?: "schritte"}`, als Schritte ohne Zeit) kommen dazu; Aufmacher, Aufruf
+und Abschnitt erscheinen auch in Beiträgen, Neueste Beiträge und Kontaktformular nur auf Seiten.
+Checkliste und Schrittliste stehen nicht mehr in der Palette; ihre Blöcke bleiben les- und
+bearbeitbar.
+
+Seitenvorlagen (Startseite, Über mich, Team, Angebot, Projekt, Kontakt) sind nur vorbelegte
+Bausteine mit Platzhaltertext in der Sprache der Website (`website::vorlagen`). Ab 1.0.0 bestehen
+sie aus Abschnitten des Baukastens samt Gestaltung und stehen als Gruppe „Vorlagen“ in der Galerie
+(`text-palette-tab-vorlagen`, `text-vorlage-<art>`): In einem leeren Text ersetzen sie den leeren
+Absatz, und „Ohne Titel“ wird zum Titel der Vorlage; sonst kommen sie wie ein Baustein nach dem gewählten.
+Die Einrichtung einer neuen Website legt ihre ersten Seiten aus denselben Vorlagen an.
+
+
+## Ergänzungen ab 0.8.0
+
+Fußnotenmarken sind atomare, nicht editierbare Knoten außerhalb des Klartextinhalts. Entf vor der
+Marke und Rücktaste dahinter entfernen das Format und die zugehörige Anmerkung. Bereichslöschen,
+mobile `beforeinput`-Ereignisse und Rückgängig führen dieselben Zeichenbereiche mit. Eine Markierung
+wird bei Formataktionen zusätzlich synchron gelesen, weil `selectionchange` verzögert eintreffen kann.
+App-Auswahllisten bleiben unabhängig vom Manuskriptzoom. Strg/⌘K ist überall der globalen Suche
+vorbehalten. Link einfügen verwendet Strg/⌘Umschalt+K.
+
+Die Dateiausgabe von 0.8.0 mit Optionen (Gliederung, Stand, Titel, Tiefe, Position) und einem
+Inhaltsverzeichnis in PDF, Word und HTML gibt es ab 1.0.0 nicht mehr. Geblieben sind das
+Word-Dokument (ohne Inhaltsverzeichnis) und das PDF als Druck des Drucklayouts; beide
+sichern vorher ausstehende Änderungen.
+
+
+## Ergänzungen ab 0.8.3
+
+**Fußnoten in Lesereihenfolge.** Website und Dateiausgabe bereiten einen Text mit derselben
+Funktion vor (`inline::vorbereiten`): Fußnoten zählen durchgehend über den ganzen Text, in der
+Reihenfolge, in der man liest (`inline::lesefelder`): Zitat vor Quelle, linke vor rechter Spalte,
+Tabellen zeilenweise, Bildunterschrift vor den Bildtexten, Sammlungen in der Folge ihrer Felder,
+innerhalb eines Felds nach der Stelle. Dieselbe Fußnote trägt so auf der Website, in PDF, Word
+und HTML dieselbe Nummer; Word nummeriert seine echten Fußnoten in derselben Reihenfolge. Die
+Website zeigt eine Anmerkungsliste am Textende statt einer je Block. Leere Schritt- und
+Checklistenzeilen zeigt keine Darstellung; ihre Fußnoten zählen nicht.
+
+**Absätze und leere Bausteine.** Leerzeilen trennen Absätze auch dann, wenn ein Absatz Formate
+trägt; Spalten und Bildblöcke ohne Bild bestehen wieder aus mehreren Absätzen (wie vor 0.7.0).
+Fußnoten im weggelassenen Leerraum rasten am Ende des vorigen Absatzes ein. Leere Tabellen und
+Schrittlisten entfallen auf der Website und in Dateien.
+
+**Bild und Text auf der Website** (ab Etappe 0 von docs/VEREINFACHUNG.md): In Texten stehen Bild
+und Text nebeneinander wie im Editor (`zwei-spalten bild-und-text`, bei Text mit Bild das Bild
+rechts; die Klasse `mitte` entfällt, weil sie in Beiträgen den Text mittig setzte, die Höhe gleicht
+das Theme aus), im Feed bleibt es ein Bild mit Unterschrift.
+
+**Checkliste auf der Website.** Das Theme zeichnet die Kästchen (`li.erledigt` gefüllt mit Haken,
+sonst leer); das Zeichen ☑ oder ☐ steht unsichtbar im Text (`span.unsichtbar`) für Vorleseprogramme
+und Darstellungen ohne Stil. Der Feed kennt keine Stile und zeigt das Zeichen.
+
+**Bildtexte.** Unterschriften von Abbildungen und Galerien behalten auf der Website ihre Formate,
+Links und Fußnoten.
+
+**Zeilenenden.** CRLF wird beim Speichern zu LF, und die Formatbereiche wandern mit
+(`inline::zeilenenden`). Texte, die vorher mit CRLF gespeichert wurden, rechnen Website und
+Dateiausgabe beim Darstellen ebenso um.
+
+**Angenommene Vorschläge.** Ersetzter Text innerhalb eines Formats bleibt formatiert. Ein Format
+des Autors wächst aber nicht über neuen Text an seinem Rand: Endet es genau dort, wo eine Änderung
+beginnt, oder beginnt es genau hinter einer Einfügung, bleibt der neue Text ohne dieses Format.
+
+**Dateiausgabe.** Schritt- und Checklistenzeilen trennt das Word-Dokument wie Website und
+Formatkennungen nur an LF; die Nummern laufen über die gezeigten Zeilen. Die Zeichenformate zerlegt
+es in einem Durchlauf über die sortierten Grenzen, Word-Läufe entstehen direkt als XML. (Die Ausgabe
+als HTML und die Begrenzung je Konto von 0.8.3 sind mit den Konten und der HTML-Datei entfallen.)
+
+**Zuletzt bearbeitete Texte.** Für die Seitenleiste gibt es den schlanken Lesebefehl
+`texte_zuletzt {anzahl?, dazu?}`: höchstens 20 neueste sichtbare Texte und die sichtbaren aus
+`dazu` (etwa ein direkt geöffnetes älteres Projekt), je Text nur Kennung, Titel, letzte
+Bearbeitung und Kategorien, mit derselben Sichtbarkeit wie `texte_liste` (docs/BEFEHLE.md).
+
+**Deutsches Wörterbuch.** `build.rs` bereitet `woerterbuecher/de.txt` beim Bau vor (klein, NFC,
+sortiert, ohne Doppelte); die Prüfung sucht binär im eingebetteten Text. Die Quelldatei bleibt
+unverändert. Bis 0.8.2 baute die erste deutsche Prüfung ein `HashSet` mit rund 63 MB auf, das
+dauerhaft im Speicher blieb.
+
+## Ergänzungen ab 1.0.0
+
+**Werkzeugleiste.** Über dem Blatt steht eine Zeile (`text-band`, docs/OBERFLAECHE.md › Ein Text), auf dem
+Handy klebt sie unten: Rückgängig, Wiederholen, Formatvorlage, Fett, Kursiv, Link, Aufzählung,
+Nummerierung, Ausrichtung, Bild, Tabelle, „Einfügen“, rechts „Vorschau“, „Exportieren“ (Word, PDF,
+Drucken) und „Mehr“ mit allem Seltenen. Sie zeigt, was für die Schreibmarke gilt, und es gibt sie nur
+einmal: keine Leiste an der Markierung, keine zweite Zeile. Was nicht in die Breite passt, wandert nach
+„Mehr“. Strg+L, E, J richten aus. Rechtsbündig gibt es nicht, weil Blöcke nur links, zentriert und
+Blocksatz kennen.
+
+**Einfügen.** Eine Galerie mit höchstens fünf Gruppen: Text, Bilder, Gestaltung, mit der
+Website-Funktion dazu Abschnitte der Website und Vorlagen; jeder Eintrag einmal, mit Skizze
+(`P.abschnitte.katalog`, `P.abschnitte.fenster`). Dasselbe Verzeichnis speist die Liste hinter „/“
+(`#ta-schnell`): Der Fokus bleibt im Absatz, was hinter dem „/“ steht, filtert (Wortanfänge zuerst), Pfeile
+wählen, Enter oder Tab fügt ein, Esc schließt und lässt den Text stehen; passt nichts, verschwindet sie.
+
+**Seite einrichten** (Mehr › Seite einrichten, `text-seite`). Format (A4, A5, Letter), Ausrichtung und
+Ränder (Normal 2,5/2,5/2/2,5 cm, Schmal 1,27 cm, Breit 2,54/5,08 cm wie in Word) und der Schalter
+„Seitenzahlen“ (Vorgabe an) gelten je Text auf diesem Gerät (`publisher.editor.seite.<id>`) für
+Drucklayout, Druck, PDF und Word (`seite {format, ausrichtung, raender, seitenzahlen}`). Weblayout und
+Website kennen keine Seite: Ein Text mit dem Ort „Seite der Website“ hat darum weder Drucklayout noch
+Seitenumbruch noch „Seite einrichten“; exportieren lässt er sich.
+
+**Word** setzt der Kern selbst (`src/dokumente/`), mit den Formatvorlagen von Word, und nur im
+Programmfenster über den Dialog des Systems (`werkstatt_text_speichern_als`,
+`werkstatt_text_docx_oeffnen`, docs/BEFEHLE.md). Ein geöffnetes Word-Dokument wird ein neuer Text;
+seine Bilder kommen in die Bibliothek, was nicht mitkommt, nennt `hinweise` als Kennungen, die
+Oberfläche sagt es in ihrer Sprache. Das Zip liest der Kern selbst mit Grenzen gegen Zip-Bomben
+(64 MiB je Teil, 256 MiB zusammen). Das PDF kommt nicht mehr aus dem Kern (unten, „Drucken und PDF“).
+
+Das Word-Dokument folgt dem Satzspiegel des Drucklayouts (unten): dieselbe Schrift (eingebettet, nur
+die benutzten Schnitte), Schriftgrade, feste Zeilenhöhen, Abstände, Einzüge und Farben, Papier, Ränder
+und Seitenzahlen aus „Seite einrichten“. Alle Maße stehen an einer Stelle, `dokumente::docx::satz`:
+Wer im Drucklayout ein Maß ändert, ändert es auch dort. Anders als in der Seitenansicht stehen im
+Word-Dokument
+
+- Fußnoten am Seitenende (echte Word-Fußnoten), nicht unter ihrem Baustein,
+- Schritte und Checklisten als Listen („1.“, ☐ und ☑), der Infokasten ohne runde Ecken, eine Galerie
+  untereinander, reine Website-Bausteine (Karten, Angebote …) als Absätze mit ihrem Text.
+
+Gemessen mit LibreOffice 24.2 gegen Chromium: Alle Absätze außer denen im Blocksatz brechen Zeile für
+Zeile gleich um (Word und LibreOffice stauchen im Blocksatz Wortabstände, der Browser dehnt nur). Beginnt
+eine Seite mit einer Überschrift, lässt LibreOffice deren Abstand davor weg; die Seitenansicht behält ihn.
+In Microsoft Word selbst ist das nicht gemessen.
+
+**Bausteine ohne Bedienelemente im Text.** Im Blatt steht nur, was gedruckt wird. Jede Zeile
+(`.ta-zeile`, ein gewöhnlicher Block mit `data-bid`, `data-art`) hat ihren Inhalt in `.ta-zinhalt`;
+alles zur Bedienung trägt `data-bedien`, liegt außerhalb des Flusses und ändert keine Höhe:
+
+- **Griff** (`text-griff-<block>`, links im Rand neben dem Baustein): sichtbar, wenn der Zeiger über
+  dem Baustein steht oder der Fokus in ihm; mit der Tastatur über Umschalt+Tab aus dem Baustein zu
+  erreichen. Er öffnet ein Menü: Absatz darunter, Nach oben, Nach unten, Duplizieren, Löschen. Löschen
+  wirkt sofort; die Meldung bietet „Rückgängig“. Am leeren Absatz steht daneben das „+“ zum Einfügen.
+  Auf dem Handy hat der Text keinen Rand für den Griff: Dasselbe Menü steht in der Werkzeugleiste.
+- **Leiste des gewählten Bausteins** (`[data-blockleiste]`, `data-fuer="<block>"`): Sie verdeckt nie die
+  Zeile über dem Baustein (`leisteLegen`). Ist neben dem Blatt Platz, steht sie dort auf seiner Höhe
+  (`data-lage="neben"`), sonst fest an der Werkzeugleiste, am Computer darunter, auf dem Handy darüber
+  (`data-lage="fest"`). Sie liegt nicht im Blatt und wächst deshalb nicht mit dem Zoom. Sie trägt die
+  Einstellungen, die früher im Text standen: bei „Bild und Text“ die Seite des Bildes
+  (`bl-bild-links`, `bl-bild-rechts`), bei Spalten 2 oder 3 (`bl-spaltenzahl-<n>`), bei der Tabelle
+  Zeile und Spalte (`text-tabelle-zeile-<block>`, `text-tabelle-spalte-<block>`), bei Bildern „Bild
+  wechseln“ und „Bild entfernen“ (`text-bild-<block>`, `text-bild-<block>-weg`), bei Galerie und den
+  Bausteinen der Website ihre Umschalter (`P.bl.galerieLeiste`, `P.bau.leiste`), auf Seiten der
+  Website die Leiste des Abschnitts (`P.abschnitte.leiste`). Vom Griff führt Tab hinein, Tab am Ende
+  und Esc führen in den Baustein. Ein Baustein ohne Schreibfeld ist nach dem Einfügen gewählt.
+- **Werkzeuge am Eintrag, am Bild und am Knopf** (`.bs-ui`, `data-bedien`): nur zu sehen, wenn der
+  Zeiger darüber steht oder der Fokus darin ist, auf dem Handy am gewählten Baustein (unten, „Bausteine
+  wie auf der Website“).
+- **Leerer Bildblock:** ein ruhiger, gestrichelt gerahmter Platzhalter mit „Bild auswählen“ in
+  der Mitte. Eine leere Galerie trägt „Bilder hinzufügen“ in ihrem Platzhalter.
+- **Seitenumbruch:** Der Baustein ist im Drucklayout 0 hoch; seine Marke „Umbruch“ hängt am Bildschirm
+  an der Stelle und druckt nicht.
+
+**Bausteine wie auf der Website.** Die Bausteine der Website baut `P.bau.inhalt`
+(`app/editor_bausteine.js`) so auf wie `darstellung.rs`; den Stil gibt `stil/editor-abschnitte.css`,
+Vorbild sind `themes/basis.css` und `themes/textbausteine.css`. Es ist derselbe Aufbau, nicht dieselbe
+Seite: Breite des Blatts, Schriftgrößen und Abstände gehören dem Editor. Genau zeigt es die Vorschau.
+
+- **Farben und Theme:** Auf Seiten der Website trägt der Rahmen des Weblayouts
+  `data-website="<theme>"` (`P.abschnitte.blatt`), die Zeilen bekommen Farben und Formen der Website als
+  Variablen `--web-*`; daraus leitet das Stylesheet die Farben `--bs-*` eines Bausteins ab. `data-hg`,
+  `data-breite`, `data-abstand` und `data-ausrichtung` an der Zeile zeigen die Gestaltung. Eigenheiten
+  der sechs Themes (Versatzschatten, Linien statt Flächen, Satz in der Mitte) stehen am Ende der Datei.
+  In Beiträgen, im Drucklayout und im Druck gelten die Farben des Papiers.
+- **Felder:** einfache Texte sind ein `textarea` ohne Kasten über einer unsichtbaren Abschrift, die die
+  Höhe hält (`schriftfeld`, `.bs-feld`); Texte mit Zeichenformaten bleiben Felder aus `seiten/text.js`.
+  Enter führt in einem einzeiligen Feld ins nächste Feld des Bausteins, im letzten dahinter zu einem
+  neuen Absatz. Datenmodell und Speicherung sind unverändert.
+- **Aufklappfelder:** Ziel und Bildbeschreibung (`aufklappfeld`). Enter und Esc führen zum Werkzeug
+  zurück. Ein ungültiges Ziel steht zusätzlich als Fehler am Baustein, auch wenn das Feld zu ist.
+- **Luft zwischen den Bausteinen:** Auf Seiten der Website stehen sie im Weblayout mit dem Abstand der
+  Website untereinander (`--abschnitt-luft`: 64 px, auf dem Handy 36 px; `data-abstand` klein und groß im
+  Verhältnis dazu). In Texten und Beiträgen setzt ihn das Polster der Zeile (`PAD` in `seiten/text.js`).
+  Die Leiste des gewählten Bausteins braucht hier keinen Platz; beim Wählen verschiebt sich nichts.
+
+**Drucklayout: ein Fluss, eine Spalte je Seite.** Das Blatt (`[data-papier]`, immer weißes Papier in
+Papiergröße, `width`/`height` in mm) enthält genau einen Fluss mit allen Bausteinen
+(`[data-blatt][data-fluss]`, derselbe Baum wie im Weblayout, kein zweiter zum Messen). Er ist ein
+CSS-Mehrspaltensatz: Spaltenbreite und -höhe sind der Satzspiegel, `column-fill: auto`, der
+Spaltenabstand so groß, dass jede Spalte eine Seite ist (`geo`, `flussStil` in `seiten/text.js`).
+Die Engine bricht zeilengenau um (`orphans: 2; widows: 2`); zu sehen ist die Spalte der gewählten
+Seite (`translateX`), den Rest schneidet der Rahmen ab. Die Zahl der Seiten ist die Spalte, in der
+das Ende des Flusses steht (`[data-flussende]`); `d.lage` nennt je Baustein erste und letzte Seite.
+
+- **Umbruchregeln:** Absätze, Listenpunkte, Zitate, Schritt- und Checklisten teilen sich zwischen
+  Zeilen, Tabellen nur zwischen ihren Zeilen (die Kopfzeile bleibt bei der ersten). Überschriften
+  bleiben beim folgenden Baustein. Bilder, Kästen, Spalten, Galerien, Einbettungen und die Bausteine
+  der Website werden nicht geteilt. Der Seitenumbruch erzwingt die nächste Seite.
+- **Abstände:** Der Abstand vor einem Baustein ist sein Polster, der Abstand danach ein Außenabstand,
+  den die Engine am Seitenende fallen lässt. So bleibt ein Absatz auf der Seite, wenn seine Zeilen
+  passen, und weder das Ende des Texts noch ein Seitenumbruch öffnen eine leere Seite.
+- **Blättern:** die Knöpfe der Statusleiste (`text-seite-zurueck`, `text-seite-vor`, „Seite n von m“
+  in `[data-seitenstand]`), Bild auf und Bild ab (erst rollt die Fläche, am Ende wechselt die Seite).
+  Das Blatt folgt der Schreibmarke nach Tasten und Klicks (`markeFolgen`), ohne Neuaufbau und ohne
+  den Fokus zu nehmen; wer blättert, bleibt auf seiner Seite, bis er wieder schreibt.
+- **Zoom** ist `transform: scale` am Papier und nur am Bildschirm; er ändert den Umbruch nicht.
+- **Seitenzahl:** unten in der Mitte des unteren Rands auf jedem Blatt, abschaltbar (Mehr › Seite
+  einrichten, `text-band-seitenzahlen`).
+- **Laden:** Schriften und Bilder sind geladen, bevor gedruckt wird (`document.fonts.ready`,
+  `img.decode()`); kommt eine Schrift später, zählt der Editor neu.
+
+**Satzspiegel.** Die Maße stehen in Punkt (1 pt = 4/3 px), Papier und Ränder kommen aus den
+Twip-Tabellen (`FORMATE`, `RAENDER`; 1 Twip = 1/20 pt). Zeilenhöhen und Abstände sind Vielfache von
+0,75 pt, also ganze Pixel: So setzen Bildschirm, Druck und PDF dieselben Zeilen. Schrift überall
+„Source Serif 4 Dokument“, fett 700: die sechs statischen Schnitte aus
+`gemeinsam/schriften/dokument/`, dieselben Dateien, die der Kern in Word-Dokumente einbettet. Die
+variable „Source Serif 4“ der Oberfläche und der Website läuft 5 bis 6 % breiter und bräche Zeilen
+anders um; im Drucklayout hat sie nichts zu suchen. Keine automatische Silbentrennung, kein `text-wrap: pretty` oder
+`balance` (jede Engine bräche damit anders um).
+
+| Element | Schrift | Zeile | Abstand davor / danach |
+|---|---|---|---|
+| Titel | 24 pt, 600 | 28,5 pt | 0 / 12 pt |
+| Überschrift 1 | 20 pt, 600 | 26,25 pt | 18 / 6 pt |
+| Überschrift 2 | 16 pt, 600 | 21 pt | 15 / 4,5 pt |
+| Überschrift 3 | 13 pt, 600 | 18 pt | 12 / 3 pt |
+| Überschrift 4 | 11 pt, 600 | 16,5 pt | 9 / 3 pt |
+| Absatz, Listenpunkt | 11 pt | 16,5 pt | 0 / 6 pt |
+| Zitat | 12 pt kursiv | 18 pt | 9 / 9 pt |
+| Quelle des Zitats, Bildunterschrift (kursiv), Anmerkungen, Seitenzahl | 9 pt | 13,5 pt | |
+| Infokasten, Tabelle | 10 pt | 15 pt | 9 / 9 pt |
+| Bild, Bild und Text, Spalten, Galerie, Trennlinie | | | 9 / 9 pt |
+
+Liste und Zitat sind 18 pt eingezogen; der Infokasten hat 9 pt und 12 pt Innenabstand; Tabellen haben
+oben und unten eine Linie von 1,5 pt, zwischen den Zeilen 0,75 pt, die Zellen 4,5 pt und 6 pt
+Innenabstand. Ein Bild steht in seiner natürlichen Größe (96 Pixel je Zoll), höchstens so breit wie der
+Satz oder seine Spalte und 258,75 pt (345 px) hoch (`BILD_HOEHE` und `docx::satz::BILDHOEHE`), wie seine
+Unterschrift links oder mittig, in „Bild und Text“ am äußeren Rand. Bis es geladen ist, hält sein Rahmen
+die volle Höhe frei, danach zählt der Editor neu. Quelle und Bildunterschrift sind freiwillig: Leer nehmen
+sie keinen Platz, und ihr Hinweis erscheint nur, solange der Zeiger auf dem Baustein steht oder der Fokus
+darin ist. A4 mit normalen Rändern hat einen Satzspiegel von 453,6 × 714,35 pt. Die Seitenzahl steht bei
+`top: calc(<Höhe>mm − (<Rand unten in pt> / 2 + 6,75) pt)`.
+
+**Drucken und PDF.** „Drucken“ (Exportieren, `text-band-drucken`, Strg+P) und „Als PDF speichern“
+(`text-band-pdf`) bauen denselben Druckbogen (`druckbogenBauen`): neben `#app` ein Abschnitt
+`[data-druckbogen]` mit einem Blatt je Seite (`[data-druckblatt="<n>"]`), genau so breit wie das
+Papier und 1 px niedriger, damit durch Rundung kein leeres Blatt folgt. Jedes Blatt enthält einen
+kleinen Fluss in denselben Maßen mit Klonen nur der Bausteine, die diese Seite berühren (ohne
+`data-bedien`, `contenteditable`, `id`, `data-k`), davor einen Abstandhalter in der Höhe, bei der der
+erste dieser Bausteine in seiner ersten Spalte beginnt. So bricht die Engine ihn genau wie am
+Bildschirm um, und das Blatt zeigt die passende Spalte. Die Größe des Papiers setzt ein eigenes
+`<style>` (`@page { size: <B>mm <H>mm; margin: 0; }`), die Ränder stehen im Blatt. Beim Drucken ist
+alles außer dem Druckbogen ausgeblendet (`body.ta-druckt`); am Bildschirm bleibt er unsichtbar.
+
+- **Drucken:** Zuerst `werkstatt_drucken {breiteMm, hoeheMm}` (die Hülle stellt das Papier ohne Ränder
+  ein und öffnet unter macOS den Dialog selbst); nach `{gedruckt: false}` (Windows, Linux, Browser)
+  ruft die Oberfläche `window.print()`. Aufgeräumt wird nach `afterprint`, mit der nächsten Änderung,
+  beim Verlassen des Texts und spätestens nach zehn Minuten. Wer über das Menü des Browsers druckt,
+  bekommt den Bogen im letzten Augenblick (`beforeprint`).
+- **PDF:** sichert den Text, baut den Bogen und ruft `werkstatt_text_pdf {id, breiteMm, hoeheMm}`; der
+  Bogen steht, bis die Antwort da ist. `{gespeichert: "<Pfad>"}` meldet „Gespeichert: …“, nach einem
+  Abbruch (`{gespeichert: null}`) bleibt die Oberfläche still; mit `dialog: true` (macOS, Browser)
+  erklärt sie „Wähle im Druckdialog ‚Als PDF speichern‘.“ und geht den Weg von „Drucken“.
+- **Aus dem Weblayout** zeigt der Editor für den Bogen kurz das Drucklayout und kehrt dann zurück.
+- **Nachweis** (`tests/oberflaeche/ablauf_bereiche/druck.py`, in Chromium): gleich viele Blätter wie
+  Seiten, jedes Wort auf demselben Blatt an derselben Stelle (erlaubt 1 px), das PDF der Engine mit
+  gleich vielen Seiten in Papiergröße, und kein gewählter Baustein ändert Seitenzahl oder Lage.
+- **WebKit (macOS, Linux):** Die Engine hält `break-after: avoid` im Spaltensatz nicht ein; eine
+  Überschrift bliebe allein am Seitenende stehen. `gemeinsam/kern.js` misst das beim Start mit einer
+  kleinen Probe (`haltregelPruefen`, kein Raten nach dem Namen der Engine) und setzt dann
+  `pb-ohne-haltregel` an `<html>`: Der unteilbare Kasten der Überschrift reicht um ihren Abstand und
+  zwei Zeilen (33 pt) weiter, ein gleich großer negativer Außenabstand zieht das Folgende wieder hoch.
+  Der Kopf einer Tabelle und die Quelle eines Zitats können dort weiter allein am Seitenende stehen.
+  Außerhalb der Tests in WebKitGTK 2.52 gemessen (Seitenansicht gegen das PDF, das die Engine über
+  ihren Druckweg auf ein Blatt ohne Ränder schreibt, drei Texte mit 3, 6 und 8 Seiten): gleiche
+  Seitenzahl, jedes Wort auf derselben Seite in derselben Zeile, waagrecht höchstens 0,93 px
+  auseinander (WebKit meldet die Lage eines Worts nur auf ganze Pixel).
+
+**Grenzen.** Für einen Baustein, der nicht geteilt werden soll und höher ist als der Satzspiegel
+(etwa eine sehr große Galerie), gibt es keine eigene Regel: Die Engine teilt ihn am Seitenende nach
+ihren Regeln. Eine leere Quelle unter einem Zitat behält im Druck ihre Zeile. Im Druck fehlen die Werkzeuge
+der Bausteine; leere Felder und leere Bildplätze der Website-Bausteine behalten ihren Platz.
+Anmerkungen stehen unter ihrem Baustein, nicht am Fuß der Seite. Das Word-Dokument bricht nach den
+Regeln von Word um, nicht wie das Drucklayout.
+
+**Lesemodus.** Mehr › Lesemodus zeigt den Text nur zum Lesen: dieselben Blöcke wie im
+Blatt (`zeile(…, statisch)`), ohne Griffe und Leisten, in einer Spalte, die mit der Schriftgröße
+mitwächst (`zoom`), damit die Zeile bei jeder Stufe etwa 70 Zeichen hält. Der Editor bleibt im
+Speicher; Speichern und Rückgängig laufen unverändert weiter.

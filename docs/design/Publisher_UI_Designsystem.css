@@ -1,0 +1,115 @@
+/* Publisher UI-Designsystem, Gestaltung 2 (Fassung 1.0.0, 24.12.2026).
+ * Ersetzt die Fassung 0.5.0 (08.11.2026). Die Werte gelten verbindlich; im Programm stehen sie als
+ * --pub-* in oberflaeche/gemeinsam/stil/broadsheet.css, die Regeln in docs/OBERFLAECHE.md › Gestaltung.
+ *
+ * Leitbild „ruhige Werkbank“, nach dem Vorbild heutiger Arbeitsprogramme (Notion, Linear, Ghost,
+ * Word mit Fluent 2):
+ *  1. Ein Rahmen: links die Seitenleiste (264 px), oben die Kopfzeile (48 px), darin die Seite.
+ *  2. Hierarchie durch Schrift und Weißraum, nicht durch Linien und Kästen. Keine Karte in einer Karte.
+ *  3. Eine Akzentfarbe (Petrol #006B73), sparsam: Hauptaktion, Auswahl, Links, Zähler.
+ *  4. Einheitliche Bedienelemente: mit der Maus 36 px (Menüeinträge 34 px), mit dem Finger 44 px;
+ *     Radius 8 px; Hauptaktion gefüllt, Nebenaktion weiß mit Rand, leise Aktion ohne Rand.
+ *  5. Lesbare Breiten: Formulare und Lesetexte in einer mittigen Spalte (880 px), Listen über die Breite.
+ *  6. Seitentitel 18 px halbfett, Abschnitt 16 px, Oberfläche 14 px, Metadaten 13 px.
+ *  7. Karten: weiß, Haarlinie, Radius 12 px, ein Hauch Schatten. Menüs und Fenster schweben weich
+ *     (Radius 14 px für Fenster).
+ *  8. Auswahl in Leisten und Listen als helle Petrol-Fläche mit Petrol-Schrift, ohne Balken.
+ *  9. Der Editor wie ein Textprogramm: weißes Blatt mit weichem Schatten auf grauer Arbeitsfläche.
+ * 10. Serife nur für Marke, Blatt und die Themes der Website. Duoton-Symbole zeigen nur die Kontur.
+ * Unverändert: Fokusring 2 px Petrol, Esc und Rückfokus, Touchziele 44 px, 200/400 % Zoom,
+ * prefers-reduced-motion, lokale Ressourcen ohne fremde Dienste.
+ */
+
+.publisher-ui {
+  /* Farben: neutrale Stufen leicht kühl getönt; Schrift hält AA (4,5:1) auf allen Flächen, Feldränder 3:1. */
+  --pub-canvas: #ffffff;
+  --pub-sidebar: #f6f7f7;
+  --pub-surface: #ffffff;
+  --pub-subtle: #f3f5f5;
+  --pub-blattgrund: #eceff0;
+  --pub-text: #1b2629;
+  --pub-text-2: #4a585c;
+  --pub-text-muted: #5f6d71;
+  --pub-accent: #006b73;
+  --pub-accent-hover: #00565d;
+  --pub-on-accent: #ffffff;
+  --pub-selected-bg: #e6f2f2;
+  --pub-selected-text: #00646b;
+  --pub-hover-bg: #eef1f1;
+  --pub-pressed-bg: #e4e8e9;
+  --pub-border: #e2e6e7;
+  --pub-border-strong: #d5dbdc;
+  --pub-control-border: #808d90;
+  --pub-danger: #b42318;
+  --pub-success: #067647;
+  --pub-warning: #9a4d05;
+  --pub-danger-bg: #fdf1f0;
+  --pub-success-bg: #ebf7f1;
+  --pub-warning-bg: #fdf5e7;
+  --pub-brand-gold: #b88d28;
+
+  /* Schrift */
+  --pub-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --pub-font-editorial: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --pub-text-xs: 0.8125rem;  /* 13px Metadaten */
+  --pub-text-sm: 0.875rem;   /* 14px Oberfläche */
+  --pub-text-lg: 1rem;       /* 16px Abschnitt */
+  --pub-text-kopf: 1.125rem; /* 18px Seitentitel */
+  --pub-text-xl: 1.5rem;     /* 24px großer Titel */
+  --pub-weight-regular: 400;
+  --pub-weight-medium: 500;
+  --pub-weight-semibold: 600;
+  --pub-line-body: 1.5;
+  --pub-line-heading: 1.25;
+  --pub-tracking-titel: -0.012em;
+
+  /* Abstände: Raster 4 px */
+  --pub-space-1: 4px;
+  --pub-space-2: 8px;
+  --pub-space-3: 12px;
+  --pub-space-4: 16px;
+  --pub-space-6: 24px;
+  --pub-space-8: 32px;
+  --pub-space-12: 48px;
+
+  /* Rahmen und Bausteine */
+  --pub-leiste-breite: 264px;      /* Seitenleiste links */
+  --pub-rleiste-breite: 320px;     /* Seitenleiste rechts (Angaben eines Texts) */
+  --pub-leiste-schiene: 56px;      /* eingeklappt */
+  --pub-leiste-zeile: 34px;        /* Eintrag der Leiste */
+  --pub-kopfzeile: 48px;
+  --pub-seitenkopf: 56px;
+  --pub-statusleiste: 48px;
+  --pub-card-padding: 20px;
+  --pub-control-min-height: 44px;  /* Finger; mit der Maus 36 px */
+  --pub-nav-min-height: 44px;
+  --pub-icon-size: 18px;
+  --pub-radius-control: 8px;
+  --pub-radius-card: 12px;
+  --pub-radius-dialog: 14px;
+  --pub-focus-width: 2px;
+  --pub-focus-offset: 2px;
+  --pub-shadow-card: 0 1px 2px rgb(16 24 40 / 4%);
+  --pub-shadow-menu: 0 12px 32px -8px rgb(16 24 40 / 18%), 0 2px 6px rgb(16 24 40 / 6%);
+  --pub-shadow-dialog: 0 24px 56px -12px rgb(16 24 40 / 24%), 0 2px 8px rgb(16 24 40 / 6%);
+  --pub-scrim: rgb(16 24 40 / 36%);
+  --pub-duration-fast: 140ms;
+  --pub-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  font-family: var(--pub-font-ui);
+  font-size: var(--pub-text-sm);
+  line-height: var(--pub-line-body);
+  color: var(--pub-text);
+  background: var(--pub-canvas);
+}
+
+/* Fokus: in allen bedienbaren Bausteinen gleich. */
+.publisher-ui :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--pub-focus-width) solid var(--pub-accent);
+  outline-offset: var(--pub-focus-offset);
+}
+
+/* Bewegung nur kurz und abschaltbar. */
+@media (prefers-reduced-motion: reduce) {
+  .publisher-ui { --pub-duration-fast: 0ms; }
+}

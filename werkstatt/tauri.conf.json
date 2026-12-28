@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Publisher",
+  "version": "1.0.0",
+  "identifier": "com.slowautomatics.publisher",
+  "build": {},
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "deb", "rpm"],
+    "category": "Productivity",
+    "shortDescription": "Eigene Websites schreiben, gestalten und veröffentlichen",
+    "copyright": "SlowAutomatics",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png", "icons/icon.ico"],
+    "resources": {
+      "../oberflaeche/": "oberflaeche/",
+      "../themes/": "themes/",
+      "../LICENSE.md": "LICENSE.md",
+      "../DRITTANBIETER.md": "DRITTANBIETER.md",
+      "../LIZENZTEXTE.txt": "LIZENZTEXTE.txt"
+    },
+    "windows": {
+      "nsis": { "installMode": "perMachine" }
+    },
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "linux": {
+      "rpm": { "recommends": ["libayatana-appindicator-gtk3"] }
+    }
+  }
+}
