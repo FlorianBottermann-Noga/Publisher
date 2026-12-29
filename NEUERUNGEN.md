@@ -5,6 +5,10 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## 1.0.2
+
+- Ein Tippfehler in den Neuerungen zu 1.0.1 ist behoben. Sonst ist Publisher unverändert.
+
 ## 1.0.1
 
 - Publisher sucht jetzt von selbst nach Updates: kurz nach dem Start und dann einmal am Tag, bei GitHub. Gibt es eine, steht unten in der Seitenleiste „Publisher … ist da“.
