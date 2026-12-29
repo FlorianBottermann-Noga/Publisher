@@ -7,7 +7,8 @@
  * (localStorage „publisher.attrappe.schluesselbund“) und steht in keiner Antwort. Letzte Prüfung, das
  * gefundene Update und das geladene Paket liegen in stand.updatesErgebnis (wie updates.json).
  *
- * Die Quelle antwortet unter jeder https-Adresse; enthält die Adresse „fehlt“, liegt dort nichts (404).
+ * Ohne Adresse antwortet dieselbe Quelle als GitHub (QUELLE_WERK); w.updatesGithubLeer = true: Dort ist noch
+ * nichts veröffentlicht. Eine eigene Quelle antwortet unter jeder https-Adresse; enthält die Adresse „fehlt“, liegt dort nichts (404).
  * Was sie anbietet, legt ein Ablauftest mit A.werkstattAendern(function (w) { w.updatesQuelle = {…}; })
  * fest; fehlende Angaben nimmt die Attrappe aus QUELLE:
  *   fassung, datum, neuerungen {de, en?, fr?, es?}
@@ -36,6 +37,7 @@
     dateien: { "windows-x86_64": 48211968, "macos-aarch64": 51380224, "macos-x86_64": 52428800, "linux-x86_64-deb": 39845888, "linux-x86_64-rpm": 40108032 },
     signatur: "gut", verlangt: null, laden: "gut"
   };
+  var QUELLE_WERK = "https://github.com/FlorianBottermann-Noga/Publisher/releases/latest/download";
   var NICHT_INSTALLIEREN = "Publisher hat nichts davon übernommen; installiere nichts aus dieser Quelle.";
 
   function feld(text, f) { return A.fehler("ungueltig", text, { feld: f }); }
@@ -64,7 +66,8 @@
     return a.vor.length === b.vor.length ? 0 : a.vor.length < b.vor.length ? -1 : 1;
   }
 
-  function einstellung(w) { var e = w.updates || {}; return { adresse: e.adresse || null, benutzer: e.benutzer || null, passwort: !!e.passwort }; }
+  function einstellung(w) { var e = w.updates || {}; return { adresse: e.adresse || null, benutzer: e.benutzer || null, passwort: !!e.passwort, vonHand: !!e.nurVonHand }; }
+  function adresse(e) { return e.adresse || QUELLE_WERK; }
   function ergebnis(w) { return w.updatesErgebnis || (w.updatesErgebnis = { letzte: null, angebot: null, paket: null }); }
   function system(w) { return w.updatesSystem || "windows-x86_64"; }
   function quelle(w) { return Object.assign({}, QUELLE, w.updatesQuelle || {}); }
@@ -74,12 +77,12 @@
   /** Wie Updates::stand_json: nie mit dem Passwort. */
   function stand(w) {
     var e = einstellung(w), r = ergebnis(w), sys = system(w), u = null;
-    if (r.angebot && r.angebot.adresse === e.adresse) {
+    if (r.angebot && r.angebot.adresse === adresse(e)) {
       var m = r.angebot.manifest, g = m.dateien && m.dateien[sys];
       u = { fassung: m.fassung, datum: m.datum, neuerungen: m.neuerungen, datei: g ? dateiname(m.fassung, sys) : null, groesse: g || null };
     }
     var p = r.paket ? { fassung: r.paket.fassung, datei: r.paket.datei, groesse: r.paket.groesse, zeit: r.paket.zeit, ort: ort(w, r.paket.datei) } : null;
-    return { fassung: A.fassung, system: sys, adresse: e.adresse, benutzer: e.benutzer, passwort: e.passwort, laeuft: null,
+    return { fassung: A.fassung, system: sys, adresse: e.adresse, benutzer: e.benutzer, passwort: e.passwort, vonSelbst: !e.vonHand, laeuft: null,
       letzte: r.letzte, update: u, paket: p, installieren: /^windows-/.test(sys) ? "starten" : "von_hand" };
   }
 
@@ -109,14 +112,17 @@
     if (pw && (pw.length > 1024 || steuerzeichen(pw))) throw feld("Das Passwort ist zu lang oder enthält Steuerzeichen.", "passwort");
     var mit = pw ? true : entfernen ? false : alt.passwort;
     if (mit && !benutzer) throw feld("Zu einem Passwort gehört ein Benutzer. Trag ihn ein oder entferne das Passwort.", "benutzer");
+    if (!adresse && benutzer) throw feld("Benutzer und Passwort gelten nur für eine eigene Quelle. Trag ihre Adresse ein.", "adresse");
     if (pw) schluesselbundSetzen(pw); else if (entfernen) schluesselbundSetzen(null);
-    if (adresse || benutzer || mit) w.updates = { adresse: adresse, benutzer: benutzer, passwort: mit }; else delete w.updates;
+    w.updates = { adresse: adresse, benutzer: benutzer, passwort: mit };
+    if (alt.vonHand) w.updates.nurVonHand = true; else if (!adresse && !mit) delete w.updates;
     if (pw || adresse !== alt.adresse || benutzer !== alt.benutzer) { var r = ergebnis(w); r.letzte = null; r.angebot = null; }
     return stand(w);
   }
 
   /** Was die Quelle ablehnt, in den Gründen und Texten des Kerns; null, wenn sie ein gültiges Manifest liefert. */
-  function ablehnung(e, q) {
+  function ablehnung(e, q, w) {
+    if (!e.adresse && w.updatesGithubLeer) return { grund: "nicht_gefunden", text: "Bei GitHub liegt gerade keine veröffentlichte Fassung von Publisher (werkstatt.json.sig fehlt). Publisher versucht es beim nächsten Mal wieder." };
     if (/fehlt/.test(e.adresse)) return { grund: "nicht_gefunden", text: "Unter dieser Adresse liegt kein Update (werkstatt.json.sig fehlt). Prüfe die Adresse." };
     if (e.passwort && schluesselbund() == null) return { grund: "passwort_fehlt", text: "Das Passwort für die Quelle der Updates fehlt im Schlüsselbund. Trag es neu ein." };
     var v = q.verlangt;
@@ -130,16 +136,21 @@
   var BEFEHLE = {
     updates_stand: function (a, w) { return stand(w); },
     updates_einstellungen_setzen: function (a, w) { return einstellen(a, w); },
+    updates_von_selbst_setzen: function (a, w) {
+      if (typeof a.an !== "boolean") throw A.fehler("ungueltig", "Es fehlt, ob Publisher von selbst nach Updates suchen soll ({an: true oder false}).");
+      w.updates = Object.assign({ adresse: null, benutzer: null, passwort: false }, w.updates, { nurVonHand: true });
+      if (a.an) { delete w.updates.nurVonHand; if (!w.updates.adresse && !w.updates.passwort) delete w.updates; }
+      return stand(w);
+    },
     updates_pruefen: function (a, w) {
       var e = einstellung(w), r = ergebnis(w), q = quelle(w), zeit = A.jetzt(), f = q.fassung, nein;
-      if (!e.adresse) throw konflikt("keine_quelle", "Trag zuerst die Adresse der Updates ein. Ohne Adresse sucht Publisher nicht nach Updates.");
       r.angebot = null;
-      if ((nein = ablehnung(e, q))) r.letzte = { zeit: zeit, ergebnis: "fehler", grund: nein.grund, text: nein.text, fassung: null };
+      if ((nein = ablehnung(e, q, w))) r.letzte = { zeit: zeit, ergebnis: "fehler", grund: nein.grund, text: nein.text, fassung: null };
       else if (vergleich(f, A.fassung) > 0) {
         var ohne = !(q.dateien && q.dateien[system(w)]);
         r.letzte = { zeit: zeit, ergebnis: "update", grund: null, fassung: f,
           text: ohne ? "Publisher " + f + " ist da, aber ohne Paket für dieses System. Installiere es von Hand, sobald es eines gibt." : "Publisher " + f + " ist da." };
-        r.angebot = { adresse: e.adresse, manifest: { fassung: f, datum: q.datum, neuerungen: q.neuerungen, dateien: q.dateien } };
+        r.angebot = { adresse: adresse(e), manifest: { fassung: f, datum: q.datum, neuerungen: q.neuerungen, dateien: q.dateien } };
       } else {
         r.letzte = { zeit: zeit, ergebnis: "aktuell", grund: null, fassung: f,
           text: vergleich(f, A.fassung) < 0 ? "Publisher ist aktuell (" + A.fassung + "). Die Quelle nennt die ältere Fassung " + f + "; zurück geht es nie." : "Publisher ist aktuell (" + A.fassung + ")." };
@@ -148,7 +159,7 @@
     },
     updates_laden: function (a, w) {
       var e = einstellung(w), r = ergebnis(w), sys = system(w);
-      var m = r.angebot && r.angebot.adresse === e.adresse ? r.angebot.manifest : null;
+      var m = r.angebot && r.angebot.adresse === adresse(e) ? r.angebot.manifest : null;
       if (!m) throw konflikt("kein_update", "Es gibt kein geprüftes Update zum Laden. Prüfe zuerst, ob es eines gibt.");
       var g = m.dateien && m.dateien[sys];
       if (!g) throw konflikt("kein_paket", "Dieses Update hat kein Paket für dieses System.");
@@ -164,7 +175,7 @@
         r.paket = null; w.updatesVeraendert = false;
         throw konflikt("pruefsumme", "Das geladene Paket fehlt oder hat sich seit dem Laden verändert. Publisher hat es gelöscht und installiert nichts. Lade das Update noch einmal.");
       }
-      if (!/^windows-/.test(system(w))) throw konflikt("von_hand", "Unter diesem System installierst du das geprüfte Paket selbst, wie beim ersten Mal. Es liegt hier: " + ort(p.datei));
+      if (!/^windows-/.test(system(w))) throw konflikt("von_hand", "Unter diesem System installierst du das geprüfte Paket selbst, wie beim ersten Mal. Es liegt hier: " + ort(w, p.datei));
       if (w.updatesOhneFenster) throw konflikt("ohne_fenster", "Installieren geht nur im Programmfenster von Publisher.");
       w.updatesGestartet = p.fassung;
       return { gestartet: true, fassung: p.fassung };

@@ -5,14 +5,14 @@
  * Die Seite „datenschutzhinweise“ (seiten/nutzungsbedingungen.js) und das Fenster der Einrichtung
  * (seiten/werkstatt.js) zeichnen daraus Kopf, Inhaltsverzeichnis und Abschnitte.
  *
- * Fassung 1 (Programm 1.0.0, Stand 28. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
- * seither ist der Bezug über GitHub nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
+ * Fassung 1 (Stand 29. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
+ * seither sind der Bezug über GitHub und die Suche nach Updates bei GitHub nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
  * ihn gelesen zu haben (eine Information, keine Einwilligung); `stand` zählt für STAND_RECHTSTEXTE in
  * src/werkstatt.rs: Das spätere Datum beider Texte gilt, und der Test stand_der_rechtstexte prüft es.
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
  *
  * Jede Aussage ist am Code geprüft (Abschnitt: Stellen):
- *  2     werkstatt/src/main.rs (kein offener Port), src/updates.rs (Vorgabe ohne Quelle), keine
+ *  2     werkstatt/src/main.rs (kein offener Port), src/updates.rs (QUELLE bei GitHub, vonSelbst), keine
  *        Bibliothek für Statistik oder Fehlerberichte in Cargo.toml.
  *  3     src/werkstatt.rs (Einstellungen: sprache, anrede, name, zustimmung, datenordner; erste_website;
  *        datenordner_pruefen; werkstatt_profil_setzen), src/rechte.rs, src/system.rs (ordner_nur_fuer_mich).
@@ -31,10 +31,10 @@
   "use strict";
   P.datenschutzhinweiseText = {
     fassung: "Fassung 1",
-    stand: "2026-12-28",
+    stand: "2026-12-29",
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
-        "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher in der Fassung 1.0.0 nutzt.",
+        "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",
         "Verantwortlich ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, mail@bottermann-noga.com.",
         "Eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten hat SlowAutomatics nicht bestellt; dazu ist es nicht verpflichtet.",
         "Für die Besucher deiner Websites bist du selbst verantwortlich, nicht SlowAutomatics. Mehr dazu in Abschnitt 7."
@@ -80,13 +80,16 @@
         { liste: [
           "SFTP zu deinem Webspace, wenn du ihn einrichtest, veröffentlichst, Briefe abholst oder abgleichst und für die Notfallsicherung",
           "HTTPS und HTTP zur Adresse deiner Website, um den Web-Ordner zu finden und um Website und Briefkasten zu prüfen",
-          "HTTPS zur Quelle für Updates, nur wenn du unter Einstellungen › Updates eine einträgst",
+          "HTTPS zu GitHub für Updates: kurz nach dem Start, danach täglich, beim Klick auf „Jetzt prüfen“ und beim Laden eines Updates",
           "Einbettungen von YouTube, Vimeo, Spotify oder Bandcamp in der Vorschau, erst nach deinem Klick"
         ] },
         "„Website ansehen“ öffnet deine Website im Browser deines Systems. Diese Verbindung baut der Browser auf, nach seinen eigenen Einstellungen.",
-        "Die Gegenstelle sieht dabei deine IP-Adresse und den Zeitpunkt. Die Quelle für Updates sieht auch die Fassung von Publisher.",
-        "Für deinen Hoster, die Quelle für Updates und die Anbieter von Einbettungen gelten deren eigene Datenschutzhinweise.",
-        "Die Installationspakete liegen bei GitHub. Lädst du eines herunter, sieht GitHub deine IP-Adresse; dafür gelten dessen Datenschutzhinweise.",
+        "Die Gegenstelle sieht dabei deine IP-Adresse und den Zeitpunkt. Für deinen Hoster, GitHub und die Anbieter von Einbettungen gelten deren eigene Datenschutzhinweise.",
+        "GitHub gehört zu Microsoft und verarbeitet Daten auch in den USA. Bei der Suche nach Updates sieht GitHub zusätzlich die Fassung von Publisher, mehr sendet Publisher nicht.",
+        "Publisher fragt GitHub erst, wenn du den Nutzungsbedingungen zugestimmt hast. Der Zweck ist, dass du neue Fassungen und behobene Sicherheitslücken nicht verpasst.",
+        "Die Suche schaltest du unter Einstellungen › Updates aus. Dann fragt Publisher nur noch, wenn du auf „Jetzt prüfen“ klickst.",
+        "Dort kannst du unter „Erweitert“ auch eine eigene Quelle eintragen. Dann fragt Publisher nur diese und nicht GitHub.",
+        "Auch die Installationspakete liegen bei GitHub. Lädst du eines herunter, sieht GitHub deine IP-Adresse.",
         "Unter Windows lädt das Installationsprogramm WebView2 bei Microsoft, wenn es fehlt. Was System und Web-Engine sonst übertragen, regelt Publisher nicht."
       ] },
       { id: "webspace", titel: "6 Dein Webspace", inhalt: [
@@ -118,7 +121,7 @@
         "Ändert sich einer der beiden Texte mit einem Update, fragt Publisher beim nächsten Start erneut."
       ] },
       { id: "aenderungen", titel: "10 Änderungen", inhalt: [
-        "Diese Hinweise beschreiben die Fassung 1.0.0. Ändert sich eine Funktion, passt SlowAutomatics den Text mit der nächsten Fassung an.",
+        "Diese Hinweise beschreiben die Fassung von Publisher, zu der sie gehören. Ändert sich eine Funktion, passt SlowAutomatics den Text mit der nächsten Fassung an.",
         "Den Text der installierten Fassung findest du unter Einstellungen › Über Publisher, mit Datum im Kopf."
       ] }
     ]

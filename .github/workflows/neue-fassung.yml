@@ -1,0 +1,64 @@
+# Knopf „Neue Fassung“: erhöht die Versionsnummer von jedem Rechner aus, nur mit dem Browser
+# (docs/UPDATES.md › Eine neue Fassung). Trägt die Nummer an allen Stellen ein (werkzeuge/fassung.py) und
+# legt sie auf den Zweig fassung-<x>. Den Pull Request öffnet der Betreiber mit dem Link am Ende des
+# Laufs: Einen Pull Request, den GitHub Actions selbst öffnet, prüft GitHub nicht. Nach dem Merge baut,
+# signiert und veröffentlicht „Veröffentlichen“ die Fassung.
+name: Neue Fassung
+
+on:
+  workflow_dispatch:
+    inputs:
+      fassung:
+        description: "Neue Fassung, zum Beispiel 1.0.2"
+        required: true
+        type: string
+      neuerungen:
+        description: "Was ist neu? Ein Satz. Leer lassen, wenn NEUERUNGEN.md schon „Nächste Fassung“ enthält"
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: neue-fassung
+  cancel-in-progress: false
+
+jobs:
+  vorbereiten:
+    name: Fassung eintragen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          # Alle Marken und Zweige: Die neue Fassung muss neuer sein, und ihren Zweig darf es noch nicht geben.
+          fetch-depth: 0
+      - name: Eintragen und Zweig anlegen
+        env:
+          EINGABE: ${{ inputs.fassung }}
+          NEUERUNGEN: ${{ inputs.neuerungen }}
+        run: |
+          set -euo pipefail
+          f=$(python3 -I werkzeuge/fassung.py setzen "$EINGABE" --neuerungen "$NEUERUNGEN")
+          git tag -l 'v*' | python3 -I werkzeuge/fassung.py pruefen --marken - > /dev/null
+          werkzeuge/neuerungen.sh "$f"
+          zweig="fassung-$f"
+          if git rev-parse --quiet --verify "refs/remotes/origin/$zweig" > /dev/null; then
+            echo "::error::Den Zweig $zweig gibt es schon. Lösche ihn oder nimm eine andere Nummer."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q -c "$zweig"
+          git commit -q -a -m "Fassung $f"
+          git push -q origin "$zweig"
+          {
+            echo "## Fassung $f ist vorbereitet"
+            echo
+            echo "1. [Pull Request öffnen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$zweig?expand=1) und auf **Create pull request** klicken."
+            echo "2. Warten, bis alle Prüfungen grün sind (etwa 40 Minuten)."
+            echo "3. Auf **Merge pull request** klicken. Den Rest macht GitHub: bauen, prüfen, signieren, veröffentlichen."
+          } >> "$GITHUB_STEP_SUMMARY"

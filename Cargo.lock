@@ -4178,7 +4178,7 @@ dependencies = [
 
 [[package]]
 name = "publisher"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "aes-gcm 0.10.3",
  "age",
@@ -4231,7 +4231,7 @@ dependencies = [
 
 [[package]]
 name = "publisher-werkstatt"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "axum",
  "gtk",

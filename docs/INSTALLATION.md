@@ -229,12 +229,12 @@ Hoster da sind. Das Formular schaltet sich erst frei, wenn die Probe gelungen is
 
 ## Updates
 
-Unter **Einstellungen › Updates** steht die Adresse, unter der Publisher nach neuen
-Fassungen fragt. Ab Werk ist sie leer: Publisher fragt dann nirgends nach. Trägst du die Adresse ein,
-die SlowAutomatics dir nennt, prüft Publisher einmal am Tag. Es lädt ein neues Paket auf Knopfdruck
-und nimmt nur an, was die Signatur von SlowAutomatics trägt. Mehr in [UPDATES.md](UPDATES.md).
+Publisher sucht kurz nach dem Start und dann einmal am Tag bei GitHub nach einer neuen Fassung. Gibt es
+eine, steht unten in der Seitenleiste „Publisher … ist da“. Der Hinweis führt zu **Einstellungen ›
+Updates**; dort lädst du das Paket und installierst es. Publisher nimmt nur an, was die Signatur von
+SlowAutomatics trägt. Die Suche lässt sich dort ausschalten. Mehr in [UPDATES.md](UPDATES.md).
 
-Mit dem Befehl vom Anfang aktualisierst du Publisher unter Windows und Linux ohne diese Adresse.
+Unter Windows und Linux aktualisiert auch der Befehl vom Anfang.
 Von Hand: das neue Paket wie oben prüfen und über die alte Fassung installieren, unter macOS die alte
 in „Programme“ ersetzen. Vorher Publisher beenden, auch im Infobereich. Die Websites bleiben, wo sie
 sind.

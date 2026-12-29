@@ -1,56 +1,46 @@
-# Passt das Secret PAKET_SIGNATURSCHLUESSEL zum öffentlichen Schlüssel im Repository
-# (vertrauen/paketschluessel.pub)? Leitet aus dem privaten Schlüssel den öffentlichen ab und vergleicht
-# beide. Signiert nichts und gibt vom privaten Schlüssel nichts aus.
-# Läuft von Hand, etwa nach einem neuen Schlüssel, und in „Veröffentlichen“ vor dem langen Paketbau.
+# Liegt der Paketschlüssel richtig? Zwei Fragen, von Hand gestellt, etwa nach einem neuen Schlüssel:
+# - Steht das Secret PAKET_SIGNATURSCHLUESSEL nur in der Umgebung `release` und nicht mehr im
+#   Repository? Dort könnte es jeder Zweig lesen; die Umgebung erlaubt nur `main`.
+# - Passt es zum öffentlichen Schlüssel im Repository (werkzeuge/paketschluessel-pruefen.sh)?
+# Von einem anderen Zweig gestartet, muss GitHub den zweiten Job ablehnen. Vor jedem Paketbau stellt
+# „Veröffentlichen“ dieselben Fragen. Signiert nichts und gibt vom privaten Schlüssel nichts aus.
 name: Paketschlüssel
 
 on:
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      stand:
-        description: "Commit, dessen öffentlicher Schlüssel gilt"
-        required: true
-        type: string
-    secrets:
-      PAKET_SIGNATURSCHLUESSEL:
-        required: false
 
 permissions: {}
 
 jobs:
-  passt:
-    name: Secret passt zum Repository
+  repository:
+    name: Kein Schlüssel im Repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    steps:
+      - name: Nachsehen
+        env:
+          # Nur ja oder nein, nie der Wert.
+          IM_REPOSITORY: ${{ secrets.PAKET_SIGNATURSCHLUESSEL != '' }}
+        run: |
+          if [ "$IM_REPOSITORY" = "true" ]; then
+            echo "::error::PAKET_SIGNATURSCHLUESSEL liegt noch als Secret des Repositorys. Es gehört nur in die Umgebung „release“: Settings › Secrets and variables › Actions › Repository secrets, dort löschen."
+            exit 1
+          fi
+          echo "::notice::Im Repository liegt kein Paketschlüssel."
+
+  passt:
+    name: Schlüssel in der Umgebung release passt
+    needs: repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.stand || github.sha }}
           persist-credentials: false
       - name: Vergleichen
         env:
           PAKET_SIGNATURSCHLUESSEL: ${{ secrets.PAKET_SIGNATURSCHLUESSEL }}
-        run: |
-          set -euo pipefail
-          if [ -z "$PAKET_SIGNATURSCHLUESSEL" ]; then
-            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL fehlt."
-            exit 1
-          fi
-          umask 077
-          schluessel="$RUNNER_TEMP/paketschluessel.pem"
-          trap 'rm -f "$schluessel"' EXIT
-          printf '%s\n' "$PAKET_SIGNATURSCHLUESSEL" > "$schluessel"
-          if ! aus_secret=$(openssl pkey -in "$schluessel" -passin pass: -pubout 2>/dev/null); then
-            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL ist kein lesbarer privater Schlüssel. Es braucht den ganzen Inhalt der Datei mit den Zeilen BEGIN und END."
-            exit 1
-          fi
-          aus_repository=$(openssl pkey -pubin -in vertrauen/paketschluessel.pub -pubout)
-          if [ "$aus_secret" != "$aus_repository" ]; then
-            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL passt nicht zu vertrauen/paketschluessel.pub."
-            printf 'Öffentlicher Schlüssel aus dem Secret:\n%s\nim Repository:\n%s\n' "$aus_secret" "$aus_repository"
-            exit 1
-          fi
-          echo "::notice::Das Secret passt zum öffentlichen Schlüssel im Repository."
+        run: werkzeuge/paketschluessel-pruefen.sh

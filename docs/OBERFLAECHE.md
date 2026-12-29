@@ -152,7 +152,9 @@ mit Funktionsleiste, Inhalt, wahlweise Kontextspalte oder rechte Seitenleiste, S
   Chevron `nav-<id>-klappe`, offen gemerkt in `publisher.leiste.offen.<id>`). Tasten: ↑ ↓ Pos1 Ende,
   → öffnet oder geht zum ersten Kind, ← schließt oder geht zum Bereich, Leertaste klappt. Zähler
   (`nav-<id>-zahl`) nennt auch das `aria-label`. Im Fuß „Einstellungen“ (`nav-einst`) und als Symbole
-  mit Namensschild Papierkorb (`nav-papierkorb`) und Hilfe (`nav-hilfe`).
+  mit Namensschild Papierkorb (`nav-papierkorb`) und Hilfe (`nav-hilfe`). Liegt eine neue Fassung bereit,
+  steht über dem Fuß „Publisher … ist da“ (`nav-update`, Klasse `pb-nav-angebot`) und führt zu
+  Einstellungen › Updates; eingeklappt nur das Symbol mit Namensschild.
 - **Eingeklappt** zeigt die Leiste nur Symbole. Ein Bereich mit Kindern öffnet bei Hover, Klick oder
   Tastatur ein Menü (`#pb-nav-menue-<id>`); ein einzelner Eintrag zeigt seinen Namen.
 - **Kopf:** links Zurück und Vor (`kopf-zurueck`, `kopf-vor`, wie `history.back()` und `forward()`;
@@ -947,14 +949,13 @@ frischt sich jede Minute und beim Zurückkehren ins Fenster auf.
 `pe-sicherung`, `pe-updates`, `pe-ueber`); `/admin/einstellungen/<abschnitt>` rückt einen in den Blick.
 Andere Dateien tragen Teile bei (`P.einstellungen.teil({ab, reihe, zeichnen, erweitert, betreten})`,
 Bausteine in `P.einst`). Was `erweitert` liefert, steht am Ende des Abschnitts eingeklappt unter
-„Erweitert“ (`pe-erweitert-<abschnitt>`, nach jedem Betreten zu; `P.einstellungen.erweitertOeffnen(ab,
-fokus)` klappt es auf): Themen des Betriebs, die selten gebraucht werden.
+„Erweitert“ (`pe-erweitert-<abschnitt>`, nach jedem Betreten zu): Themen des Betriebs, die selten gebraucht werden.
 
 Gespeichert wird je Karte so früh wie möglich: Sprache, Anrede, Gliederung, Website-Funktion und
 „Im Hintergrund weiterlaufen“ sofort beim Umschalten; der Name mit der Eingabetaste oder beim
 Verlassen des Felds (Meldung „Gespeichert.“). Einen Knopf „Speichern“ hat nur, was erst als Ganzes
-gültig ist: der getippte Ordner für Sicherungen (ohne Dialog des Systems) und die Quelle der Updates
-mit ihren Zugangsdaten.
+gültig ist: der getippte Ordner für Sicherungen (ohne Dialog des Systems) und eine eigene Quelle der
+Updates mit ihren Zugangsdaten.
 
 - **Du und Publisher:** Sprache, Name (`pe-name`), Anrede (`pe-anrede`, nicht auf Englisch); aus
   `werkstatt.js` die Websites mit „Neue Website …“ und der Schalter „Website-Funktion“
@@ -976,9 +977,9 @@ mit ihren Zugangsdaten.
   zurücksetzen“ (`pe-zr-fenster`; der Schlüssel geht nur an den Kern) und eingeklappt die Sicherungen.
   Zeitplan und Aufbewahrung sind fest: täglich, die letzten zehn.
 - **Updates** (`einstellungen_updates.js`): Fassung, letzte Prüfung, „Jetzt prüfen“, „Laden“, unter
-  Windows „Installieren“ mit Rückfrage, unter macOS und Linux Ort und Anleitung. Die Quelle (Adresse,
-  Benutzer, Passwort) steht unter „Erweitert“ (`pe-erweitert-updates`); der Hinweis „Keine Quelle
-  eingetragen“ führt mit „Quelle eintragen“ (`upd-quelle-eintragen`) dorthin. Ein Passwort zeigt die
+  Windows „Installieren“ mit Rückfrage, unter macOS und Linux Ort und Anleitung. Der Schalter „Von selbst
+  nach Updates suchen“ (`upd-von-selbst`) gilt sofort. Ab Werk kommen Updates von GitHub; eine eigene Quelle
+  (Adresse, Benutzer, Passwort) steht unter „Erweitert“ (`pe-erweitert-updates`). Ein Passwort zeigt die
   Oberfläche nie.
 - **Über Publisher:** Links zu Hilfe und Rechtstexten, Fassung, Zustand (nur was nicht in Ordnung ist;
   „Bericht kopieren“) und eingeklappt das Protokoll (`einstellungen_audit.js`). Erst das Aufklappen lädt
@@ -1012,7 +1013,7 @@ keinen Befehl auf und speichern nichts.
 - **Stand und Zustimmung:** `STAND_RECHTSTEXTE` in `src/werkstatt.rs` ist das spätere `stand` beider
   Texte; der Test `stand_der_rechtstexte` prüft das. Die Werkstatt speichert Zustimmung und Zeitpunkt in
   `werkstatt.json`, nie in einer Website. Ändert sich der Stand, fragt die Einrichtung erneut.
-- Die Texte sind in der Fassung 1 (Stand 28. 12. 2026) von SlowAutomatics freigegeben und liegen nur auf Deutsch vor.
+- Die Texte sind in der Fassung 1 (Stand 24. 12. 2026) von SlowAutomatics freigegeben und liegen nur auf Deutsch vor.
   Spätere Nachführungen nennt der Kopf der Textdatei; der Betreiber prüft sie vor jeder Fassung.
 
 ### Datenschutzhinweise
@@ -1065,7 +1066,7 @@ und gilt für alle Tabs: die Werkstatt unter `publisher.attrappe.werkstatt`, die
   `website_design_setzen` und `themes[].design` (Sentimental ohne Kopfzeile).
 - `59-webspace-briefkasten.js`: Webspace, Abgleich, Quarantäne, Notfallsicherung (Schalter
   `testNotfall`), Briefkasten.
-- `60-betrieb.js`, `61-updates.js`: Sicherungen, Diagnose, Protokoll; Updates mit einer erfundenen Quelle.
+- `60-betrieb.js`, `61-updates.js`: Sicherungen, Diagnose, Protokoll; Updates mit einer erfundenen Quelle, auch für GitHub.
 - `99-oberflaeche.js`: was der Browser selbst merkt; `?neu` setzt es mit zurück.
 
 ## Tests

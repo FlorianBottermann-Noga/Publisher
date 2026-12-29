@@ -1,5 +1,5 @@
 # Öffentlicher Ed25519-Schlüssel der Publisher-Pakete (erzeugt 2026-12-28).
-# Der private Teil liegt nur als GitHub-Secret PAKET_SIGNATURSCHLUESSEL und in der Offline-Kopie des Betreibers vor.
+# Der private Teil liegt nur als Secret PAKET_SIGNATURSCHLUESSEL in der GitHub-Umgebung release (docs/UPDATES.md).
 -----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAezhsAUfGLbwmVB9sqaEtwNLhIoEAsijFrC9m1G0D+gY=
 -----END PUBLIC KEY-----

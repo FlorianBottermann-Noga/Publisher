@@ -118,8 +118,8 @@ UMBAU.md E20), `~/Library/Application Support/Publisher/` unter macOS,
                                  (freiwillig), Zustimmung zu den Rechtstexten (Stand und Zeit),
                                  Ordner für die Daten (nur, wenn gewählt), zuletzt geöffnete
                                  Website, öffentlicher Empfänger des Wiederherstellungsschlüssels,
-                                 Ordner für Sicherungen, Quelle der Updates, „Im Hintergrund
-                                 weiterlaufen“ und, sobald nötig, die UUID der Werkstatt; kein
+                                 Ordner für Sicherungen, Updates (nur von Hand, eigene
+                                 Quelle), „Im Hintergrund weiterlaufen“ und, sobald nötig, die UUID der Werkstatt; kein
                                  Geheimnis
   werkstatt.sperre               leer; trägt die Sperre gegen einen zweiten Start
   updates.json                   letzte Prüfung der Updates und das geladene Paket (docs/UPDATES.md)
@@ -224,8 +224,8 @@ Publisher läuft, auch nicht lesen.
 - **Sprache der Oberfläche** (`werkstatt_sprache_setzen`), **Anrede und Name**
   (`werkstatt_profil_setzen`) gehören der Werkstatt; die Sprache einer Website bleibt bei der
   Website.
-- **Updates** (`src/updates.rs`, [UPDATES.md](UPDATES.md)) gehören der Werkstatt: die Quelle in
-  `werkstatt.json`, ihr Passwort im Schlüsselbund unter der UUID der Werkstatt, die Prüfung kurz nach
+- **Updates** (`src/updates.rs`, [UPDATES.md](UPDATES.md)) gehören der Werkstatt. Ab Werk kommen
+  sie von den Releases auf GitHub; eine eigene Quelle steht in `werkstatt.json`, ihr Passwort im Schlüsselbund unter der UUID der Werkstatt, die Prüfung kurz nach
   dem Start und dann täglich (eine Aufgabe der Werkstatt, nicht einer Website), Laden und
   Installieren auf Knopfdruck (`updates_…`). Geprüft wird ein Manifest mit Ed25519-Signatur gegen den
   eingebauten Schlüssel; nur eine neuere Fassung gilt.

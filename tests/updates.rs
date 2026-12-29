@@ -96,7 +96,7 @@ async fn probe() -> Probe {
     let wurzel = tempfile::tempdir().unwrap();
     let quelle = tempfile::tempdir().unwrap();
     std::fs::create_dir_all(quelle.path().join("updates")).unwrap();
-    let server = Webserver::starten(Einstellung { ordner: quelle.path().to_path_buf(), art: Art::Roh { php: false } }, &[RECHNER, ANDERER]).await;
+    let server = Webserver::starten(Einstellung { ordner: quelle.path().to_path_buf(), art: Art::Roh { php: false } }, &[RECHNER, ANDERER, "github.com", updates::GITHUB_DOWNLOADS[0], updates::GITHUB_DOWNLOADS[1]]).await;
     let schluesselbund = Schluesselbund::im_arbeitsspeicher();
     let w = Werkstatt::aus_repository(wurzel.path(), schluesselbund.clone()).await.unwrap();
     w.updates_testen(Pruefschluessel::aus_pem(TEST_PUB).unwrap(), Some(server.netz()));
@@ -193,10 +193,8 @@ async fn gueltiges_update_wird_erkannt_geladen_und_geprueft() {
     assert_eq!(s["fassung"], FASSUNG);
     assert_eq!(s["system"], eigenes_system());
     assert!(s["adresse"].is_null() && s["letzte"].is_null() && s["update"].is_null() && s["paket"].is_null(), "{s}");
-    // Ohne Quelle fragt die Werkstatt nirgends.
-    let (status, f) = p.befehl("updates_pruefen", json!({})).await;
-    assert_eq!((status, f["code"].as_str()), (StatusCode::CONFLICT, Some("keine_quelle")));
-    assert!(p.server.anfragen().is_empty());
+    assert_eq!(s["vonSelbst"], true);
+    assert!(p.server.anfragen().is_empty(), "Lesen fragt nirgends");
     assert!(!p.wurzel().join(werkstatt::DATEI).exists(), "Lesen und Ablehnen schreiben nichts");
 
     let s = p.quelle_setzen().await;
@@ -554,6 +552,82 @@ async fn weiterleitungen() {
     p.abgelehnt("weiterleitung").await;
 }
 
+/// Die Quelle ab Werk: GitHub leitet von „latest“ auf das Release seiner Fassung und von dort auf
+/// seine Download-Server; das Paket kommt aus dem Release der geprüften Fassung. Auf andere Rechner
+/// folgt Publisher auch GitHub nicht, und Signatur und Prüfsumme bleiben Pflicht.
+#[tokio::test]
+async fn quelle_ab_werk_ist_github() {
+    const REPO: &str = "/FlorianBottermann-Noga/Publisher/releases";
+    let p = probe().await;
+    let neu = hoeher(1);
+    let bytes = paket(&neu);
+    let datei = dateiname(eigenes_system(), &neu);
+    let download = format!("https://{}", updates::GITHUB_DOWNLOADS[0]);
+    let leiten = |name: &str, ziel: String| {
+        p.server.sonder(&format!("{REPO}/latest/download/{name}"), Some(Sonder::Weiterleitung(format!("https://github.com{REPO}/download/v{neu}/{name}"))));
+        p.server.sonder(&format!("{REPO}/download/v{neu}/{name}"), Some(Sonder::Weiterleitung(ziel)));
+    };
+
+    // Noch kein veröffentlichtes Release.
+    let s = p.abgelehnt("nicht_gefunden").await;
+    assert!(s["letzte"]["text"].as_str().unwrap().contains("GitHub"), "{s}");
+    assert_eq!(p.server.anfragen(), [format!("https:{REPO}/latest/download/werkstatt.json.sig")]);
+
+    // Der echte Weg: zwei Weiterleitungen je Datei, die letzte auf den Download-Server.
+    p.veroeffentlichen(&manifest(&neu, &bytes), &bytes);
+    for name in [updates::SIGNATUR, updates::MANIFEST, datei.as_str()] {
+        leiten(name, format!("{download}/updates/{name}"));
+    }
+    let s = p.pruefen().await;
+    assert_eq!(s["update"]["fassung"], neu, "{s}");
+    assert!(s["adresse"].is_null());
+    assert_eq!(p.server.anfragen().len(), 6);
+    p.ok("updates_laden", json!({})).await;
+    assert_eq!(p.geladen(), std::slice::from_ref(&datei));
+    assert_eq!(p.server.anfragen(), [format!("https:{REPO}/download/v{neu}/{datei}"), format!("https:/updates/{datei}")], "das Paket aus dem Release seiner Fassung, nicht aus „latest“");
+    assert!(p.server.anmeldungen().is_empty(), "GitHub bekommt keine Anmeldung");
+
+    // Auch vom Download-Server gilt nur, was zur Prüfsumme und zur Signatur passt.
+    let mut anders = bytes.clone();
+    anders[0] ^= 1;
+    p.ablegen(&datei, &anders);
+    let (status, f) = p.befehl("updates_laden", json!({})).await;
+    assert_eq!((status.as_u16(), f["code"].as_str()), (424, Some("pruefsumme")), "{f}");
+    let roh = serde_json::to_vec(&manifest(&neu, &bytes)).unwrap();
+    p.veroeffentlichen_mit(&roh, &SigningKey::from_bytes(&[7; 32]));
+    p.abgelehnt("signatur").await;
+
+    // Auf jeden anderen Rechner folgt Publisher auch GitHub nicht.
+    p.veroeffentlichen(&manifest(&neu, &bytes), &bytes);
+    p.server.anfragen();
+    for fremd in [format!("https://{ANDERER}:{}/updates/werkstatt.json.sig", p.server.https_port), format!("http://{}/updates/werkstatt.json.sig", updates::GITHUB_DOWNLOADS[0])] {
+        leiten(updates::SIGNATUR, fremd);
+        p.abgelehnt("weiterleitung").await;
+        assert_eq!(p.server.anfragen().len(), 2, "beim fremden Rechner kommt nichts an");
+    }
+    // Und eine eigene Quelle darf nicht zu GitHubs Download-Servern leiten.
+    p.quelle_setzen().await;
+    p.server.sonder("/updates/werkstatt.json.sig", Some(Sonder::Weiterleitung(format!("{download}/neu/werkstatt.json.sig"))));
+    p.abgelehnt("weiterleitung").await;
+}
+
+/// „Von selbst nach Updates suchen“ lässt sich abschalten; „Jetzt prüfen“ geht weiter. Der Schalter
+/// überdauert eine andere Quelle.
+#[tokio::test]
+async fn von_selbst_abschalten() {
+    let p = probe().await;
+    let s = p.ok("updates_von_selbst_setzen", json!({ "an": false })).await;
+    assert_eq!(s["vonSelbst"], false);
+    let e: Value = serde_json::from_slice(&std::fs::read(p.wurzel().join(werkstatt::DATEI)).unwrap()).unwrap();
+    assert_eq!(e["updates"]["nurVonHand"], true);
+    assert_eq!(p.quelle_setzen().await["vonSelbst"], false);
+    assert_eq!(p.pruefen().await["letzte"]["grund"], "nicht_gefunden", "von Hand geht es");
+    assert_eq!(p.ok("updates_einstellungen_setzen", json!({ "adresse": "" })).await["vonSelbst"], false);
+    assert_eq!(p.ok("updates_von_selbst_setzen", json!({ "an": true })).await["vonSelbst"], true);
+    let (status, _) = p.befehl("updates_von_selbst_setzen", json!({ "an": "ja" })).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
 #[tokio::test]
 async fn dateiname_mit_pfad() {
     let p = probe().await;
@@ -690,7 +764,7 @@ async fn anmeldung_und_passwort() {
     assert_eq!(s["passwort"], false);
     assert!(p.schluesselbund.lesen(id, updates::PASSWORT).await.unwrap().is_none());
     p.abgelehnt("anmeldung").await;
-    // Ohne Adresse: keine Updates über das Netz.
+    // Ohne Adresse: wieder GitHub, ohne Anmeldung.
     let s = p.ok("updates_einstellungen_setzen", json!({ "adresse": "" })).await;
     assert!(s["adresse"].is_null() && s["benutzer"].is_null() && s["update"].is_null(), "{s}");
     let e: Value = serde_json::from_slice(&std::fs::read(p.wurzel().join(werkstatt::DATEI)).unwrap()).unwrap();

@@ -1,33 +1,33 @@
-# Veröffentlichen (AGENTS.md › Releases, docs/UMBAU.md › 12.5, Schritt 2): Installationspakete
-# für drei Systeme, das signierte Manifest der Updates und ein Release-Entwurf in diesem Repository.
-# Öffentlich wird eine Fassung erst, wenn der Betreiber den Entwurf auf GitHub veröffentlicht; von dort
-# holen installieren.ps1 und installieren.sh das neueste Release.
+# Veröffentlichen (AGENTS.md › Releases, docs/UPDATES.md › Eine neue Fassung): baut, prüft, signiert und
+# veröffentlicht die Installationspakete für drei Systeme mit dem signierten Manifest der Updates als
+# Release dieses Repositorys. Von dort holen Publisher selbst (src/updates.rs), installieren.ps1 und
+# installieren.sh das neueste Release.
 #
 # Auslöser:
 # - automatisch: Nach jeder grünen Prüfung eines Pushs auf main. Gibt es die Marke v<fassung> aus
 #   Cargo.toml noch nicht, wird diese Fassung veröffentlicht; sonst geschieht nichts. Eine neue
-#   Fassung entsteht also, sobald die Versionsnummer in Cargo.toml steigt und NEUERUNGEN.md ihren
-#   Abschnitt hat.
+#   Fassung entsteht also, sobald die Versionsnummer auf main steigt (werkzeuge/fassung.py oder der Knopf
+#   „Neue Fassung“) und NEUERUNGEN.md ihren Abschnitt hat.
 # - Knopf „Run workflow“ (Fassung eingeben): baut nur einen Stand, der auf main liegt und für den
-#   „Prüfen“ grün ist. Gibt es die Marke schon, baut er genau ihren Stand noch einmal; ein
-#   vorhandenes Release bekommt die Dateien neu.
+#   „Prüfen“ grün ist. Gibt es die Marke schon, baut er genau ihren Stand noch einmal, etwa nach einem
+#   Fehler; ein Entwurf bekommt die Dateien neu, ein veröffentlichtes Release bleibt, wie es ist.
 #
 # Ablauf, jeder Schritt auf einer frischen Maschine mit nur den Rechten, die er braucht:
-# - entscheiden: ob und welcher Stand veröffentlicht wird.
-# - schluessel: prüft vor dem langen Bau, ob das Secret zum öffentlichen Schlüssel passt
-#   (paketschluessel.yml).
+# - entscheiden: ob und welcher Stand veröffentlicht wird; bricht ab, wenn der Paketschlüssel (auch) als
+#   Secret des Repositorys daliegt.
+# - schluessel: prüft vor dem langen Bau, ob das Secret zum öffentlichen Schlüssel passt.
 # - pakete: baut und prüft die Pakete wie „Prüfen“ (pakete.yml), ohne Geheimnis, nur Leserecht.
 # - signieren: baut aus den Paketen das Manifest `werkstatt.json` (werkzeuge/manifest-bauen.py) und
 #   signiert es mit OpenSSL (Ed25519). Kein Programm aus dem Bau läuft hier; der private Schlüssel
 #   steht nur im Schritt „Signieren“ in der Umgebung und liegt nur für diesen Schritt in einer Datei.
-# - veroeffentlichen: Marke und Release-Entwurf, als einziger Job mit Schreibrecht.
-# Pakete ohne Signatur der Systeme (F2, Entscheidung des Betreibers vom 7. 12. 2026).
+# - veroeffentlichen: Marke und Release, als einziger Job mit Schreibrecht. Das Release entsteht als
+#   Entwurf. Erst wenn alle Dateien, von GitHub zurückgeholt, unverändert und gültig signiert sind, macht
+#   der Job es öffentlich. Solange das Repository privat ist, bleibt es beim Entwurf.
 #
-# Empfehlung an den Betreiber (der Agent ändert keine Einstellungen auf GitHub): das Secret
-# PAKET_SIGNATURSCHLUESSEL in ein Environment verschieben, das nur main erlaubt und eine Freigabe
-# durch eine Person verlangt (Settings › Environments), den Job „signieren“ daran binden und Marken
-# v* per Regelsatz schützen. Der Knopf startet die Ablaufdatei des gewählten Zweigs, und Secrets des
-# Repositorys stehen jedem Zweig offen; die Prüfung in „entscheiden“ allein hilft dagegen nicht.
+# Der Paketschlüssel (Secret PAKET_SIGNATURSCHLUESSEL) liegt nur in der Umgebung `release`, und die
+# erlaubt nur den Zweig main (Settings › Environments, Entscheidung des Betreibers vom 29. 12. 2026). Die
+# Jobs „schluessel“ und „signieren“ sind daran gebunden; ein Lauf von einem anderen Zweig bekommt ihn
+# nicht. Pakete ohne Signatur der Systeme (F2, Entscheidung des Betreibers vom 7. 12. 2026).
 name: Veröffentlichen
 
 on:
@@ -75,6 +75,8 @@ jobs:
         env:
           EINGABE: ${{ inputs.fassung }}
           GH_TOKEN: ${{ github.token }}
+          # Nur ja oder nein, nie der Wert.
+          IM_REPOSITORY: ${{ secrets.PAKET_SIGNATURSCHLUESSEL != '' }}
         run: |
           set -euo pipefail
           stand=$(git rev-parse HEAD)
@@ -115,14 +117,16 @@ jobs:
               noetig=true
             fi
           fi
-          toml=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          # Alle Stellen nennen dieselbe Fassung. Eine neue muss neuer sein als jede Marke: Publisher geht
+          # nie auf eine ältere zurück.
+          if [ "$noetig" = "true" ] && [ -z "$marke" ]; then git tag -l 'v*' > "$RUNNER_TEMP/marken"; else : > "$RUNNER_TEMP/marken"; fi
+          toml=$(python3 -I werkzeuge/fassung.py pruefen --marken "$RUNNER_TEMP/marken")
           if [ "$f" != "$toml" ]; then
             echo "::error::Die Fassung $f passt nicht zu Cargo.toml ($toml) im Stand $stand."
             exit 1
           fi
-          conf=$(python3 -I -c 'import json,sys; print(json.load(open("werkstatt/tauri.conf.json", encoding="utf-8"))["version"])')
-          if [ "$f" != "$conf" ]; then
-            echo "::error::werkstatt/tauri.conf.json nennt $conf, Cargo.toml $f."
+          if [ "$noetig" = "true" ] && [ "$IM_REPOSITORY" = "true" ]; then
+            echo "::error::PAKET_SIGNATURSCHLUESSEL liegt noch als Secret des Repositorys; dort kann ihn jeder Zweig lesen. Er gehört nur in die Umgebung „release“ (docs/UPDATES.md › Der Paketschlüssel)."
             exit 1
           fi
           if ! grep -q 'BEGIN PUBLIC KEY' vertrauen/paketschluessel.pub; then
@@ -140,13 +144,20 @@ jobs:
     name: Paketschlüssel
     needs: entscheiden
     if: needs.entscheiden.outputs.noetig == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release
     permissions:
       contents: read
-    uses: ./.github/workflows/paketschluessel.yml
-    with:
-      stand: ${{ needs.entscheiden.outputs.stand }}
-    secrets:
-      PAKET_SIGNATURSCHLUESSEL: ${{ secrets.PAKET_SIGNATURSCHLUESSEL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.entscheiden.outputs.stand }}
+          persist-credentials: false
+      - name: Vergleichen
+        env:
+          PAKET_SIGNATURSCHLUESSEL: ${{ secrets.PAKET_SIGNATURSCHLUESSEL }}
+        run: werkzeuge/paketschluessel-pruefen.sh
 
   pakete:
     name: Pakete
@@ -164,6 +175,7 @@ jobs:
     name: Manifest signieren
     needs: [entscheiden, pakete]
     runs-on: ubuntu-24.04
+    environment: release
     permissions:
       contents: read
     steps:
@@ -194,7 +206,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$PAKET_SIGNATURSCHLUESSEL" ]; then
-            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL fehlt."
+            echo "::error::Das Secret PAKET_SIGNATURSCHLUESSEL fehlt in der Umgebung „release“."
             exit 1
           fi
           umask 077
@@ -222,7 +234,7 @@ jobs:
           retention-days: 3
           if-no-files-found: error
 
-  # Marke und Release-Entwurf; der einzige Job mit Schreibrecht. Er baut und signiert nichts.
+  # Marke und Release; der einzige Job mit Schreibrecht. Er baut und signiert nichts.
   veroeffentlichen:
     name: Marke und Release
     needs: [entscheiden, signieren]
@@ -257,9 +269,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "v$f" -m "Publisher $f"
           git push origin "v$f"
-      - name: Release-Entwurf in diesem Repository
+      - name: Entwurf mit allen Dateien
+        id: entwurf
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
           VORAB: ${{ needs.entscheiden.outputs.vorab }}
         run: |
@@ -274,15 +287,84 @@ jobs:
           for p in "${dateien[@]}"; do
             [ -f "$p" ] || { echo "::error::$p fehlt, das Release wird nicht angelegt."; exit 1; }
           done
-          # GitHub antwortet gelegentlich mit 502; dann nach einer Pause noch einmal. Gibt es das
-          # Release schon (erneuter Lauf), bekommt es die Dateien neu.
+          # fehlt, entwurf oder veroeffentlicht; antwortet GitHub nicht, ist das kein „fehlt“.
+          stand_des_release() {
+            gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq \
+              "[.[] | select(.tag_name == \"v$f\")] | if length == 0 then \"fehlt\" elif all(.draft) then \"entwurf\" else \"veroeffentlicht\" end"
+          }
+          # GitHub antwortet gelegentlich mit 502; dann nach einer Pause noch einmal.
           for versuch in 1 2 3 4; do
-            if gh release view "v$f" >/dev/null 2>&1; then
-              gh release upload "v$f" "${dateien[@]}" --clobber && exit 0
-            else
-              gh release create "v$f" --draft --verify-tag ${vorab[@]+"${vorab[@]}"} --title "Publisher $f" --notes "$notizen" "${dateien[@]}" && exit 0
-            fi
+            case "$(stand_des_release || echo unbekannt)" in
+              veroeffentlicht)
+                echo "::notice::Publisher $f ist schon veröffentlicht. Daran ändert dieser Lauf nichts; eine Änderung braucht eine neue Fassung."
+                echo "offen=false" >> "$GITHUB_OUTPUT"
+                exit 0 ;;
+              entwurf) gh release upload "v$f" "${dateien[@]}" --clobber && { echo "offen=true" >> "$GITHUB_OUTPUT"; exit 0; } ;;
+              fehlt) gh release create "v$f" --draft --verify-tag ${vorab[@]+"${vorab[@]}"} --title "Publisher $f" --notes "$notizen" "${dateien[@]}" && { echo "offen=true" >> "$GITHUB_OUTPUT"; exit 0; } ;;
+            esac
             echo "::warning::Versuch $versuch fehlgeschlagen, neuer Versuch in $((versuch * 20)) Sekunden."
             sleep $((versuch * 20))
           done
+          exit 1
+      # Was GitHub ausliefert, ist genau das Geprüfte: gleiche Dateien, keine zu viel, gültig signiert.
+      - name: Gegenprobe des Entwurfs
+        if: steps.entwurf.outputs.offen == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
+        run: |
+          set -euo pipefail
+          mkdir zurueck gebaut
+          gh release download "v$FASSUNG" --dir zurueck
+          cp dist/werkstatt.json dist/werkstatt.json.sig dist/pakete/* gebaut/
+          diff -r gebaut zurueck
+          openssl pkeyutl -verify -pubin -inkey vertrauen/paketschluessel.pub -rawin -in zurueck/werkstatt.json -sigfile zurueck/werkstatt.json.sig
+          python3 -I - zurueck <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          ordner = Path(sys.argv[1])
+          eintraege = json.loads((ordner / "werkstatt.json").read_text(encoding="utf-8"))["dateien"].values()
+          for e in eintraege:
+              inhalt = (ordner / e["datei"]).read_bytes()
+              if len(inhalt) != e["groesse"] or hashlib.sha256(inhalt).hexdigest() != e["sha256"]:
+                  sys.exit(f"::error::{e['datei']} passt nicht zum Manifest.")
+              print("stimmt:", e["datei"])
+          PY
+      - name: Veröffentlichen
+        id: oeffentlich
+        if: steps.entwurf.outputs.offen == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FASSUNG: ${{ needs.entscheiden.outputs.fassung }}
+          VORAB: ${{ needs.entscheiden.outputs.vorab }}
+        run: |
+          set -euo pipefail
+          privat=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          if [ "$privat" != "false" ]; then
+            echo "::notice::Das Repository ist privat: Publisher $FASSUNG bleibt ein Entwurf. Ist es öffentlich, veröffentlicht ihn der Betreiber unter Releases mit „Publish release“."
+            exit 0
+          fi
+          # Eine Vorabfassung wird nie das neueste Release; Publisher und die Installationsbefehle sehen sie nicht.
+          if [ "$VORAB" = "true" ]; then
+            gh release edit "v$FASSUNG" --draft=false --prerelease --latest=false
+          else
+            gh release edit "v$FASSUNG" --draft=false --latest
+            echo "neueste=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "::notice::Publisher $FASSUNG ist veröffentlicht: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$FASSUNG"
+      # Ohne Anmeldung und über dieselbe Adresse wie Publisher (src/updates.rs, QUELLE).
+      - name: Probe wie Publisher
+        if: steps.oeffentlich.outputs.neueste == 'true'
+        run: |
+          set -euo pipefail
+          quelle="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download"
+          for versuch in 1 2 3 4 5 6; do
+            if curl -fsSL --proto '=https' -o neu.json "$quelle/werkstatt.json" && curl -fsSL --proto '=https' -o neu.sig "$quelle/werkstatt.json.sig" &&
+              cmp neu.json dist/werkstatt.json && cmp neu.sig dist/werkstatt.json.sig; then
+              echo "::notice::Publisher findet die neue Fassung."
+              exit 0
+            fi
+            sleep $((versuch * 10))
+          done
+          echo "::error::Unter $quelle liegt die neue Fassung nicht. Publisher und die Installationsbefehle finden sie so nicht."
           exit 1

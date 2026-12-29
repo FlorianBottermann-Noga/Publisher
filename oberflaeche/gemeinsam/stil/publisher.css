@@ -138,6 +138,15 @@ button.pb-nav-chevron:hover { background: var(--pub-border); color: var(--pub-te
 .pb-nav-fuss > [data-an="1"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); }
 .pb-nav-fuss > [data-an="1"] > i { color: var(--pub-selected-text); }
 
+/* Eine neue Fassung von Publisher liegt bereit: ein Eintrag über dem Fuß, in den Farben der Auswahl. */
+.pb-nav-angebot { flex: none; display: flex; flex-direction: column; padding: 0 var(--pub-leiste-rand) var(--pub-space-2); }
+.pb-nav-angebot > .pb-nav-eintrag, .pb-nav-angebot > .pb-nav-eintrag:hover { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-medium); }
+.pb-nav-angebot > .pb-nav-eintrag:hover { text-decoration: underline; }
+.pb-nav-angebot > .pb-nav-eintrag > i { color: var(--pub-selected-text); }
+.pb-nav[data-zu="1"] .pb-nav-angebot { align-items: center; }
+.pb-nav[data-zu="1"] .pb-nav-angebot > .pb-nav-eintrag { flex: none; justify-content: center; width: var(--pub-leiste-zeile); padding: 0; }
+.pb-nav[data-zu="1"] .pb-nav-angebot .pb-nav-text { display: none; }
+
 /* Eingeklappt (Desktop nach Wahl, Tablet immer): die Symbole der ersten Ebene in einer Spalte. */
 .pb-nav[data-zu="1"] :is(.pb-nav-liste > .pb-nav-eintrag, .pb-nav-fuss > .pb-nav-eintrag) > .pb-nav-text { display: none !important; }
 .pb-nav[data-zu="1"] :is(.pb-nav-liste > .pb-nav-eintrag, .pb-nav-fuss > .pb-nav-eintrag) { flex: none; justify-content: center; width: var(--pub-leiste-zeile); padding: 0; }

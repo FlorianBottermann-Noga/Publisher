@@ -416,6 +416,9 @@ Entwurfs-Pull-Request nach `main`, damit die CI jeden Schritt prüft.
   Webspace; bis dahin Installation von Hand. **Stand:** eine Einstellung im Programm (12.4,
   Schritt 7); welche Adresse, entscheidet der Betreiber. Seit E39 kämen auch die öffentlichen Releases
   infrage; dafür müsste `src/updates.rs` die Weiterleitung von GitHub auf einen anderen Rechner zulassen.
+  **Antwort (29. 12. 2026):** die Releases auf GitHub, ab Werk; Weiterleitungen nur auf GitHubs
+  Download-Server. Publisher sucht von selbst, abschaltbar. Der Paketschlüssel liegt nur in der
+  GitHub-Umgebung `release`; das GitHub-Konto des Betreibers genügt als Legitimation (docs/UPDATES.md).
 - **F4 Werkzeuge.** Für die Arbeit an diesem Rechner fehlen Git, Rust mit den Build Tools von Visual
   Studio, PHP und Python. Sie werden erst nach Zustimmung installiert. **Erledigt** (Dezember 2026).
 - **F5 Erster Webspace** (bis Phase 3): Bei welchem Hoster soll die erste Website laufen? **Offen;**

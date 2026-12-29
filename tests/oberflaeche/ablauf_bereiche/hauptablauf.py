@@ -386,16 +386,16 @@ async def hauptablauf(b, basis):
     await p.reload()
     await klappe_auf(p, "pe-sicherungen-klappe")
     await expect(link).to_have_attribute("href", "/api/sicherungen/" + neueste["id"])
-    # Updates gelten ab 1.0.0 für die ganze Werkstatt (signiertes Manifest, docs/UPDATES.md). Ohne Quelle
-    # sucht Publisher nicht; der Abschnitt sagt, wie man von Hand installiert, und „Jetzt prüfen“ ist gesperrt.
+    # Updates gelten ab 1.0.0 für die ganze Werkstatt (signiertes Manifest, docs/UPDATES.md). Ab Werk
+    # kommen sie von GitHub, und Publisher sucht von selbst; alles Weitere prüft updates_100.
     await p.evaluate("() => P.navigiere('einstellungen', 'updates')")
     await expect(p).to_have_url(basis + "/admin/einstellungen/updates")
     await expect(p.locator("#pe-updates-titel")).to_be_focused()
-    await expect(p.locator('[data-k="upd-ohne-quelle"]')).to_contain_text("von Hand")
-    await expect(p.locator('#pe-updates [data-k="upd-pruefen"]')).to_be_disabled()
+    await expect(p.locator('[data-k="upd-von-selbst"]')).to_have_attribute("aria-checked", "true")
+    await expect(p.locator('#pe-updates [data-k="upd-pruefen"]')).to_be_enabled()
     await expect(p.locator('[data-k="upd-diese"]')).to_contain_text("0.1.0")
     ohne_fehler("Sicherung")
-    schritt("Sicherung angelegt (von Hand, läuft, fertig; „Jetzt sichern“ solange gesperrt), Fingerabdruck genannt, Sicherung für einen früheren Schlüssel markiert, Herunterladen als Link ohne Bestätigung, im Programmfenster über „Speichern unter“; Updates ohne Quelle mit dem Weg von Hand")
+    schritt("Sicherung angelegt (von Hand, läuft, fertig; „Jetzt sichern“ solange gesperrt), Fingerabdruck genannt, Sicherung für einen früheren Schlüssel markiert, Herunterladen als Link ohne Bestätigung, im Programmfenster über „Speichern unter“; Updates ab Werk von GitHub, mit eingeschalteter Suche")
 
     # ------------------------------------------------ 7a. Einstellungen als eine Seite
     await einstellungen_unterseiten(p, basis, foto, ohne_fehler)

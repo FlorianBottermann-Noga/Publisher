@@ -22,8 +22,8 @@ irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/inst
 curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/installieren.sh | sh
 ```
 
-Derselbe Befehl aktualisiert Publisher später. Er prüft Signatur und Prüfsumme des Pakets, bevor er etwas
-installiert.
+Der Befehl prüft Signatur und Prüfsumme des Pakets, bevor er etwas installiert. Danach sucht Publisher von
+selbst nach Updates und bietet sie an; auch derselbe Befehl aktualisiert es.
 
 **macOS** oder ohne Befehl: das Paket aus den
 [Releases](https://github.com/FlorianBottermann-Noga/Publisher/releases/latest) laden und der
@@ -45,7 +45,8 @@ die Systeme deshalb fragen, steht dort.
 ## Was Publisher anders macht
 
 - **Kein Konto, keine Cloud, keine KI, keine Werbung.** Deine Texte bleiben auf deinem Rechner, bis du sie
-  veröffentlichst. Publisher sendet keine Nutzungsdaten.
+  veröffentlichst. Publisher sendet keine Nutzungsdaten. Es fragt nur einmal am Tag bei GitHub nach einer
+  neuen Fassung; das lässt sich ausschalten.
 - **Die Website ist einfach und schnell:** fertige Dateien ohne Datenbank, ohne Cookies und ohne fremde
   Schriften oder Skripte.
 - **Verschlüsselt:** Sicherungen, Nachrichten aus dem Kontaktformular und auf Wunsch einzelne Beiträge.
@@ -113,6 +114,8 @@ Publisher is a calm writing app with an optional website builder for Windows, ma
 your own computer, print or export to Word and PDF, and, if you like, publish your texts as a static website
 via SFTP. No account, no cloud, no AI, no tracking. The interface speaks English, German, French and
 Spanish; the documentation is in German.
+
+Once a day Publisher asks GitHub for a new version; you can turn this off. It only accepts signed updates.
 
 Install with one command:
 

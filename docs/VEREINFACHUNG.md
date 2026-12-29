@@ -336,7 +336,7 @@ Vergleich von Hand bleibt der Rückfall und gilt immer bei der Anmeldung mit Pas
   - Den Ordner auf einem anderen Datenträger bietet Schritt 2 der Einrichtung an, neben dem
     Wiederherstellungsschlüssel.
   - Wiederherstellen ist ein Assistent: aus Datei oder vom Webspace.
-- **Updates:** Die Quelle ist ab Werk eingetragen (sobald F3 entschieden ist). Das Paket lädt
+- **Updates:** Die Quelle ist ab Werk eingetragen (seit 1.0.1: GitHub, F3). Das Paket lädt
   Publisher selbst; installiert wird mit einem Klick. Signatur und Prüfsumme bleiben.
 
 ### 4.8 Einstellungen auf einer Seite
@@ -800,7 +800,8 @@ Umgesetzt am 10. 12. 2026.
   Sicherungsdatei oder Webspace; derselbe in Einrichtung, „Neue Website“ und Einstellungen.
 - **Sicherung:** täglich, die letzten zehn, fest nach 4.7 (die Vorgaben bleiben); ein früher
   gespeicherter anderer Rhythmus gilt als täglich. Fünf Befehle entfallen.
-- **Updates:** Die Quelle bleibt eine Einstellung (Betreiber, 10. 12. 2026), ab Werk leer.
+- **Updates:** Die Quelle bleibt eine Einstellung (Betreiber, 10. 12. 2026), ab Werk leer. Seit 1.0.1 ist
+  ab Werk GitHub eingetragen (Betreiber, 29. 12. 2026).
 - Nutzungsbedingungen Entwurf 13 und Datenschutzhinweise Entwurf 4 (Stand 10. 12. 2026): neue
   Wege, fester Zeitplan, ein Papierkorb; Publisher fragt deshalb erneut nach der Zustimmung.
 - **Zeilenbilanz: −845** (Programm −499, Tests −328, Dokumente −18); der Fehlbetrag aus Etappe 5

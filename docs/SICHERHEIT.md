@@ -722,7 +722,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 | SSH-Schlüssel (Ed25519) oder SFTP-Passwort | hochladen, abholen | Schlüsselbund; öffentlicher Teil beim Hoster | ja |
 | Schlüssel zum Signieren der Sicherungen (Ed25519) | Sicherungen signieren und prüfen | aus dem Wiederherstellungsschlüssel abgeleitet (HKDF-SHA256, eigener Zweck); Schlüsselbund, je Empfänger ein Konto, für alle Websites; öffentlicher Teil im Manifest jeder Sicherung | nein |
 | Anker des Protokolls (kein Geheimnis) | das Protokoll gegen Neuschreiben absichern (10) | Schlüsselbund | ja |
-| Paketschlüssel (Ed25519) | das Manifest der Updates signieren (`werkstatt.json.sig`, 12) | privat nur als GitHub-Secret `PAKET_SIGNATURSCHLUESSEL` und offline beim Betreiber; öffentlich im Programm (`vertrauen/paketschluessel.pub`) | nein |
+| Paketschlüssel (Ed25519) | das Manifest der Updates signieren (`werkstatt.json.sig`, 12) | privat nur als Secret `PAKET_SIGNATURSCHLUESSEL` in der GitHub-Umgebung `release`, die nur `main` erlaubt; öffentlich im Programm (`vertrauen/paketschluessel.pub`) | nein |
 | Passwort der Update-Quelle (wahlweise) | HTTP-Anmeldung an der Quelle der Updates | Schlüsselbund, Konto `<werkstatt-id>/updates-passwort` | nein |
 | Passwort für die ganze Website (wahlweise) | HTTP-Anmeldung | `.htpasswd` als bcrypt-Hash | nein |
 
@@ -797,14 +797,15 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 ## 12 Updates und Lieferkette
 
 - **Updates der Werkstatt** (`docs/UPDATES.md`) nur mit gültiger Signatur und nie auf eine ältere
-  Fassung. Woher sie kommen, ist Frage F3 im Umbauplan; deshalb trägt der Betreiber die Quelle ein
-  (HTTPS, wahlweise mit Anmeldung). Ohne Quelle gibt es nur die Installation von Hand.
+  Fassung. Ab Werk kommen sie von den Releases dieses Repositorys auf GitHub, wahlweise von einer eigenen
+  Quelle (HTTPS, auch mit Anmeldung). Publisher sucht von selbst, bis man es ausschaltet, und erst nach der
+  Zustimmung zu den Rechtstexten; geladen und installiert wird nur auf Knopfdruck.
 - **Erst die Signatur, dann der Inhalt:** Die Werkstatt holt `werkstatt.json.sig` (genau 64 Bytes)
   und `werkstatt.json` (höchstens 64 KiB; mehr liest sie nicht), prüft Ed25519 streng
   (`verify_strict`) gegen den eingebauten Paketschlüssel und liest JSON erst danach. Nur eine nach
   SemVer neuere Fassung gilt; ein altes, gültig signiertes Manifest bringt Publisher nicht zurück.
-  Keine Weiterleitung auf einen anderen Rechner oder ohne HTTPS, kein Proxy, keine Cookies, Fristen
-  für jeden Schritt. Keine Umgebungsvariable und kein Befehl schaltet auf einen anderen Schlüssel
+  Keine Weiterleitung auf einen anderen Rechner oder ohne HTTPS; nur von GitHub aus sind dessen zwei
+  Download-Server erlaubt. Kein Proxy, keine Cookies, Fristen für jeden Schritt. Keine Umgebungsvariable und kein Befehl schaltet auf einen anderen Schlüssel
   um; den Testschlüssel geben nur Tests ausdrücklich.
 - **Pakete** lädt die Werkstatt nur auf Knopfdruck, höchstens so groß wie das Manifest sagt, mit
   SHA-256 beim Schreiben; eine abweichende Datei ist sofort gelöscht. `updates.json` merkt sich
@@ -819,6 +820,10 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   PowerShell aus dem Ordner `System32`, wie Windows selbst ihn nennt (`GetSystemDirectoryW`), nicht
   wie die Umgebungsvariable `SystemRoot` ihn nennt. Unter macOS und Linux installiert der Betreiber selbst. Das Passwort der
   Quelle steht in keiner Antwort und keiner Datei.
+- **Veröffentlichen** (`.github/workflows/veroeffentlichen.yml`): GitHub baut und signiert nur einen Stand von
+  `main`, für den alle Prüfungen grün sind. Den Paketschlüssel bekommen nur die zwei Jobs in der Umgebung
+  `release`; dort läuft kein Programm aus dem Bau. Öffentlich wird ein Release erst, wenn die von GitHub
+  zurückgeholten Dateien unverändert und gültig signiert sind.
 - **Installationsbefehle** (`installieren.ps1`, `installieren.sh`, docs/INSTALLATION.md): Sie holen das
   neueste Release von GitHub, prüfen Ed25519 über `werkstatt.json` mit dem Paketschlüssel, der im Skript
   steht, und lesen den Inhalt erst danach. Das Paket muss seinen SHA-256 aus dem Manifest haben, bevor es
@@ -951,6 +956,10 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   Körper von Anfragen (etwa mit dem Wiederherstellungsschlüssel) liegen vorher in Puffern des
   Webstacks (hyper), die sie nicht überschreiben kann, ebenso die Kopie im Eingabefeld der
   Oberfläche und die Kopie, die Windows für die Zwischenablage hält und beim Leeren freigibt.
+- **Updates sind so sicher wie das GitHub-Konto des Betreibers** (seine Entscheidung vom 29. 12. 2026). Wer
+  es übernimmt, kann über `main` eine Fassung bauen, signieren und veröffentlichen lassen, und Publisher
+  bietet sie an. Davor schützen die Anmeldung in zwei Schritten, der geschützte Zweig `main` und die
+  Umgebung `release`. Installiert wird nie ohne Klick.
 - **Manifeste der Updates laufen nicht ab.** Ein gültig signiertes Manifest bleibt gültig; eine
   Quelle, die ein älteres ausliefert, hält die Werkstatt auf einer Fassung fest (ohne sie
   zurückzuführen, 12). Ein Ablaufdatum im signierten Manifest ist nicht gebaut.
@@ -996,7 +1005,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 | Nur die eigene Oberfläche | Ändernde Anfragen ohne `X-Publisher-Api: 1`, mit anderem Wert, fremdem `Origin` (auch der Vorschau und `null`) oder `Sec-Fetch-Site: cross-site` werden abgewiesen, bevor etwas geschieht; die Oberfläche im Fenster und im Prüfserver kommt durch (`grundlage::befehle_nur_mit_api_kopf`, `web::tests::nur_die_eigene_oberflaeche`). Die Hülle weist dasselbe und zu große Anfragen vorab ab und gibt keine Antwort über 256 MiB weiter (`vorab_abgewiesen`, `antwort_begrenzt` in `werkstatt/src/main.rs`). |
 | Sicherung über „Speichern unter“ | Ohne Hülle 409, unbekannte oder krumme Kennung 404, Abbrechen ändert nichts; die gespeicherte Datei ist die Sicherung, eine vorhandene wird ersetzt, ein Ziel ohne Ordner lässt keinen Rest (`wiederherstellen::sicherung_ueber_den_dialog`). In der Oberfläche: Knopf statt Link nur mit Dialog (`hauptablauf`). |
 | Oberfläche ohne HTML aus Text | Die Richtlinie verlangt Trusted Types ohne Richtlinie (`web::tests::richtlinie_ohne_html_aus_text`); `werkzeuge/oberflaeche-pruefen.mjs` lehnt `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `srcdoc`, den Schlüssel `html` und Selektoren mit ungeschütztem Wert ab. Ein Ordner `Alt "2019"] <b>fett` auf dem Webspace bleibt Text und lässt sich öffnen (`schaufenster`, `werkstatt` in `tests/oberflaeche/ablauf.py`). Der kopierte Wiederherstellungsschlüssel ist nach einer Minute aus der Zwischenablage fort (`einstellungen`); unter Windows legt ihn der Kern ab, nur den gültigen der Werkstatt und nur über die Hülle (`werkstatt::tests::schluessel_kopieren_nur_ueber_die_huelle`, `einstellungen`), mit den drei Formaten in der echten Zwischenablage, fort nach der Minute und beim Beenden, ohne was ein anderes Programm danach kopiert hat (`system::tests::geheim_ohne_verlauf_und_wieder_fort`, von Hand, weil er in die Zwischenablage des Rechners schreibt). Der Befehl für Linux setzt den Ort in einfache Anführungszeichen, auch mit `'`, `$(…)` und Backticks darin (`einstellungen`). |
-| Updates | Gegen den Webserver der Tests mit Manifesten, signiert mit dem Testschlüssel: ein gültiges Update wird erkannt, geladen und geprüft; falsche Signatur, fremder Schlüssel, ältere und gleiche Fassung, falsches Produkt oder Format, zu große Antworten (ohne alles zu lesen), Weiterleitungen auf andere Rechner oder ohne HTTPS, ein Dateiname mit Pfad, falsche Prüfsumme und zu große Datei beim Laden werden abgelehnt, danach liegt nichts mehr da; ein nach dem Neustart gefälschtes `updates.json` (ein fremdes Paket mit fremder Signatur, oder das echte Manifest mit fremdem Dateinamen, Größe und Prüfsumme) installiert nichts (`updates::gefaelschtes_updates_json_nach_neustart_wird_abgelehnt`); unter Windows startet nichts, wenn der Ordner `updates` eine Junction ist, und solange die Werkstatt den Weg hält, lässt sich kein Ordner darauf umbenennen (`updates::installieren_nicht_ueber_eine_verknuepfung`, `updates::tests::weg_gesperrt_und_ohne_verknuepfung`); den Ordner `System32` mit PowerShell nennt Windows selbst (`system::tests::systemordner_von_windows`); die Basic-Anmeldung kommt an, ihr Passwort steht in keiner Antwort und keiner Datei der Werkstatt (`tests/updates.rs`). |
+| Updates | Gegen den Webserver der Tests mit Manifesten, signiert mit dem Testschlüssel: ein gültiges Update wird erkannt, geladen und geprüft; falsche Signatur, fremder Schlüssel, ältere und gleiche Fassung, falsches Produkt oder Format, zu große Antworten (ohne alles zu lesen), Weiterleitungen auf andere Rechner oder ohne HTTPS (von GitHub aus nur auf dessen Download-Server, `updates::quelle_ab_werk_ist_github`), ein Dateiname mit Pfad, falsche Prüfsumme und zu große Datei beim Laden werden abgelehnt, danach liegt nichts mehr da; ein nach dem Neustart gefälschtes `updates.json` (ein fremdes Paket mit fremder Signatur, oder das echte Manifest mit fremdem Dateinamen, Größe und Prüfsumme) installiert nichts (`updates::gefaelschtes_updates_json_nach_neustart_wird_abgelehnt`); unter Windows startet nichts, wenn der Ordner `updates` eine Junction ist, und solange die Werkstatt den Weg hält, lässt sich kein Ordner darauf umbenennen (`updates::installieren_nicht_ueber_eine_verknuepfung`, `updates::tests::weg_gesperrt_und_ohne_verknuepfung`); den Ordner `System32` mit PowerShell nennt Windows selbst (`system::tests::systemordner_von_windows`); die Basic-Anmeldung kommt an, ihr Passwort steht in keiner Antwort und keiner Datei der Werkstatt (`tests/updates.rs`). |
 
 ## 15 Vergleich mit WordPress
 

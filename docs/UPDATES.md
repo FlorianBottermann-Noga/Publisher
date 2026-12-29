@@ -6,27 +6,32 @@ signiert. Die Werkstatt übernimmt nur, was diese Signatur trägt, und nie eine 
 (docs/UMBAU.md › 12.4, Schritt 7; docs/SICHERHEIT.md › 12). Code: `src/updates.rs`, die Befehle in
 `src/werkstatt.rs`, die Seite in `oberflaeche/backend/app/seiten/einstellungen_updates.js`.
 
-Pakete und Manifest baut und signiert die CI (`.github/workflows/veroeffentlichen.yml` mit
-`pakete.yml` und `werkzeuge/manifest-bauen.py`) und legt sie als Release-Entwurf in das private
-Repository. Wo die Quelle der Updates liegt, ist Frage F3 im Umbauplan; deshalb ist sie eine
-Einstellung und steht nicht im Code. Der frühere Text (Updates
-von 0.29 mit Docker-Abbildern, Paket-Repository und Aktualisierer) steht in der Geschichte des
-Repositorys.
+Pakete und Manifest baut, prüft, signiert und veröffentlicht GitHub (`.github/workflows/veroeffentlichen.yml`)
+als Release dieses Repositorys, sobald die Versionsnummer auf `main` steigt. Ab Werk sucht Publisher
+dort; eine eigene Quelle ist eine Einstellung (F3 im Umbauplan, Entscheidung des Betreibers vom
+29. 12. 2026).
 
-## Für Betreiber
+## Einstellungen
 
 **Einstellungen › Updates** gilt für die ganze Werkstatt, nicht je Website.
 
-- **Adresse:** beginnt mit `https://`, ohne Benutzer, Passwort, `?` und `#`. Die Werkstatt merkt sie
-  ohne `/` am Ende. Leer: Publisher fragt nirgends nach Updates.
-- **Benutzer und Passwort:** nur, wenn die Quelle eine Anmeldung verlangt (HTTP Basic). Das Passwort
+- **Von selbst nach Updates suchen:** ab Werk an. Aus: Publisher fragt nur mit „Jetzt prüfen“
+  (`updates_von_selbst_setzen`; in `werkstatt.json` steht dann `nurVonHand`).
+- **Adresse** (unter „Erweitert“): leer heißt GitHub. Eine eigene beginnt mit `https://`, ohne Benutzer,
+  Passwort, `?` und `#`. Die Werkstatt merkt sie ohne `/` am Ende und fragt dann nur noch dort.
+- **Benutzer und Passwort:** nur für eine eigene Quelle, wenn sie eine Anmeldung verlangt (HTTP Basic). Das Passwort
   liegt im Schlüsselbund des Systems, Konto `<werkstatt-id>/updates-passwort`. In `werkstatt.json`
   steht nur, ob es eines gibt. Kein Befehl liefert es zurück; das Feld der Seite leert sich nach
   jedem Versuch. Ein leeres Feld lässt das gespeicherte Passwort, wie es ist; „Passwort entfernen“
   löscht es aus dem Schlüsselbund.
 - **Wann geprüft wird:** etwa 30 Sekunden nach dem Start, danach einmal am Tag, solange Publisher
   läuft, und mit „Jetzt prüfen“. Auch eine gescheiterte Prüfung zählt; die nächste kommt am
-  nächsten Tag oder auf Knopfdruck.
+  nächsten Tag oder auf Knopfdruck. Nur ohne Verbindung ins Netz (`verbindung`, `zeit`) versucht es
+  Publisher schon nach einer Stunde wieder. Von selbst geht keine Anfrage hinaus, bevor den geltenden
+  Rechtstexten zugestimmt ist. Ein Entwicklungsbau (`debug_assertions`) fragt GitHub nie von selbst.
+- **Angebot:** Liegt eine neuere Fassung für dieses System bereit, steht über „Einstellungen“ in der
+  Seitenleiste „Publisher … ist da“ und führt hierher (`nav-update`, `P.updates.angebot`). Die Oberfläche
+  fragt dafür alle zwei Minuten den Kern auf diesem Rechner, nie das Netz.
 - **Was die Seite zeigt:** die laufende Fassung, wann zuletzt geprüft wurde und mit welchem
   Ergebnis, bei einem Update Fassung, Datum, Neuerungen und Größe. Ergebnis und geladenes Paket
   stehen auch in `<wurzel>/updates.json` und sind nach einem Neustart wieder da, das Paket samt den
@@ -46,8 +51,8 @@ Repositorys.
 
   Deb oder rpm wählt die Werkstatt nach `/etc/os-release` (`ID`, `ID_LIKE`), sonst danach, ob es
   `dpkg` oder `rpm` gibt. Die Websites bleiben bei jeder Installation, wo sie sind.
-- **Ohne Adresse** installiert man von Hand: das Paket bei SlowAutomatics holen und wie beim ersten
-  Mal installieren.
+- **Ohne die Suche** aktualisiert der Installationsbefehl (docs/INSTALLATION.md): Er holt dasselbe
+  Release und prüft dieselbe Signatur.
 
 ### Meldungen
 
@@ -58,9 +63,9 @@ Jede Ablehnung steht mit einem Satz auf der Seite. Der Grund (`grund` in `letzte
 |---|---|---|
 | `signatur` | Die Signatur hat nicht 64 Bytes oder passt nicht zum Schlüssel von SlowAutomatics | Nichts aus dieser Quelle installieren; SlowAutomatics Bescheid geben |
 | `format`, `produkt`, `manifest` | Manifest in einem unbekannten Format, nicht für Publisher oder fehlerhaft | Von Hand installieren beziehungsweise Bescheid geben |
-| `nicht_gefunden`, `status` | Die Quelle hat die Datei nicht (404, 410) oder meldet einen anderen Status | Adresse prüfen |
+| `nicht_gefunden`, `status` | Die Quelle hat die Datei nicht (404, 410) oder meldet einen anderen Status; bei GitHub heißt das: gerade keine veröffentlichte Fassung | bei einer eigenen Quelle die Adresse prüfen, sonst später noch einmal |
 | `anmeldung` | Die Quelle verlangt eine Anmeldung oder lehnt sie ab (401, 403) | Benutzer und Passwort prüfen |
-| `weiterleitung` | Weiterleitung auf einen anderen Rechner, ohne HTTPS oder zu oft | Die Adresse eintragen, unter der die Dateien wirklich liegen |
+| `weiterleitung` | Weiterleitung auf einen Rechner, der nicht erlaubt ist, ohne HTTPS oder zu oft | bei einer eigenen Quelle die Adresse eintragen, unter der die Dateien wirklich liegen; sonst Bescheid geben |
 | `zu_gross` | Antwort größer als erlaubt | Bescheid geben |
 | `verbindung`, `zertifikat`, `zeit` | Keine Verbindung, ungültiges Zertifikat, keine Antwort in der Frist | Später noch einmal |
 | `schluesselbund`, `passwort_fehlt` | Schlüsselbund gesperrt oder Passwort fehlt darin | Entsperren beziehungsweise Passwort neu eintragen |
@@ -69,7 +74,16 @@ Jede Ablehnung steht mit einem Satz auf der Seite. Der Grund (`grund` in `letzte
 
 ## Die Quelle
 
-Ein gewöhnlicher HTTPS-Server mit drei Arten von Dateien unter derselben Adresse:
+Ab Werk `https://github.com/FlorianBottermann-Noga/Publisher/releases/latest/download` (`QUELLE` in
+`src/updates.rs`), das neueste veröffentlichte Release. GitHub liefert dessen Dateien nicht selbst aus,
+sondern leitet auf seine Download-Server weiter. Genau diese erlaubt die Werkstatt, und nur von dieser
+Quelle aus: `release-assets.githubusercontent.com` und `objects.githubusercontent.com` (`GITHUB_DOWNLOADS`),
+über HTTPS auf Anschluss 443. Ein Paket holt sie aus dem Release genau der Fassung, die das geprüfte
+Manifest nennt (`releases/download/v<fassung>/<datei>`); so passt es auch dann, wenn inzwischen eine
+neuere erschienen ist. Welcher Rechner die Dateien liefert, ist für die Echtheit gleich: Es zählt nur
+die Signatur.
+
+Eine eigene Quelle ist ein gewöhnlicher HTTPS-Server mit drei Arten von Dateien unter derselben Adresse:
 
 ```text
 <adresse>/werkstatt.json        das Manifest
@@ -79,7 +93,8 @@ Ein gewöhnlicher HTTPS-Server mit drei Arten von Dateien unter derselben Adress
 
 Die Werkstatt holt zuerst die Signatur, dann das Manifest, und ein Paket nur auf Knopfdruck. Sie
 fragt nur über HTTPS mit den Zertifikaten des Systems (rustls), ohne Proxy und ohne Cookies. Sie
-folgt höchstens drei Weiterleitungen, und nur auf denselben Rechner und Anschluss über HTTPS.
+folgt höchstens drei Weiterleitungen, und nur auf denselben Rechner und Anschluss über HTTPS (bei GitHub
+dazu auf die zwei Download-Server von oben).
 Fristen: 15 Sekunden für die Verbindung, 30 Sekunden für Signatur und Manifest, 60 Sekunden ohne
 neue Daten, zwei Stunden für ein Paket. Sie meldet sich als `SlowAutomaticsPublisher/<fassung> (Updates)`.
 
@@ -138,15 +153,54 @@ openssl pkeyutl -sign -inkey paketschluessel.pem -rawin -in werkstatt.json -out 
 openssl pkeyutl -verify -pubin -inkey vertrauen/paketschluessel.pub -rawin -in werkstatt.json -sigfile werkstatt.json.sig
 ```
 
-`werkstatt.json.sig` hat danach genau 64 Bytes. Den privaten Schlüssel gibt es nur als GitHub-Secret
-`PAKET_SIGNATURSCHLUESSEL` und in der Offline-Kopie des Betreibers; signiert wird in der CI, im Job
-„signieren“ von `veroeffentlichen.yml`. Ob das Secret zum öffentlichen Schlüssel im Repository passt,
-prüft `paketschluessel.yml` vor jedem Bau und jederzeit von Hand. Zum Üben dient das Testpaar in `vertrauen/test/` (`-inkey vertrauen/test/paketschluessel-test.key`,
-Gegenprobe mit `paketschluessel-test.pub`); ein Programm nimmt es nie an.
+`werkstatt.json.sig` hat danach genau 64 Bytes. Signiert wird auf GitHub, im Job „signieren“ von
+`veroeffentlichen.yml`. Zum Üben dient das Testpaar in `vertrauen/test/`
+(`-inkey vertrauen/test/paketschluessel-test.key`, Gegenprobe mit `paketschluessel-test.pub`); ein Programm
+nimmt es nie an.
+
+## Der Paketschlüssel
+
+Der private Schlüssel liegt nur als Secret `PAKET_SIGNATURSCHLUESSEL` in der GitHub-Umgebung `release`.
+Sie erlaubt nur den Zweig `main`: Ein Lauf von einem anderen Zweig oder aus einem Pull Request bekommt ihn
+nicht. Als Secret des Repositorys darf er nicht (mehr) daliegen, denn dort liest ihn jeder Zweig;
+„Veröffentlichen“ bricht dann ab.
+
+- **Legitimation ist das GitHub-Konto des Betreibers.** Eine Kopie an einem anderen Ort braucht es nicht.
+  Damit sind die Updates so sicher wie dieses Konto: Wer es übernimmt, kann eine Fassung signieren lassen,
+  die Publisher annimmt (docs/SICHERHEIT.md › 13). Es braucht deshalb eine Anmeldung in zwei Schritten.
+- **Prüfen:** Actions › „Paketschlüssel“ › „Run workflow“ sagt, ob das Secret nur in der Umgebung liegt und
+  zum öffentlichen Schlüssel im Repository passt. Dasselbe geschieht vor jedem Bau.
+- **Einrichten:** Settings › Environments › „New environment“ `release`; bei „Deployment branches and tags“
+  „Selected branches and tags“ und als einzige Regel `main`; unter „Environment secrets“ das Secret.
+- **Ein neuer Schlüssel**, falls der alte verloren oder in fremden Händen ist: GitHub zeigt ein Secret nie
+  wieder an, ein verlorenes ist nur zu ersetzen. Ein neues Paar mit OpenSSL erzeugen, das Secret
+  ersetzen und den öffentlichen Schlüssel an allen vier Stellen eintragen (`vertrauen/paketschluessel.pub`,
+  `installieren.sh`, `installieren.ps1`, docs/INSTALLATION.md). Installierte Fassungen nehmen den neuen
+  nicht an; wer Publisher schon hat, führt den Installationsbefehl einmal neu aus.
+
+## Eine neue Fassung
+
+Es geht von jedem Rechner, nur mit dem Browser und dem GitHub-Konto:
+
+1. Actions › „Neue Fassung“ › „Run workflow“: die Nummer eingeben. Hat `NEUERUNGEN.md` noch keinen
+   Abschnitt „Nächste Fassung“, dazu einen Satz, was neu ist. Der Lauf trägt die Nummer überall ein und legt
+   sie auf den Zweig `fassung-<x>`.
+2. Dem Link am Ende des Laufs folgen und den Pull Request öffnen. Sind alle Prüfungen grün, mergen.
+
+Wer am Quelltext arbeitet, macht dasselbe mit `python3 -I werkzeuge/fassung.py setzen <fassung>` und einem
+eigenen Pull Request. Danach geht alles von selbst: „Prüfen“ läuft für `main`; ist es grün, baut
+„Veröffentlichen“ die Pakete, installiert und startet sie zur Probe, signiert das Manifest, legt Marke und
+Release-Entwurf an, holt alle Dateien von GitHub zurück, vergleicht sie und veröffentlicht erst dann.
+Zuletzt fragt der Lauf GitHub wie Publisher nach der neuen Fassung. Solange das Repository privat ist,
+bleibt es beim Entwurf.
+
+Eine veröffentlichte Fassung ändert sich nicht mehr; ein Fehler darin braucht die nächste Nummer. Ist ein
+Lauf gescheitert, bevor er veröffentlicht hat, baut ihn „Veröffentlichen“ › „Run workflow“ mit derselben
+Nummer noch einmal.
 
 ## Was die Werkstatt prüft
 
-1. **Quelle:** nur `https://`; Weiterleitungen nur wie oben.
+1. **Quelle:** GitHub oder die eingetragene, nur `https://`; Weiterleitungen nur wie oben.
 2. **Signatur:** höchstens 64 Bytes gelesen, genau 64 verlangt.
 3. **Manifest:** Eine angekündigte Länge über 64 KiB wird abgelehnt, ohne den Körper zu lesen;
    ohne Ankündigung bricht das Lesen bei 64 KiB ab.
@@ -193,7 +247,9 @@ private Testschlüssel steht nur in Tests.
 `cargo test -p publisher --test alle -- updates::` prüft gegen den Webserver der Tests (eigene CA)
 mit Manifesten, die der Test mit dem Testschlüssel signiert: ein gültiges Update erkannt, geladen
 und geprüft; falsche Signatur und Signatur mit fremdem Schlüssel; ältere und gleiche Fassung;
-falsches Produkt und Format; zu große Antworten, ohne alles zu lesen; Weiterleitungen; Dateiname
+falsches Produkt und Format; zu große Antworten, ohne alles zu lesen; Weiterleitungen; ab Werk GitHub mit
+genau den zwei Download-Servern (`quelle_ab_werk_ist_github`); die Suche von selbst aus und an und erst nach
+der Zustimmung; Dateiname
 mit Pfad; falsche Prüfsumme und zu große Datei beim Laden (danach ist nichts mehr da);
 Basic-Anmeldung, und das Passwort steht in keiner Antwort und keiner Datei der Werkstatt; ein nach
 dem Neustart gefälschtes `updates.json` (ein fremdes Paket mit eigener Signatur, oder das echte
@@ -204,7 +260,11 @@ Systeme und Adressen ab. Die Oberfläche prüft der Ablauf `updates_100`
 (`tests/oberflaeche/ablauf_bereiche/einstellungen.py`) gegen die Attrappe
 `tests/oberflaeche/attrappe/61-updates.js`.
 
+Ob das Erhöhen der Fassung alle Stellen trifft, prüft `python3 -I werkzeuge/fassung.py selbsttest`.
+
 ## Grenzen
+
+- **Das GitHub-Konto ist die Wurzel des Vertrauens** (siehe „Der Paketschlüssel“).
 
 - **Manifeste laufen nicht ab.** Ein gültig signiertes Manifest bleibt gültig. Eine Quelle (oder
   wer sich dazwischen stellt, ohne den Paketschlüssel zu haben) kann deshalb ein älteres, echtes
@@ -217,9 +277,6 @@ Systeme und Adressen ab. Die Oberfläche prüft der Ablauf `updates_100`
 
 ## Offen
 
-- Wo die Quelle liegt (F3). Pakete und Manifest liegen in den Releases des öffentlichen Repositorys
-  (E39); die Werkstatt lädt sie dort noch nicht, weil GitHub auf einen anderen Rechner weiterleitet. Bis
-  dahin aktualisiert der Installationsbefehl (docs/INSTALLATION.md): Er prüft dieselbe Signatur.
 - Signaturen der Systeme an den Paketen (Windows, macOS): vorerst ohne (F2, Entscheidung des
   Betreibers vom 7. 12. 2026). Unter macOS ist die App ad hoc versiegelt.
 - Ein Ablaufdatum im signierten Manifest (siehe „Grenzen“).
