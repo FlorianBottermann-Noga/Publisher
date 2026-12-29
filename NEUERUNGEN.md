@@ -11,7 +11,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
 ## 1.0.1
 
-- Publisher sucht jetzt von selbst nach Updates: kurz nach dem Start und dann einmal am Tag, bei GitHub. Gibt es eine, steht unten in der Seitenleiste „Publisher … ist da“.
+- Publisher sucht jetzt von selbst nach Updates: kurz nach dem Start und dann einmal am Tag, bei GitHub. Gibt es eine neue Fassung, steht unten in der Seitenleiste „Publisher … ist da“.
 - Laden und installieren musst du weiter selbst anstoßen. Publisher nimmt nur an, was SlowAutomatics signiert hat, und nie eine ältere Fassung.
 - Unter Einstellungen › Updates schaltest du die Suche aus oder trägst unter „Erweitert“ eine eigene Quelle ein.
 - Nutzungsbedingungen und Datenschutzhinweise (Stand 29. 12. 2026) beschreiben die Suche nach Updates bei GitHub. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung; vorher fragt es GitHub nicht.
