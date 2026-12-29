@@ -818,8 +818,9 @@ UPD_PASSWORT, UPD_RICHTIG = "geheim-1234", "richtig-5678"
 
 async def updates_100(b, basis):
     """Einstellungen › Updates (einstellungen_updates.js; Attrappe 61-updates.js; ab 1.0.0,
-    docs/UPDATES.md): ohne Quelle der Hinweis auf die Installation von Hand und „Jetzt prüfen“ gesperrt;
-    die Quelle mit Fehlern am Feld (nur https, ein Passwort braucht einen Benutzer), das Passwort nur
+    docs/UPDATES.md): ab Werk GitHub, noch ohne veröffentlichte Fassung; der Schalter „Von selbst nach
+    Updates suchen“; das Angebot in der Seitenleiste (offen, eingeklappt, führt hierher) und nur, solange
+    eine Fassung bereitliegt; eine eigene Quelle mit Fehlern am Feld (nur https, ein Passwort braucht einen Benutzer), das Passwort nur
     im Schlüsselbund (in keiner Antwort, nicht im Stand der Werkstatt, das Feld leert sich);
     „Jetzt prüfen“ zeigt das Update mit Fassung, Datum, Neuerungen und Größe, „Laden“ das geprüfte
     Paket, „Installieren“ nach einer Rückfrage den Start des Installationsprogramms; eine falsche
@@ -853,15 +854,17 @@ async def updates_100(b, basis):
     await p.goto(adresse(basis) + "?neu")
     await expect(p.locator(".pb-nav")).to_be_visible()
 
-    # ------------------------------------------------ Ohne Quelle
+    # ------------------------------------------------ Ab Werk: GitHub
+    await quelle("w.updatesGithubLeer = true;")
     await einst_oeffnen(p, "updates")
     await expect(p).to_have_url(adresse(basis, "einstellungen", "updates"))
     pruefen = p.locator('#pe-updates [data-k="upd-pruefen"]')
+    ergebnis = p.locator('[data-k="upd-ergebnis"]')
+    angebot = p.locator('nav.pb-nav [data-k="nav-update"]')
     await expect(pruefen).to_have_text(re.compile("Jetzt prüfen"))
-    await expect(pruefen).to_be_disabled()
-    await expect(p.locator('[data-k="upd-ohne-quelle"]')).to_contain_text("Keine Quelle eingetragen")
-    await expect(p.locator('[data-k="upd-ohne-quelle"]')).to_contain_text("von Hand")
-    # Die Quelle (Adresse, Benutzer, Passwort) steht ab 1.0.0 unter „Erweitert“, eingeklappt.
+    await expect(pruefen).to_be_enabled()
+    await expect(p.locator("#pe-updates")).to_contain_text("Neue Fassungen von Publisher kommen von GitHub.")
+    # Eine eigene Quelle (Adresse, Benutzer, Passwort) steht ab 1.0.0 unter „Erweitert“, eingeklappt.
     erweitert = p.locator('[data-k="pe-erweitert-updates"]')
     await expect(erweitert).to_have_text("Erweitert")
     await expect(erweitert).to_have_attribute("aria-expanded", "false")
@@ -870,18 +873,58 @@ async def updates_100(b, basis):
     await expect(p.locator('[data-k="upd-zuletzt"]')).to_contain_text("noch nie")
     await expect(p.locator('[data-k="upd-ergebnis"], [data-k="upd-update"], [data-k="upd-paket"], [data-k="upd-passwort-entfernen"]')).to_have_count(0)
     await expect(p.locator('[data-k="upd-schutz"]')).to_contain_text("Signatur")
-    await foto("ohne-quelle")
-    ohne_fehler("Updates ohne Quelle")
-    schritt("Updates ohne Quelle: Hinweis auf die Installation von Hand, laufende Fassung, „noch nie“ geprüft, „Jetzt prüfen“ in der Zeile der Fassung gesperrt; die Quelle eingeklappt unter „Erweitert“")
+    await pruefen.click()
+    await expect(ergebnis).to_have_attribute("data-grund", "nicht_gefunden")
+    await expect(ergebnis).to_contain_text("Kein Update gefunden")
+    await expect(ergebnis).to_contain_text("Bei GitHub liegt gerade keine veröffentlichte Fassung")
+    await expect(angebot).to_have_count(0)
+    # Der Schalter: ab Werk an, mit dem Hinweis, was GitHub sieht; er übersteht ein Neuladen.
+    von_selbst = p.locator('[data-k="upd-von-selbst"]')
+    await expect(von_selbst).to_have_attribute("aria-checked", "true")
+    await expect(p.locator('[data-k="upd-von-selbst-zeile"]')).to_contain_text("GitHub sieht dabei deine IP-Adresse")
+    await von_selbst.click()
+    await expect(p.locator(".pb-toast")).to_contain_text("nur noch mit „Jetzt prüfen“")
+    await p.reload()
+    await expect(von_selbst).to_have_attribute("aria-checked", "false")
+    await von_selbst.click()
+    await expect(von_selbst).to_have_attribute("aria-checked", "true")
+    await expect(p.locator(".pb-toast")).to_contain_text("sucht von selbst")
+    await foto("github")
+    ohne_fehler("Updates ab Werk")
+    schritt("Updates ab Werk: GitHub als Quelle, „Jetzt prüfen“ ohne veröffentlichte Fassung mit klarem Satz, der Schalter „Von selbst nach Updates suchen“ übersteht ein Neuladen; eine eigene Quelle eingeklappt unter „Erweitert“")
 
-    # ------------------------------------------------ Quelle eintragen
+    # ------------------------------------------------ Angebot in der Seitenleiste
+    await quelle("w.updatesGithubLeer = false;")
+    # Der Kern findet im Hintergrund eine Fassung; die Oberfläche merkt es, wenn das Fenster wieder vorn ist.
+    await p.goto(adresse(basis, "hilfe"))
+    await expect(p.locator(".pb-nav")).to_be_visible()
+    await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.werkstatt('updates_pruefen', {})")
+    await expect(angebot).to_have_count(0)
+    await p.evaluate("() => window.dispatchEvent(new Event('focus'))")
+    await expect(angebot).to_contain_text("Publisher 0.2.0 ist da")
+    await expect(angebot).to_have_attribute("aria-label", "Publisher 0.2.0 ist da. Ansehen und installieren")
+    lage = await p.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('[data-k="nav-update"]'), e = r('[data-k="nav-einst"]'), n = r('nav.pb-nav');
+      return { hoehe: Math.round(a.height), einst: Math.round(e.height), ueber: a.bottom <= e.top, links: Math.round(a.left - e.left), innen: a.right <= n.right }; }""")
+    assert lage["hoehe"] == lage["einst"] and lage["ueber"] and lage["links"] == 0 and lage["innen"], lage
+    await foto("angebot")
+    await p.locator('nav.pb-nav [data-k="nav-klappe"]').click()
+    await expect(p.locator('nav.pb-nav[data-zu="1"] [data-k="nav-update"] .pb-nav-text')).to_be_hidden()
+    await expect(angebot).to_be_visible()
+    await foto("angebot-eingeklappt")
+    await angebot.click()
+    await expect(p).to_have_url(adresse(basis, "einstellungen", "updates"))
+    await expect(p.locator('[data-k="upd-neu-fassung"]')).to_contain_text("0.2.0")
+    await p.locator('nav.pb-nav [data-k="nav-klappe"]').click()
+    ohne_fehler("Updates: Angebot")
+    schritt("Updates: Findet Publisher von selbst eine Fassung, steht „Publisher 0.2.0 ist da“ über dem Fuß der Seitenleiste (eingeklappt als Symbol) und führt zu Einstellungen › Updates")
+
+    # ------------------------------------------------ Eigene Quelle eintragen
     feld_adresse, feld_benutzer, feld_passwort = (p.locator('[data-k="upd-%s"]' % x) for x in ("adresse", "benutzer", "passwort"))
     speichern = p.locator('[data-k="upd-speichern"]')
-    # Der Hinweis führt hin: „Quelle eintragen“ klappt „Erweitert“ auf, der Fokus steht in der Adresse.
-    await p.locator('[data-k="upd-quelle-eintragen"]').click()
+    await erweitert.click()
     await expect(erweitert).to_have_attribute("aria-expanded", "true")
     await expect(p.locator("#" + await erweitert.get_attribute("aria-controls"))).to_be_visible()
-    await expect(feld_adresse).to_be_focused()
+    await expect(p.locator("#upd-adresse-hilfe")).to_contain_text("Leer lassen für GitHub")
     await feld_adresse.fill("http://updates.example.org/publisher")
     await speichern.click()
     await expect(feld_adresse).to_have_attribute("aria-invalid", "true")
@@ -904,8 +947,10 @@ async def updates_100(b, basis):
     await expect(feld_passwort).to_have_value("")
     await expect(feld_passwort).to_have_attribute("placeholder", "unverändert")
     await expect(p.locator("#upd-passwort-hilfe")).to_contain_text("Ein Passwort ist gespeichert")
-    await expect(p.locator('[data-k="upd-ohne-quelle"]')).to_have_count(0)
-    await expect(pruefen).to_be_enabled()
+    # Was GitHub angeboten hat, gilt für die eigene Quelle nicht.
+    await expect(p.locator('[data-k="upd-update"]')).to_have_count(0)
+    await expect(angebot).to_have_count(0)
+    await expect(p.locator('[data-k="upd-von-selbst-zeile"]')).to_contain_text("Die Quelle sieht dabei deine IP-Adresse")
     g = await geheimnisse()
     for wo in ("stand", "werkstatt", "seite", "felder"):
         assert UPD_PASSWORT not in g[wo], ("Passwort sichtbar", wo)
@@ -915,7 +960,6 @@ async def updates_100(b, basis):
 
     # ------------------------------------------------ Prüfen, Laden, Installieren
     await pruefen.click()
-    ergebnis = p.locator('[data-k="upd-ergebnis"]')
     await expect(ergebnis).to_have_attribute("data-ergebnis", "update")
     await expect(ergebnis).to_contain_text("Publisher 0.2.0 ist da")
     await expect(p.locator('[data-k="upd-zuletzt"]')).not_to_contain_text("noch nie")

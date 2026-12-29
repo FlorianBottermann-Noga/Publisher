@@ -156,6 +156,11 @@ jobs:
         run: werkzeuge/neuerungen.sh > /dev/null
       - name: Anleitungen ohne feste Fassungsnummern in Befehlen
         run: python3 -I werkzeuge/fassungen-pruefen.py
+      # Überall dieselbe Fassung, und das Erhöhen trifft alle Stellen (auch Cargo.lock).
+      - name: Fassungsnummer
+        run: |
+          python3 -I werkzeuge/fassung.py pruefen
+          python3 -I werkzeuge/fassung.py selbsttest
 
   # Alle Bereiche der Oberfläche (390 bis 1920 px, vier Sprachen) in Chromium, mit der Attrappe statt
   # des Kerns und derselben CSP wie die Werkstatt; vier Teile gleichzeitig. Playwright steht mit

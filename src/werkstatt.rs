@@ -160,6 +160,7 @@ pub const BEFEHLE: &[Vertrag] = &[
     lesen("werkstatt_webspace_abbrechen"),
     lesen("updates_stand"),
     schreiben("updates_einstellungen_setzen"),
+    schreiben("updates_von_selbst_setzen"),
     schreiben("updates_pruefen"),
     schreiben("updates_laden"),
     schreiben("updates_installieren"),
@@ -235,7 +236,7 @@ const NAME_MAX: usize = 80;
 /// Stand der Rechtstexte, denen die Einrichtung zustimmen lässt: das spätere Datum aus
 /// `oberflaeche/backend/app/nutzungsbedingungen_text.js` und `datenschutzhinweise_text.js`
 /// (`stand`; ein Test hält beide gleich). Ein neuer Stand fragt beim nächsten Start erneut.
-pub const STAND_RECHTSTEXTE: &str = "2026-12-28";
+pub const STAND_RECHTSTEXTE: &str = "2026-12-29";
 
 impl Default for Einstellungen {
     fn default() -> Self {
@@ -1723,11 +1724,14 @@ impl Werkstatt {
         }
     }
 
-    /// Eine Runde im Hintergrund: Ist eine Quelle eingetragen und die Prüfung fällig, prüft die
-    /// Werkstatt. Läuft gerade eine Prüfung vom Knopf, wartet sie bis zur nächsten Runde.
+    /// Eine Runde im Hintergrund: Soll die Werkstatt von selbst suchen und ist die Prüfung fällig,
+    /// prüft sie. Vor der Zustimmung zu den geltenden Rechtstexten geht keine Anfrage hinaus: Erst
+    /// dort steht, wer dabei die IP-Adresse sieht. Läuft gerade eine Prüfung vom Knopf, wartet sie bis
+    /// zur nächsten Runde.
     async fn updates_im_hintergrund(&self) {
+        let zugestimmt = self.einstellungen.lock().await.zugestimmt();
         let (e, id) = self.updates_einstellung().await;
-        if e.adresse.is_none() || !self.updates.faellig() {
+        if !zugestimmt || !e.von_selbst() || !self.updates.faellig() {
             return;
         }
         if let Err(f) = self.updates.pruefen(&e, id).await {
@@ -1792,13 +1796,23 @@ impl Werkstatt {
         drop(e);
         if geaendert {
             self.updates.quelle_geaendert();
-            tracing::info!("Updates: Quelle geändert ({})", if quelle.adresse.is_some() { "eingetragen" } else { "keine" });
+            tracing::info!("Updates: Quelle geändert ({})", if quelle.adresse.is_some() { "eigene" } else { "GitHub" });
         }
         Ok(self.updates.stand_json(&quelle))
     }
 
+    /// „Von selbst nach Updates suchen“ ein- oder ausschalten. „Jetzt prüfen“ geht in beiden Fällen.
+    pub async fn updates_von_selbst_setzen(&self, an: bool) -> Ergebnis<Value> {
+        let mut e = self.einstellungen.lock().await;
+        let mut neu = e.clone();
+        neu.updates.nur_von_hand = !an;
+        neu.speichern(&self.wurzel)?;
+        *e = neu;
+        Ok(self.updates.stand_json(&e.updates))
+    }
+
     /// Prüft jetzt (Knopf „Jetzt prüfen“). Auch eine Ablehnung ist ein Ergebnis und steht im
-    /// Stand; ein Fehler kommt nur ohne Quelle oder wenn schon etwas läuft.
+    /// Stand; ein Fehler kommt nur, wenn schon etwas läuft.
     pub async fn updates_pruefen(&self) -> Ergebnis<Value> {
         let (e, id) = self.updates_einstellung().await;
         self.updates.pruefen(&e, id).await?;
@@ -2441,6 +2455,10 @@ pub async fn ausfuehren(w: &Werkstatt, mut b: Befehl) -> Ergebnis<Value> {
             let e: updates::Eingabe = serde_json::from_value(std::mem::take(&mut b.argumente)).map_err(|_| Fehler::ungueltig("Die Angaben zu den Updates haben nicht die erwartete Form ({adresse, benutzer?, passwort?, passwortEntfernen?})."))?;
             w.updates_einstellen(e).await
         }
+        "updates_von_selbst_setzen" => {
+            let an = a.get("an").and_then(Value::as_bool).ok_or_else(|| Fehler::ungueltig("Es fehlt, ob Publisher von selbst nach Updates suchen soll ({an: true oder false})."))?;
+            w.updates_von_selbst_setzen(an).await
+        }
         "updates_pruefen" => w.updates_pruefen().await,
         "updates_laden" => w.updates_laden().await,
         "updates_installieren" => w.updates_installieren().await,
@@ -3064,6 +3082,35 @@ mod tests {
         assert_eq!(website(&s, "standard")["name"], "Alex Beispiel");
         assert_eq!(befehl(&w, "werkstatt_website_oeffnen", json!({ "kennung": "kaputt" })).await.0, StatusCode::INTERNAL_SERVER_ERROR);
         assert_eq!(w.geoeffnet().as_deref(), Some("standard"), "scheitert das Öffnen, bleibt die bisherige offen");
+        w.schliessen().await;
+    }
+
+    /// Von selbst sucht die Werkstatt erst nach der Zustimmung zu den Rechtstexten nach Updates und nur,
+    /// solange der Schalter an ist. Die Quelle hier antwortet nie (ein Anschluss dieses Rechners, auf dem
+    /// nichts lauscht); eine gescheiterte Prüfung zeigt, dass gefragt wurde.
+    #[tokio::test]
+    async fn updates_von_selbst_erst_nach_der_zustimmung() {
+        let d = tempfile::tempdir().unwrap();
+        let w = Werkstatt::aus_repository(d.path(), Schluesselbund::im_arbeitsspeicher()).await.unwrap();
+        w.planung_beenden();
+        ok(&w, "updates_einstellungen_setzen", json!({ "adresse": "https://127.0.0.1:1/updates" })).await;
+        w.updates_im_hintergrund().await;
+        assert!(w.updates_stand().await["letzte"].is_null(), "ohne Zustimmung keine Anfrage");
+        ok(&w, "werkstatt_einrichten", json!({ "sprache": "de", "zustimmung": true, "website": { "name": "Alex Beispiel" } })).await;
+        ok(&w, "updates_von_selbst_setzen", json!({ "an": false })).await;
+        w.updates_im_hintergrund().await;
+        assert!(w.updates_stand().await["letzte"].is_null(), "abgeschaltet: keine Anfrage");
+        ok(&w, "updates_von_selbst_setzen", json!({ "an": true })).await;
+        w.updates_im_hintergrund().await;
+        let s = w.updates_stand().await;
+        assert_eq!(s["letzte"]["grund"], "verbindung", "{s}");
+        // Danach erst nach einer Stunde wieder.
+        assert!(!w.updates.faellig());
+        // Eine Zustimmung zu einem älteren Stand der Rechtstexte genügt nicht.
+        w.updates.quelle_geaendert();
+        w.einstellungen.lock().await.zustimmung.as_mut().unwrap().fassung = "2026-01-01".into();
+        w.updates_im_hintergrund().await;
+        assert!(w.updates_stand().await["letzte"].is_null(), "neuer Stand der Rechtstexte: erst fragen");
         w.schliessen().await;
     }
 

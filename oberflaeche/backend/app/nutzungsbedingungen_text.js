@@ -5,9 +5,9 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Programm 1.0.0, Stand 28. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom
- * 24. 12. 2026; seither sind PDF und Schrift (Abschnitte 2 und 3), der Bezug über GitHub (1, 3 und 11) und
- * der Gerichtsstand (16) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
+ * Fassung 1 (Stand 29. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom
+ * 24. 12. 2026; seither sind PDF und Schrift (Abschnitte 2 und 3), der Bezug über GitHub (1 und 3), die
+ * Updates von GitHub (2, 9 und 11) und der Gerichtsstand (16) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
@@ -39,13 +39,14 @@
  *        src/rechte.rs und src/system.rs (Rechte des gewählten Ordners), src/konfig.rs, src/schluesselbund.rs,
  *        src/protokoll.rs (400 Tage), oberflaeche/backend/app/rahmen.js (localStorage je Website).
  *  9     verbindung.rs (SFTP), pruefung.rs (HTTPS ohne Weiterleitung und Proxy, Zertifikate vom System),
- *        src/updates.rs (nur mit Quelle), src/inhalte/bloecke.rs, src/statik/vorschau.rs und
+ *        src/updates.rs (QUELLE, folgen), src/inhalte/bloecke.rs, src/statik/vorschau.rs und
  *        src/website/vorschau.rs (Einbettungen erst nach Klick), docs/INSTALLATION.md (WebView2).
  * 10     src/betrieb.rs, src/betrieb/sicherung.rs (fester Rhythmus, Aufbewahrung, Inhalt), src/zustand.rs und
  *        src/werkstatt.rs (Sicherung vor einem Schritt, Wiederherstellungsschlüssel), src/schaufenster/notfall.rs,
  *        src/werkstatt/vom_webspace.rs (Zurückholen, Anmeldung wie 6), seiten/werkstatt.js (Ordner beim Einrichten,
  *        „Website wiederherstellen“).
- * 11     src/updates.rs (Vorgabe ohne Quelle, 30 Sekunden, täglich, Ed25519, HTTPS, Installation).
+ * 11     src/updates.rs (QUELLE, vonSelbst, 30 Sekunden, täglich, Ed25519, HTTPS, Installation), src/werkstatt.rs
+ *        (updates_im_hintergrund: erst nach der Zustimmung).
  * 12     src/inhalte/papierkorb.rs und src/medien.rs (ein Papierkorb, fest 30 Tage), src/betrieb.rs (Aufräumen), src/website/aufraeumen.rs,
  *        src/werkstatt.rs und seiten/werkstatt.js (Website entfernen), docs/INSTALLATION.md (Deinstallieren).
  * 13     src/betrieb.rs (Hintergrundrunden), src/werkstatt.rs und seiten/werkstatt.js (Beim Schließen, einmalige Frage).
@@ -54,10 +55,10 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2026-12-28",
+    stand: "2026-12-29",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
-        "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher in der Fassung 1.0.0, im Folgenden „Publisher“.",
+        "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
         "Anbieter von Publisher und dein Vertragspartner ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, mail@bottermann-noga.com.",
         "„Du“ bist die Person, die Publisher auf dem eigenen Rechner nutzt und damit eigene Websites betreibt.",
         "Du erhältst Publisher als Installationspaket von SlowAutomatics, abgelegt bei GitHub. Die Bedingungen werden Teil des Vertrags, wenn du ihnen bei der Einrichtung zustimmst.",
@@ -79,7 +80,7 @@
           "den Briefkasten, der Nachrichten aus dem Kontaktformular verschlüsselt annimmt",
           "die Selbstprüfung und den Abgleich deines Webspace",
           "verschlüsselte Sicherungen auf deinem Rechner und die Notfallsicherung auf dem Webspace",
-          "Updates aus einer Quelle, die du selbst einträgst"
+          "die Suche nach Updates, die du selbst lädst und installierst"
         ] },
         "Die Website-Funktion schaltest du unter Einstellungen › Du und Publisher aus, wenn du nur schreiben willst. Dann blendet Publisher Website, Briefkasten, Veröffentlichen und Webspace aus und baut für die Website keine Verbindung ins Netz auf. Deine Daten bleiben.",
         "Word-Dokumente liest und schreibt Publisher selbst, ohne Microsoft Word und ohne Dienst im Netz. Ein Word-Dokument kommt nicht immer vollständig mit; was fehlt, sagt Publisher beim Öffnen.",
@@ -222,7 +223,7 @@
           "SFTP zu deinem Webspace: beim Einrichten und Übertragen, beim Abholen der Briefe, beim Abgleich und für die Notfallsicherung",
           "HTTPS zur Adresse deiner Website: beim Prüfen der Adresse, bei Selbstprüfung und Abgleich und für die Probe des Briefkastens",
           "HTTP zur selben Adresse, wenn HTTPS fehlt, und um die Weiterleitung auf HTTPS zu prüfen",
-          "HTTPS zur Quelle für Updates, nur wenn du eine einträgst",
+          "HTTPS zu GitHub, um Updates zu suchen und auf deinen Klick zu laden, oder zu deiner eigenen Quelle",
           "Einbettungen von YouTube, Vimeo, Spotify oder Bandcamp in der Vorschau, erst nach deinem Klick"
         ] },
         "Dabei nutzt Publisher keinen Proxy. Bei der Prüfung deiner Website folgt es keiner Weiterleitung.",
@@ -253,13 +254,13 @@
         "Sicherungen ersetzen keine eigene Vorsorge. Bewahre wichtige Daten zusätzlich an einem anderen Ort auf."
       ] },
       { id: "updates", titel: "11 Updates", inhalt: [
-        "Ab Werk sucht Publisher nicht nach Updates. Es fragt erst, wenn du unter Einstellungen › Updates eine Quelle einträgst.",
-        "Dann prüft es 30 Sekunden nach dem Start, danach täglich und auf „Jetzt prüfen“.",
-        "Ein Paket lädt es erst auf deinen Knopfdruck.",
+        "Neue Fassungen veröffentlicht SlowAutomatics bei GitHub. Dort sucht Publisher ab Werk nach Updates.",
+        "Es fragt 30 Sekunden nach dem Start, danach täglich und beim Klick auf „Jetzt prüfen“, aber erst nach deiner Zustimmung zu diesen Bedingungen.",
+        "Gibt es eine neue Fassung, zeigt Publisher einen Hinweis in der Seitenleiste. Ein Paket lädt es erst auf deinen Klick.",
         "Es nimmt nur Pakete mit gültiger Signatur von SlowAutomatics an, die neuer sind als deine Fassung.",
         "Unter Windows installiert Publisher nach deiner Bestätigung und beendet sich dafür. Unter macOS und Linux installierst du das Paket selbst.",
-        "Die Quelle sieht deine IP-Adresse, den Zeitpunkt und die Fassung von Publisher.",
-        "Wer die Quelle betreibt, hängt von der Adresse ab, die du einträgst. Eine eigene Quelle von SlowAutomatics gibt es noch nicht. Bis dahin installierst du neue Fassungen mit dem Befehl aus der Anleitung oder von Hand.",
+        "GitHub sieht dabei deine IP-Adresse, den Zeitpunkt und die Fassung von Publisher.",
+        "Unter Einstellungen › Updates schaltest du die Suche aus oder trägst eine eigene Quelle ein. Dann musst du selbst auf neue Fassungen achten.",
         "SlowAutomatics stellt Updates bereit, solange es Publisher weiterentwickelt. Eine feste Mindestdauer sagt es nicht zu. Gesetzliche Pflichten zur Aktualisierung bleiben unberührt."
       ] },
       { id: "loeschen", titel: "12 Löschen und Entfernen", inhalt: [
@@ -298,7 +299,7 @@
         "Machen Dritte wegen deiner Inhalte Ansprüche gegen SlowAutomatics geltend, stellst du SlowAutomatics davon frei, soweit du das zu vertreten hast."
       ] },
       { id: "aenderungen", titel: "15 Änderungen", inhalt: [
-        "Diese Bedingungen beschreiben die Fassung 1.0.0. Ändert sich eine Funktion, passt SlowAutomatics den Text mit der nächsten Fassung an.",
+        "Diese Bedingungen beschreiben die Fassung von Publisher, zu der sie gehören. Ändert sich eine Funktion, passt SlowAutomatics den Text mit der nächsten Fassung an.",
         "Den Text der installierten Fassung findest du unter Einstellungen › Über Publisher, mit Datum im Kopf.",
         "Ändern sich diese Bedingungen oder die Datenschutzhinweise mit einem Update, fragt Publisher beim nächsten Start erneut nach deiner Zustimmung.",
         "Geänderte Bedingungen gelten erst, wenn du ihnen zustimmst. SlowAutomatics nennt die Änderungen in den Neuerungen des Updates.",

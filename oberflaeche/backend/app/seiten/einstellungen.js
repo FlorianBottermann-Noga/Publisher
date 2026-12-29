@@ -236,8 +236,6 @@
       TEILE.sort(function (a, b) { return (a.reihe || 0) - (b.reihe || 0); });
       P.planen();
     },
-    /** Klappt „Erweitert“ eines Abschnitts auf und setzt den Fokus auf `fokus` (data-k) darin. */
-    erweitertOeffnen: function (ab, fokus) { erweitertOffen[ab] = true; P.planen(); if (fokus) B.fokus(fokus); },
     zuruecksetzen: function () { zuruecksetzenFragen(null); }
   };
   /** Wege der Seiten bis Etappe 5 (Lesezeichen) führen zu ihrem Abschnitt, unbekannte zum Anfang. */

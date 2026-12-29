@@ -2,21 +2,23 @@
  *
  * Updates gelten für die ganze Werkstatt, nicht für eine Website. Der Abschnitt zeigt die laufende Fassung,
  * die letzte Prüfung und, wenn es eines gibt, das Update mit Fassung, Datum, Neuerungen und Größe.
- * „Jetzt prüfen“ fragt die Quelle sofort (sonst prüft der Kern kurz nach dem Start und dann täglich);
+ * „Jetzt prüfen“ fragt die Quelle sofort. Von selbst sucht der Kern kurz nach dem Start und dann täglich,
+ * solange der Schalter an ist; was er findet, bietet die Seitenleiste an (P.updates.angebot).
  * „Laden“ holt das Paket dieses Systems und prüft es; „Installieren“ (nur Windows) startet nach einer
- * Rückfrage das Installationsprogramm, und Publisher beendet sich. Unter macOS und Linux nennt die
- * Abschnitt den Ort des Pakets und wie man es installiert. Ohne Adresse sucht Publisher nicht; der
- * Abschnitt sagt dann, wie man von Hand installiert. Die Quelle bleibt eine Einstellung, bis sie
- * feststeht (docs/VEREINFACHUNG.md, Frage F3). Ein Teil der Einstellungen (P.einstellungen.teil).
+ * Rückfrage das Installationsprogramm, und Publisher beendet sich. Unter macOS und Linux nennt der
+ * Abschnitt den Ort des Pakets und wie man es installiert. Ab Werk kommen Updates von den Releases auf
+ * GitHub; eine eigene Quelle steht unter „Erweitert“. Ein Teil der Einstellungen (P.einstellungen.teil).
  *
  * Befehle (POST /api/werkstatt, docs/BEFEHLE.md „Werkstatt“):
- *   updates_stand → {fassung, system, adresse, benutzer, passwort (nur ob es eines gibt), laeuft,
+ *   updates_stand → {fassung, system, adresse, benutzer, passwort (nur ob es eines gibt),
+ *     vonSelbst, laeuft,
  *     letzte: {zeit, ergebnis: "aktuell"|"update"|"fehler", grund, text, fassung} | null,
  *     update: {fassung, datum, neuerungen: {de, en?, fr?, es?}, datei, groesse} | null,
  *     paket: {fassung, datei, groesse, zeit, ort} | null, installieren: "starten"|"von_hand"}
  *   updates_einstellungen_setzen {adresse, benutzer?, passwort?, passwortEntfernen?} → Stand
- *     (leere Adresse: keine Updates über das Netz; leeres Passwort: unverändert)
- *   updates_pruefen → Stand (auch eine Ablehnung steht in `letzte`); ohne Adresse 409 `keine_quelle`
+ *     (leere Adresse: GitHub; leeres Passwort: unverändert)
+ *   updates_von_selbst_setzen {an} → Stand
+ *   updates_pruefen → Stand (auch eine Ablehnung steht in `letzte`)
  *   updates_laden → Stand mit `paket`; 424 `pruefsumme` oder `zu_gross`, wenn die Datei nicht passt
  *   updates_installieren → {gestartet, fassung}; 409 `von_hand` (macOS, Linux), `ohne_fenster`,
  *     `pruefsumme` (das Paket hat sich verändert und ist gelöscht)
@@ -27,11 +29,15 @@
 
   P.texte("upd", {
     de: {
-      intro: "Neue Fassungen von Publisher kommen von einer Adresse, die du hier einträgst. Publisher prüft kurz nach dem Start und dann täglich, ob es eine neue gibt. Es übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Laden und installieren musst du selbst anstoßen.",
+      intro: "Neue Fassungen von Publisher kommen von GitHub. Publisher übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Laden und installieren musst du selbst anstoßen.",
+      angebot: "Publisher {f} ist da", angebotLang: "Publisher {f} ist da. Ansehen und installieren",
+      vonSelbst: "Von selbst nach Updates suchen", vonSelbstAn: "Publisher sucht von selbst nach Updates", vonSelbstAus: "Publisher sucht nur noch mit „Jetzt prüfen“",
+      vonSelbstText: "Kurz nach dem Start und danach einmal am Tag fragt Publisher nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. GitHub sieht dabei deine IP-Adresse und die Fassung von Publisher.",
+      vonSelbstTextEigene: "Kurz nach dem Start und danach einmal am Tag fragt Publisher deine Quelle nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. Die Quelle sieht dabei deine IP-Adresse und die Fassung von Publisher.",
       fassungTitel: "Fassung", diese: "Diese Fassung: {f}", zuletzt: "Zuletzt geprüft", nie: "noch nie", jetztPruefen: "Jetzt prüfen", prueft: "Prüft …",
       aktuellTitel: "Publisher ist aktuell", quelleNennt: "Die Quelle nennt Fassung {f}.", updateTitel: "Publisher {f} ist da", fehlerTitel: "Prüfung gescheitert",
       g_signatur: "Nicht von SlowAutomatics signiert: nicht installieren", g_verbindung: "Quelle nicht erreichbar", g_zertifikat: "Zertifikat der Quelle ungültig",
-      g_zeit: "Quelle antwortet nicht rechtzeitig", g_anmeldung: "Anmeldung abgelehnt", g_nicht_gefunden: "Unter dieser Adresse liegt kein Update",
+      g_zeit: "Quelle antwortet nicht rechtzeitig", g_anmeldung: "Anmeldung abgelehnt", g_nicht_gefunden: "Kein Update gefunden",
       g_status: "Die Quelle meldet einen Fehler", g_weiterleitung: "Weiterleitung abgelehnt", g_zu_gross: "Antwort größer als erlaubt", g_format: "Format unbekannt",
       g_produkt: "Kein Update für Publisher", g_manifest: "Angaben fehlerhaft", g_schluesselbund: "Schlüsselbund nicht erreichbar", g_passwort_fehlt: "Passwort fehlt",
       neuTitel: "Neue Fassung", datum: "Erschienen", groesse: "Größe", neuerungen: "Neuerungen", laden: "Laden", laedt: "Lädt …",
@@ -44,21 +50,23 @@
       ort: "Ort", ortKopieren: "Ort kopieren", befehl: "Befehl", befehlKopieren: "Befehl kopieren",
       h_macos: "Beende Publisher. Öffne dann die Datei mit einem Doppelklick und zieh Publisher in den Ordner „Programme“; ersetze die alte Fassung. Deine Websites bleiben, wo sie sind.",
       h_linux: "Beende Publisher und installiere das Paket im Terminal mit dem Befehl darunter. Deine Websites bleiben, wo sie sind.",
-      quelleTitel: "Quelle", quelleText: "Die Adresse bekommst du von SlowAutomatics. Benutzer und Passwort brauchst du nur, wenn die Quelle eine Anmeldung verlangt. Das Passwort liegt im Schlüsselbund dieses Rechners, nicht in einer Datei.",
-      adresse: "Adresse", adresseHilfe: "Beginnt mit https://. Leer lassen, wenn Publisher nicht selbst nach Updates suchen soll.",
+      quelleTitel: "Eigene Quelle", quelleText: "Nur nötig, wenn deine Updates nicht von GitHub kommen sollen, etwa von einem Server in deinem Netz. Auch dort nimmt Publisher nur an, was SlowAutomatics signiert hat. Ein Passwort liegt im Schlüsselbund dieses Rechners, nicht in einer Datei.",
+      adresse: "Adresse", adresseHilfe: "Beginnt mit https://. Leer lassen für GitHub.",
       benutzer: "Benutzer", benutzerHilfe: "Leer lassen, wenn die Quelle keine Anmeldung verlangt.", passwort: "Passwort", passwortPh: "unverändert",
       passwortGesetzt: "Ein Passwort ist gespeichert. Leer lassen, um es zu behalten.", passwortEntfernen: "Passwort entfernen", speichern: "Speichern",
       gespeichert: "Gespeichert", geladenToast: "Geladen und geprüft", passwortEntferntToast: "Passwort entfernt",
-      ohneQuelleTitel: "Keine Quelle eingetragen", quelleEintragen: "Quelle eintragen",
-      ohneQuelleText: "Ohne Adresse sucht Publisher nicht nach Updates. Eine neue Fassung installierst du dann von Hand: Hol das Paket bei SlowAutomatics und installiere es wie beim ersten Mal. Deine Websites bleiben erhalten.",
       schutz: "Publisher prüft die Signatur von SlowAutomatics, bevor es etwas übernimmt, und die Prüfsumme des Pakets beim Laden und noch einmal vor der Installation."
     },
     en: {
-      intro: "New versions of Publisher come from an address you enter here. Publisher checks shortly after starting and then daily whether there is a new one. It only accepts what SlowAutomatics has signed, and never an older version. Downloading and installing only happen when you start them.",
+      intro: "New versions of Publisher come from GitHub. Publisher only accepts what SlowAutomatics has signed, and never an older version. Downloading and installing only happen when you start them.",
+      angebot: "Publisher {f} is available", angebotLang: "Publisher {f} is available. View and install",
+      vonSelbst: "Look for updates automatically", vonSelbstAn: "Publisher looks for updates automatically", vonSelbstAus: "Publisher now only looks when you choose “Check now”",
+      vonSelbstText: "Shortly after starting and then once a day, Publisher asks for a new version. If there is one, a note appears at the bottom of the sidebar. GitHub sees your IP address and the version of Publisher when this happens.",
+      vonSelbstTextEigene: "Shortly after starting and then once a day, Publisher asks your source for a new version. If there is one, a note appears at the bottom of the sidebar. The source sees your IP address and the version of Publisher when this happens.",
       fassungTitel: "Version", diese: "This version: {f}", zuletzt: "Last checked", nie: "never", jetztPruefen: "Check now", prueft: "Checking …",
       aktuellTitel: "Publisher is up to date", quelleNennt: "The source lists version {f}.", updateTitel: "Publisher {f} is available", fehlerTitel: "Check failed",
       g_signatur: "Not signed by SlowAutomatics: do not install", g_verbindung: "Source not reachable", g_zertifikat: "Source certificate not valid",
-      g_zeit: "Source did not answer in time", g_anmeldung: "Sign-in rejected", g_nicht_gefunden: "No update at this address",
+      g_zeit: "Source did not answer in time", g_anmeldung: "Sign-in rejected", g_nicht_gefunden: "No update found",
       g_status: "The source reports an error", g_weiterleitung: "Redirect rejected", g_zu_gross: "Response larger than allowed", g_format: "Unknown format",
       g_produkt: "Not an update for Publisher", g_manifest: "Faulty details", g_schluesselbund: "Keychain not reachable", g_passwort_fehlt: "Password missing",
       neuTitel: "New version", datum: "Released", groesse: "Size", neuerungen: "What’s new", laden: "Download", laedt: "Downloading …",
@@ -71,21 +79,23 @@
       ort: "Location", ortKopieren: "Copy location", befehl: "Command", befehlKopieren: "Copy command",
       h_macos: "Quit Publisher. Then open the file with a double click and drag Publisher into the Applications folder, replacing the old version. Your websites stay where they are.",
       h_linux: "Quit Publisher and install the package in a terminal with the command below. Your websites stay where they are.",
-      quelleTitel: "Source", quelleText: "You get the address from SlowAutomatics. You only need a user name and password if the source asks you to sign in. The password is kept in this computer’s keychain, not in a file.",
-      adresse: "Address", adresseHilfe: "Starts with https://. Leave empty if Publisher should not look for updates itself.",
+      quelleTitel: "Your own source", quelleText: "Only needed if your updates should not come from GitHub, for example from a server in your network. There too, Publisher only accepts what SlowAutomatics has signed. A password is kept in this computer’s keychain, not in a file.",
+      adresse: "Address", adresseHilfe: "Starts with https://. Leave empty for GitHub.",
       benutzer: "User name", benutzerHilfe: "Leave empty if the source does not ask you to sign in.", passwort: "Password", passwortPh: "unchanged",
       passwortGesetzt: "A password is saved. Leave empty to keep it.", passwortEntfernen: "Remove password", speichern: "Save",
       gespeichert: "Saved", geladenToast: "Downloaded and checked", passwortEntferntToast: "Password removed",
-      ohneQuelleTitel: "No source entered", quelleEintragen: "Enter a source",
-      ohneQuelleText: "Without an address, Publisher does not look for updates. You then install a new version by hand: get the package from SlowAutomatics and install it as you did the first time. Your websites are kept.",
       schutz: "Publisher checks the SlowAutomatics signature before accepting anything, and the package checksum when downloading and again before installing."
     },
     fr: {
-      intro: "Les nouvelles versions de Publisher viennent d’une adresse que tu indiques ici. Publisher vérifie peu après le démarrage, puis chaque jour, s’il y en a une nouvelle. Il n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Le téléchargement et l’installation ne se font que lorsque tu les lances.",
+      intro: "Les nouvelles versions de Publisher viennent de GitHub. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Le téléchargement et l’installation ne se font que lorsque tu les lances.",
+      angebot: "Publisher {f} est disponible", angebotLang: "Publisher {f} est disponible. Voir et installer",
+      vonSelbst: "Chercher les mises à jour automatiquement", vonSelbstAn: "Publisher cherche les mises à jour automatiquement", vonSelbstAus: "Publisher ne cherche plus qu’avec « Vérifier maintenant »",
+      vonSelbstText: "Peu après le démarrage, puis une fois par jour, Publisher demande s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. GitHub voit alors ton adresse IP et la version de Publisher.",
+      vonSelbstTextEigene: "Peu après le démarrage, puis une fois par jour, Publisher demande à ta source s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. La source voit alors ton adresse IP et la version de Publisher.",
       fassungTitel: "Version", diese: "Cette version : {f}", zuletzt: "Dernière vérification", nie: "jamais", jetztPruefen: "Vérifier maintenant", prueft: "Vérification …",
       aktuellTitel: "Publisher est à jour", quelleNennt: "La source indique la version {f}.", updateTitel: "Publisher {f} est disponible", fehlerTitel: "Échec de la vérification",
       g_signatur: "Pas signé par SlowAutomatics : ne pas installer", g_verbindung: "Source injoignable", g_zertifikat: "Certificat de la source non valide",
-      g_zeit: "La source n’a pas répondu à temps", g_anmeldung: "Connexion refusée", g_nicht_gefunden: "Aucune mise à jour à cette adresse",
+      g_zeit: "La source n’a pas répondu à temps", g_anmeldung: "Connexion refusée", g_nicht_gefunden: "Aucune mise à jour trouvée",
       g_status: "La source signale une erreur", g_weiterleitung: "Redirection refusée", g_zu_gross: "Réponse plus grande que permis", g_format: "Format inconnu",
       g_produkt: "Pas une mise à jour de Publisher", g_manifest: "Indications erronées", g_schluesselbund: "Trousseau injoignable", g_passwort_fehlt: "Mot de passe manquant",
       neuTitel: "Nouvelle version", datum: "Parue le", groesse: "Taille", neuerungen: "Nouveautés", laden: "Télécharger", laedt: "Téléchargement …",
@@ -98,21 +108,23 @@
       ort: "Emplacement", ortKopieren: "Copier l’emplacement", befehl: "Commande", befehlKopieren: "Copier la commande",
       h_macos: "Quitte Publisher. Ouvre ensuite le fichier d’un double-clic et fais glisser Publisher dans le dossier Applications en remplaçant l’ancienne version. Tes sites restent où ils sont.",
       h_linux: "Quitte Publisher et installe le paquet dans un terminal avec la commande ci-dessous. Tes sites restent où ils sont.",
-      quelleTitel: "Source", quelleText: "Tu reçois l’adresse de SlowAutomatics. Un nom d’utilisateur et un mot de passe ne sont nécessaires que si la source demande une connexion. Le mot de passe est gardé dans le trousseau de cet ordinateur, pas dans un fichier.",
-      adresse: "Adresse", adresseHilfe: "Commence par https://. Laisse vide si Publisher ne doit pas chercher lui-même les mises à jour.",
+      quelleTitel: "Ta propre source", quelleText: "Utile seulement si tes mises à jour ne doivent pas venir de GitHub, mais par exemple d’un serveur de ton réseau. Là aussi, Publisher n’accepte que ce que SlowAutomatics a signé. Un mot de passe est gardé dans le trousseau de cet ordinateur, pas dans un fichier.",
+      adresse: "Adresse", adresseHilfe: "Commence par https://. Laisse vide pour GitHub.",
       benutzer: "Nom d’utilisateur", benutzerHilfe: "Laisse vide si la source ne demande pas de connexion.", passwort: "Mot de passe", passwortPh: "inchangé",
       passwortGesetzt: "Un mot de passe est enregistré. Laisse vide pour le garder.", passwortEntfernen: "Supprimer le mot de passe", speichern: "Enregistrer",
       gespeichert: "Enregistré", geladenToast: "Téléchargé et vérifié", passwortEntferntToast: "Mot de passe supprimé",
-      ohneQuelleTitel: "Aucune source indiquée", quelleEintragen: "Indiquer une source",
-      ohneQuelleText: "Sans adresse, Publisher ne cherche pas de mises à jour. Tu installes alors une nouvelle version à la main : récupère le paquet chez SlowAutomatics et installe-le comme la première fois. Tes sites sont conservés.",
       schutz: "Publisher vérifie la signature de SlowAutomatics avant d’accepter quoi que ce soit, et la somme de contrôle du paquet au téléchargement puis de nouveau avant l’installation."
     },
     es: {
-      intro: "Las nuevas versiones de Publisher vienen de una dirección que indicas aquí. Publisher comprueba poco después de iniciarse y luego cada día si hay una nueva. Solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La descarga y la instalación solo ocurren cuando tú las inicias.",
+      intro: "Las nuevas versiones de Publisher vienen de GitHub. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La descarga y la instalación solo ocurren cuando tú las inicias.",
+      angebot: "Publisher {f} está disponible", angebotLang: "Publisher {f} está disponible. Ver e instalar",
+      vonSelbst: "Buscar actualizaciones automáticamente", vonSelbstAn: "Publisher busca actualizaciones automáticamente", vonSelbstAus: "Publisher ya solo busca con «Comprobar ahora»",
+      vonSelbstText: "Poco después de iniciarse y luego una vez al día, Publisher pregunta si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. GitHub ve entonces tu dirección IP y la versión de Publisher.",
+      vonSelbstTextEigene: "Poco después de iniciarse y luego una vez al día, Publisher pregunta a tu fuente si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. La fuente ve entonces tu dirección IP y la versión de Publisher.",
       fassungTitel: "Versión", diese: "Esta versión: {f}", zuletzt: "Última comprobación", nie: "nunca", jetztPruefen: "Comprobar ahora", prueft: "Comprobando …",
       aktuellTitel: "Publisher está al día", quelleNennt: "La fuente indica la versión {f}.", updateTitel: "Publisher {f} está disponible", fehlerTitel: "La comprobación falló",
       g_signatur: "No firmado por SlowAutomatics: no instalar", g_verbindung: "Fuente no accesible", g_zertifikat: "Certificado de la fuente no válido",
-      g_zeit: "La fuente no respondió a tiempo", g_anmeldung: "Inicio de sesión rechazado", g_nicht_gefunden: "No hay actualización en esta dirección",
+      g_zeit: "La fuente no respondió a tiempo", g_anmeldung: "Inicio de sesión rechazado", g_nicht_gefunden: "No se encontró ninguna actualización",
       g_status: "La fuente informa de un error", g_weiterleitung: "Redirección rechazada", g_zu_gross: "Respuesta mayor de lo permitido", g_format: "Formato desconocido",
       g_produkt: "No es una actualización de Publisher", g_manifest: "Datos erróneos", g_schluesselbund: "Llavero no accesible", g_passwort_fehlt: "Falta la contraseña",
       neuTitel: "Nueva versión", datum: "Publicada", groesse: "Tamaño", neuerungen: "Novedades", laden: "Descargar", laedt: "Descargando …",
@@ -125,13 +137,11 @@
       ort: "Ubicación", ortKopieren: "Copiar ubicación", befehl: "Orden", befehlKopieren: "Copiar orden",
       h_macos: "Cierra Publisher. Abre luego el archivo con un doble clic y arrastra Publisher a la carpeta Aplicaciones, sustituyendo la versión anterior. Tus sitios se quedan donde están.",
       h_linux: "Cierra Publisher e instala el paquete en un terminal con la orden de abajo. Tus sitios se quedan donde están.",
-      quelleTitel: "Fuente", quelleText: "La dirección te la da SlowAutomatics. Usuario y contraseña solo hacen falta si la fuente pide iniciar sesión. La contraseña se guarda en el llavero de este ordenador, no en un archivo.",
-      adresse: "Dirección", adresseHilfe: "Empieza por https://. Déjala vacía si Publisher no debe buscar actualizaciones por sí mismo.",
+      quelleTitel: "Tu propia fuente", quelleText: "Solo hace falta si tus actualizaciones no deben venir de GitHub, sino, por ejemplo, de un servidor de tu red. También allí Publisher solo acepta lo que SlowAutomatics ha firmado. Una contraseña se guarda en el llavero de este ordenador, no en un archivo.",
+      adresse: "Dirección", adresseHilfe: "Empieza por https://. Déjala vacía para GitHub.",
       benutzer: "Usuario", benutzerHilfe: "Déjalo vacío si la fuente no pide iniciar sesión.", passwort: "Contraseña", passwortPh: "sin cambios",
       passwortGesetzt: "Hay una contraseña guardada. Déjalo vacío para conservarla.", passwortEntfernen: "Quitar contraseña", speichern: "Guardar",
       gespeichert: "Guardado", geladenToast: "Descargado y comprobado", passwortEntferntToast: "Contraseña quitada",
-      ohneQuelleTitel: "No hay fuente indicada", quelleEintragen: "Indicar una fuente",
-      ohneQuelleText: "Sin dirección, Publisher no busca actualizaciones. Entonces instalas una versión nueva a mano: consigue el paquete de SlowAutomatics e instálalo como la primera vez. Tus sitios se conservan.",
       schutz: "Publisher comprueba la firma de SlowAutomatics antes de aceptar nada, y la suma de comprobación del paquete al descargarlo y otra vez antes de instalarlo."
     }
   });
@@ -139,7 +149,7 @@
   /* stand: die letzte Antwort des Kerns; laeuft: der Knopf, dessen Befehl gerade läuft (pruefen, laden,
    * installieren, speichern); form: die Felder der Quelle (das Passwort nur bis zum nächsten Versuch);
    * frage: die Rückfrage vor dem Installieren ist offen; gestartet: das Installationsprogramm startet. */
-  var U = { stand: null, fehler: null, laeuft: null, form: null, frage: false, gestartet: null, nr: 0, timer: 0 };
+  var U = { stand: null, fehler: null, laeuft: null, form: null, frage: false, gestartet: null, vonSelbst: null, nr: 0, timer: 0 };
 
   function formAus(s) { s = s || {}; return { adresse: s.adresse || "", benutzer: s.benutzer || "", passwort: "", feld: null, fehler: null }; }
   function uebernehmen(s) {
@@ -160,6 +170,12 @@
   function ausfuehren(name, a, was) {
     U.laeuft = was; U.nr++; P.planen();
     return Verbindung.werkstatt(name, a || {}).then(function (r) { U.laeuft = null; return r; }, function (f) { U.laeuft = null; P.planen(); throw f; });
+  }
+  /** Der Schalter gilt sofort; scheitert der Kern, springt er zurück. */
+  function vonSelbstSetzen(an) {
+    U.vonSelbst = an;
+    ausfuehren("updates_von_selbst_setzen", { an: an }, "speichern").then(function (s) { U.vonSelbst = null; uebernehmen(s); B.toast(t(an ? "upd.vonSelbstAn" : "upd.vonSelbstAus")); },
+      function (f) { U.vonSelbst = null; P.planen(); E.fehlerToast(f); });
   }
   function pruefen() { if (!U.laeuft) ausfuehren("updates_pruefen", {}, "pruefen").then(uebernehmen, function (f) { E.fehlerToast(f); standLaden(); }); }
   function paketLaden() {
@@ -220,8 +236,13 @@
     var laeuft = U.laeuft === "pruefen" || s.laeuft === "pruefen";
     return [E.zeile({ titel: t("upd.zuletzt"), text: h("span", { "data-k": "upd-diese" }, t("upd.diese", { f: s.fassung })), k: "upd-fassung",
       steuerung: h("span", { class: "pe-knopfzeile" }, h("span", { class: "pe-wert", "data-k": "upd-zuletzt" }, s.letzte ? P.zeit(s.letzte.zeit) : t("upd.nie")),
-        E.knopf({ icon: laeuft ? "circle-notch" : "arrows-clockwise", text: t(laeuft ? "upd.prueft" : "upd.jetztPruefen"), art: "akzent", k: "upd-pruefen", aus: !s.adresse || laeuft || !!U.laeuft, onClick: pruefen })) }),
+        E.knopf({ icon: laeuft ? "circle-notch" : "arrows-clockwise", text: t(laeuft ? "upd.prueft" : "upd.jetztPruefen"), art: "akzent", k: "upd-pruefen", aus: laeuft || !!U.laeuft, onClick: pruefen })) }),
       ergebnis(s)];
+  }
+  function vonSelbstZeile(s) {
+    var an = U.vonSelbst != null ? U.vonSelbst : s.vonSelbst !== false;
+    return E.zeile({ titel: t("upd.vonSelbst"), text: t(s.adresse ? "upd.vonSelbstTextEigene" : "upd.vonSelbstText"), k: "upd-von-selbst-zeile",
+      steuerung: B.schalter(an, vonSelbstSetzen, t("upd.vonSelbst"), !!U.laeuft, "upd-von-selbst") });
   }
 
   // ------------------------------------------------------------ Update und Paket
@@ -323,19 +344,38 @@
     return [
       E.intro(t("upd.intro")),
       U.gestartet ? B.hinweis({ icon: "arrow-circle-up", titel: t("upd.gestartetTitel"), text: t("upd.gestartetText"), k: "upd-gestartet" }) : null,
-      // Die Quelle steht unter „Erweitert“; der Hinweis führt hin.
-      s.adresse ? null : B.hinweis({ icon: "info", titel: t("upd.ohneQuelleTitel"), text: t("upd.ohneQuelleText"), k: "upd-ohne-quelle",
-        link: { text: t("upd.quelleEintragen"), k: "upd-quelle-eintragen", symbol: false, onClick: function () { P.einstellungen.erweitertOeffnen("updates", "upd-adresse"); } } }),
       standZeile(s),
       updateAbschnitt(s),
       paketAbschnitt(s),
+      vonSelbstZeile(s),
       h("p", { class: "pe-klein upd-schutz", "data-k": "upd-schutz" }, icon("shield-check"), h("span", null, t("upd.schutz"))),
       frageFenster(s)
     ];
   }
+  // ------------------------------------------------------------ Angebot in der Seitenleiste
+  /* Die Fassung, die bereitliegt: ein gefundenes Update mit Paket für dieses System oder ein schon
+   * geladenes Paket; sonst null. Der Rahmen (rahmen.js) zeigt dafür einen Eintrag über „Einstellungen“.
+   * Den Stand liest die Oberfläche alle paar Minuten beim Kern auf diesem Rechner; ins Netz geht dabei
+   * nichts, das entscheidet allein der Kern. */
+  P.updates = { angebot: function () {
+    var s = U.stand;
+    return !s ? null : s.update && s.update.datei ? s.update.fassung : s.paket ? s.paket.fassung : null;
+  } };
+  var AUFFRISCHEN_MS = 2 * 60 * 1000;
+  function auffrischen() {
+    var w = P.zustand.werkstatt;
+    if (document.hidden || U.laeuft || !w || !w.eingerichtet || !w.zugestimmt) return;
+    var nr = ++U.nr;
+    // Nur neu zeichnen, wenn sich etwas geändert hat; ein Fehler hier stört niemanden.
+    Verbindung.werkstatt("updates_stand", {}).then(function (s) { if (nr === U.nr && JSON.stringify(s) !== JSON.stringify(U.stand)) uebernehmen(s); }, function () {});
+  }
+  window.addEventListener("focus", auffrischen); setInterval(auffrischen, AUFFRISCHEN_MS);
+  // Kurz nach dem Start: ein geladenes Paket sofort, das Ergebnis der ersten Suche des Kerns nach einer Minute.
+  setTimeout(auffrischen, 3000); setTimeout(auffrischen, 60000);
+
   // Bei jedem Betreten: frischer Stand, die Felder aus dem Stand, keine offene Rückfrage.
   P.einstellungen.teil({ ab: "updates", reihe: 10, zeichnen: teil,
-    // Die Quelle (Adresse, Benutzer, Passwort) trägt ein, wer Publisher betreibt: unter „Erweitert“.
+    // Eine eigene Quelle (Adresse, Benutzer, Passwort) braucht kaum jemand: unter „Erweitert“.
     erweitert: function () { return U.stand ? quelleAbschnitt(U.stand) : null; },
     betreten: function () { U.form = null; U.frage = false; U.gestartet = null; standLaden(); } });
 })();

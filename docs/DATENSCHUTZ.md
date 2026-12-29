@@ -35,7 +35,7 @@ unter „Geprüft“.
 | Zugang zum Webspace: Rechnername, Port, Benutzername, Pfade, Host-Schlüssel | `werkstatt.sqlite` | Veröffentlichen, Abholen, Abgleich | bis „Webspace trennen“ |
 | Adresse für die Benachrichtigung (deine E-Mail-Adresse) | `werkstatt.sqlite` | Hinweis auf neue Briefe | bis du das Feld leerst |
 | Passwörter und Schlüssel (SFTP, SSH, Briefkasten, verschlüsselte Beiträge, Quelle der Updates) | Schlüsselbund des Systems | Anmelden, Entschlüsseln, Signieren | solange Publisher sie braucht |
-| `werkstatt.json`: dein Name (freiwillig), Anrede, Sprache, Zustimmung zu den Rechtstexten (Stand und Zeit), Ordner für die Daten (wenn gewählt), Ordner für Sicherungen, Quelle der Updates mit Benutzername, öffentlicher Empfänger der Sicherungen | Ordner der Werkstatt | Einstellungen für alle Websites, Begrüßung, Nachweis der Zustimmung | bis du sie änderst; die Zustimmung, bis du einem neueren Stand zustimmst |
+| `werkstatt.json`: dein Name (freiwillig), Anrede, Sprache, Zustimmung zu den Rechtstexten (Stand und Zeit), Ordner für die Daten (wenn gewählt), Ordner für Sicherungen, ob Publisher von selbst nach Updates sucht, eine eigene Quelle der Updates mit Benutzername, öffentlicher Empfänger der Sicherungen | Ordner der Werkstatt | Einstellungen für alle Websites, Begrüßung, Nachweis der Zustimmung | bis du sie änderst; die Zustimmung, bis du einem neueren Stand zustimmst |
 | Sicherungen: Datenbank, Dateien und Schlüssel der Website, verschlüsselt | `sicherungen/` oder dein Ordner für Sicherungen | Wiederherstellen | Vorgabe: die zehn neuesten, dazu je Monat eine für zwölf Monate |
 | Entfernte Websites mit allem darin | `entfernt/` im Ordner der Werkstatt | Rückgängig machen | bis du den Ordner selbst löschst |
 | Programmprotokoll: Warnungen und Fehler, mit `PUBLISHER_LOG=info` auch Rechnername des Webspace, Pfade, Dateinamen von Briefen | Standardausgabe des Programms | Fehlersuche | keine Datei; siehe „Programmprotokoll“ |
@@ -407,7 +407,7 @@ und zwar diese:
 | dein Webspace über SFTP (`src/schaufenster/verbindung.rs`) | beim Einrichten, Veröffentlichen, Abholen (alle 30 Minuten), Abgleich (nach dem Start, dann alle sechs Stunden), bei Notfallsicherung, Wiederherstellen vom Webspace und Quarantäne | Anmeldung mit SSH-Schlüssel oder Passwort; hinauf die Dateien der Website und Notfallsicherungen, herunter die Briefe. Kennung `SSH-2.0-SlowAutomaticsPublisher_<fassung>` |
 | deine Website über HTTPS (`src/schaufenster/pruefung.rs`) | beim Prüfen der Adresse, nach jedem Veröffentlichen (Selbstprüfung), beim Abgleich, auf Knopfdruck | Abrufe wie ein Besucher: Startseite, Probedateien, Seiten, Bilder, `/.htaccess`, `/wp-login.php`, `/?author=1` und ähnliche. Sie meldet sich wie ein gewöhnlicher Browser (Chrome unter Windows), damit ein übernommener Server ihr keinen sauberen Stand vorspielen kann (docs/SICHERHEIT.md › 6.4). Der Abgleich sendet die Adresse der Website als Referrer |
 | `briefkasten.php` auf deiner Website (`src/schaufenster/probe.rs`) | nach einem Veröffentlichen, das `briefkasten.php` ändert, und auf Knopfdruck | eine Probe-Nachricht mit festen Werten (Name „Werkstatt“, Adresse `probe@publisher.invalid`) |
-| die Quelle der Updates über HTTPS (`src/updates.rs`) | nur wenn du eine Adresse einträgst: 30 Sekunden nach dem Start, dann täglich, und auf Knopfdruck; das Paket nur auf Knopfdruck | Abruf von `werkstatt.json.sig`, `werkstatt.json` und dem Paket, mit Benutzer und Passwort, wenn du sie eingetragen hast. Kennung `SlowAutomaticsPublisher/<fassung> (Updates)` |
+| GitHub für Updates über HTTPS (`src/updates.rs`), oder statt dessen deine eigene Quelle | nach deiner Zustimmung zu den Rechtstexten: 30 Sekunden nach dem Start, dann täglich (ohne Netz stündlich ein Versuch), abschaltbar unter Einstellungen › Updates; dazu auf Knopfdruck; das Paket nur auf Knopfdruck | Abruf von `werkstatt.json.sig`, `werkstatt.json` und dem Paket bei `github.com` und seinen Download-Servern `release-assets.githubusercontent.com` und `objects.githubusercontent.com`; an eine eigene Quelle dazu Benutzer und Passwort, wenn du sie eingetragen hast. Kennung `SlowAutomaticsPublisher/<fassung> (Updates)`, keine Kennung von dir oder deinem Rechner |
 | Anbieter einer Einbettung | nur in der Vorschau und nur nach deinem Klick auf „Inhalt von … laden“ | der Rahmen des Anbieters, wie im Browser eines Besuchers |
 
 Alle Abrufe über HTTP gehen ohne Proxy und ohne Cookies. Zertifikate prüft das System. Die Namen der
@@ -422,8 +422,9 @@ ihre Inhaltsrichtlinie erlaubt nur eigene Quellen (`CSP_OBERFLAECHE` in `src/web
 - **Die Anbieter der Einbettungen** (Bandcamp, Spotify, Vimeo, Google für YouTube) erhalten Daten
   erst, wenn ein Besucher auf „Inhalt von … laden“ klickt.
 - **Der Mailanbieter** deiner Benachrichtigungsadresse erhält eine E-Mail ohne Inhalt eines Briefs.
-- **Die Quelle der Updates** sieht Abrufe von deiner IP-Adresse mit der Fassung von Publisher. Ohne
-  eingetragene Adresse gibt es keine.
+- **GitHub** (GitHub, Inc., gehört zu Microsoft, USA) sieht bei der Suche nach Updates deine IP-Adresse,
+  den Zeitpunkt und die Fassung von Publisher, sonst nichts. Unter Einstellungen › Updates schaltest du die
+  Suche aus oder trägst eine eigene Quelle ein; dann sieht nur diese die Abrufe.
 - **Ein Cloud-Dienst**, wenn dein Ordner für Sicherungen dort liegt: Er bekommt nur verschlüsselte
   Sicherungen und ihre Eckdaten.
 - **slowautomatics.com** nur, wenn jemand den Hinweis im Fuß anklickt.

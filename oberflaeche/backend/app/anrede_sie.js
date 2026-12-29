@@ -71,10 +71,11 @@
       "upd.h_macos": "Beenden Sie Publisher. Öffnen Sie dann die Datei mit einem Doppelklick und ziehen Sie Publisher in den Ordner „Programme“; ersetzen Sie die alte Fassung. Ihre Websites bleiben, wo sie sind.",
       "upd.installierenFrageText": "Publisher schließt sich gleich und startet das Installationsprogramm. Ihre Websites bleiben, wie sie sind; danach öffnen Sie Publisher wie gewohnt.",
       "upd.installierenText": "Publisher prüft das Paket noch einmal, startet das Installationsprogramm und schließt sich. Ihre Websites bleiben, wie sie sind.",
-      "upd.intro": "Neue Fassungen von Publisher kommen von einer Adresse, die Sie hier eintragen. Publisher prüft kurz nach dem Start und dann täglich, ob es eine neue gibt. Es übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Laden und installieren müssen Sie selbst anstoßen.",
+      "upd.intro": "Neue Fassungen von Publisher kommen von GitHub. Publisher übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Laden und installieren müssen Sie selbst anstoßen.",
       "upd.ohnePaket": "Für dieses System gibt es zu dieser Fassung noch kein Paket. Sehen Sie später wieder nach.",
-      "upd.ohneQuelleText": "Ohne Adresse sucht Publisher nicht nach Updates. Eine neue Fassung installieren Sie dann von Hand: Holen Sie das Paket bei SlowAutomatics und installieren Sie es wie beim ersten Mal. Ihre Websites bleiben erhalten.",
-      "upd.quelleText": "Die Adresse bekommen Sie von SlowAutomatics. Benutzer und Passwort brauchen Sie nur, wenn die Quelle eine Anmeldung verlangt. Das Passwort liegt im Schlüsselbund dieses Rechners, nicht in einer Datei.",
+      "upd.quelleText": "Nur nötig, wenn Ihre Updates nicht von GitHub kommen sollen, etwa von einem Server in Ihrem Netz. Auch dort nimmt Publisher nur an, was SlowAutomatics signiert hat. Ein Passwort liegt im Schlüsselbund dieses Rechners, nicht in einer Datei.",
+      "upd.vonSelbstText": "Kurz nach dem Start und danach einmal am Tag fragt Publisher nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. GitHub sieht dabei Ihre IP-Adresse und die Fassung von Publisher.",
+      "upd.vonSelbstTextEigene": "Kurz nach dem Start und danach einmal am Tag fragt Publisher Ihre Quelle nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. Die Quelle sieht dabei Ihre IP-Adresse und die Fassung von Publisher.",
       "verb.gebremst": "Zu viele Versuche. Bitte warten Sie einen Moment.",
       "verb.netz": "Publisher antwortet gerade nicht. Warten Sie einen Moment; hilft das nicht, starten Sie das Programm neu. Was schon gespeichert ist, bleibt erhalten.",
       "verb.fehler": "Publisher hat nicht wie erwartet geantwortet ({s}). Versuchen Sie es noch einmal; hilft das nicht, starten Sie das Programm neu.",
@@ -203,18 +204,20 @@
       "wk.webNeuTitel": "Votre site web est activé",
       "wk.webNeuText": "Publisher a créé les premières pages de votre site. Vous les trouvez sous Tous les textes et vous les modifiez comme n’importe quel autre texte :",
       "wk.webNeuMehr": "Vous pouvez ajouter d’autres pages à tout moment : « Nouvelle page » sous Site web › Pages. L’apparence du site se règle sous Site web › Apparence.",
-      "upd.adresseHilfe": "Commence par https://. Laissez vide si Publisher ne doit pas chercher lui-même les mises à jour.",
+      "upd.adresseHilfe": "Commence par https://. Laissez vide pour GitHub.",
       "upd.benutzerHilfe": "Laissez vide si la source ne demande pas de connexion.",
       "upd.gestartetText": "Publisher va se fermer. Suivez les étapes du programme d’installation, puis rouvrez Publisher.",
       "upd.h_linux": "Quittez Publisher et installez le paquet dans un terminal avec la commande ci-dessous. Vos sites restent où ils sont.",
       "upd.h_macos": "Quittez Publisher. Ouvrez ensuite le fichier d’un double-clic et faites glisser Publisher dans le dossier Applications en remplaçant l’ancienne version. Vos sites restent où ils sont.",
       "upd.installierenFrageText": "Publisher va se fermer et lancer le programme d’installation. Vos sites restent tels quels ; ensuite vous ouvrez Publisher comme d’habitude.",
       "upd.installierenText": "Publisher vérifie encore une fois le paquet, lance le programme d’installation et se ferme. Vos sites restent tels quels.",
-      "upd.intro": "Les nouvelles versions de Publisher viennent d’une adresse que vous indiquez ici. Publisher vérifie peu après le démarrage, puis chaque jour, s’il y en a une nouvelle. Il n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Le téléchargement et l’installation ne se font que lorsque vous les lancez.",
+      "upd.intro": "Les nouvelles versions de Publisher viennent de GitHub. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Le téléchargement et l’installation ne se font que lorsque vous les lancez.",
       "upd.ohnePaket": "Il n’y a pas encore de paquet pour ce système dans cette version. Revenez plus tard.",
-      "upd.ohneQuelleText": "Sans adresse, Publisher ne cherche pas de mises à jour. Vous installez alors une nouvelle version à la main : récupérez le paquet chez SlowAutomatics et installez-le comme la première fois. Vos sites sont conservés.",
       "upd.passwortGesetzt": "Un mot de passe est enregistré. Laissez vide pour le garder.",
-      "upd.quelleText": "Vous recevez l’adresse de SlowAutomatics. Un nom d’utilisateur et un mot de passe ne sont nécessaires que si la source demande une connexion. Le mot de passe est gardé dans le trousseau de cet ordinateur, pas dans un fichier.",
+      "upd.quelleText": "Utile seulement si vos mises à jour ne doivent pas venir de GitHub, mais par exemple d’un serveur de votre réseau. Là aussi, Publisher n’accepte que ce que SlowAutomatics a signé. Un mot de passe est gardé dans le trousseau de cet ordinateur, pas dans un fichier.",
+      "upd.quelleTitel": "Votre propre source",
+      "upd.vonSelbstText": "Peu après le démarrage, puis une fois par jour, Publisher demande s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. GitHub voit alors votre adresse IP et la version de Publisher.",
+      "upd.vonSelbstTextEigene": "Peu après le démarrage, puis une fois par jour, Publisher demande à votre source s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. La source voit alors votre adresse IP et la version de Publisher.",
       "web.nochNichtText": "Avec « Publier » en haut à droite, vous validez la première version.",
       "vf.ohneHaken": "Sans coche, un texte reste retenu jusqu’à ce que vous le cochiez à nouveau.",
       "vf.paketViele": "Le paquet contient {n} fichiers. Cloudflare Pages en prend au plus 1000 par glisser-déposer ; décompressez-le et transférez le dossier avec Wrangler.",
@@ -348,18 +351,20 @@
       "wk.webNeuMehr": "Puede añadir más páginas en cualquier momento: «Página nueva» en Sitio web › Páginas. El aspecto del sitio se ajusta en Sitio web › Apariencia.",
       "txl.leerText": "Cree el primero con «Nuevo texto».",
       "txl.willkommen": "Le damos la bienvenida, {n}",
-      "upd.adresseHilfe": "Empieza por https://. Déjela vacía si Publisher no debe buscar actualizaciones por sí mismo.",
+      "upd.adresseHilfe": "Empieza por https://. Déjela vacía para GitHub.",
       "upd.benutzerHilfe": "Déjelo vacío si la fuente no pide iniciar sesión.",
       "upd.gestartetText": "Publisher se cerrará enseguida. Siga los pasos del instalador y luego vuelva a abrir Publisher.",
       "upd.h_linux": "Cierre Publisher e instale el paquete en un terminal con la orden de abajo. Sus sitios se quedan donde están.",
       "upd.h_macos": "Cierre Publisher. Abra luego el archivo con un doble clic y arrastre Publisher a la carpeta Aplicaciones, sustituyendo la versión anterior. Sus sitios se quedan donde están.",
       "upd.installierenFrageText": "Publisher se cerrará e iniciará el instalador. Sus sitios quedan como están; después abre usted Publisher como siempre.",
       "upd.installierenText": "Publisher comprueba el paquete una vez más, inicia el instalador y se cierra. Sus sitios quedan como están.",
-      "upd.intro": "Las nuevas versiones de Publisher vienen de una dirección que indica aquí. Publisher comprueba poco después de iniciarse y luego cada día si hay una nueva. Solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La descarga y la instalación solo ocurren cuando usted las inicia.",
+      "upd.intro": "Las nuevas versiones de Publisher vienen de GitHub. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La descarga y la instalación solo ocurren cuando usted las inicia.",
       "upd.ohnePaket": "Aún no hay paquete para este sistema en esta versión. Vuelva a mirar más tarde.",
-      "upd.ohneQuelleText": "Sin dirección, Publisher no busca actualizaciones. Entonces instala usted una versión nueva a mano: consiga el paquete de SlowAutomatics e instálelo como la primera vez. Sus sitios se conservan.",
       "upd.passwortGesetzt": "Hay una contraseña guardada. Déjelo vacío para conservarla.",
-      "upd.quelleText": "La dirección se la da SlowAutomatics. Usuario y contraseña solo hacen falta si la fuente pide iniciar sesión. La contraseña se guarda en el llavero de este ordenador, no en un archivo.",
+      "upd.quelleText": "Solo hace falta si sus actualizaciones no deben venir de GitHub, sino, por ejemplo, de un servidor de su red. También allí Publisher solo acepta lo que SlowAutomatics ha firmado. Una contraseña se guarda en el llavero de este ordenador, no en un archivo.",
+      "upd.quelleTitel": "Su propia fuente",
+      "upd.vonSelbstText": "Poco después de iniciarse y luego una vez al día, Publisher pregunta si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. GitHub ve entonces su dirección IP y la versión de Publisher.",
+      "upd.vonSelbstTextEigene": "Poco después de iniciarse y luego una vez al día, Publisher pregunta a su fuente si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. La fuente ve entonces su dirección IP y la versión de Publisher.",
       "verb.gebremst": "Demasiados intentos. Espere un momento, por favor.",
       "verb.netz": "Publisher no responde en este momento. Espere un momento; si no basta, reinicie el programa. Lo que ya está guardado se conserva.",
       "verb.fehler": "Publisher no respondió como se esperaba ({s}). Inténtelo de nuevo; si no basta, reinicie el programa.",
@@ -546,7 +551,7 @@
       { id: "betrieb", titel: "Sicherung und Updates", lead: "Publisher sichert Ihre Websites verschlüsselt auf diesem Rechner und auf Wunsch an einem zweiten Ort.", bloecke: [
         { h: "Sicherungen", p: "Publisher sichert jede Website täglich und behält die letzten zehn Sicherungen. „Jetzt sichern“ unter Einstellungen › Sicherung und Schlüssel legt sofort eine an. „Ordner wählen …“ bestimmt einen Ordner auf einem anderen Datenträger. Wiederherstellen geht aus einem früheren Stand, aus einer Sicherungsdatei oder vom Webspace." },
         { h: "Der Wiederherstellungsschlüssel", p: "Nur mit ihm lassen sich Sicherungen öffnen; Publisher speichert ihn nicht. Bewahren Sie ihn getrennt von diesem Rechner auf. „Neuen Schlüssel erzeugen …“ ersetzt ihn für neue Sicherungen. Ältere Sicherungen öffnet weiter nur der bisherige." },
-        { h: "Updates", p: "Publisher sucht kurz nach dem Start und danach täglich nach einer neuen Fassung. Mit „Laden“ und „Installieren“ entscheiden Sie, wann sie kommt. Publisher nimmt nur an, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Die Adresse der Quelle steht unter Einstellungen › Updates bei „Erweitert“. Ohne Adresse installieren Sie eine neue Fassung von Hand, wie beim ersten Mal." }
+        { h: "Updates", p: "Publisher sucht kurz nach dem Start und danach täglich bei GitHub nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste „Publisher … ist da“; ein Klick führt zu Einstellungen › Updates. Mit „Laden“ und „Installieren“ entscheiden Sie, wann sie kommt. Publisher nimmt nur an, was SlowAutomatics signiert hat, und nie eine ältere Fassung. „Von selbst nach Updates suchen“ schalten Sie dort aus; dann sucht Publisher nur mit „Jetzt prüfen“. Eine eigene Quelle tragen Sie unter „Erweitert“ ein." }
       ] },
       { id: "vollbild", titel: "Vollbild und Fokus", lead: "Das Vollbild blendet alles aus außer dem Text oder der Seite, an der Sie arbeiten.", bloecke: [
         { h: "Vollbild öffnen", p: "Im Editor steht „Vollbild“ in der Werkzeugleiste unter „Mehr“ (⋯). In der großen Vorschau der Website steht das Vollbild-Symbol oben rechts." },
@@ -661,7 +666,7 @@
       { id: "betrieb", titel: "Sauvegarde et mises à jour", lead: "Publisher sauvegarde vos sites, chiffrés, sur cet ordinateur et, si vous voulez, à un second endroit.", bloecke: [
         { h: "Sauvegardes", p: "Publisher sauvegarde chaque site tous les jours et garde les dix dernières sauvegardes. « Sauvegarder maintenant » sous Paramètres › Sauvegarde et clé en crée une aussitôt. « Choisir un dossier … » détermine un dossier sur un autre disque. La restauration part d’un état antérieur, d’un fichier de sauvegarde ou de l’hébergement." },
         { h: "La clé de récupération", p: "Elle seule ouvre les sauvegardes ; Publisher ne l’enregistre pas. Gardez-la à l’écart de cet ordinateur. « Créer une nouvelle clé … » la remplace pour les nouvelles sauvegardes. Seule l’ancienne ouvre encore les sauvegardes plus anciennes." },
-        { h: "Mises à jour", p: "Publisher cherche une nouvelle version peu après le démarrage, puis chaque jour. Avec « Télécharger » et « Installer », vous décidez quand elle arrive. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. L’adresse de la source se trouve sous Paramètres › Mises à jour, dans « Avancé ». Sans adresse, vous installez une nouvelle version à la main, comme la première fois." }
+        { h: "Mises à jour", p: "Peu après le démarrage, puis chaque jour, Publisher cherche une nouvelle version sur GitHub. S’il y en a une, « Publisher … est disponible » apparaît en bas de la barre latérale ; un clic mène à Paramètres › Mises à jour. Avec « Télécharger » et « Installer », vous décidez quand elle arrive. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Vous pouvez y désactiver « Chercher les mises à jour automatiquement » ; Publisher ne cherche alors qu’avec « Vérifier maintenant ». Vous indiquez votre propre source dans « Avancé »." }
       ] },
       { id: "vollbild", titel: "Plein écran et concentration", lead: "Le plein écran masque tout, sauf le texte ou la page en cours de travail.", bloecke: [
         { h: "Passer en plein écran", p: "Dans l’éditeur, « Plein écran » se trouve dans la barre d’outils, sous « Plus » (⋯). Dans le grand aperçu du site, l’icône plein écran est en haut à droite." },
@@ -776,7 +781,7 @@
       { id: "betrieb", titel: "Copia de seguridad y actualizaciones", lead: "Publisher guarda copias cifradas de sus sitios en este ordenador y, si quiere, en un segundo lugar.", bloecke: [
         { h: "Copias de seguridad", p: "Publisher hace cada día una copia de cada sitio y conserva las diez últimas. «Copiar ahora» en Ajustes › Copia y clave crea una al instante. «Elegir carpeta …» fija una carpeta en otro disco. Se puede restaurar desde un estado anterior, desde un archivo de copia o desde el alojamiento." },
         { h: "La clave de recuperación", p: "Solo ella abre las copias; Publisher no la guarda. Consérvela separada de este ordenador. «Crear clave nueva …» la sustituye para las copias nuevas. Las copias anteriores solo se abren con la clave anterior." },
-        { h: "Actualizaciones", p: "Publisher busca una versión nueva poco después de arrancar y luego cada día. Con «Descargar» y «Instalar» decide cuándo llega. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La dirección de la fuente está en Ajustes › Actualizaciones, en «Avanzado». Sin dirección, instala una versión nueva a mano, como la primera vez." }
+        { h: "Actualizaciones", p: "Publisher busca una versión nueva en GitHub poco después de arrancar y luego cada día. Si la hay, abajo en la barra lateral aparece «Publisher … está disponible»; un clic lleva a Ajustes › Actualizaciones. Con «Descargar» y «Instalar» decide cuándo llega. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. Allí puede desactivar «Buscar actualizaciones automáticamente»; entonces Publisher solo busca con «Comprobar ahora». Su propia fuente la indica en «Avanzado»." }
       ] },
       { id: "vollbild", titel: "Pantalla completa y concentración", lead: "La pantalla completa oculta todo menos el texto o la página en que trabaja.", bloecke: [
         { h: "Abrir pantalla completa", p: "En el editor, «Pantalla completa» está en la barra de herramientas, en «Más» (⋯). En la vista previa grande del sitio, el icono de pantalla completa está arriba a la derecha." },

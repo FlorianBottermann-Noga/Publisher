@@ -1,11 +1,11 @@
 //! Updates der Werkstatt (docs/UMBAU.md › 12.4, Schritt 7; docs/SICHERHEIT.md 12; docs/UPDATES.md).
 //!
-//! **Quelle.** Eine Adresse über HTTPS, die der Betreiber unter Einstellungen › Updates einträgt,
-//! wahlweise mit Benutzer und Passwort (HTTP Basic). Sie gilt für die ganze Werkstatt und steht in
-//! `werkstatt.json` (`updates: {adresse, benutzer, passwort}`, [`Einstellung`]); `passwort` sagt
-//! dort nur, ob es eines gibt. Das Passwort selbst liegt im Schlüsselbund, Konto
-//! `<werkstatt-uuid>/updates-passwort` ([`PASSWORT`]), und steht in keiner Antwort. Ohne Adresse
-//! fragt die Werkstatt nirgends nach; die Seite sagt, wie man von Hand installiert.
+//! **Quelle.** Ab Werk die Releases von Publisher auf GitHub ([`QUELLE`]). Unter Einstellungen ›
+//! Updates lässt sich stattdessen eine eigene Adresse über HTTPS eintragen, wahlweise mit Benutzer und
+//! Passwort (HTTP Basic). Sie gilt für die ganze Werkstatt und steht in `werkstatt.json`
+//! (`updates: {adresse, benutzer, passwort, nurVonHand}`, [`Einstellung`]); `passwort` sagt dort nur, ob
+//! es eines gibt. Das Passwort selbst liegt im Schlüsselbund, Konto `<werkstatt-uuid>/updates-passwort`
+//! ([`PASSWORT`]), und steht in keiner Antwort.
 //!
 //! **Abruf und Signatur.** Erst `<adresse>/werkstatt.json.sig` (genau 64 Bytes), dann
 //! `<adresse>/werkstatt.json` (höchstens [`MANIFEST_MAX`]; eine größere Antwort wird verworfen, ohne
@@ -19,7 +19,10 @@
 //! so nie auf eine ältere Fassung zurück.
 //!
 //! **Wann.** Kurz nach dem Start, danach täglich, solange Publisher läuft (die Werkstatt plant das,
-//! [`Updates::faellig`]), und auf Knopfdruck. Das Ergebnis steht im Speicher und in
+//! [`Updates::faellig`]), und auf Knopfdruck. Ist die Quelle nicht zu erreichen, versucht es die
+//! Werkstatt nach einer Stunde wieder. Von selbst sucht sie erst nach der Zustimmung zu den
+//! Rechtstexten und nur, wenn der Betreiber es nicht abgeschaltet hat (`nurVonHand`); ein
+//! Entwicklungsbau fragt GitHub nie von selbst. Das Ergebnis steht im Speicher und in
 //! `<wurzel>/updates.json` ([`ERGEBNIS`]: Zeit, Ergebnis, gefundene Fassung, das geprüfte Paket),
 //! damit die Seite es nach einem Neustart zeigt.
 //!
@@ -39,9 +42,11 @@
 //! installiert.
 //!
 //! **Netz** wie bei der Selbstprüfung (`schaufenster::pruefung::Netz`): reqwest mit rustls,
-//! Zertifikate prüft das System; nur HTTPS, kein Proxy, keine Cookies, Weiterleitungen nur auf
-//! demselben Rechner (höchstens drei), Fristen für Verbindung, Antwort und jedes Lesen. Tests geben
-//! ein Testnetz mit der CA der Tests.
+//! Zertifikate prüft das System; nur HTTPS, kein Proxy, keine Cookies, Fristen für Verbindung, Antwort
+//! und jedes Lesen. Weiterleitungen nur auf demselben Rechner, höchstens drei. Einzige Ausnahme: Von
+//! [`QUELLE`] aus darf GitHub auf seine eigenen Download-Server leiten ([`GITHUB_DOWNLOADS`]). Was von
+//! dort kommt, gilt wie überall erst mit Signatur und Prüfsumme. Tests geben ein Testnetz mit der CA der
+//! Tests.
 
 use crate::fehler::{Ergebnis, Fehler, FREMDER_DIENST};
 pub use crate::huelle::Huelle;
@@ -64,6 +69,13 @@ use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+/// Die Releases von Publisher auf GitHub.
+const RELEASES: &str = "https://github.com/FlorianBottermann-Noga/Publisher/releases";
+/// Die Quelle ab Werk: die Dateien des neuesten veröffentlichten Releases. Entwürfe sieht dort niemand.
+pub const QUELLE: &str = "https://github.com/FlorianBottermann-Noga/Publisher/releases/latest/download";
+/// Die Rechner, von denen GitHub die Dateien eines Releases ausliefert. Nur auf sie darf [`QUELLE`]
+/// weiterleiten.
+pub const GITHUB_DOWNLOADS: [&str; 2] = ["release-assets.githubusercontent.com", "objects.githubusercontent.com"];
 /// Das Manifest an der Quelle.
 pub const MANIFEST: &str = "werkstatt.json";
 /// Die Signatur des Manifests an der Quelle: 64 rohe Bytes.
@@ -89,6 +101,8 @@ pub const START_VERZOEGERUNG: Duration = Duration::from_secs(30);
 /// Systems, damit ein Ruhezustand des Rechners die tägliche Prüfung nicht verschiebt.
 pub const TAKT: Duration = Duration::from_secs(15 * 60);
 const RHYTHMUS_SEKUNDEN: i64 = 24 * 60 * 60;
+/// Nach einer Prüfung ohne Verbindung (etwa vor der Anmeldung im WLAN) wartet die nächste nicht bis morgen.
+const OHNE_NETZ_SEKUNDEN: i64 = 60 * 60;
 const VERBINDEN: Duration = Duration::from_secs(15);
 /// Frist für Signatur und Manifest, je Anfrage vom Verbinden bis zum letzten Byte.
 const ANFRAGE: Duration = Duration::from_secs(30);
@@ -96,7 +110,7 @@ const ANFRAGE: Duration = Duration::from_secs(30);
 const LESEN: Duration = Duration::from_secs(60);
 /// Höchstens so lange lädt die Werkstatt ein Paket.
 const LADEN: Duration = Duration::from_secs(2 * 60 * 60);
-/// Weiterleitungen auf demselben Rechner, denen die Werkstatt folgt.
+/// Weiterleitungen, denen die Werkstatt höchstens folgt ([`folgen`]).
 const WEITERLEITUNGEN: usize = 3;
 /// Ein Paket ist nie größer (die Angabe im Manifest wird damit begrenzt).
 const PAKET_MAX: u64 = 4 * 1024 * 1024 * 1024;
@@ -379,10 +393,6 @@ fn manifest_fehlerhaft(grund: &str) -> Ablehnung {
     ablehnung("manifest", format!("Das Manifest ist zwar signiert, aber fehlerhaft: {grund}. {NICHT_INSTALLIEREN}"))
 }
 
-fn keine_quelle() -> Fehler {
-    Fehler::neu(StatusCode::CONFLICT, "keine_quelle", "Trag zuerst die Adresse der Updates ein. Ohne Adresse sucht Publisher nicht nach Updates.")
-}
-
 fn beschaeftigt() -> Fehler { Fehler::konflikt("Publisher prüft oder lädt gerade ein Update. Warte einen Moment und versuche es dann noch einmal.") }
 
 // ------------------------------------------------------------ Manifest
@@ -494,10 +504,13 @@ fn kurz(s: &str, n: usize) -> String {
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Einstellung {
-    /// `https://…` ohne `/` am Ende; `None`: keine Updates über das Netz.
+    /// Eine eigene Quelle, `https://…` ohne `/` am Ende; `None`: [`QUELLE`].
     pub adresse: Option<String>,
     pub benutzer: Option<String>,
     pub passwort: bool,
+    /// Publisher sucht nicht von selbst, nur mit „Jetzt prüfen“.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub nur_von_hand: bool,
     #[serde(flatten)]
     pub weitere: serde_json::Map<String, Value>,
 }
@@ -505,6 +518,13 @@ pub struct Einstellung {
 impl Einstellung {
     /// Leer: Es gibt nichts zu schreiben.
     pub fn leer(&self) -> bool { self == &Einstellung::default() }
+
+    /// Wo die Updates liegen: die eigene Quelle, sonst GitHub.
+    pub fn quelle(&self) -> &str { self.adresse.as_deref().unwrap_or(QUELLE) }
+
+    /// Sucht die Werkstatt von selbst? Ein Entwicklungsbau (auch jeder Test) fragt GitHub nie von
+    /// selbst: Er entsteht aus dem Repository und bekommt neue Fassungen von dort.
+    pub fn von_selbst(&self) -> bool { !self.nur_von_hand && (self.adresse.is_some() || !cfg!(debug_assertions)) }
 
     /// Was nicht gilt (etwa von Hand verändert), fällt weg; der Rest bleibt.
     pub fn bereinigt(mut self) -> Einstellung {
@@ -524,7 +544,7 @@ impl Einstellung {
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Eingabe {
-    /// Leer: keine Updates über das Netz.
+    /// Leer: die Releases auf GitHub.
     pub adresse: String,
     /// Fehlt oder leer: ohne Anmeldung.
     #[serde(default)]
@@ -611,7 +631,11 @@ pub fn eingabe_pruefen(alt: &Einstellung, e: Eingabe) -> Ergebnis<(Einstellung, 
     if mit_passwort && benutzer.is_none() {
         return Err(feld("Zu einem Passwort gehört ein Benutzer. Trag ihn ein oder entferne das Passwort.", "benutzer"));
     }
-    let neu = Einstellung { adresse, benutzer, passwort: mit_passwort, weitere: alt.weitere.clone() };
+    // GitHub verlangt keine Anmeldung, und dorthin geht auch keine.
+    if adresse.is_none() && benutzer.is_some() {
+        return Err(feld("Benutzer und Passwort gelten nur für eine eigene Quelle. Trag ihre Adresse ein.", "adresse"));
+    }
+    let neu = Einstellung { adresse, benutzer, passwort: mit_passwort, nur_von_hand: alt.nur_von_hand, weitere: alt.weitere.clone() };
     Ok((neu, aenderung))
 }
 
@@ -785,7 +809,7 @@ impl Updates {
     pub fn stand_json(&self, e: &Einstellung) -> Value {
         let s = self.stand();
         let system = eigenes_system();
-        let update = s.angebot.as_ref().filter(|a| Some(&a.adresse) == e.adresse.as_ref()).map(|a| {
+        let update = s.angebot.as_ref().filter(|a| a.adresse == e.quelle()).map(|a| {
             let m = &a.manifest;
             let datei = system.and_then(|sys| m.dateien.get(sys));
             json!({
@@ -807,6 +831,7 @@ impl Updates {
             "adresse": e.adresse,
             "benutzer": e.benutzer,
             "passwort": e.passwort,
+            "vonSelbst": !e.nur_von_hand,
             "laeuft": s.laeuft,
             "letzte": s.letzte,
             "update": update,
@@ -831,13 +856,12 @@ impl Updates {
         }
     }
 
-    /// Prüft die Quelle aus `e` und merkt das Ergebnis (auch eine Ablehnung). `Err` nur, wenn es
-    /// keine Quelle gibt oder schon etwas läuft.
+    /// Prüft die Quelle aus `e` und merkt das Ergebnis (auch eine Ablehnung). `Err` nur, wenn schon
+    /// etwas läuft.
     pub async fn pruefen(&self, e: &Einstellung, werkstatt: Option<Uuid>) -> Ergebnis<Pruefung> {
-        let Some(adresse) = e.adresse.clone() else { return Err(keine_quelle()) };
         let Ok(_arbeit) = self.arbeit.try_lock() else { return Err(beschaeftigt()) };
         let laeuft = self.laeuft("pruefen");
-        let r = self.abfragen(&adresse, e, werkstatt).await;
+        let r = self.abfragen(e.quelle(), e, werkstatt).await;
         drop(laeuft);
         let zeit = Zeitpunkt::jetzt();
         let (p, angebot) = match r {
@@ -865,11 +889,12 @@ impl Updates {
                 (Pruefung { zeit: zeit.rfc3339_millis(), ergebnis: "fehler".into(), grund: Some(a.grund.into()), text: a.text, fassung: None }, None)
             }
         };
+        let ohne_netz = matches!(p.grund.as_deref(), Some("verbindung" | "zeit"));
         {
             let mut s = self.stand();
             s.letzte = Some(p.clone());
             s.angebot = angebot;
-            s.naechste = Some(zeit.unix_sekunden() + RHYTHMUS_SEKUNDEN);
+            s.naechste = Some(zeit.unix_sekunden() + if ohne_netz { OHNE_NETZ_SEKUNDEN } else { RHYTHMUS_SEKUNDEN });
         }
         self.merken();
         tracing::info!("Updates: geprüft, {}", p.text);
@@ -914,7 +939,7 @@ impl Updates {
     pub async fn laden(&self, e: &Einstellung, werkstatt: Option<Uuid>) -> Ergebnis<Paket> {
         let Ok(_arbeit) = self.arbeit.try_lock() else { return Err(beschaeftigt()) };
         let angebot = self.stand().angebot.clone();
-        let Some(Angebot { adresse, manifest: m, roh, signatur }) = angebot.filter(|a| Some(&a.adresse) == e.adresse.as_ref()) else {
+        let Some(Angebot { adresse, manifest: m, roh, signatur }) = angebot.filter(|a| a.adresse == e.quelle()) else {
             return Err(Fehler::neu(StatusCode::CONFLICT, "kein_update", "Es gibt kein geprüftes Update zum Laden. Prüfe zuerst, ob es eines gibt."));
         };
         let Some(eintrag) = eigenes_system().and_then(|s| m.dateien.get(s)).cloned() else {
@@ -930,7 +955,7 @@ impl Updates {
         if !std::fs::symlink_metadata(&ordner)?.is_dir() {
             return Err(Fehler::intern("Der Ordner „updates“ von Publisher ist keine gewöhnliche Ablage."));
         }
-        let antwort = netz.holen(&format!("{adresse}/{}", eintrag.datei), anmeldung.as_ref(), eintrag.groesse, LADEN, "Das Paket").await?;
+        let antwort = netz.holen(&paketadresse(&adresse, &m.fassung, &eintrag.datei), anmeldung.as_ref(), eintrag.groesse, LADEN, "Das Paket").await?;
         let vorlaeufig = ordner.join(format!(".laden-{}.tmp", &Uuid::new_v4().simple().to_string()[..12]));
         let r = schreiben(antwort, &vorlaeufig, &eintrag).await;
         if let Err(a) = r {
@@ -1240,11 +1265,27 @@ struct Anmeldung {
 /// Fragt die Quelle der Updates.
 struct Netz {
     client: reqwest::Client,
+    /// Die Quelle ab Werk: Meldungen raten dann nicht, eine Adresse oder Anmeldung zu prüfen.
+    github: bool,
 }
 
 /// Dieselbe Herkunft: HTTPS, derselbe Rechner, derselbe Port.
 fn gleicher_rechner(a: &reqwest::Url, b: &reqwest::Url) -> bool {
     b.scheme() == "https" && a.host_str() == b.host_str() && a.port_or_known_default() == b.port_or_known_default()
+}
+
+/// Darf eine Anfrage an die Quelle `adresse` (als URL: `start`) auf `ziel` weitergehen? Auf denselben
+/// Rechner immer; auf einen anderen nur von [`QUELLE`] zu GitHubs Download-Servern, über HTTPS auf dem
+/// üblichen Anschluss.
+fn folgen(adresse: &str, start: &reqwest::Url, ziel: &reqwest::Url) -> bool {
+    let download = ziel.scheme() == "https" && ziel.port_or_known_default() == Some(443) && ziel.host_str().is_some_and(|h| GITHUB_DOWNLOADS.contains(&h));
+    gleicher_rechner(start, ziel) || (adresse == QUELLE && download)
+}
+
+/// Wo ein Paket liegt: neben dem Manifest. Bei GitHub im Release seiner Fassung, denn „latest“ kann seit
+/// der Prüfung schon die nächste sein.
+fn paketadresse(adresse: &str, fassung: &str, datei: &str) -> String {
+    if adresse == QUELLE { format!("{RELEASES}/download/v{fassung}/{datei}") } else { format!("{adresse}/{datei}") }
 }
 
 impl Netz {
@@ -1253,9 +1294,9 @@ impl Netz {
         let intern = |t: String| ablehnung("intern", t);
         let start = reqwest::Url::parse(adresse).map_err(|_| intern("Die Adresse der Updates ist ungültig.".into()))?;
         let host = start.host_str().unwrap_or_default().to_string();
-        let ziel = start.clone();
+        let quelle = adresse.to_string();
         let mut b = reqwest::Client::builder()
-            .redirect(reqwest::redirect::Policy::custom(move |v| if gleicher_rechner(&ziel, v.url()) && v.previous().len() <= WEITERLEITUNGEN { v.follow() } else { v.stop() }))
+            .redirect(reqwest::redirect::Policy::custom(move |v| if folgen(&quelle, &start, v.url()) && v.previous().len() <= WEITERLEITUNGEN { v.follow() } else { v.stop() }))
             .https_only(true)
             .connect_timeout(VERBINDEN)
             .read_timeout(LESEN)
@@ -1263,10 +1304,11 @@ impl Netz {
             .no_proxy();
         if let Some(t) = test {
             let ca = reqwest::Certificate::from_der(&t.ca_der).map_err(|e| intern(format!("Test-CA: {e}")))?;
-            b = b.tls_certs_only([ca]).resolve(&host, std::net::SocketAddr::new(t.ip, 0));
+            // Ein Anschluss in der Adresse geht vor; `https_port` gilt für GitHub, das keinen nennt.
+            b = [host.as_str()].iter().chain(&GITHUB_DOWNLOADS).fold(b.tls_certs_only([ca]), |b, h| b.resolve(h, std::net::SocketAddr::new(t.ip, t.https_port)));
         }
         let client = b.build().map_err(|e| intern(format!("HTTPS lässt sich nicht einrichten: {e}")))?;
-        Ok(Netz { client })
+        Ok(Netz { client, github: adresse == QUELLE })
     }
 
     /// Fragt `url` und prüft Status und angekündigte Länge; den Körper liest der Aufrufer.
@@ -1280,6 +1322,7 @@ impl Netz {
         let name = url.rsplit('/').next().unwrap_or_default();
         match status {
             200 => {}
+            300..=399 if self.github => return Err(ablehnung("weiterleitung", "GitHub leitet auf einen Rechner weiter, den Publisher nicht kennt. Dem folgt es nicht und hat nichts geladen.")),
             300..=399 => {
                 // Hier kommt nur an, was die Regel der Weiterleitungen nicht verfolgt hat.
                 let wohin = r.headers().get(reqwest::header::LOCATION).and_then(|l| l.to_str().ok()).and_then(|l| r.url().join(l).ok());
@@ -1293,6 +1336,8 @@ impl Netz {
                 };
                 return Err(ablehnung("weiterleitung", text));
             }
+            404 | 410 if self.github => return Err(ablehnung("nicht_gefunden", format!("Bei GitHub liegt gerade keine veröffentlichte Fassung von Publisher ({name} fehlt). Publisher versucht es beim nächsten Mal wieder."))),
+            s if self.github => return Err(ablehnung("status", format!("GitHub antwortet auf {name} mit dem Status {s}. Publisher versucht es beim nächsten Mal wieder."))),
             401 | 403 if anmeldung.is_some() => return Err(ablehnung("anmeldung", "Die Quelle lehnt die Anmeldung ab. Prüfe Benutzer und Passwort.")),
             401 | 403 => return Err(ablehnung("anmeldung", "Die Quelle verlangt eine Anmeldung. Trag Benutzer und Passwort ein.")),
             404 | 410 => return Err(ablehnung("nicht_gefunden", format!("Unter dieser Adresse liegt kein Update ({name} fehlt). Prüfe die Adresse."))),
@@ -1321,9 +1366,9 @@ fn netzfehler(e: reqwest::Error) -> Ablehnung {
         return ablehnung("zeit", "Die Quelle der Updates hat nicht rechtzeitig geantwortet. Publisher versucht es beim nächsten Mal wieder.");
     }
     if let Some(t) = pruefung::zertifikat_fehler(&e) {
-        return ablehnung("zertifikat", format!("Das Zertifikat der Quelle ist nicht gültig ({}). Publisher hat nichts geladen. Prüfe die Adresse.", kurz(&t, 200)));
+        return ablehnung("zertifikat", format!("Das Zertifikat der Quelle ist nicht gültig ({}). Publisher hat nichts geladen.", kurz(&t, 200)));
     }
-    ablehnung("verbindung", "Die Quelle der Updates ist nicht erreichbar. Prüfe die Adresse und die Verbindung ins Internet.")
+    ablehnung("verbindung", "Die Quelle der Updates ist nicht erreichbar. Prüfe die Verbindung ins Internet und bei einer eigenen Quelle die Adresse.")
 }
 
 /// Liest den Körper, höchstens `grenze` Bytes; mehr bricht ab, ohne weiterzulesen.
@@ -1560,6 +1605,7 @@ mod tests {
             (e("https://x.example.org", Some("alex"), Some("a\nb"), false), "passwort"),
             (e("https://x.example.org", Some("alex"), Some("p"), true), "passwort"),
             (e("http://x.example.org", None, None, false), "adresse"),
+            (e("", Some("alex"), None, false), "adresse"),
         ] {
             let fehler = eingabe_pruefen(&alt, falsch).err().unwrap();
             assert_eq!(fehler.details.unwrap()["feld"], f);
@@ -1568,6 +1614,43 @@ mod tests {
         assert!(eingabe_pruefen(&n, e("https://x.example.org", None, None, false)).is_err());
         let bereinigt = Einstellung { adresse: Some("http://x".into()), benutzer: Some("a:b".into()), ..Default::default() }.bereinigt();
         assert_eq!((bereinigt.adresse, bereinigt.benutzer), (None, None));
+    }
+
+    /// Ab Werk gilt GitHub; Weiterleitungen auf andere Rechner nur von dort und nur zu GitHubs
+    /// Download-Servern.
+    #[test]
+    fn quelle_ab_werk_und_ihre_weiterleitungen() {
+        assert_eq!(QUELLE, format!("{RELEASES}/latest/download"));
+        assert_eq!(adresse_pruefen(QUELLE).unwrap(), QUELLE);
+        let e = Einstellung::default();
+        assert_eq!((e.quelle(), e.leer()), (QUELLE, true));
+        // Ein Entwicklungsbau fragt GitHub nie von selbst, ein ausgelieferter schon.
+        assert_eq!(e.von_selbst(), !cfg!(debug_assertions));
+        let eigene = Einstellung { adresse: Some("https://beispiel.example.org/u".into()), ..Default::default() };
+        assert_eq!((eigene.quelle(), eigene.von_selbst()), ("https://beispiel.example.org/u", true));
+        assert!(!Einstellung { nur_von_hand: true, ..eigene.clone() }.von_selbst());
+        // In werkstatt.json steht der Schalter nur, wenn er abweicht.
+        assert_eq!(serde_json::to_value(&eigene).unwrap(), json!({ "adresse": "https://beispiel.example.org/u", "benutzer": null, "passwort": false }));
+        assert_eq!(serde_json::to_value(Einstellung { nur_von_hand: true, ..eigene }).unwrap()["nurVonHand"], true);
+
+        let u = |s: &str| reqwest::Url::parse(s).unwrap();
+        let start = u(QUELLE);
+        for gut in ["https://github.com/FlorianBottermann-Noga/Publisher/releases/download/v9.0.0/werkstatt.json", "https://release-assets.githubusercontent.com/a?sig=1", "https://objects.githubusercontent.com/a"] {
+            assert!(folgen(QUELLE, &start, &u(gut)), "{gut}");
+        }
+        for schlecht in [
+            "http://release-assets.githubusercontent.com/a", "https://release-assets.githubusercontent.com:8443/a", "https://raw.githubusercontent.com/a",
+            "https://release-assets.githubusercontent.com.example.org/a", "https://x.release-assets.githubusercontent.com/a", "https://githubusercontent.com/a",
+            "https://github.com.example.org/a", "http://github.com/a", "https://beispiel.example.org/a",
+        ] {
+            assert!(!folgen(QUELLE, &start, &u(schlecht)), "{schlecht}");
+        }
+        // Eine andere Quelle darf auch dorthin nicht weiterleiten, selbst eine andere Adresse bei GitHub.
+        for andere in ["https://beispiel.example.org/u", "https://github.com/alex/anderes/releases/latest/download"] {
+            assert!(!folgen(andere, &u(andere), &u("https://release-assets.githubusercontent.com/a")), "{andere}");
+        }
+        assert_eq!(paketadresse(QUELLE, "9.0.0", "a.deb"), "https://github.com/FlorianBottermann-Noga/Publisher/releases/download/v9.0.0/a.deb");
+        assert_eq!(paketadresse("https://beispiel.example.org/u", "9.0.0", "a.deb"), "https://beispiel.example.org/u/a.deb");
     }
 
     /// Eine Junction anlegen, wie es jedes Programm des Benutzers ohne Administratorrechte kann.

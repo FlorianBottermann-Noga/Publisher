@@ -7,7 +7,7 @@ resolver = "2"
 
 [package]
 name = "publisher"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 # sqlx 0.9 verlangt 1.94 (Tauri 2: 1.92); werkzeuge/rust-fassung-pruefen.py hält Kern und
 # Werkstatt gleich.

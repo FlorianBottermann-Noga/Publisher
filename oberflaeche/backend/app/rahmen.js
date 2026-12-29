@@ -468,10 +468,21 @@
       zu || !P.werkstatt ? null : P.werkstatt.wechsler(z),
       h("div", { class: "pb-leiste-liste pb-nav-liste", "data-scroll": "pb-nav-liste", onScroll: function () { if (P.zustand.navOffen) popPlatzieren(); } },
         zu ? suchKnopf(true, "nav-suche") : null, liste),
+      updateAngebot(zu),
       // Fuß: „Einstellungen“, daneben der Papierkorb (Texte und Dateien) und die Hilfe als Symbole mit
       // Namensschild und Namen für Vorlesende; eingeklappt untereinander.
       h("div", { class: "pb-leiste-fuss pb-nav-fuss" },
         fussEintrag("einstellungen", "einst", fussAktiv, zu), fussEintrag("papierkorb", "papierkorb", fussAktiv, true), fussEintrag("hilfe", "hilfe", fussAktiv, true)));
+  }
+  /** Liegt eine neue Fassung bereit (P.updates, seiten/einstellungen_updates.js), steht über dem Fuß ein
+   *  Eintrag, der zu Einstellungen › Updates führt; eingeklappt nur sein Symbol. */
+  function updateAngebot(zu) {
+    var f = P.updates && P.updates.angebot();
+    if (!f) return null;
+    var lang = t("upd.angebotLang", { f: f });
+    return h("div", { class: "pb-nav-angebot" },
+      h("a", { class: "pb-leiste-eintrag pb-nav-eintrag", href: P.nav.href(P.nav.knoten("einst-updates")), "data-k": "nav-update", title: lang, "aria-label": lang },
+        icon("arrow-circle-up"), h("span", { class: "pb-nav-text" }, h("span", null, t("upd.angebot", { f: f })))));
   }
   /** Ein Eintrag im Fuß (Knoten des Registers, `ausserhalb`); `symbol`: nur das Symbol ist zu sehen. */
   function fussEintrag(id, kurz, aktiv, symbol) {

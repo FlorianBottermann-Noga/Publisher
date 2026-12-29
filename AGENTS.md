@@ -31,8 +31,8 @@ Publisher verspricht, und geht jedem anderen Dokument vor.
   hält private Adressen aus Merges heraus und lehnt Pushs ab, die eine enthalten; beides bleibt an.
 - Sicherheitslücken gehören nicht in Issues oder Commit-Nachrichten, bevor sie behoben sind
   ([SECURITY.md](SECURITY.md)).
-- Fertige Installationspakete gehen nur in Releases dieses Repositorys. Einen Entwurf veröffentlicht
-  nur der Betreiber.
+- Fertige Installationspakete gehen nur in Releases dieses Repositorys. Von Hand veröffentlicht nur der
+  Betreiber einen Entwurf; sonst tut es die Automatik („Releases“).
 - Auf einen Webspace gelangt nur, was `docs/SICHERHEIT.md` › 6 erlaubt.
 
 ## Sprache
@@ -116,8 +116,8 @@ auf die Frische ankommt relativ („heute, 05:00“), in Sätzen ausführlich (�
 - Testdaten sind erfunden und erkennbar: `Alex Beispiel`, `Kim Beispiel`, `@example.org`,
   `beispiel.example.org`.
 - Keine Tokens, Schlüssel oder Passwörter im Repository. Der private Paketschlüssel (er signiert
-  die Updates) liegt nur als GitHub-Secret `PAKET_SIGNATURSCHLUESSEL` und offline beim Betreiber;
-  im Repository steht nur der öffentliche Schlüssel (`vertrauen/paketschluessel.pub`).
+  die Updates) liegt nur als Secret `PAKET_SIGNATURSCHLUESSEL` in der GitHub-Umgebung `release`, die nur
+  `main` erlaubt, nie als Secret des Repositorys, im Chat oder in einem Protokoll; im Repository steht nur der öffentliche Schlüssel (`vertrauen/paketschluessel.pub`).
 
 ## Sicherheitsregeln (nicht verhandelbar)
 
@@ -227,10 +227,13 @@ Hilfe in der Höflichkeitsform nicht duzen. Rechtstexte und Meldungen des Kerns 
   Pull Request vom Integrationszweig (`fassung-<x>`) nach `main` an und merged ihn selbst, sobald alle
   Pflichtprüfungen grün sind, mit einem Merge-Commit (kein Squash, kein Rebase). Ist eine Prüfung rot,
   wird nicht gemergt.
-- Nach dem Merge baut „Veröffentlichen“ die Installationspakete für drei Systeme und die signierten
-  Updates, aber nur, wenn die Fassung aus `Cargo.toml` neu ist und `NEUERUNGEN.md` einen Abschnitt
-  `## <fassung>` hat. Das Ergebnis ist ein Release-Entwurf; öffentlich macht ihn
-  der Betreiber. Erst dann holen `installieren.ps1` und `installieren.sh` die neue Fassung.
+- Steigt die Versionsnummer auf `main`, baut, prüft, signiert und veröffentlicht GitHub die Fassung von
+  selbst (`veroeffentlichen.yml`, docs/UPDATES.md › Eine neue Fassung; Entscheidung des Betreibers vom
+  29. 12. 2026). Es braucht einen Abschnitt `## <fassung>` in `NEUERUNGEN.md`. Solange das Repository privat
+  ist, bleibt es beim Entwurf. Ist es öffentlich, erreicht ein Merge mit neuer Nummer sofort alle Nutzer.
+- Die Nummer steht an fünf Stellen; `python3 -I werkzeuge/fassung.py setzen <fassung>` oder der Knopf
+  „Neue Fassung“ unter Actions ändert alle. Was noch keine Nummer hat, sammelt `NEUERUNGEN.md` unter
+  `## Nächste Fassung`.
 - Branch-Schutz und andere Einstellungen auf GitHub ändert der Agent nicht. Er empfiehlt Änderungen
   nur, der Betreiber entscheidet.
 
