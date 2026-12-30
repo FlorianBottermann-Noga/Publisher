@@ -82,6 +82,12 @@ Lizenzen, siehe [DRITTANBIETER.md](DRITTANBIETER.md).
 
 © 2026 Florian Bottermann-Noga
 
+## Privates Projekt
+
+Publisher ist ein rein privates Projekt von Florian Bottermann-Noga. Es ist außerhalb seiner Arbeitszeit
+und ausschließlich mit privaten Ressourcen entstanden und hat nichts mit seiner beruflichen Tätigkeit in
+der öffentlichen Verwaltung zu tun.
+
 ## Haftungsausschluss
 
 Florian Bottermann-Noga hat Publisher nach bestem Wissen und Gewissen entwickelt, getestet und optimiert,
@@ -167,6 +173,10 @@ personal noncommercial use, education, charitable organizations and government i
 use, including selling Publisher or parts of it, needs written permission.
 The author is open to commercial use in principle, but asks to be contacted expressly beforehand and asked
 for consent: mail@bottermann-noga.com.
+
+**Private project:** Publisher is a purely private project by Florian Bottermann-Noga. It was created
+outside his working hours, using private resources only, and has nothing to do with his professional work
+in public administration.
 
 **Disclaimer:** Florian Bottermann-Noga has developed, tested and optimised Publisher to the best of his
 knowledge and belief, also with the help of artificial intelligence. The code may still contain errors.
