@@ -4,7 +4,7 @@ version = "1.1.0"
 edition = "2021"
 rust-version = "1.94"
 description = "SlowAutomatics Publisher: die Werkstatt (Programmfenster um den Kern)"
-license-file = "../LICENSE.md"
+license = "GPL-3.0-only"
 publish = false
 
 [[bin]]

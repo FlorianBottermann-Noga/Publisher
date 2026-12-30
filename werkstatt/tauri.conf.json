@@ -21,7 +21,7 @@
     "resources": {
       "../oberflaeche/": "oberflaeche/",
       "../themes/": "themes/",
-      "../LICENSE.md": "LICENSE.md",
+      "../LICENSE": "LICENSE",
       "../DRITTANBIETER.md": "DRITTANBIETER.md",
       "../LIZENZTEXTE.txt": "LIZENZTEXTE.txt"
     },

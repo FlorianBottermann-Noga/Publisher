@@ -18,7 +18,7 @@
  *        src/bin/pruefserver.rs), src/statik.rs, src/schaufenster/hochladen.rs, oberflaeche/backend/app/navigation.js;
  *        src/dokumente.rs und src/dokumente/ (Word im Kern, Hinweise beim Öffnen), werkstatt/src/main.rs (Druck und PDF über die Web-Engine), src/werkstatt.rs und
  *        src/befehle.rs (Website-Funktion, 409 website_aus), src/betrieb.rs (Hintergrund ohne Netz).
- *  3     LICENSE.md, DRITTANBIETER.md (im Paket laut werkstatt/tauri.conf.json › resources), themes/basis.css, src/website/schriften.rs und
+ *  3     LICENSE, DRITTANBIETER.md (im Paket laut werkstatt/tauri.conf.json › resources), themes/basis.css, src/website/schriften.rs und
  *        werkzeuge/schriften-holen.py (nur OFL-1.1, Lizenztexte in oberflaeche/gemeinsam/schriften/).
  *  4     seiten/website_aufbau.js (Hinweis auf Impressum und Datenschutzerklärung), seiten/website_angaben.js und
  *        src/website/angaben.rs (Wahl der Seite, Vorlage), src/website/darstellung/aufbau.rs (rechtslinks), src/website/richtlinie.rs
@@ -58,7 +58,7 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2026-12-30",
+    stand: "2026-12-31",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
@@ -66,7 +66,7 @@
         "„Du“ bist die Person, die Publisher auf dem eigenen Rechner nutzt und damit eigene Websites betreibt.",
         "Du erhältst Publisher als Installationspaket von SlowAutomatics, abgelegt bei GitHub. Die Bedingungen werden Teil des Vertrags, wenn du ihnen bei der Einrichtung zustimmst.",
         "Bei der Einrichtung bittet Publisher dich, diesen Bedingungen zuzustimmen. Es speichert nur auf deinem Rechner, wann du zugestimmt hast und welchem Stand.",
-        "SlowAutomatics überlässt dir Publisher unentgeltlich. Für kommerzielle Nutzung gilt Abschnitt 3.",
+        "SlowAutomatics überlässt dir Publisher unentgeltlich.",
         "Für die Besucher deiner Websites gelten diese Bedingungen nicht. Ihnen gegenüber bist du verantwortlich, nicht SlowAutomatics."
       ] },
       { id: "leistungen", titel: "2 Was Publisher ist", inhalt: [
@@ -92,12 +92,11 @@
       ] },
       { id: "nutzungsrecht", titel: "3 Nutzungsrecht", inhalt: [
         "Die Rechte an Publisher liegen bei Florian Bottermann-Noga, soweit sie nicht Dritten zustehen. Das gilt für Programm, Oberfläche, Themes und Dokumentation.",
-        "Publisher steht unter der PolyForm Noncommercial License 1.0.0. Ihr Text liegt jedem Paket in der Datei LICENSE.md bei.",
-        "Für nicht kommerzielle Zwecke darfst du Publisher kostenlos nutzen, auch für deine Websites. Das gilt ebenso für Schulen, gemeinnützige Organisationen, Behörden und die öffentliche Verwaltung.",
-        "Kommerziell nutzen darfst du Publisher nur mit schriftlicher Erlaubnis von SlowAutomatics. Frage dafür unter mail@bottermann-noga.com an.",
-        "Der Quelltext ist öffentlich einsehbar. Auch für ihn und für jeden Teil davon gilt diese Lizenz.",
-        "Publisher verkaufen oder vermieten darfst du nicht, auch nicht verändert. Gibst du es für nicht kommerzielle Zwecke weiter, gib die Lizenz mit.",
-        "Was Publisher für deine Website erzeugt, darfst du dort nutzen, auch nach dem Ende dieses Vertrags. Dazu gehören Theme-Dateien, Schriften und briefkasten.php.",
+        "Publisher ist Open Source und steht unter der GNU General Public License, Version 3 (GPL 3). Ihr Text liegt jedem Paket in der Datei LICENSE bei.",
+        "Jeder darf Publisher kostenlos nutzen, ansehen und ändern, auch beruflich. Den Quelltext findest du unter github.com/FlorianBottermann-Noga/Publisher.",
+        "Du darfst Publisher weitergeben, auch verändert und auch gegen Geld. Dann gehören die GPL 3 und der Quelltext dazu.",
+        "Diese Bedingungen schränken deine Rechte aus der GPL 3 nicht ein. Widersprechen sie sich, gilt die GPL 3. Abschnitt 14 ergänzt sie bei Gewährleistung und Haftung.",
+        "Was Publisher für deine Website erzeugt, darfst du dort nutzen, auch nach dem Ende dieses Vertrags. Dazu gehören Theme-Dateien, Schriften und briefkasten.php. Die GPL 3 stellt dafür keine Bedingungen an dich.",
         "Bestandteile Dritter stehen unter ihren eigenen Lizenzen. Die Hinweise liegen jedem Paket in der Datei DRITTANBIETER.md bei.",
         "Alle Schriften, die Publisher mitbringt, stehen unter der SIL Open Font License 1.1. Die Lizenztexte liegen jedem Paket bei.",
         "Source Serif 4 bettet Publisher auch in deine Word-Dokumente und PDF ein. Für die Dokumente selbst gilt diese Lizenz nicht.",

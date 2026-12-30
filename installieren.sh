@@ -39,7 +39,7 @@ installieren() {
   command -v curl >/dev/null 2>&1 || abbruch "Es fehlt das Programm curl."
   [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null 2>&1 || abbruch "Es fehlt das Programm sudo. Starte den Befehl als root."
 
-  echo "Publisher ist kostenlos für nicht kommerzielle Zwecke (PolyForm Noncommercial License 1.0.0)."
+  echo "Publisher ist kostenlos und Open Source (GPL 3)."
   if ! command -v openssl >/dev/null 2>&1; then
     echo "OpenSSL prüft gleich die Signatur und wird dafür installiert …"
     if [ "$art" = deb ]; then als_root apt-get install -y openssl; else als_root dnf install -y openssl; fi
