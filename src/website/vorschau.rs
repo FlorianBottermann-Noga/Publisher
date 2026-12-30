@@ -364,8 +364,8 @@ async fn vorbereiten(z: &Status) -> Ergebnis<Entwurf> {
     let annahme = crate::schaufenster::briefkasten::nimmt_an(z, &stand).await?;
     let (publisher_hinweis, favicon): (bool, Option<String>) = sqlx::query_as("SELECT publisher_hinweis, favicon_stand FROM website WHERE id = 1").fetch_one(&z.db).await?;
     let (themes, schriften) = (z.konfig.themes.clone(), z.konfig.oberflaeche.join("gemeinsam").join("schriften"));
-    let (kennung, stil, geschuetzt) = (sicht.website.theme.clone(), ausgabe::website_stil(&sicht), crate::statik::hat_geschuetzte(&stand));
-    let t = tokio::task::spawn_blocking(move || theme::dateien(&themes, &schriften, &kennung, &stil, geschuetzt, annahme)).await.map_err(|f| Fehler::intern(format!("Theme-Dateien: {f}")))??;
+    let (kennung, design, stil, geschuetzt) = (sicht.website.theme.clone(), sicht.website.design.clone(), ausgabe::website_stil(&sicht), crate::statik::hat_geschuetzte(&stand));
+    let t = tokio::task::spawn_blocking(move || theme::dateien(&themes, &schriften, &kennung, &design, &stil, geschuetzt, annahme)).await.map_err(|f| Fehler::intern(format!("Theme-Dateien: {f}")))??;
     // `offen` zählt nur für `robots.txt`, die der Entwurf nicht zeigt.
     let werte = Werte { favicon: favicon.is_some(), publisher_hinweis, offen: false, kontakt: annahme };
     Ok(Entwurf { stand, theme: t.dateien, statisch: Statisch { dateien: t.adressen, https: false }, werte })

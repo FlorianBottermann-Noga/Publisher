@@ -332,8 +332,8 @@ tbody:has(> .wst-zeile[data-zieht]) { user-select: none; }
 .wds-gruppe-titel { margin: 0; font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); color: var(--pub-text); }
 .wds-fest { display: inline-flex; align-items: center; gap: var(--pub-space-1); font-size: var(--pub-text-xs); color: var(--pub-text-muted); }
 .wds-kacheln { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pub-space-2); }
-.wds-kacheln[data-anzahl="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container pb-seite ((min-width: 560px) and (max-width: 819px)) or (min-width: 1200px) { .wds-kacheln[data-anzahl="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wds-kacheln:is([data-anzahl="4"], [data-anzahl="8"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container pb-seite ((min-width: 560px) and (max-width: 819px)) or (min-width: 1200px) { .wds-kacheln:is([data-anzahl="4"], [data-anzahl="8"]) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .wds-kachel { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--pub-space-2); min-width: 0; padding: var(--pub-space-2); border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-surface); color: var(--pub-text); font: inherit; text-align: left; cursor: pointer; transition: border-color var(--pub-duration-fast) var(--pub-ease), background-color var(--pub-duration-fast) var(--pub-ease); }
 .wds-kachel:hover:not([disabled]) { border-color: var(--pub-border-strong); background: var(--pub-hover-bg); }
 .wds-kachel:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
@@ -369,7 +369,27 @@ tbody:has(> .wst-zeile[data-zieht]) { user-select: none; }
 .wds-logo { display: block; width: 18px; height: 10px; border-radius: 2px; background: var(--pub-accent); }
 .wds-menue { display: flex; gap: 4px; }
 .wds-menue .wds-z { height: 3px; }
-@media (pointer: coarse) { .wds-kachel { min-height: 44px; } }
+/* Schriften: unter den Paaren je ein Feld für Überschriften und Text; der Name steht in der Schrift selbst. */
+.wds-felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pub-space-3); margin-top: var(--pub-space-2); }
+.wds-feld { display: flex; flex-direction: column; gap: var(--pub-space-1); min-width: 0; }
+.wds-feld > :last-child { min-width: 0; }
+.wds-schriftfeld { display: flex; align-items: center; justify-content: space-between; gap: var(--pub-space-2); width: 100%; min-height: 40px; box-sizing: border-box; padding: 0 var(--pub-space-3); border: 1px solid var(--pub-border); border-radius: var(--radius-md); background: var(--pub-surface); color: var(--pub-text); font: inherit; text-align: left; cursor: pointer; }
+.wds-schriftfeld:hover, .wds-schriftfeld[aria-expanded="true"] { border-color: var(--pub-border-strong); background: var(--pub-hover-bg); }
+.wds-schriftfeld:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: var(--pub-focus-offset); }
+.wds-schriftfeld > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 1.4; }
+.wds-schriftfeld > i { flex: none; color: var(--pub-text-muted); }
+.wds-schriften { display: flex; flex-direction: column; gap: 1px; max-height: min(420px, 60vh); margin: -7px; overflow-y: auto; overscroll-behavior: contain; }
+.wds-schriftart { display: flex; flex-direction: column; gap: 1px; }
+.wds-schriftart-titel { padding: 12px 10px 4px; font-size: var(--pub-text-xs); color: var(--pub-text-muted); }
+.wds-schrift { display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--pub-space-2); min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--pub-text); font: inherit; text-align: left; cursor: pointer; }
+.wds-schrift > span { min-width: 0; font-size: 17px; line-height: 1.35; }
+.wds-schrift:hover { background: var(--pub-hover-bg); }
+.wds-schrift:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: -2px; }
+.wds-schrift[aria-selected="true"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); }
+.wds-schrift > i { flex: none; color: var(--pub-accent); }
+.wds-hinweis { display: flex; align-items: flex-start; gap: var(--pub-space-2); margin: var(--pub-space-1) 0 0; font-size: var(--pub-text-xs); line-height: 1.45; color: var(--pub-text-muted); text-wrap: pretty; }
+.wds-hinweis > i { flex: none; font-size: 16px; }
+@media (pointer: coarse) { .wds-kachel, .wds-schriftfeld, .wds-schrift { min-height: 44px; } }
 @media (forced-colors: active) {
   .wds-kachel[aria-checked="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
   .wds-z, .wds-logo, .wds-knopf { forced-color-adjust: none; }

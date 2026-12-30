@@ -195,7 +195,7 @@ mod tests {
         for x in ["", "basis.js", "linie", "noga", "baldruin"] { assert!(skript(x).is_none(), "{x}"); }
         let v = fuer_oberflaeche();
         assert_eq!(v.as_array().unwrap().len(), 6);
-        assert_eq!(v[3], json!({ "kennung": "fluss", "name": "Fluss", "beschreibung": "th_fluss", "design": ["schrift", "ecken", "knoepfe", "abstand", "breite", "kopf"], "dunkel": false }));
+        assert_eq!(v[3], json!({ "kennung": "fluss", "name": "Fluss", "beschreibung": "th_fluss", "design": ["kopfschrift", "textschrift", "ecken", "knoepfe", "abstand", "breite", "kopf"], "dunkel": false }));
         for d in &DEFINITIONEN { assert!(d.design.iter().all(|k| super::super::design::SCHLUESSEL.contains(k)), "{}", d.kennung); }
     }
 

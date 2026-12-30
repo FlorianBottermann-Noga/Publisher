@@ -132,6 +132,19 @@ for z in [
 ]:
     print("| %s | %s | %s | %s |" % z)
 print()
+# Die wählbaren Schriften der Website stehen im Katalog (werkzeuge/schriften-holen.py).
+with open("oberflaeche/gemeinsam/schriften/katalog.json", encoding="utf-8") as f:
+    katalog = json.load(f)
+print("Wählbar für die Website (Website › Aussehen › Farben und Schrift), alle unter OFL-1.1. Dateien und")
+print("Lizenztexte (`LIZENZ-<kennung>.txt`) liegen in oberflaeche/gemeinsam/schriften/, unverändert aus den")
+print("Paketen von Fontsource (https://fontsource.org), das sie von Google Fonts übernimmt. Weder Publisher")
+print("noch eine Website lädt sie von dort.")
+print()
+print("| Schrift | Urhebervermerk | Paket |")
+print("|---|---|---|")
+for s in katalog:
+    print("| %s | %s | %s |" % (s["name"], s["lizenz"].replace("|", "/"), s["quelle"]))
+print()
 
 # Welche Lizenz gilt: bei „A OR B“ die erste freizügige nach VORZUG, bei „A AND B“ beide.
 VORZUG = ["MIT", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC", "Zlib", "0BSD", "Unicode-3.0", "BSL-1.0", "CDLA-Permissive-2.0", "MPL-2.0", "Unlicense", "CC0-1.0"]
@@ -173,7 +186,7 @@ print()
 print("Welche Lizenz für ein Rust-Paket gilt: Stellt es mehrere zur Wahl („A OR B“), die erste")
 print("freizügige aus MIT, Apache-2.0, BSD, ISC, Zlib; verlangt es mehrere („A AND B“), alle. MPL-2.0")
 print("gilt dateiweise für unveränderte Dateien (AGENTS.md Regel 9). Dazu kommen die Lizenzen der")
-print("Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schrift Source Serif 4).")
+print("Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schriften).")
 print()
 print("| Lizenz | Rust-Pakete | darunter |")
 print("|---|---|---|")

@@ -34,12 +34,42 @@ Der Lizenztext liegt jeweils im genannten Ordner. Die Symbole der Oberfläche ze
 | Source Serif 4, statische Schnitte (Seitenansicht, Druck und PDF; eingebettet in Word-Dokumente) | oberflaeche/gemeinsam/schriften/dokument/ | OFL-1.1 (nur Schrift) | https://github.com/adobe-fonts/source-serif |
 | Phosphor Icons 2.1 (Umrisse der Netzwerke in der Website, src/website/sozial.rs) | oberflaeche/gemeinsam/phosphor/ | MIT | https://github.com/phosphor-icons/core |
 
+Wählbar für die Website (Website › Aussehen › Farben und Schrift), alle unter OFL-1.1. Dateien und
+Lizenztexte (`LIZENZ-<kennung>.txt`) liegen in oberflaeche/gemeinsam/schriften/, unverändert aus den
+Paketen von Fontsource (https://fontsource.org), das sie von Google Fonts übernimmt. Weder Publisher
+noch eine Website lädt sie von dort.
+
+| Schrift | Urhebervermerk | Paket |
+|---|---|---|
+| Inter | Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter) | @fontsource-variable/inter 6.0.2 |
+| DM Sans | Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) | @fontsource-variable/dm-sans 6.0.2 |
+| Figtree | Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree) | @fontsource-variable/figtree 6.0.1 |
+| Hanken Grotesk | Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk) | @fontsource-variable/hanken-grotesk 6.0.2 |
+| Instrument Sans | Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) | @fontsource-variable/instrument-sans 6.0.1 |
+| Montserrat | Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git) | @fontsource-variable/montserrat 6.0.2 |
+| Nunito Sans | Copyright 2016 The Nunito Sans Project Authors (https://github.com/Fonthausen/NunitoSans) | @fontsource-variable/nunito-sans 6.0.2 |
+| Open Sans | Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans) | @fontsource-variable/open-sans 6.0.2 |
+| Work Sans | Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans) | @fontsource-variable/work-sans 6.0.2 |
+| Atkinson Hyperlegible Next | Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next) | @fontsource-variable/atkinson-hyperlegible-next 6.0.1 |
+| Literata | Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata) | @fontsource-variable/literata 6.0.3 |
+| Newsreader | Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader) | @fontsource-variable/newsreader 6.0.3 |
+| EB Garamond | Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12) | @fontsource-variable/eb-garamond 6.0.2 |
+| Vollkorn | Copyright 2017 The Vollkorn Project Authors (https://github.com/FAlthausen/Vollkorn-Typeface) | @fontsource-variable/vollkorn 6.0.2 |
+| Libre Caslon Text | Copyright 2018 The Libre Caslon Text Project Authors (https://github.com/thundernixon/Libre-Caslon) | @fontsource-variable/libre-caslon-text 6.0.1 |
+| Aleo | Copyright 2018 The Aleo Project Authors (https://github.com/AlessioLaiso/aleo) | @fontsource-variable/aleo 6.0.2 |
+| Fraunces | Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces) | @fontsource-variable/fraunces 6.0.3 |
+| Playfair | Copyright 2005 The Playfair Project Authors (https://github.com/googlefonts/Playfair) | @fontsource-variable/playfair 6.0.3 |
+| Cormorant Garamond | Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant) | @fontsource-variable/cormorant-garamond 6.0.2 |
+| Bodoni Moda | Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni) | @fontsource-variable/bodoni-moda 6.0.1 |
+| Space Grotesk | Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk) | @fontsource-variable/space-grotesk 6.0.2 |
+| Bricolage Grotesque | Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage) | @fontsource-variable/bricolage-grotesque 6.0.3 |
+
 ## Lizenzen im Überblick
 
 Welche Lizenz für ein Rust-Paket gilt: Stellt es mehrere zur Wahl („A OR B“), die erste
 freizügige aus MIT, Apache-2.0, BSD, ISC, Zlib; verlangt es mehrere („A AND B“), alle. MPL-2.0
 gilt dateiweise für unveränderte Dateien (AGENTS.md Regel 9). Dazu kommen die Lizenzen der
-Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schrift Source Serif 4).
+Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schriften).
 
 | Lizenz | Rust-Pakete | darunter |
 |---|---|---|

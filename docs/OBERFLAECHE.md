@@ -19,8 +19,9 @@ kein `..`, keine versteckten Dateien, nur bekannte Dateiarten. Seiten verweisen 
 
 ```
 gemeinsam/      symbole.js, kern.js (P), verbindung.js, bausteine.js (B), auswahl.js; stil/ (broadsheet.css,
-                thema.css, publisher.css), schriften/ (Source Serif 4), phosphor/ (nur die Lizenz für
-                die Netzwerk-Symbole der Website), bilder/symbol.svg
+                thema.css, publisher.css, schriften.css), schriften/ (Source Serif 4 und der Katalog für
+                die Website, katalog.json; werkzeuge/schriften-holen.py), phosphor/ (nur die Lizenz
+                für die Netzwerk-Symbole der Website), bilder/symbol.svg
 backend/        index.html (Stile und Skripte in fester Reihenfolge, Marke <!--ATTRAPPE-->)
 backend/app/    Register, Rahmen und gemeinsame Teile (navigation.js, rahmen.js, ansichten.js, suche.js,
                 medienfilter.js, bloecke.js, textstatus.js, beitragsschutz.js, editor_*.js,
@@ -837,7 +838,17 @@ Vorschau im Editor).
   sind nur Stylesheets auf dem gemeinsamen Aufbau (`themes/atelier/theme.css`, `themes/portfolio/theme.css`).
 - **Farben** (Farben und Schrift, `wae-farben`): papier, kreide, sand, druck, fjord, nacht, klar oder „Eigene Farben“ aus
   Hintergrund, Text und Akzent (`website_farben_setzen`).
-- **Schrift** (Farben und Schrift, `wae-schrift`), **Feinheiten** (darunter eingeklappt, `wae-fein`:
+- **Schrift** (Farben und Schrift, `wae-schrift`, ab 1.1.0 mit Katalog): acht Kacheln, „Wie im Theme“
+  und sieben fertige Paare (`wds-schrift-<paar>`, `PAARE` in `app/website_design.js`), jede in ihren
+  eigenen Schriften. Darunter je ein Feld für Überschriften und Text (`wds-kopfschrift`,
+  `wds-textschrift`). Es öffnet eine Liste (`wds-<feld>-liste`, Rolle `listbox`): „Wie im Theme“,
+  „Schrift des Geräts“, dann „Ohne Serifen“, „Mit Serifen“ und bei Überschriften „Mit Charakter“; jeder
+  Name steht in der Schrift selbst. Pfeiltasten, Pos1, Ende und Anfangsbuchstaben wandern, Eingabe oder
+  Leertaste wählt, Esc schließt. Passt die Wahl zu keinem Paar, ist keine Kachel gewählt. Den Katalog
+  liefert `website_lesen.schriften` (`[{id, name, art, ersatz}]`), die Dateien
+  `gemeinsam/stil/schriften.css`; die Web-Engine lädt eine Schrift erst, wenn sie zu sehen ist. Das Blatt
+  einer Seite im Editor zeigt dieselben Schriften (`P.abschnitte.schriften`).
+- **Schrift**, **Feinheiten** (Farben und Schrift, eingeklappt, `wae-fein`:
   Ecken, Knöpfe, Abstände, Breite) und **Kopfzeile** (Kopf und Menü, `wae-kopf`) aus
   `app/website_design.js` (`P.websiteDesign.teil`): je Angabe eine Radiogruppe aus Kacheln mit einer
   Skizze aus CSS (`wds-<angabe>-<wert>`, Pfeiltasten wandern, nur die gewählte steht in der
@@ -1093,6 +1104,7 @@ und gilt für alle Tabs: die Werkstatt unter `publisher.attrappe.werkstatt`, die
 |---|---|---|
 | Source Serif 4 (Fontsource, variabel) | SIL OFL 1.1 | `gemeinsam/schriften/LIZENZ-source-serif-4.txt` |
 | Source Serif 4 (Adobe, sechs statische Schnitte für Drucklayout, PDF und Word) | SIL OFL 1.1 | `gemeinsam/schriften/dokument/LIZENZ-source-serif-4.txt` |
+| 22 wählbare Schriften der Website (Fontsource, variabel; `katalog.json`) | SIL OFL 1.1 | `gemeinsam/schriften/LIZENZ-<kennung>.txt` |
 | Phosphor Icons 2.1 (nur die Netzwerk-Symbole der Website) | MIT | `gemeinsam/phosphor/LIZENZ-phosphor.txt` |
 
 Die Umrisse der Marken-Symbole für die Social-Media-Links der Website stammen aus Phosphor

@@ -197,7 +197,7 @@ pub fn erzeugen(e: &Eingabe, schluessel: &SigningKey) -> Ergebnis<Ausgabe> {
     let stil = ausgabe::website_stil(&sicht);
     // Das Formular nimmt erst an, wenn der Briefkasten auf dem Webspace eine Probe bestand.
     let annahme = e.briefkasten.as_ref().filter(|b| b.bereit);
-    let theme = theme::dateien(&e.themes, &e.schriften, &sicht.website.theme, &stil, hat_geschuetzte(&e.stand), annahme.is_some())?;
+    let theme = theme::dateien(&e.themes, &e.schriften, &sicht.website.theme, &sicht.website.design, &stil, hat_geschuetzte(&e.stand), annahme.is_some())?;
     let statisch = Statisch { dateien: theme.adressen.clone(), https: true };
     let werte = Werte { favicon: e.favicon.is_some(), publisher_hinweis: e.publisher_hinweis, offen: e.offen, kontakt: annahme.is_some() };
     let mut web = BTreeMap::new();

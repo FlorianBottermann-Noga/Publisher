@@ -230,7 +230,7 @@ async fn sechs_themes_und_metadaten_vom_server() {
     let kennungen: Vec<&str> = themes.iter().map(|t| t["kennung"].as_str().unwrap()).collect();
     assert_eq!(kennungen, ["sentimental", "linie", "satz", "fluss", "atelier", "portfolio"]);
     // Ab dem Website-Baukasten nennt jedes Theme die Angaben des eigenen Designs, die es kennt.
-    assert_eq!(themes[2], json!({ "kennung": "satz", "name": "Satz", "beschreibung": "th_satz", "design": ["schrift", "ecken", "knoepfe", "abstand", "breite", "kopf"], "dunkel": false }));
+    assert_eq!(themes[2], json!({ "kennung": "satz", "name": "Satz", "beschreibung": "th_satz", "design": ["kopfschrift", "textschrift", "ecken", "knoepfe", "abstand", "breite", "kopf"], "dunkel": false }));
     assert_eq!(themes[0]["dunkel"], true, "Sentimental hat eine dunkle Fassung");
     assert_eq!(w["theme"], "sentimental", "das Standard-Theme neuer Installationen");
     assert!(w.get("gestaltung").is_none() && w.get("themeOptionen").is_none(), "{w}");

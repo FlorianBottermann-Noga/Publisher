@@ -103,7 +103,8 @@ Fehler im Code oder eine Änderung, die hier nachgetragen wird.
   medien/<sha256>-<breite>.<endung>        Bilder und Logos, Name aus der Prüfsumme
   medien/<sha256>.bin                       Bilder verschlüsselter Inhalte (AES-GCM)
   theme/<name>-<prüfsumme>.css|js           Gestaltung, Name aus der Prüfsumme
-  theme/schriften/…                         Schriften (Lizenz in DRITTANBIETER.md)
+  theme/schriften/…                         Schriften des Themes und die gewählten (Lizenz in
+                                            DRITTANBIETER.md und theme/schriften-<prüfsumme>.css)
   briefkasten.php                           das einzige Skript
   .htaccess                                 Regeln für Apache und LiteSpeed
   .well-known/security.txt                  wohin man Lücken meldet (optional)

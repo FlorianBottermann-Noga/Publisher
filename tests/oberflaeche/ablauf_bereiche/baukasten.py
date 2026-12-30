@@ -60,7 +60,7 @@ async def eigenes_design(b, basis):
     selbst festlegt (hier eigens gesperrt: Kopfzeile bei Sentimental), ist gesperrt und nennt den Grund; Pfeiltasten wandern zwischen den
     Kacheln; Zurücksetzen stellt die Vorgaben der Feinheiten wieder her, Schrift und Kopfzeile bleiben; Veröffentlichen nennt die Änderung."""
     k, p, ohne_fehler = await kontext(b, basis)
-    # Im Kern lassen alle Themes alle sechs Teile zu. Damit die gesperrte Gruppe geprüft wird,
+    # Im Kern lassen alle Themes alle sieben Teile zu. Damit die gesperrte Gruppe geprüft wird,
     # sperrt die Attrappe hier die Kopfzeile für Sentimental.
     await k.add_init_script("window.__attrappeDesignOhne = { sentimental: ['kopf'] };")
     await p.goto(adresse(basis, "website", "aussehen", "farben"))
@@ -97,11 +97,11 @@ async def eigenes_design(b, basis):
     await expect(live).to_be_visible()
     await live.evaluate("i => { window.__ladungen = 0; i.addEventListener('load', () => { window.__ladungen++; }); }")
     await teil.locator('[data-k="wds-schrift-modern"]').click()
-    await warte_auf(p, "z.website.design.schrift === 'modern'")
+    await warte_auf(p, "z.website.design.kopfschrift === 'inter' && z.website.design.textschrift === 'inter'")
     await expect(teil.locator('[data-k="wds-schrift-modern"]')).to_have_attribute("aria-checked", "true")
     await expect(teil.locator('[data-k="wds-schrift-theme"]')).to_have_attribute("aria-checked", "false")
     await p.wait_for_function("() => window.__ladungen >= 1")
-    assert (await mitschnitt(p, "website_design_setzen"))[-1] == {"design": {"schrift": "modern"}}
+    assert (await mitschnitt(p, "website_design_setzen"))[-1] == {"design": {"kopfschrift": "inter", "textschrift": "inter"}}
     await teil.locator('[data-k="wds-knoepfe-pille"]').click()
     await warte_auf(p, "z.website.design.knoepfe === 'pille'")
     await expect(teil.locator('[data-k="wds-zuruecksetzen"]')).to_be_enabled()
@@ -143,9 +143,9 @@ async def eigenes_design(b, basis):
     assert letzte == {"design": {"ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal"}}, letzte
     # Schrift und Kopfzeile sind eigene Entscheidungen und bleiben; „Wie im Theme“ nimmt die Schrift zurück.
     await expect(teil.locator('[data-k="wds-schrift-modern"]')).to_have_attribute("aria-checked", "true")
-    await warte_auf(p, "z.website.design.schrift === 'modern' && z.website.design.kopf === 'mitte'")
+    await warte_auf(p, "z.website.design.kopfschrift === 'inter' && z.website.design.kopf === 'mitte'")
     await teil.locator('[data-k="wds-schrift-theme"]').click()
-    await warte_auf(p, "z.website.design.schrift === 'theme'")
+    await warte_auf(p, "z.website.design.kopfschrift === 'theme' && z.website.design.textschrift === 'theme'")
     schritt("Zurücksetzen stellt die vier Feinheiten auf die Vorgaben des Themes; Schrift und Kopfzeile bleiben und lassen sich einzeln zurücknehmen")
 
     await teil.locator('[data-k="wds-abstand-grosszuegig"]').click()
@@ -156,6 +156,100 @@ async def eigenes_design(b, basis):
     await expect(p.locator(".web-aenderung", has_text="Schrift, Formen oder Kopfzeile geändert")).to_be_visible()
     ohne_fehler("Schrift, Kopfzeile, Feinheiten")
     schritt("Veröffentlichen nennt „Schrift, Formen oder Kopfzeile geändert“")
+    await k.close()
+
+
+async def schriften_waehlen(b, basis):
+    """Website › Aussehen › Farben und Schrift: acht Kacheln in ihren eigenen Schriften, darunter je ein Feld für
+    Überschriften und Text mit einer Liste, in der jede Schrift in sich selbst steht; Tastatur (Pfeile, Buchstaben,
+    Ende, Esc), Schriften mit Charakter nur für Überschriften; das Blatt im Editor nimmt die Wahl; alles
+    kommt von Publisher selbst, keine Anfrage geht an einen fremden Server."""
+    k, p, ohne_fehler = await kontext(b, basis)
+    fremd, geladen = [], []
+    p.on("request", lambda r: fremd.append(r.url) if not r.url.startswith((basis, "data:", "blob:")) else None)
+    p.on("response", lambda r: geladen.append((r.status, r.url.rsplit("/", 1)[-1])) if ".woff2" in r.url else None)
+    await p.goto(adresse(basis, "website", "aussehen", "farben"))
+    teil = p.locator(".wae-abschnitte")
+    await expect(teil.locator('[data-k^="wds-schrift-"][role="radio"]')).to_have_count(8)
+    await expect(teil.locator('[data-k="wds-schrift-lokal"]')).to_contain_text("lädt keine von Google")
+    await p.evaluate("() => document.fonts.ready")
+    # Die Kacheln laden die Schriften ihrer Paare; die übrigen erst, wenn die Liste sie zeigt.
+    assert any(n.startswith("fraunces-latin-") for _, n in geladen), geladen
+    assert not any(n.startswith("bodoni-moda-") for _, n in geladen), geladen
+    schritt("Acht Kacheln: „Wie im Theme“ und sieben Paare, geladen sind nur ihre Schriften")
+
+    # Ein Paar füllt beide Felder.
+    await teil.locator('[data-k="wds-schrift-warm"]').click()
+    await warte_auf(p, "z.website.design.kopfschrift === 'fraunces' && z.website.design.textschrift === 'dm-sans'")
+    kopf, text = teil.locator('[data-k="wds-kopfschrift"]'), teil.locator('[data-k="wds-textschrift"]')
+    await expect(kopf).to_have_text("Fraunces")
+    await expect(text).to_have_text("DM Sans")
+    await expect(kopf).to_have_attribute("aria-label", "Überschriften: Fraunces. Andere Schrift wählen")
+
+    # Die Liste per Tastatur: beginnt bei der gewählten, Buchstaben springen, Eingabe wählt und schließt.
+    await kopf.focus()
+    await p.keyboard.press("ArrowDown")
+    liste = p.get_by_role("listbox", name="Überschriften", exact=True)
+    await expect(liste).to_be_visible()
+    await expect(liste.locator('[data-wert="fraunces"]')).to_be_focused()
+    await expect(liste.get_by_role("option")).to_have_count(25)
+    for gruppe in ("Ohne Serifen", "Mit Serifen", "Mit Charakter"):
+        await expect(liste.get_by_role("group", name=gruppe, exact=True)).to_be_visible()
+    familie = await liste.locator('[data-wert="bodoni-moda"] > span').evaluate("e => getComputedStyle(e).fontFamily")
+    assert familie.startswith('"Bodoni Moda"'), familie
+    await p.keyboard.press("p")
+    await expect(liste.locator('[data-wert="playfair"]')).to_be_focused()
+    await p.screenshot(path=fotopfad("baukasten-schriften.png"))
+    await p.keyboard.press("Enter")
+    await warte_auf(p, "z.website.design.kopfschrift === 'playfair'")
+    await expect(liste).to_have_count(0)
+    await expect(kopf).to_be_focused()
+    assert (await mitschnitt(p, "website_design_setzen"))[-1] == {"design": {"kopfschrift": "playfair"}}
+    # Keines der Paare: Keine Kachel ist gewählt, die erste bleibt mit der Tabulatortaste erreichbar.
+    await expect(teil.locator('[data-k^="wds-schrift-"][aria-checked="true"]')).to_have_count(0)
+    await expect(teil.locator('[data-k="wds-schrift-theme"]')).to_have_attribute("tabindex", "0")
+    schritt("Liste der Überschriften per Tastatur: 25 Einträge in drei Gruppen, jede in ihrer Schrift, gespeichert nur die geänderte Angabe")
+
+    # Text: ohne die Schriften mit Charakter; Esc schließt, ohne zu wählen.
+    await text.click()
+    liste = p.get_by_role("listbox", name="Text", exact=True)
+    await expect(liste.get_by_role("option")).to_have_count(19)
+    await expect(liste.locator('[data-wert="playfair"]')).to_have_count(0)
+    await p.keyboard.press("End")
+    await expect(liste.locator('[data-wert="aleo"]')).to_be_focused()
+    await p.keyboard.press("Escape")
+    await expect(liste).to_have_count(0)
+    await expect(text).to_be_focused()
+    await expect(text).to_have_text("DM Sans")
+    await text.click()
+    await liste.locator('[data-wert="literata"]').click()
+    await warte_auf(p, "z.website.design.textschrift === 'literata'")
+    fehler = await p.evaluate("() => Verbindung.befehl('website_design_setzen', { design: { textschrift: 'playfair' } }).then(() => null, f => f.details && f.details.feld)")
+    assert fehler == "textschrift", fehler
+    schritt("Text: 19 Einträge ohne die Schriften mit Charakter, Esc schließt ohne Wahl, der Klick wählt")
+
+    # Das Blatt einer Seite zeigt die gewählten Schriften.
+    tid = await p.evaluate("() => JSON.parse(localStorage.getItem('publisher.attrappe')).texte.find(t => t.ort === 'seite').id")
+    await seite_oeffnen(p, basis, tid)
+    # Das Blatt übernimmt das Aussehen, sobald die Einstellungen der Website gelesen sind.
+    await p.wait_for_function("""() => { const e = document.querySelector("[data-website]"), w = n => getComputedStyle(e).getPropertyValue(n).trim();
+        return e && w("--web-kopf").startsWith('"Playfair", Georgia') && w("--web-schrift").startsWith('"Literata", Georgia'); }""")
+    assert not fremd, fremd[:3]
+    assert geladen and all(s == 200 for s, _ in geladen), geladen
+    ohne_fehler("Schriften wählen")
+    schritt("Alle Schriften kommen von Publisher selbst, keine Anfrage an fremde Server")
+    await k.close()
+
+    # Auf dem Handy passt die Liste in die Breite, jeder Eintrag ist mit dem Daumen zu treffen.
+    k, p, ohne_fehler = await kontext(b, basis, 390, 844, has_touch=True)
+    await p.goto(adresse(basis, "website", "aussehen", "farben"))
+    await p.locator('[data-k="wds-textschrift"]').tap()
+    liste = p.get_by_role("listbox", name="Text", exact=True)
+    await expect(liste).to_be_visible()
+    masse = await liste.evaluate("e => { const r = e.closest('[popover]').getBoundingClientRect(), o = e.querySelector('[role=option]').getBoundingClientRect(); return [r.left, r.right, o.height, document.documentElement.scrollWidth]; }")
+    assert masse[0] >= 0 and masse[1] <= 390 and masse[2] >= 44 and masse[3] <= 390, masse
+    ohne_fehler("Schriften auf dem Handy")
+    schritt("Handy: Liste innerhalb der Breite, Einträge 44 px hoch")
     await k.close()
 
 
@@ -747,4 +841,4 @@ async def baukasten_handy(b, basis):
     await k.close()
 
 
-TEILE = [eigenes_design, abschnitte_bibliothek, abschnitt_gestaltung, neue_abschnittsarten, bausteine_im_blatt, website_vorschau_editor, baukasten_handy]
+TEILE = [eigenes_design, schriften_waehlen, abschnitte_bibliothek, abschnitt_gestaltung, neue_abschnittsarten, bausteine_im_blatt, website_vorschau_editor, baukasten_handy]

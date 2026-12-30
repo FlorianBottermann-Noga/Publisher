@@ -19,7 +19,7 @@ const P_TEXT: &str = "<script>alert(1)</script>";
 const P_ATTR: &str = "\" onmouseover=\"alert(2)";
 const ROH: [&str; 2] = ["<script>alert(1)", "\" onmouseover=\"alert(2)"];
 
-fn vorgaben() -> Value { json!({ "schrift": "theme", "ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal", "kopf": "standard" }) }
+fn vorgaben() -> Value { json!({ "kopfschrift": "theme", "textschrift": "theme", "ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal", "kopf": "standard" }) }
 
 fn block(art: &str, daten: Value) -> Block { Block { id: "b1".into(), art: art.into(), text: String::new(), daten: Some(daten) } }
 
@@ -56,19 +56,19 @@ async fn design_wird_geprueft_gemischt_und_veroeffentlicht() {
     let (s, mut b) = gemeinsam::eingerichtet("Alex Beispiel", "Holz und Licht.").await;
     let w = s.ok(&mut b, "website_lesen", json!({})).await;
     assert_eq!(w["design"], vorgaben(), "{w}");
-    // Jedes Theme nennt, welche Angaben es kennt (alle sechs Themes kennen alle sechs Angaben).
+    // Jedes Theme nennt, welche Angaben es kennt (alle sechs Themes kennen alle sieben Angaben).
     assert_eq!(w["themes"].as_array().unwrap().len(), 6);
     for t in w["themes"].as_array().unwrap() {
-        assert_eq!(t["design"], json!(["schrift", "ecken", "knoepfe", "abstand", "breite", "kopf"]), "{t}");
+        assert_eq!(t["design"], json!(["kopfschrift", "textschrift", "ecken", "knoepfe", "abstand", "breite", "kopf"]), "{t}");
     }
     s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
     assert!(letzter_stand(&s).await["website"].get("design").is_none(), "Vorgaben stehen nicht im Stand");
     assert_eq!(design_wartet(&s, &mut b).await, 0);
 
     // Teilweise Angaben: Der Rest bleibt; die Antwort ist immer das ganze Design.
-    let d = s.ok(&mut b, "website_design_setzen", json!({ "design": { "schrift": "modern" } })).await;
+    let d = s.ok(&mut b, "website_design_setzen", json!({ "design": { "textschrift": "inter" } })).await;
     let mut erwartet = vorgaben();
-    erwartet["schrift"] = json!("modern");
+    erwartet["textschrift"] = json!("inter");
     assert_eq!(d, erwartet);
     let d = s.ok(&mut b, "website_design_setzen", json!({ "design": { "kopf": "mitte", "ecken": "rund", "knoepfe": "pille" } })).await;
     erwartet["kopf"] = json!("mitte");
@@ -81,7 +81,9 @@ async fn design_wird_geprueft_gemischt_und_veroeffentlicht() {
     // Geschlossene Werte: unbekannte Angabe, unbekannter Wert, falsche Form; nichts ändert sich.
     for (eingabe, feld) in [
         (json!({ "farbe": "rot" }), "farbe"),
-        (json!({ "schrift": "comic" }), "schrift"),
+        (json!({ "kopfschrift": "comic" }), "kopfschrift"),
+        (json!({ "textschrift": "playfair" }), "textschrift"),
+        (json!({ "schrift": "modern" }), "schrift"),
         (json!({ "abstand": 3 }), "abstand"),
         (json!({ "kopf": "Mitte" }), "kopf"),
         (json!({ "breite": "voll" }), "breite"),
@@ -105,10 +107,10 @@ async fn design_wird_geprueft_gemischt_und_veroeffentlicht() {
     // Veröffentlicht: im Stand und in der Veröffentlichung von `website_lesen`.
     s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
     let st = letzter_stand(&s).await;
-    assert_eq!((st["website"]["design"]["schrift"].as_str(), st["website"]["design"]["kopf"].as_str()), (Some("modern"), Some("mitte")), "{st}");
+    assert_eq!((st["website"]["design"]["textschrift"].as_str(), st["website"]["design"]["kopf"].as_str()), (Some("inter"), Some("mitte")), "{st}");
     assert_eq!(design_wartet(&s, &mut b).await, 0);
     assert_eq!(s.ok(&mut b, "website_lesen", json!({ "fassung": "veroeffentlicht" })).await["design"], erwartet);
-    assert!(s.website("/").await.text.contains("<body class=\"theme-sentimental d-schrift-modern d-knoepfe-pille d-kopf-mitte\""));
+    assert!(s.website("/").await.text.contains("<body class=\"theme-sentimental d-textschrift-inter d-knoepfe-pille d-kopf-mitte\""));
 
     // Zurück zu den Vorgaben: wieder eine Änderung, danach ein Stand ohne Design.
     s.ok(&mut b, "website_design_setzen", json!({ "design": vorgaben() })).await;
@@ -124,7 +126,7 @@ async fn vorgaben_lassen_die_website_unveraendert() {
     let (s, mut b) = gemeinsam::eingerichtet("Alex Beispiel", "Holz und Licht.").await;
     s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
     let vorher = Ausgabe::lesen(&s).await.web;
-    s.ok(&mut b, "website_design_setzen", json!({ "design": { "schrift": "buch", "ecken": "eckig", "knoepfe": "umrandet", "abstand": "kompakt", "breite": "breit", "kopf": "gestapelt" } })).await;
+    s.ok(&mut b, "website_design_setzen", json!({ "design": { "kopfschrift": "fraunces", "textschrift": "literata", "ecken": "eckig", "knoepfe": "umrandet", "abstand": "kompakt", "breite": "breit", "kopf": "gestapelt" } })).await;
     s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
     let anders = Ausgabe::lesen(&s).await.web;
     assert_ne!(anders.get("index.html"), vorher.get("index.html"), "das Design ändert die Seiten");
@@ -138,6 +140,65 @@ async fn vorgaben_lassen_die_website_unveraendert() {
         let gleich = if matches!(pfad.as_str(), "feed.xml" | "sitemap.xml") { ohne_zeit(&nachher[pfad]) == ohne_zeit(inhalt) } else { nachher[pfad] == *inhalt };
         assert!(gleich, "{pfad} ist anders: {}", String::from_utf8_lossy(&nachher[pfad]));
     }
+}
+
+/// Gewählte Schriften liegen mit der Website auf dem Webspace, nur sie, und keine Adresse der
+/// Website führt zu einem fremden Server.
+#[tokio::test]
+async fn gewaehlte_schriften_liegen_auf_dem_webspace() {
+    let (s, mut b) = gemeinsam::eingerichtet("Alex Beispiel", "Holz und Licht.").await;
+    let schriften = |web: &std::collections::BTreeMap<String, Vec<u8>>| web.keys().filter(|k| k.starts_with("theme/schriften/")).cloned().collect::<Vec<_>>();
+    s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
+    let vorher = Ausgabe::lesen(&s).await.web;
+    assert!(!vorher.keys().any(|k| k.starts_with("theme/schriften-")), "ohne Wahl kein weiteres Stylesheet");
+
+    s.ok(&mut b, "website_design_setzen", json!({ "design": { "kopfschrift": "space-grotesk", "textschrift": "dm-sans" } })).await;
+    s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
+    let aus = Ausgabe::lesen(&s).await;
+    let css = aus.web.iter().find(|(k, _)| k.starts_with("theme/schriften-") && k.ends_with(".css")).map(|(k, v)| (k.clone(), String::from_utf8_lossy(v).into_owned())).expect("schriften.css");
+    let seite = aus.muss("/");
+    // Nach dem Theme, damit die Wahl gilt; das Theme und die übrigen Dateien bleiben dieselben.
+    let stelle = |x: &str| seite.find(x).unwrap_or_else(|| panic!("{x} fehlt: {seite}"));
+    assert!(stelle(&format!("/{}", css.0)) > stelle("/theme/sentimental-"), "{seite}");
+    assert!(css.1.contains("Space Grotesk") && css.1.contains("DM Sans") && !css.1.contains("Fraunces"), "{}", css.1);
+    // Space Grotesk ohne, DM Sans mit Kursive, je zwei Zeichenbereiche.
+    let neu: Vec<_> = schriften(&aus.web).into_iter().filter(|k| !vorher.contains_key(k)).collect();
+    assert_eq!(neu.len(), 6, "{neu:?}");
+    for k in &neu { assert!(css.1.contains(&format!("url(\"/{k}\")")) && aus.web[k].starts_with(b"wOF2"), "{k}"); }
+    for (pfad, inhalt) in aus.web.iter().filter(|(k, _)| k.ends_with(".css")) {
+        let t = String::from_utf8_lossy(inhalt);
+        for ziel in t.split("url(").skip(1) { assert!(ziel.starts_with("\"/theme/") || ziel.starts_with("\"data:"), "{pfad}: url({}", ziel.chars().take(80).collect::<String>()); }
+        assert!(!t.contains("@import"), "{pfad}");
+    }
+
+    // Die Vorschau zeigt dieselben Schriften, aus dem Entwurf und mit eigenen Adressen.
+    let vorschau = s.vorschau_get("/_entwurf/").await.text;
+    let adresse = vorschau.split('"').find(|x| x.contains("/theme/schriften-")).unwrap_or_else(|| panic!("{vorschau}")).to_string();
+    let stil = s.vorschau_get(&adresse).await;
+    assert_eq!(stil.status, StatusCode::OK);
+    let datei = stil.text.split("url(\"").nth(1).and_then(|x| x.split('"').next()).unwrap().to_string();
+    assert!(datei.starts_with("/_entwurf/theme/schriften/"), "{datei}");
+    assert_eq!(s.vorschau_get(&datei).await.status, StatusCode::OK, "{datei}");
+
+    // Die Schrift des Geräts braucht keine Datei.
+    s.ok(&mut b, "website_design_setzen", json!({ "design": { "kopfschrift": "system", "textschrift": "system" } })).await;
+    s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
+    let system = Ausgabe::lesen(&s).await.web;
+    assert_eq!(schriften(&system), schriften(&vorher));
+    assert!(system.keys().any(|k| k.starts_with("theme/schriften-")));
+}
+
+/// Ein Entwurf und ein Stand mit der Angabe `schrift` von vor 1.1.0 behalten ihr Aussehen und melden
+/// keine Änderung.
+#[tokio::test]
+async fn fruehere_schrift_bleibt() {
+    let (s, mut b) = gemeinsam::eingerichtet("Alex Beispiel", "Holz und Licht.").await;
+    s.ok(&mut b, "website_design_setzen", json!({ "design": { "kopfschrift": "source-serif-4", "textschrift": "system" } })).await;
+    s.ok(&mut b, "website_veroeffentlichen", json!({})).await;
+    sqlx::query("UPDATE website SET design = $1 WHERE id = 1").bind(json!({ "schrift": "klassisch", "ecken": "theme" }).to_string()).execute(&s.z.db).await.unwrap();
+    let w = s.ok(&mut b, "website_lesen", json!({})).await;
+    assert_eq!((w["design"]["kopfschrift"].as_str(), w["design"]["textschrift"].as_str()), (Some("source-serif-4"), Some("system")));
+    assert_eq!(design_wartet(&s, &mut b).await, 0);
 }
 
 // ============================================================ Gestaltung der Abschnitte

@@ -354,7 +354,9 @@ for (const [von, nach] of SPIEGEL) {
 // Der Ordner ist gebaut und gehört nie ins Repository.
 writeFileSync(join(ziel, ".gitignore"), "*\n");
 const teile = readdirSync(attrappenOrdner).filter((d) => d.endsWith(".js")).sort();
-writeFileSync(join(ziel, "attrappe.js"), "/* Test-Attrappe: nur Vorschau und Tests, nie ausliefern. */\n" + teile.map((d) => `// ---- ${d}\n` + readFileSync(join(attrappenOrdner, d), "utf8")).join("\n"));
+writeFileSync(join(ziel, "attrappe.js"), "/* Test-Attrappe: nur Vorschau und Tests, nie ausliefern. */\n"
+  // Den Katalog der Schriften liest im Programm der Kern (src/website/schriften.rs).
+  + "window.__PUBLISHER_SCHRIFTEN__ = " + readFileSync(join(quelle, "gemeinsam", "schriften", "katalog.json"), "utf8").trim() + ";\n" + teile.map((d) => `// ---- ${d}\n` + readFileSync(join(attrappenOrdner, d), "utf8")).join("\n"));
 for (const nach of SPIEGEL.map((x) => x[1])) {
   const seite = join(ziel, nach, "index.html");
   if (!existsSync(seite)) continue;

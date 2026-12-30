@@ -22,7 +22,7 @@
   function themeListe() {
     var namen = { sentimental: "Sentimental", linie: "Linie", satz: "Satz", fluss: "Fluss", atelier: "Atelier", portfolio: "Portfolio" };
     // Ab dem Baukasten: welche Teile des eigenen Designs ein Theme zulässt. Wie im Kern alle sechs
-    // Themes alle sechs Teile; ein Ablauf kann einzelne sperren (window.__attrappeDesignOhne, je Theme
+    // Themes alle sieben Teile; ein Ablauf kann einzelne sperren (window.__attrappeDesignOhne, je Theme
     // eine Liste), um die gesperrte Gruppe zu prüfen.
     var ohne = window.__attrappeDesignOhne || {};
     // `dunkel`: Das Theme hat eine dunkle Fassung (Sentimental), die Vorschau bietet „Hell“ und „Dunkel“.
@@ -30,10 +30,14 @@
   }
   /* Das eigene Design über dem Theme (website.design, website_design_setzen): immer vollständig, ohne
    * Angabe die Vorgaben. Unbekannte Werte lehnt der Kern mit dem Namen des Felds ab. */
-  var DESIGN = { schrift: ["theme", "klassisch", "modern", "buch"], ecken: ["theme", "eckig", "sanft", "rund"], knoepfe: ["theme", "gefuellt", "umrandet", "pille"],
+  // Die Schriften aus dem Katalog des Kerns (oberflaeche-pruefen.mjs setzt ihn vor die Attrappe), wie
+  // website::schriften: „mit Charakter“ (titel) nur für Überschriften.
+  var SCHRIFTEN = [{ id: "source-serif-4", name: "Source Serif 4", art: "serif", ersatz: "serif" }].concat((window.__PUBLISHER_SCHRIFTEN__ || []).map(function (x) { return { id: x.id, name: x.name, art: x.art, ersatz: x.ersatz }; }));
+  function schriftwerte(text) { return ["theme", "system"].concat(SCHRIFTEN.filter(function (x) { return !text || x.art !== "titel"; }).map(function (x) { return x.id; })); }
+  var DESIGN = { kopfschrift: schriftwerte(false), textschrift: schriftwerte(true), ecken: ["theme", "eckig", "sanft", "rund"], knoepfe: ["theme", "gefuellt", "umrandet", "pille"],
     abstand: ["kompakt", "normal", "grosszuegig"], breite: ["schmal", "normal", "breit"], kopf: ["standard", "mitte", "gestapelt"] };
   var DESIGN_TEILE = Object.keys(DESIGN);
-  var DESIGN_VORGABE = { schrift: "theme", ecken: "theme", knoepfe: "theme", abstand: "normal", breite: "normal", kopf: "standard" };
+  var DESIGN_VORGABE = { kopfschrift: "theme", textschrift: "theme", ecken: "theme", knoepfe: "theme", abstand: "normal", breite: "normal", kopf: "standard" };
   function designVon(w) {
     var d = {}, roh = (w && w.design) || {};
     DESIGN_TEILE.forEach(function (k) { d[k] = DESIGN[k].indexOf(roh[k]) >= 0 ? roh[k] : DESIGN_VORGABE[k]; });
@@ -205,9 +209,9 @@
     var w = vorbereiten(z);
     if (a.fassung === "veroeffentlicht") {
       var st = w.veroeffentlicht.stand || leererStand();
-      return Object.assign({ name: st.name, adresse: st.adresse, theme: st.theme, farben: st.farben, design: designVon(st), seiten: st.seiten, blog: st.blog, texte: Object.keys(st.texte || {}), veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
+      return Object.assign({ name: st.name, adresse: st.adresse, theme: st.theme, farben: st.farben, design: designVon(st), seiten: st.seiten, blog: st.blog, texte: Object.keys(st.texte || {}), veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), schriften: klon(SCHRIFTEN), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
     }
-    return Object.assign(oeffentlich(z, w), { veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
+    return Object.assign(oeffentlich(z, w), { veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), schriften: klon(SCHRIFTEN), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
   });
   A.befehl("website_theme_setzen", function (a, z) {
     var w = vorbereiten(z);
