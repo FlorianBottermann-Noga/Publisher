@@ -13,7 +13,7 @@ edition = "2021"
 # Werkstatt gleich.
 rust-version = "1.94"
 description = "SlowAutomatics Publisher: minimalistisches CMS für eigene Websites (Kern der Werkstatt)"
-license-file = "LICENSE.md"
+license = "GPL-3.0-only"
 publish = false
 # Integrationstests: ein Programm für alle (tests/alle.rs).
 autotests = false

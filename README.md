@@ -58,29 +58,23 @@ Bei echten Hostern ist es noch nicht erprobt; den Stand nennt [docs/HOSTER.md](d
 
 ## Lizenz
 
-**Der Quelltext ist einsehbar, aber nicht frei verwendbar.** Es gilt die
-[PolyForm Noncommercial License 1.0.0](LICENSE.md):
+© 2026 Florian Bottermann-Noga. **Publisher ist Open Source** und steht unter der [GNU General Public
+License, Version 3](LICENSE) (GPL-3.0-only).
 
-| Wer | Darf Publisher nutzen? |
-|---|---|
-| Privatpersonen, für nicht kommerzielle Zwecke | ja, kostenlos |
-| Schulen, Hochschulen und andere Bildungseinrichtungen | ja, kostenlos |
-| Gemeinnützige Organisationen | ja, kostenlos |
-| Behörden, Gemeinden und öffentliche Verwaltung | ja, kostenlos |
-| Unternehmen, Selbstständige und jede andere kommerzielle Nutzung | nur mit schriftlicher Erlaubnis |
+- **Nutzen:** Jeder darf Publisher kostenlos nutzen, privat wie beruflich, auch in Unternehmen und
+  Behörden.
+- **Ansehen und ändern:** Der Quelltext liegt offen. Du darfst ihn lesen, ändern und weiterverwenden.
+- **Weitergeben:** Du darfst Publisher weitergeben, auch verändert und auch gegen Geld. Dann gehören die
+  GPL 3 und der Quelltext dazu, und Änderungen müssen erkennbar sein.
 
-Ohne Erlaubnis darf niemand Publisher oder Teile davon verkaufen oder in ein kommerzielles Angebot
-übernehmen, auch nicht verändert.
+Das gilt auch für alle früheren Versionen in diesem Repository, selbst wenn dort noch die PolyForm
+Noncommercial License steht. Diese Zusammenfassung ist keine Lizenz: Verbindlich ist der englische Text
+in [LICENSE](LICENSE). Der [Haftungsausschluss](#haftungsausschluss) ergänzt ihn (Abschnitt 7 a der GPL).
 
-**Kommerzielle Nutzung: bitte vorher fragen.** Florian Bottermann-Noga steht einer kommerziellen Nutzung
-grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um Einwilligung gebeten
-werden: **mail@bottermann-noga.com**. Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer
-schriftlichen Zusage.
-
-Verbindlich ist der Text in [LICENSE.md](LICENSE.md). Bestandteile Dritter stehen unter ihren eigenen
+Deine Texte und deine fertige Website gehören dir. Als zusätzliche Erlaubnis nach Abschnitt 7 der GPL
+darfst du alles, was Publisher für deine Website erzeugt, ohne Bedingungen verwenden und weitergeben,
+auch die Theme-Dateien und `briefkasten.php` darin. Bestandteile Dritter stehen unter ihren eigenen
 Lizenzen, siehe [DRITTANBIETER.md](DRITTANBIETER.md).
-
-© 2026 Florian Bottermann-Noga
 
 ## Privates Projekt
 
@@ -168,11 +162,12 @@ irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/inst
 curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/installieren.sh | sh
 ```
 
-**License:** source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Free for
-personal noncommercial use, education, charitable organizations and government institutions. Any commercial
-use, including selling Publisher or parts of it, needs written permission.
-The author is open to commercial use in principle, but asks to be contacted expressly beforehand and asked
-for consent: mail@bottermann-noga.com.
+**License:** Publisher is open source under the [GNU General Public License, version 3](LICENSE)
+(GPL-3.0-only): anyone may use, study, change and share it, commercially too. Whoever passes it on,
+changed or not, has to do so under the GPL 3 and with the source code. This also applies to all earlier
+versions in this repository. Your texts and your website are yours. As an additional permission under
+section 7 of the GPL, you may use and pass on everything Publisher generates for your website without
+conditions, including the theme files and `briefkasten.php` in it.
 
 **Private project:** Publisher is a purely private project by Florian Bottermann-Noga. It was created
 outside his working hours, using private resources only, and has nothing to do with his professional work

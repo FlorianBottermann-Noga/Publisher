@@ -5,6 +5,11 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## Nächste Fassung
+
+- Publisher ist jetzt Open Source und steht unter der GNU General Public License, Version 3. Jeder darf es kostenlos nutzen, ändern und weitergeben, auch beruflich. Für deine Texte und deine Website gilt die GPL nicht.
+- Nutzungsbedingungen und Datenschutzhinweise (Stand 31. 12. 2026) nennen die neue Lizenz. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
+
 ## 1.1.0
 
 - Neue Schriften für deine Website: Unter Website › Aussehen › Farben und Schrift stehen sieben fertige Paare, von „Modern“ bis „Buch“. Jede Kachel zeigt ihre Schriften, wie sie aussehen.

@@ -236,7 +236,7 @@ const NAME_MAX: usize = 80;
 /// Stand der Rechtstexte, denen die Einrichtung zustimmen lässt: das spätere Datum aus
 /// `oberflaeche/backend/app/nutzungsbedingungen_text.js` und `datenschutzhinweise_text.js`
 /// (`stand`; ein Test hält beide gleich). Ein neuer Stand fragt beim nächsten Start erneut.
-pub const STAND_RECHTSTEXTE: &str = "2026-12-30";
+pub const STAND_RECHTSTEXTE: &str = "2026-12-31";
 
 impl Default for Einstellungen {
     fn default() -> Self {

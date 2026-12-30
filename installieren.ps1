@@ -79,7 +79,7 @@
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     New-Item -ItemType Directory -Path $Ordner | Out-Null
 
-    Write-Host 'Publisher ist kostenlos für nicht kommerzielle Zwecke (PolyForm Noncommercial License 1.0.0).'
+    Write-Host 'Publisher ist kostenlos und Open Source (GPL 3).'
     Write-Host 'Suche die neueste Fassung …'
     Holen 'werkstatt.json'; Holen 'werkstatt.json.sig'
     $manifest = [IO.File]::ReadAllBytes((Join-Path $Ordner 'werkstatt.json'))

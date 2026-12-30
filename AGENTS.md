@@ -238,8 +238,10 @@ Hilfe in der Höflichkeitsform nicht duzen. Rechtstexte und Meldungen des Kerns 
 - Branch-Schutz und andere Einstellungen auf GitHub ändert der Agent nicht. Er empfiehlt Änderungen
   nur, der Betreiber entscheidet.
 
-- **Beiträge von außen** nimmt Publisher nur nach Absprache an. Ohne schriftliche Vereinbarung über die
-  Rechte könnte der Betreiber keine kommerziellen Lizenzen mehr vergeben.
+- **Lizenz:** Publisher ist Open Source unter der GPL-3.0-only (Entscheidung des Betreibers vom 30. 12.
+  2026). `LICENSE` bleibt der unveränderte Originaltext, damit GitHub die Lizenz erkennt. Oberfläche,
+  Bedingungen und Dokumente schränken die Nutzung nicht ein; das widerspräche der GPL.
+- **Beiträge von außen** nimmt Publisher nur nach Absprache an, unter derselben Lizenz (GPL-3.0-only).
 
 ## Stil
 

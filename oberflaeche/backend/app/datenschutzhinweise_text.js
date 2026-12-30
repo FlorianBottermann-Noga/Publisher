@@ -33,7 +33,7 @@
   "use strict";
   P.datenschutzhinweiseText = {
     fassung: "Fassung 1",
-    stand: "2026-12-30",
+    stand: "2026-12-31",
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
         "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",
@@ -113,7 +113,7 @@
         "Die Daten in Publisher liegen nur bei dir. Du siehst, änderst und löschst sie selbst, ohne Anfrage bei SlowAutomatics.",
         "Alles löschen: den Ordner von Publisher, einen eigenen Ordner für deine Daten und im Schlüsselbund die Einträge „SlowAutomatics Publisher“.",
         "Auf deinem Webspace löschst du selbst: die Website, den Ordner publisher/ und in .ssh/authorized_keys die Zeile „slowautomatics-publisher“.",
-        "Schreibst du SlowAutomatics eine E-Mail, etwa mit einer Frage oder der Bitte um eine kommerzielle Lizenz, verwendet es Adresse und Nachricht nur für die Antwort.",
+        "Schreibst du SlowAutomatics eine E-Mail, etwa mit einer Frage, verwendet es Adresse und Nachricht nur für die Antwort.",
         "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sonst lit. f. SlowAutomatics löscht die E-Mail, wenn die Sache erledigt ist und keine Aufbewahrungspflicht besteht.",
         "Dafür hast du die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch nach Art. 15 bis 21 DSGVO.",
         "Du kannst dich bei einer Aufsichtsbehörde für den Datenschutz beschweren, zum Beispiel bei der an deinem Wohnort."
