@@ -9,6 +9,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
 - Unter Linux behebt eine neue Fassung der Bibliothek zbus eine Sicherheitslücke (RUSTSEC-2026-0740): Ein anderes Programm konnte Publisher vom Schlüsselbund abschneiden oder viel Arbeitsspeicher belegen.
 - Die Lizenz sagt deutlicher, dass kommerzielle Nutzung denkbar ist, aber vorher eine ausdrückliche Anfrage und Einwilligung braucht. Der Lizenztext selbst ist unverändert.
+- Lizenz, Nutzungsbedingungen und Datenschutzhinweise nennen jetzt die vollständigen Kontaktdaten des Anbieters.
 
 ## 1.0.2
 

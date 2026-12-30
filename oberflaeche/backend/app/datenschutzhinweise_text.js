@@ -35,7 +35,7 @@
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
         "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",
-        "Verantwortlich ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, mail@bottermann-noga.com.",
+        "Verantwortlich ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, Im Hufschmied 8, 45894 Gelsenkirchen, Deutschland, mail@bottermann-noga.com.",
         "Eine Datenschutzbeauftragte oder einen Datenschutzbeauftragten hat SlowAutomatics nicht bestellt; dazu ist es nicht verpflichtet.",
         "Für die Besucher deiner Websites bist du selbst verantwortlich, nicht SlowAutomatics. Mehr dazu in Abschnitt 7."
       ] },

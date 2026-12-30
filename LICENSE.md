@@ -22,6 +22,16 @@ unten; die Zusammenfassung erklärt ihn nur.
   gegenüber, möchte aber vorher ausdrücklich kontaktiert und um Einwilligung gebeten werden:
   mail@bottermann-noga.com. Dieser Hinweis ist noch keine Erlaubnis.
 
+**Kontakt**
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+Nordrhein-Westfalen, Deutschland
+
+E-Mail: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Website: [bottermann-noga.com](https://bottermann-noga.com)
+
 Bestandteile Dritter stehen unter ihren eigenen Lizenzen; die Hinweise liegen jedem Paket bei
 (`DRITTANBIETER.md` und `LIZENZTEXTE.txt`).
 

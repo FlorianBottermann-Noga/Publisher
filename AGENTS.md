@@ -24,8 +24,9 @@ Publisher verspricht, und geht jedem anderen Dokument vor.
   zurückholen. Was nicht öffentlich sein darf, kommt gar nicht erst hinein.
 - Das frühere Repository mit der Entwicklung bis Dezember 2026 bleibt **privat**. Nichts aus seiner
   Geschichte, seinen Pull Requests, Protokollen und Releases wird übernommen oder zitiert.
-- Vom Betreiber stehen nur Name und die Adresse mail@bottermann-noga.com im Repository: keine
-  Anschrift, keine andere erreichbare E-Mail-Adresse, keine Namen seiner Rechner oder Hoster.
+- Vom Betreiber stehen nur die Kontaktdaten aus [README.md](README.md) › Kontakt im Repository
+  (Entscheidung vom 30. 12. 2026): Name, Anschrift, mail@bottermann-noga.com und Website. Keine andere
+  erreichbare E-Mail-Adresse, keine Telefonnummer, keine Namen seiner Rechner oder Hoster.
 - Commits im Namen des Betreibers tragen nur die Adresse
   `280512680+FlorianBottermann-Noga@users.noreply.github.com`, nie eine andere von ihm. Sein GitHub-Konto
   hält private Adressen aus Merges heraus und lehnt Pushs ab, die eine enthalten; beides bleibt an.
