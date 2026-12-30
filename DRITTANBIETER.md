@@ -43,7 +43,7 @@ Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schrift Source Se
 
 | Lizenz | Rust-Pakete | darunter |
 |---|---|---|
-| MIT | 478 | (viele) |
+| MIT | 476 | (viele) |
 | Unicode-3.0 | 21 | (viele) |
 | Apache-2.0 | 12 | dpi, dunce, pageant, ring, russh, russh-cryptovec, russh-sftp, russh-util, ryu, self_cell, sync_wrapper, tao |
 | BSD-3-Clause | 6 | curve25519-dalek, ed25519-dalek, encoding_rs, matchit, subtle, x25519-dalek |
@@ -53,7 +53,7 @@ Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schrift Source Se
 
 Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH LLVM-exception (linux-raw-sys, rustix); BSD-2-Clause (zerocopy); BSL-1.0 (ryu, whoami); CC0-1.0 (dunce); GPL-2.0-only (self_cell); MIT-0 (dunce); Unlicense (aho-corasick, byteorder, jiff, jiff-core, jiff-tzdb, jiff-tzdb-platform, memchr, same-file, walkdir, winapi-util).
 
-## Rust-Bibliotheken der Werkstatt (573)
+## Rust-Bibliotheken der Werkstatt (571)
 
 „Systeme“ nennt, wo ein Paket mitkommt: alle, oder nur unter Windows, macOS oder Linux.
 
@@ -599,12 +599,9 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.101.0 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.52.0 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
-| windows-targets | 0.52.6 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | windows-version | 0.1.7 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
-| windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 | Windows | https://github.com/microsoft/windows-rs |
 | winnow | 1.0.5 | MIT | alle | https://github.com/winnow-rs/winnow |
 | wnaf | 0.14.1 | Apache-2.0 OR MIT | alle | https://github.com/RustCrypto/elliptic-curves |
 | writeable | 0.6.4 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
@@ -615,10 +612,10 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | xattr | 1.7.0 | MIT OR Apache-2.0 | macOS, Linux | https://github.com/Stebalien/xattr |
 | yoke | 0.8.4 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
-| zbus | 6.9.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus | 6.11.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
 | zbus-secret-service-keyring-store | 2.0.0 | MIT OR Apache-2.0 | Linux | https://github.com/open-source-cooperative/zbus-secret-service-keyring-store.git |
-| zbus_macros | 6.9.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
-| zbus_utils | 6.2.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | 6.11.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus_utils | 6.2.1 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
 | zcheapstr | 1.4.0 | MIT | Linux | https://github.com/z-galaxy/zcheapstr/ |
 | zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | alle | https://github.com/google/zerocopy |
 | zerofrom | 0.1.8 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
@@ -630,5 +627,6 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | zerovec-derive | 0.11.7 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
 | zlib-rs | 0.6.9 | Zlib | alle | https://github.com/trifectatechfoundation/zlib-rs |
 | zmij | 1.0.23 | MIT | alle | https://github.com/dtolnay/zmij |
-| zocket | 0.2.2 | MIT | Linux | https://github.com/z-galaxy/zocket |
+| zocket | 0.3.0 | MIT | Linux | https://github.com/z-galaxy/zocket |
 | zruntime | 0.2.5 | MIT | Linux | https://github.com/z-galaxy/zruntime |
+| zruntime | 0.3.1 | MIT | Linux | https://github.com/z-galaxy/zruntime |

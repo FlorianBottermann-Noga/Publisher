@@ -5,6 +5,11 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## Nächste Fassung
+
+- Unter Linux behebt eine neue Fassung der Bibliothek zbus eine Sicherheitslücke (RUSTSEC-2026-0740): Ein anderes Programm konnte Publisher vom Schlüsselbund abschneiden oder viel Arbeitsspeicher belegen.
+- Die Lizenz sagt deutlicher, dass kommerzielle Nutzung denkbar ist, aber vorher eine ausdrückliche Anfrage und Einwilligung braucht. Der Lizenztext selbst ist unverändert.
+
 ## 1.0.2
 
 - Ein Tippfehler in den Neuerungen zu 1.0.1 ist behoben. Sonst ist Publisher unverändert.
