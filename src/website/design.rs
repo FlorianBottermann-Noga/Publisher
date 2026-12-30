@@ -1,25 +1,30 @@
 //! Eigenes Design der Website und Gestaltung der Abschnitte einer Seite (Website-Baukasten).
 //!
-//! **Eigenes Design** (`website.design`, gehört zum Entwurf und zur Veröffentlichung): sechs
+//! **Eigenes Design** (`website.design`, gehört zum Entwurf und zur Veröffentlichung): sieben
 //! geschlossene Angaben, die über jedem Theme liegen. Die erste Angabe jeder Liste ist die
 //! Vorgabe; mit allen Vorgaben sieht die Website genau so aus wie ohne Design (gleiches HTML,
 //! gleicher Seitenstil). Jede andere Angabe wird eine Klasse am `<body>` (`d-<schlüssel>-<wert>`),
-//! deren Regeln fest in `themes/basis.css` stehen: Der Seitenstil (`website-<sha>.css`) behält so
-//! seine enge Grammatik aus geprüften Farben und Bildregeln, und kein Wert aus der Datenbank
-//! gelangt als CSS in die Website.
+//! deren Regeln fest in `themes/basis.css` stehen, die der beiden Schriften im Katalog
+//! ([`schriften`]): Der Seitenstil (`website-<sha>.css`) behält so seine enge Grammatik aus
+//! geprüften Farben und Bildregeln, und kein Wert aus der Datenbank gelangt als CSS in die Website.
+//!
+//! Bis 1.0.2 gab es statt der zwei Schriften eine Angabe `schrift` mit drei festen Paaren. Sie steht
+//! noch in gespeicherten Entwürfen und Ständen; [`Design::aus_json`] liest sie als die
+//! entsprechenden zwei Schriften ([`FRUEHERE_SCHRIFT`]).
 //!
 //! **Gestaltung eines Abschnitts** (`daten.gestaltung` der Bausteine in [`GESTALTBAR`]):
 //! Hintergrund, Breite, Abstand und Ausrichtung, ebenfalls geschlossen. Auf Seiten werden andere
 //! als die Vorgaben Klassen am `<section>` (`g-hg-…`, `g-br-…`, `g-ab-…`, `g-au-…`); in Beiträgen
 //! und im Feed gilt sie nicht, denn dort stehen die Bausteine in der Lesespalte des Texts.
 
+use super::schriften;
 use crate::fehler::{Ergebnis, Fehler};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Map, Value};
 
-/// Die Angaben des Designs mit ihren Werten, die Vorgabe jeweils zuerst.
-pub const DESIGN: [(&str, &[&str]); 6] = [
-    ("schrift", &["theme", "klassisch", "modern", "buch"]),
+/// Die Angaben des Designs mit festen Werten, die Vorgabe jeweils zuerst. Die beiden Schriften
+/// kommen dazu; ihre Werte nennt der Katalog ([`schriften`]).
+pub const DESIGN: [(&str, &[&str]); 5] = [
     ("ecken", &["theme", "eckig", "sanft", "rund"]),
     ("knoepfe", &["theme", "gefuellt", "umrandet", "pille"]),
     ("abstand", &["normal", "kompakt", "grosszuegig"]),
@@ -27,15 +32,22 @@ pub const DESIGN: [(&str, &[&str]); 6] = [
     ("kopf", &["standard", "mitte", "gestapelt"]),
 ];
 
-/// Die Schlüssel des Designs in der Reihenfolge von [`DESIGN`]. Jedes Theme unterstützt alle
-/// (`themes::ThemeDefinition::design`).
-pub const SCHLUESSEL: [&str; 6] = ["schrift", "ecken", "knoepfe", "abstand", "breite", "kopf"];
+/// Alle Schlüssel des Designs, die Schriften zuerst, dann wie [`DESIGN`]. Jedes Theme unterstützt
+/// alle (`themes::ThemeDefinition::design`).
+pub const SCHLUESSEL: [&str; 7] = ["kopfschrift", "textschrift", "ecken", "knoepfe", "abstand", "breite", "kopf"];
+
+/// Die Angabe `schrift` bis 1.0.2: ihr Wert, die Schrift der Überschriften und die des Texts.
+const FRUEHERE_SCHRIFT: [(&str, &str, &str); 3] =
+    [("klassisch", schriften::GRUNDLAGE, schriften::SYSTEM), ("modern", schriften::SYSTEM, schriften::SYSTEM), ("buch", schriften::GRUNDLAGE, schriften::GRUNDLAGE)];
 
 /// Das eigene Design. Immer vollständig; [`Design::aus_json`] liest nachsichtig (unbekannte Werte
 /// als Vorgabe), [`Design::aendern`] prüft streng.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Design {
-    pub schrift: String,
+    /// Schrift der Überschriften: `theme`, `system` oder eine Kennung aus dem Katalog.
+    pub kopfschrift: String,
+    /// Schrift des Texts, ebenso; ohne die Schriften nur für Überschriften.
+    pub textschrift: String,
     pub ecken: String,
     pub knoepfe: String,
     pub abstand: String,
@@ -45,17 +57,30 @@ pub struct Design {
 
 impl Default for Design {
     fn default() -> Self {
-        let v = |i: usize| DESIGN[i].1[0].to_string();
-        Design { schrift: v(0), ecken: v(1), knoepfe: v(2), abstand: v(3), breite: v(4), kopf: v(5) }
+        let v = |k: &str| vorgabe(k).to_string();
+        Design { kopfschrift: v("kopfschrift"), textschrift: v("textschrift"), ecken: v("ecken"), knoepfe: v("knoepfe"), abstand: v("abstand"), breite: v("breite"), kopf: v("kopf") }
     }
 }
 
-fn werte(schluessel: &str) -> Option<&'static [&'static str]> { DESIGN.iter().find(|(k, _)| *k == schluessel).map(|(_, w)| *w) }
+fn werte(schluessel: &str) -> &'static [&'static str] { DESIGN.iter().find(|(k, _)| *k == schluessel).map_or(&[], |(_, w)| *w) }
+
+/// Der Wert, mit dem eine Angabe beim Theme bleibt.
+fn vorgabe(schluessel: &str) -> &'static str { werte(schluessel).first().copied().unwrap_or(schriften::THEME) }
+
+/// Gehört der Wert zur geschlossenen Liste dieser Angabe?
+fn erlaubt(schluessel: &str, wert: &str) -> bool {
+    match schluessel {
+        "kopfschrift" => schriften::fuer_kopf(wert),
+        "textschrift" => schriften::fuer_text(wert),
+        _ => werte(schluessel).contains(&wert),
+    }
+}
 
 impl Design {
     fn feld_mut(&mut self, k: &str) -> Option<&mut String> {
         Some(match k {
-            "schrift" => &mut self.schrift,
+            "kopfschrift" => &mut self.kopfschrift,
+            "textschrift" => &mut self.textschrift,
             "ecken" => &mut self.ecken,
             "knoepfe" => &mut self.knoepfe,
             "abstand" => &mut self.abstand,
@@ -68,7 +93,8 @@ impl Design {
     /// Der Wert zu einem Schlüssel aus [`SCHLUESSEL`].
     pub fn wert(&self, k: &str) -> &str {
         match k {
-            "schrift" => &self.schrift,
+            "kopfschrift" => &self.kopfschrift,
+            "textschrift" => &self.textschrift,
             "ecken" => &self.ecken,
             "knoepfe" => &self.knoepfe,
             "abstand" => &self.abstand,
@@ -84,8 +110,11 @@ impl Design {
     /// Aus gespeichertem JSON (Spalte `website.design`, Stand): bekannte Werte, sonst die Vorgabe.
     pub fn aus_json(v: &Value) -> Design {
         let mut d = Design::default();
-        for (k, w) in DESIGN {
-            if let Some(s) = v.get(k).and_then(Value::as_str).filter(|s| w.contains(s)) {
+        if let Some((_, kopf, text)) = v.get("schrift").and_then(Value::as_str).and_then(|s| FRUEHERE_SCHRIFT.iter().find(|x| x.0 == s)) {
+            (d.kopfschrift, d.textschrift) = (kopf.to_string(), text.to_string());
+        }
+        for k in SCHLUESSEL {
+            if let Some(s) = v.get(k).and_then(Value::as_str).filter(|s| erlaubt(k, s)) {
                 if let Some(f) = d.feld_mut(k) { *f = s.to_string(); }
             }
         }
@@ -100,10 +129,12 @@ impl Design {
         };
         let mut neu = self.clone();
         for (k, v) in o {
-            let erlaubt = werte(k).ok_or_else(|| Fehler::ungueltig(format!("Das Design kennt die Angabe „{}“ nicht.", kurz(k))).mit_details(json!({ "feld": k })))?;
+            if !SCHLUESSEL.contains(&k.as_str()) {
+                return Err(Fehler::ungueltig(format!("Das Design kennt die Angabe „{}“ nicht.", kurz(k))).mit_details(json!({ "feld": k })));
+            }
             let wert = match v {
-                Value::Null => erlaubt[0],
-                Value::String(s) if erlaubt.contains(&s.as_str()) => s.as_str(),
+                Value::Null => vorgabe(k),
+                Value::String(s) if erlaubt(k, s) => s.as_str(),
                 _ => return Err(Fehler::ungueltig(format!("Diese Angabe ist für „{k}“ nicht möglich.")).mit_details(json!({ "feld": k }))),
             };
             if let Some(f) = neu.feld_mut(k) { *f = wert.to_string(); }
@@ -111,13 +142,13 @@ impl Design {
         Ok(neu)
     }
 
-    /// Die Klassen am `<body>` für alle Angaben außer den Vorgaben, etwa `d-schrift-modern`.
+    /// Die Klassen am `<body>` für alle Angaben außer den Vorgaben, etwa `d-ecken-rund`.
     pub fn klassen(&self) -> String {
         let mut aus = String::new();
-        for (k, w) in DESIGN {
+        for k in SCHLUESSEL {
             let v = self.wert(k);
             // Nur Werte der geschlossenen Liste; der Stand kommt aus der Datenbank.
-            if v != w[0] && w.contains(&v) {
+            if v != vorgabe(k) && erlaubt(k, v) {
                 aus.push_str(" d-");
                 aus.push_str(k);
                 aus.push('-');
@@ -200,24 +231,36 @@ mod tests {
     fn vorgaben_und_klassen() {
         let d = Design::default();
         assert!(d.ist_standard() && d.klassen().is_empty());
-        assert_eq!(serde_json::to_value(&d).unwrap(), json!({ "schrift": "theme", "ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal", "kopf": "standard" }));
-        let n = d.aendern(&json!({ "schrift": "modern", "kopf": "mitte" })).unwrap();
-        assert_eq!(n.klassen(), " d-schrift-modern d-kopf-mitte");
-        assert_eq!(n.aendern(&json!({ "schrift": null })).unwrap().schrift, "theme");
+        assert_eq!(serde_json::to_value(&d).unwrap(), json!({ "kopfschrift": "theme", "textschrift": "theme", "ecken": "theme", "knoepfe": "theme", "abstand": "normal", "breite": "normal", "kopf": "standard" }));
+        let n = d.aendern(&json!({ "kopfschrift": "fraunces", "textschrift": "inter", "kopf": "mitte" })).unwrap();
+        assert_eq!(n.klassen(), " d-kopfschrift-fraunces d-textschrift-inter d-kopf-mitte");
+        assert_eq!(n.aendern(&json!({ "kopfschrift": null })).unwrap().kopfschrift, "theme");
         for (k, w) in DESIGN { assert_eq!(Design::default().wert(k), w[0]); }
-        assert_eq!(SCHLUESSEL.to_vec(), DESIGN.iter().map(|(k, _)| *k).collect::<Vec<_>>());
+        assert_eq!(SCHLUESSEL[2..].to_vec(), DESIGN.iter().map(|(k, _)| *k).collect::<Vec<_>>());
+    }
+
+    /// Entwürfe und Stände bis 1.0.2 behalten ihr Aussehen.
+    #[test]
+    fn fruehere_schrift_wird_uebersetzt() {
+        let d = |v: Value| { let d = Design::aus_json(&v); (d.kopfschrift, d.textschrift, d.ecken) };
+        let s = |k: &str, t: &str, e: &str| (k.to_string(), t.to_string(), e.to_string());
+        assert_eq!(d(json!({ "schrift": "klassisch", "ecken": "rund" })), s("source-serif-4", "system", "rund"));
+        assert_eq!(d(json!({ "schrift": "modern" })), s("system", "system", "theme"));
+        assert_eq!(d(json!({ "schrift": "buch" })), s("source-serif-4", "source-serif-4", "theme"));
+        assert_eq!(d(json!({ "schrift": "theme" })), s("theme", "theme", "theme"));
+        assert!(Design::default().aendern(&json!({ "schrift": "modern" })).is_err(), "neu gespeichert wird sie nicht mehr");
     }
 
     #[test]
     fn streng_beim_aendern_nachsichtig_beim_lesen() {
         let d = Design::default();
-        for falsch in [json!({ "farbe": "rot" }), json!({ "schrift": "comic" }), json!({ "ecken": 3 }), json!([]), json!("modern")] {
+        for falsch in [json!({ "farbe": "rot" }), json!({ "kopfschrift": "comic" }), json!({ "textschrift": "playfair" }), json!({ "ecken": 3 }), json!([]), json!("modern")] {
             let f = d.aendern(&falsch).unwrap_err();
             assert_eq!(f.code, "ungueltig", "{falsch}");
             assert!(f.details.as_ref().and_then(|x| x.get("feld")).is_some(), "{falsch}");
         }
         assert_eq!(d.aendern(&json!({ "farbe": "rot" })).unwrap_err().details, Some(json!({ "feld": "farbe" })));
-        let gelesen: Design = serde_json::from_value(json!({ "schrift": "}body{x", "ecken": "rund", "fremd": 1 })).unwrap();
+        let gelesen: Design = serde_json::from_value(json!({ "kopfschrift": "}body{x", "schrift": "x", "ecken": "rund", "fremd": 1 })).unwrap();
         assert_eq!(gelesen.klassen(), " d-ecken-rund");
         let leer: Design = serde_json::from_value(json!(null)).unwrap();
         assert!(leer.ist_standard());

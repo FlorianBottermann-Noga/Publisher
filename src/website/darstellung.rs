@@ -306,7 +306,7 @@ impl Sammler {
 #[derive(Clone, Debug, Default)]
 pub struct Statisch {
     /// Die Adresse jeder Datei nach ihrem Namen: Theme-Dateien wie in `themes` (`basis.css`,
-    /// `linie.css`), dazu `textbausteine.css` und `website.css`.
+    /// `linie.css`), dazu `textbausteine.css`, `website.css` und mit eigenen Schriften `schriften.css`.
     pub dateien: BTreeMap<String, String>,
     /// `upgrade-insecure-requests` im `<meta>`: im Bau immer (HTTPS ist erzwungen), in der
     /// Vorschau des Entwurfs über HTTP nie.
@@ -542,7 +542,9 @@ pub(in crate::website) fn html_kopf(u: &Umgebung, k: &Kopf, platz: usize) -> Htm
     h.push_str(favicon_links(u));
     let _ = writeln!(h, "<meta name=\"theme-color\" content=\"{}\">", esc(themefarbe(u.stand)));
     // Farben und Bildregeln stehen in einer eigenen Datei (keine Inline-Stile, SICHERHEIT 6.3).
-    // Das eigene Design als Klassen (`design::Design::klassen`); mit allen Vorgaben keine.
+    // Das eigene Design als Klassen (`design::Design::klassen`); mit allen Vorgaben keine. Die Dateien
+    // und Regeln eigener Schriften stehen in `schriften.css`, die es nur mit einer Wahl gibt.
+    if u.statisch.dateien.contains_key("schriften.css") { let _ = writeln!(h, "<link rel=\"stylesheet\" href=\"{}\">", datei("schriften.css")); }
     let _ = write!(h, "<link rel=\"stylesheet\" href=\"{}\">\n</head>\n<body class=\"theme-{}{}\">\n", datei("website.css"), definition.kennung, u.stand.website.design.klassen());
     let _ = writeln!(h, "<a class=\"sprung\" href=\"#inhalt\">{}</a>", esc(w.zum_inhalt));
     h.push_str(&leiste(u));

@@ -261,6 +261,10 @@ und als `<meta>` in jeder Seite. Weitere Köpfe in `.htaccess`:
 `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-Frame-Options: DENY`,
 mit HTTPS auch HSTS.
 
+Auch die Schriften, die man unter Website › Aussehen wählt, liegen bei Publisher und gehen mit der
+Website auf den Webspace, nur die gewählten (`src/website/schriften.rs`). Weder Publisher
+noch der Browser eines Besuchers ruft Google Fonts oder einen anderen Dienst auf.
+
 Skripte lädt eine Seite nur, wenn sie eines braucht: für Einbettungen, für die Suche, für einen
 verschlüsselten Beitrag, für das Kontaktformular und bei einem Theme mit eigenem Skript
 (`src/website/darstellung.rs`). Keines davon spricht mit einem fremden Rechner.

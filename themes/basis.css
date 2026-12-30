@@ -582,19 +582,10 @@ p { margin: 0; text-wrap: pretty; }
 /* ---------------------------------------------------------- Website-Baukasten: eigenes Design
    Klassen am <body> (src/website/design.rs), nur für Angaben, die von der Vorgabe abweichen; mit
    allen Vorgaben gilt keine Regel hier. `body.` macht sie stärker als die Variablen der Themes
-   (`.theme-…`), die nach dieser Datei laden. Nur Source Serif 4 (liegt bei Publisher) und die
-   Systemschriften, keine fremden Quellen. */
-:root {
-  --d-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --d-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-/* Schrift: klassisch (Serife in Überschriften, Grotesk im Text), modern (überall Grotesk), Buch
-   (überall Serife). Überschriften und Marke ausdrücklich, weil manche Themes sie an --t-schrift
-   binden. */
-body.d-schrift-klassisch { --t-schrift: var(--d-sans); --t-kopf-schrift: var(--d-serif); }
-body.d-schrift-modern { --t-schrift: var(--d-sans); --t-kopf-schrift: var(--d-sans); }
-body.d-schrift-buch { --t-schrift: var(--d-serif); --t-kopf-schrift: var(--d-serif); }
-body:is(.d-schrift-klassisch, .d-schrift-modern, .d-schrift-buch) :is(h1, h2, h3, h4, .marke, .sf-wortmarke) { font-family: var(--t-kopf-schrift); }
+   (`.theme-…`), die nach dieser Datei laden. Die Regeln der beiden Schriften (d-kopfschrift-…,
+   d-textschrift-…) stehen nicht hier, sondern mit ihren Dateien in schriften.css, das nur Websites
+   mit eigener Wahl bekommen (src/website/schriften.rs). */
+:root { --d-serif: "Source Serif 4", Georgia, "Times New Roman", serif; }
 /* Ecken von Knöpfen, Karten und Bildern. */
 body.d-ecken-eckig { --t-rund-knopf: 0; --t-rund-gross: 0; --t-rund-mittel: 0; }
 body.d-ecken-sanft { --t-rund-knopf: 8px; --t-rund-gross: 10px; --t-rund-mittel: 6px; }

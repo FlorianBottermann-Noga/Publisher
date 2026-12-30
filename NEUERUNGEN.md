@@ -5,8 +5,14 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
-## Nächste Fassung
+## 1.1.0
 
+- Neue Schriften für deine Website: Unter Website › Aussehen › Farben und Schrift stehen sieben fertige Paare, von „Modern“ bis „Buch“. Jede Kachel zeigt ihre Schriften, wie sie aussehen.
+- Überschriften und Text stellst du auch einzeln ein, aus 23 Schriften wie Inter, Figtree, Literata, Fraunces und Playfair. Der Editor und die Vorschau zeigen deine Wahl sofort.
+- Alle Schriften liegen bei Publisher und auf deinem Webspace. Weder Publisher noch deine Besucher rufen dafür Google Fonts oder einen anderen fremden Server auf.
+- Hattest du schon „Klassisch“, „Modern“ oder „Buch“ gewählt, bleibt deine Website bei diesen Schriften.
+- Nutzungsbedingungen und Datenschutzhinweise (Stand 30. 12. 2026) nennen die neuen Schriften und ihre Lizenz. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
+- Die Vorlage für deine Datenschutzerklärung sagt jetzt auch, dass die Schriften auf dem Server der Website liegen. Eine Seite, die du schon angelegt hast, ändert sich nicht.
 - Unter Linux behebt eine neue Fassung der Bibliothek zbus eine Sicherheitslücke (RUSTSEC-2026-0740): Ein anderes Programm konnte Publisher vom Schlüsselbund abschneiden oder viel Arbeitsspeicher belegen.
 - macOS und Linux: Lässt sich die Zwischenablage nach dem Kopieren des Wiederherstellungsschlüssels nicht gleich leeren, versucht Publisher es weiter, bis es geklappt hat. Bisher blieb der Schlüssel dann liegen.
 - Die Lizenz sagt deutlicher, dass kommerzielle Nutzung denkbar ist, aber vorher eine ausdrückliche Anfrage und Einwilligung braucht. Der Lizenztext selbst ist unverändert.

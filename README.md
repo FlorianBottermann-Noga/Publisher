@@ -38,6 +38,8 @@ die Systeme deshalb fragen, steht dort.
 - **Bibliothek:** Bilder, Dokumente und Filme an einem Ort.
 - **Website, wenn du sie willst:** sechs Themes, fertige Abschnitte zum Zusammenstellen, Blog und
   Kontaktformular. Publisher überträgt die fertigen Dateien per SFTP auf deinen Webspace.
+- **Gute Schriften:** 23 Schriften für Überschriften und Text, darunter Inter, Literata und Fraunces. Alle
+  liegen bei Publisher und auf deinem Webspace; nichts lädt von Google Fonts.
 - **Vier Sprachen:** Deutsch, Englisch, Französisch und Spanisch.
 
 ![Eine Seite der Website im Editor, wie sie später aussieht](docs/bilder/website.png)
@@ -47,8 +49,8 @@ die Systeme deshalb fragen, steht dort.
 - **Kein Konto, keine Cloud, keine KI, keine Werbung.** Deine Texte bleiben auf deinem Rechner, bis du sie
   veröffentlichst. Publisher sendet keine Nutzungsdaten. Es fragt nur einmal am Tag bei GitHub nach einer
   neuen Fassung; das lässt sich ausschalten.
-- **Die Website ist einfach und schnell:** fertige Dateien ohne Datenbank, ohne Cookies und ohne fremde
-  Schriften oder Skripte.
+- **Die Website ist einfach und schnell:** fertige Dateien ohne Datenbank, ohne Cookies und ohne Schriften
+  oder Skripte von fremden Servern.
 - **Verschlüsselt:** Sicherungen, Nachrichten aus dem Kontaktformular und auf Wunsch einzelne Beiträge.
 
 Was Publisher genau verspricht und wo die Grenzen liegen, steht in [docs/SICHERHEIT.md](docs/SICHERHEIT.md).

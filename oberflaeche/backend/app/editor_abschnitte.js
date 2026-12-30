@@ -450,7 +450,6 @@
   // Je Theme: Schrift, Schrift, Gewicht und Laufweite der Überschriften, Rundung von Flächen, kleinen Flächen und Knöpfen.
   var FORMEN = { sentimental: [SERIFE, SERIFE, "600", "-0.018em", "6px", "4px", "6px"], linie: [GROTESK, GROTESK, "500", "-0.03em", "0px", "0px", "0px"], satz: [SERIFE, SERIFE, "400", "-0.01em", "4px", "3px", "4px"],
     fluss: [SYSTEM, SYSTEM, "600", "-0.02em", "18px", "12px", "999px"], atelier: [GROTESK, SERIFE, "300", "-0.015em", "0px", "0px", "0px"], portfolio: [SYSTEM, SYSTEM, "700", "-0.035em", "4px", "2px", "4px"] };
-  var SCHRIFTEN = { klassisch: [SYSTEM, SERIFE], modern: [SYSTEM, SYSTEM], buch: [SERIFE, SERIFE] };
   var ECKEN = { eckig: ["0px", "0px", "0px"], sanft: ["10px", "6px", "8px"], rund: ["24px", "14px", "999px"] };
   var NAMEN_WEB = ["bg", "fg", "akzent", "knopf", "akzent-grund", "dunkel-grund", "dunkel-text", "dunkel-akzent", "helligkeit", "schrift", "kopf", "gewicht", "laufweite", "rund", "rund-klein", "rund-knopf", "knopf-fuellung"], webStand = "";
   function rgb(f) { return [1, 3, 5].map(function (i) { return parseInt(f.substr(i, 2), 16); }); }
@@ -486,11 +485,18 @@
     return text;
   }
   function website() { var e = P.websiteAn() ? (P.zustand.daten || {}).website : null; return e && e.status === "ok" ? e.wert : null; }
+  /** Der Wert für font-family zu einer Kennung des Katalogs (website_lesen.schriften) wie im Kern
+   *  (src/website/schriften.rs); null beim Theme und bei unbekannten. Die Dateien lädt stil/schriften.css. */
+  function familie(id) {
+    if (id === "system") return SYSTEM;
+    var s = website(), x = ((s && s.schriften) || []).find(function (y) { return y.id === id; });
+    return x ? '"' + x.name + '", ' + (x.ersatz === "serif" ? 'Georgia, "Times New Roman", serif' : SYSTEM) : null;
+  }
   /** Schrift von Text und Überschriften, Gewicht und Laufweite der Überschriften, so wie die Website sie zeigt:
-   *  des Themes (`wahl` „theme“ oder unbekannt) oder der gewählten Schrift des eigenen Designs. */
-  function schriften(theme, wahl) {
-    var form = FORMEN[theme] || FORMEN.sentimental, x = SCHRIFTEN[wahl] || form;
-    return { text: x[0], kopf: x[1], gewicht: form[2], laufweite: form[3] };
+   *  die gewählten Schriften des eigenen Designs, sonst die des Themes. */
+  function schriften(theme, kopf, text) {
+    var form = FORMEN[theme] || FORMEN.sentimental;
+    return { text: familie(text) || form[0], kopf: familie(kopf) || form[1], gewicht: form[2], laufweite: form[3] };
   }
   /** Farben und Formen der Website als {Name: Wert} oder null. */
   function websiteWerte() {
@@ -500,7 +506,7 @@
     // Eigene Farben kommen aus den Daten und werden Teil eines Stils: nur als #rrggbb (P.farbe).
     function farbe(k, i) { var c = P.farbe(eigen[k]) || x[i]; return /^#[0-9a-f]{6}$/i.test(c) ? c : x[i]; }
     var bg = farbe("hintergrund", 0), fg = farbe("text", 1), ak = farbe("akzent", 2), knopf = knopffarbe(ak, fg, bg);
-    var form = FORMEN[s.theme] || FORMEN.sentimental, d = s.design || {}, schrift = schriften(s.theme, d.schrift), ecken = ECKEN[d.ecken] || form.slice(4);
+    var form = FORMEN[s.theme] || FORMEN.sentimental, d = s.design || {}, schrift = schriften(s.theme, d.kopfschrift, d.textschrift), ecken = ECKEN[d.ecken] || form.slice(4);
     return { bg: bg, fg: fg, akzent: ak, knopf: knopf, "akzent-grund": formel(knopf, 85, fg),
       "dunkel-grund": formel(ak, 18, "#11161a"), "dunkel-text": formel(ak, 6, "#ffffff"), "dunkel-akzent": formel(ak, 35, "#ffffff"), helligkeit: hell(bg) < 0.2 ? "dark" : "light",
       schrift: schrift.text, kopf: schrift.kopf, gewicht: schrift.gewicht, laufweite: schrift.laufweite, rund: ecken[0], "rund-klein": ecken[1], "rund-knopf": d.knoepfe === "pille" ? "999px" : ecken[2],

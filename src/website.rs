@@ -48,6 +48,7 @@ pub mod kontaktformular;
 mod menue;
 mod rahmen;
 pub mod richtlinie;
+pub mod schriften;
 mod sozial;
 pub mod stand;
 pub mod themes;
@@ -329,6 +330,7 @@ fn grund_json(g: &Grunddaten) -> Value {
     json!({
         "name": g.name, "sprache": g.sprache, "adresse": g.adresse, "beschreibung": g.beschreibung, "theme": g.theme, "farben": g.farben, "blog": g.blog,
         "design": g.design,
+        "schriften": schriften::fuer_oberflaeche(),
     })
 }
 

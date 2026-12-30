@@ -2,12 +2,14 @@
 //! Schriften als `theme/schriften/<name>-<sha256>.woff2`. Die Namen ändern sich mit dem Inhalt,
 //! deshalb dürfen Browser sie für immer zwischenspeichern (`.htaccess`, `immutable`).
 //!
-//! `basis.css` nennt seine Schriften mit `url("/theme/schriften/<name>.woff2")`. Hinaus geht eine
-//! Kopie mit den neuen Namen; die Quelle bleibt unverändert. Jeder andere Verweis in einem Stylesheet bricht den Bau ab: Was dort
+//! `basis.css` und das Stylesheet der gewählten Schriften (`website::schriften::stil`) nennen
+//! Schriften mit `url("/theme/schriften/<name>.woff2")`. Hinaus geht eine Kopie mit den neuen Namen;
+//! die Quelle bleibt unverändert. Jeder andere Verweis in einem Stylesheet bricht den Bau ab: Was dort
 //! steht, muss es im Web-Ordner geben.
 
 use crate::fehler::{Ergebnis, Fehler};
-use crate::website::themes;
+use crate::website::design::Design;
+use crate::website::{schriften, themes};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -46,7 +48,7 @@ impl Themedateien {
 
 /// Ersetzt in einem Stylesheet jedes `url(…)` auf eine Schrift durch ihre Adresse mit Prüfsumme
 /// und nimmt die Schrift auf. `data:` bleibt; jeder andere Verweis ist ein Fehler.
-fn schriften_einsetzen(css: &str, datei: &str, schriften: &Path, t: &mut Themedateien) -> Ergebnis<String> {
+fn schriften_einsetzen(css: &str, datei: &str, ordner: &Path, t: &mut Themedateien) -> Ergebnis<String> {
     let mut aus = String::with_capacity(css.len());
     let mut rest = css;
     while let Some(i) = rest.find("url(") {
@@ -61,7 +63,7 @@ fn schriften_einsetzen(css: &str, datei: &str, schriften: &Path, t: &mut Themeda
             if name.is_empty() || !name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
                 return Err(Fehler::intern(format!("{datei}: Schrift mit ungültigem Namen: {ziel}")));
             }
-            let bytes = std::fs::read(schriften.join(format!("{name}.woff2"))).map_err(|e| Fehler::intern(format!("{datei}: Schrift {name}.woff2 fehlt: {e}")))?;
+            let bytes = std::fs::read(ordner.join(format!("{name}.woff2"))).map_err(|e| Fehler::intern(format!("{datei}: Schrift {name}.woff2 fehlt: {e}")))?;
             let adresse = t.aufnehmen("schriften/", name, "woff2", bytes);
             aus.push('"');
             aus.push_str(&adresse);
@@ -78,20 +80,26 @@ fn schriften_einsetzen(css: &str, datei: &str, schriften: &Path, t: &mut Themeda
 
 /// Die Dateien für Theme `kennung`: `basis.css`, `textbausteine.css`, das Stylesheet des Themes,
 /// `basis.js` und `suche.js`, dazu `website.css` mit `website_stil`
-/// (eigene Farben und Bildregeln) und die Schriften, die die Stylesheets nennen. Mit
+/// (eigene Farben und Bildregeln) und die Schriften, die die Stylesheets nennen. Wählt das `design`
+/// eigene Schriften, kommt `schriften.css` mit genau ihren Dateien dazu. Mit
 /// `verschluesselt` (die Website hat geschützte Inhalte) auch `entschluesseln.js`. `suche.js` immer:
 /// Die Suchseite gibt es auf jeder Website. Mit `briefkasten` (ein Kontaktformular nimmt an) auch
 /// `briefkasten.js` aus `briefkasten/`.
-pub fn dateien(themes_ordner: &Path, schriften: &Path, kennung: &str, website_stil: &str, verschluesselt: bool, briefkasten: bool) -> Ergebnis<Themedateien> {
+pub fn dateien(themes_ordner: &Path, schriftenordner: &Path, kennung: &str, design: &Design, website_stil: &str, verschluesselt: bool, briefkasten: bool) -> Ergebnis<Themedateien> {
     let g = themes::wirksam(kennung);
     let mut t = Themedateien::default();
     let stile = [themes::stil("basis"), themes::stil("textbausteine"), Some(&g.stil)];
     for d in stile.into_iter().flatten() {
         let roh = lesen(themes_ordner, d);
         let css = String::from_utf8(roh).map_err(|_| Fehler::intern(format!("{}: kein UTF-8", d.pfad)))?;
-        let css = schriften_einsetzen(&css, d.pfad, schriften, &mut t)?;
+        let css = schriften_einsetzen(&css, d.pfad, schriftenordner, &mut t)?;
         let adresse = t.aufnehmen("", d.name, "css", css.into_bytes());
         t.adressen.insert(format!("{}.css", d.name), adresse);
+    }
+    if let Some(css) = schriften::stil(design) {
+        let css = schriften_einsetzen(&css, "schriften.css", schriftenordner, &mut t)?;
+        let adresse = t.aufnehmen("", "schriften", "css", css.into_bytes());
+        t.adressen.insert("schriften.css".into(), adresse);
     }
     let skripte = [themes::skript("basis"), themes::skript("entschluesseln").filter(|_| verschluesselt), themes::skript("suche")];
     for d in skripte.into_iter().flatten() {

@@ -5,15 +5,17 @@
  * Die Seite „datenschutzhinweise“ (seiten/nutzungsbedingungen.js) und das Fenster der Einrichtung
  * (seiten/werkstatt.js) zeichnen daraus Kopf, Inhaltsverzeichnis und Abschnitte.
  *
- * Fassung 1 (Stand 29. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
- * seither sind der Bezug über GitHub und die Suche nach Updates bei GitHub nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
+ * Fassung 1 (Stand 30. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
+ * seither sind der Bezug über GitHub, die Suche nach Updates bei GitHub und die Schriften der Website
+ * (2 und 7) nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
  * ihn gelesen zu haben (eine Information, keine Einwilligung); `stand` zählt für STAND_RECHTSTEXTE in
  * src/werkstatt.rs: Das spätere Datum beider Texte gilt, und der Test stand_der_rechtstexte prüft es.
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
  *
  * Jede Aussage ist am Code geprüft (Abschnitt: Stellen):
- *  2     werkstatt/src/main.rs (kein offener Port), src/updates.rs (QUELLE bei GitHub, vonSelbst), keine
- *        Bibliothek für Statistik oder Fehlerberichte in Cargo.toml.
+ *  2     werkstatt/src/main.rs (kein offener Port), src/updates.rs (QUELLE bei GitHub, vonSelbst),
+ *        oberflaeche/gemeinsam/schriften/ (alle Schriften im Paket), keine Bibliothek für
+ *        Statistik oder Fehlerberichte in Cargo.toml.
  *  3     src/werkstatt.rs (Einstellungen: sprache, anrede, name, zustimmung, datenordner; erste_website;
  *        datenordner_pruefen; werkstatt_profil_setzen), src/rechte.rs, src/system.rs (ordner_nur_fuer_mich).
  *  4     src/konfig.rs, src/schluesselbund.rs, src/protokoll.rs (400 Tage), app/rahmen.js (localStorage;
@@ -25,13 +27,13 @@
  *  5     wie Abschnitt 9 der Nutzungsbedingungen; „Website ansehen“: src/werkstatt.rs, src/system.rs.
  *  6     src/schaufenster/notfall.rs, src/schaufenster/hochladen.rs; 8 (Webspace selbst leeren): webspace.rs (Schlüssel
  *        eintragen, Trennen lässt alles liegen).
- *  7     wie Abschnitte 4 und 7 der Nutzungsbedingungen.
+ *  7     wie Abschnitte 4 und 7 der Nutzungsbedingungen; Schriften: src/website/schriften.rs.
  * Ändert sich eine dieser Stellen, wird der Text mit ihr nachgeführt (AGENTS.md › Nutzungsbedingungen mitführen). */
 (function () {
   "use strict";
   P.datenschutzhinweiseText = {
     fassung: "Fassung 1",
-    stand: "2026-12-29",
+    stand: "2026-12-30",
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
         "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",
@@ -45,6 +47,7 @@
           "Du brauchst kein Konto bei SlowAutomatics und meldest dich nirgends an.",
           "Publisher sendet keine Nutzungsstatistik, keine Fehlerberichte und keine Werbung.",
           "Publisher schickt deine Texte an keinen fremden Dienst, auch an keinen Dienst mit künstlicher Intelligenz.",
+          "Alle Schriften bringt Publisher mit. Es ruft dafür weder Google Fonts noch einen anderen Dienst auf.",
           "SlowAutomatics erhält über Publisher keine Daten von dir."
         ] },
         "Verbindungen nach außen baut Publisher nur für das auf, was du selbst anstößt oder einrichtest (Abschnitt 5)."
@@ -101,6 +104,7 @@
       { id: "besucher", titel: "7 Besucher deiner Websites", inhalt: [
         "Gegenüber den Besuchern deiner Websites bist du verantwortlich. Sie informierst du in deiner eigenen Datenschutzerklärung.",
         "Websites aus Publisher binden ab Werk keine fremden Quellen ein. Einbettungen laden erst nach einem Klick des Besuchers.",
+        "Auch die Schriften liegen auf deinem Webspace. Der Browser der Besucher sendet dafür keine IP-Adresse an Google oder andere Anbieter.",
         "Das Kontaktformular verschlüsselt jeden Brief sofort auf deinem Webspace. Publisher holt ihn ab und löscht ihn dort.",
         "Danach liegt der Brief unverschlüsselt in der Datenbank deiner Website, bis du ihn löschst.",
         "Was genau ein Brief enthält, steht in Abschnitt 7 der Nutzungsbedingungen."

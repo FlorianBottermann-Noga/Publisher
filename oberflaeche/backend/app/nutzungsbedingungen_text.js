@@ -5,9 +5,10 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Stand 29. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom
+ * Fassung 1 (Stand 30. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom
  * 24. 12. 2026; seither sind PDF und Schrift (Abschnitte 2 und 3), der Bezug über GitHub (1 und 3), die
- * Updates von GitHub (2, 9 und 11) und der Gerichtsstand (16) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
+ * Updates von GitHub (2, 9 und 11), der Gerichtsstand (16) und
+ * die wählbaren Schriften der Website (3 und 4) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
@@ -17,10 +18,12 @@
  *        src/bin/pruefserver.rs), src/statik.rs, src/schaufenster/hochladen.rs, oberflaeche/backend/app/navigation.js;
  *        src/dokumente.rs und src/dokumente/ (Word im Kern, Hinweise beim Öffnen), werkstatt/src/main.rs (Druck und PDF über die Web-Engine), src/werkstatt.rs und
  *        src/befehle.rs (Website-Funktion, 409 website_aus), src/betrieb.rs (Hintergrund ohne Netz).
- *  3     LICENSE.md, DRITTANBIETER.md (im Paket laut werkstatt/tauri.conf.json › resources), themes/basis.css.
+ *  3     LICENSE.md, DRITTANBIETER.md (im Paket laut werkstatt/tauri.conf.json › resources), themes/basis.css, src/website/schriften.rs und
+ *        werkzeuge/schriften-holen.py (nur OFL-1.1, Lizenztexte in oberflaeche/gemeinsam/schriften/).
  *  4     seiten/website_aufbau.js (Hinweis auf Impressum und Datenschutzerklärung), seiten/website_angaben.js und
  *        src/website/angaben.rs (Wahl der Seite, Vorlage), src/website/darstellung/aufbau.rs (rechtslinks), src/website/richtlinie.rs
- *        (CSP, keine fremden Quellen), src/website/darstellung.rs (Einbettung erst nach Klick, noopener),
+ *        (CSP, keine fremden Quellen), src/website/schriften.rs und src/statik/theme.rs (gewählte Schriften aus dem Paket
+ *        auf den Webspace), src/website/darstellung.rs (Einbettung erst nach Klick, noopener),
  *        src/website/sozial.rs (Symbole ohne Abruf), themes/entschluesseln.js (sessionStorage).
  *  5     src/statik.rs, src/website/ausgabe.rs (Dateien, robots.txt), src/website/geplant.rs, src/betrieb.rs,
  *        src/medien/metadaten.rs, src/bilder.rs (15 MiB, 12 000 Pixel, 25 Megapixel),
@@ -55,7 +58,7 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2026-12-29",
+    stand: "2026-12-30",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
@@ -96,7 +99,8 @@
         "Publisher verkaufen oder vermieten darfst du nicht, auch nicht verändert. Gibst du es für nicht kommerzielle Zwecke weiter, gib die Lizenz mit.",
         "Was Publisher für deine Website erzeugt, darfst du dort nutzen, auch nach dem Ende dieses Vertrags. Dazu gehören Theme-Dateien, Schriften und briefkasten.php.",
         "Bestandteile Dritter stehen unter ihren eigenen Lizenzen. Die Hinweise liegen jedem Paket in der Datei DRITTANBIETER.md bei.",
-        "Die Schrift Source Serif 4 steht unter der SIL Open Font License 1.1. Publisher bettet sie auch in deine Word-Dokumente und PDF ein. Für die Dokumente selbst gilt diese Lizenz nicht.",
+        "Alle Schriften, die Publisher mitbringt, stehen unter der SIL Open Font License 1.1. Die Lizenztexte liegen jedem Paket bei.",
+        "Source Serif 4 bettet Publisher auch in deine Word-Dokumente und PDF ein. Für die Dokumente selbst gilt diese Lizenz nicht.",
         "Deine gesetzlichen Rechte bleiben unberührt."
       ] },
       { id: "inhalte", titel: "4 Deine Inhalte", inhalt: [
@@ -112,6 +116,7 @@
         "Für deine Website, so wie Publisher sie baut, gilt:",
         { liste: [
           "Sie setzt keine Cookies und lädt nichts von fremden Servern, auch keine Schriften.",
+          "Die Schriften, die du unter Website › Aussehen wählst, liegen auf deinem Webspace. Google Fonts oder ein ähnlicher Dienst wird nicht abgerufen.",
           "Eingebettete Videos und Musik von YouTube, Vimeo, Spotify oder Bandcamp laden erst nach einem Klick des Besuchers.",
           "Neben einer solchen Einbettung steht ein Link zu deiner Datenschutzerklärung, wenn du eine angegeben hast.",
           "Symbole für soziale Netzwerke liefert deine Website selbst aus, ohne Abruf bei der Plattform.",
