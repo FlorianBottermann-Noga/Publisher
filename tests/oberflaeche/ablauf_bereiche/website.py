@@ -2286,13 +2286,16 @@ async def angaben_selbst(b, basis):
     await expect(fehler).to_have_count(0)
     await expect(stand).to_have_text("Gespeichert")
     # Ein Fehler, für den die Eingabe nichts kann, bietet „Erneut versuchen“.
-    await p.evaluate("""() => { const alt = Verbindung.befehl; let einmal = true;
-      Verbindung.befehl = function (n, a) { if (n === 'website_angaben_setzen' && einmal) { einmal = false; return Promise.reject({ code: 'netz', text: 'Beispielfehler beim Speichern' }); } return alt.apply(this, arguments); }; }""")
+    # Er hält an, bis der Test ihn behebt: Baut sich die Seite beim Verlassen gerade neu auf, speichert das Feld
+    # zweimal, und ein Fehler nur beim ersten Mal wäre schon wieder fort.
+    await p.evaluate("""() => { const alt = Verbindung.befehl; window.__netzfehler = true;
+      Verbindung.befehl = function (n, a) { if (n === 'website_angaben_setzen' && window.__netzfehler) return Promise.reject({ code: 'netz', text: 'Beispielfehler beim Speichern' }); return alt.apply(this, arguments); }; }""")
     telefon = p.locator('[data-k="an-telefon"]')
     await telefon.fill("+49 30 7654321")
     await telefon.press("Tab")
     await expect(p.locator('[data-k="an-telefon-fehler"]')).to_contain_text("Beispielfehler beim Speichern")
     await expect(telefon).to_have_value("+49 30 7654321")
+    await p.evaluate("() => { window.__netzfehler = false; }")
     await p.locator('[data-k="an-telefon-erneut"]').click()
     await warte_auf(p, "z.website.angaben.telefon === '+49 30 7654321'")
     await expect(p.locator('[data-k="an-telefon-fehler"]')).to_have_count(0)
