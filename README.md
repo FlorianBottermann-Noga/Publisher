@@ -87,6 +87,16 @@ Lizenzen, siehe [DRITTANBIETER.md](DRITTANBIETER.md).
 - **Code beitragen?** Bitte erst per E-Mail absprechen. Ohne Vereinbarung über die Rechte kann ich Pull
   Requests nicht übernehmen.
 
+## Kontakt
+
+Florian Bottermann-Noga<br>
+Im Hufschmied 8<br>
+45894 Gelsenkirchen<br>
+Nordrhein-Westfalen, Deutschland
+
+E-Mail: [mail@bottermann-noga.com](mailto:mail@bottermann-noga.com)<br>
+Website: [bottermann-noga.com](https://bottermann-noga.com)
+
 ## Dokumentation
 
 - [Installation, erster Start und Webspace](docs/INSTALLATION.md)

@@ -59,7 +59,7 @@
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
-        "Anbieter von Publisher und dein Vertragspartner ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, mail@bottermann-noga.com.",
+        "Anbieter von Publisher und dein Vertragspartner ist SlowAutomatics, ein Projekt von Florian Bottermann-Noga, Im Hufschmied 8, 45894 Gelsenkirchen, Deutschland, mail@bottermann-noga.com.",
         "„Du“ bist die Person, die Publisher auf dem eigenen Rechner nutzt und damit eigene Websites betreibt.",
         "Du erhältst Publisher als Installationspaket von SlowAutomatics, abgelegt bei GitHub. Die Bedingungen werden Teil des Vertrags, wenn du ihnen bei der Einrichtung zustimmst.",
         "Bei der Einrichtung bittet Publisher dich, diesen Bedingungen zuzustimmen. Es speichert nur auf deinem Rechner, wann du zugestimmt hast und welchem Stand.",
