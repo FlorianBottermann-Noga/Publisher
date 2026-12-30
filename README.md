@@ -82,6 +82,29 @@ Lizenzen, siehe [DRITTANBIETER.md](DRITTANBIETER.md).
 
 © 2026 Florian Bottermann-Noga
 
+## Privates Projekt
+
+Publisher ist ein rein privates Projekt von Florian Bottermann-Noga. Es ist außerhalb seiner Arbeitszeit
+und ausschließlich mit privaten Ressourcen entstanden und hat nichts mit seiner beruflichen Tätigkeit in
+der öffentlichen Verwaltung zu tun.
+
+## Haftungsausschluss
+
+Florian Bottermann-Noga hat Publisher nach bestem Wissen und Gewissen entwickelt, getestet und optimiert,
+auch mit Hilfe von künstlicher Intelligenz. Trotzdem kann der Code Fehler enthalten. **Du nutzt Publisher
+auf eigenes Risiko.** Sichere deine Daten regelmäßig und prüfe wichtige Ergebnisse selbst.
+
+Publisher wird kostenlos und ohne Gewähr bereitgestellt. Die Haftung für Schäden aus der Nutzung ist
+ausgeschlossen, soweit das Gesetz das zulässt, etwa für Schäden durch Fehler im Code, Datenverlust,
+Ausfälle oder falsche Ergebnisse.
+
+Nicht ausgeschlossen ist die Haftung bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben,
+Körper oder Gesundheit, für arglistig verschwiegene Mängel sowie nach dem Produkthaftungsgesetz und
+anderen zwingenden Vorschriften.
+
+Die Einzelheiten stehen in den Nutzungsbedingungen, denen du beim ersten Start zustimmst (Abschnitt
+„Gewährleistung und Haftung“). Für das installierte Programm gehen sie diesem Hinweis vor.
+
 ## Hilfe und Beiträge
 
 - **Fehler oder Wunsch?** Lege ein Issue an, bitte ohne persönliche Daten.
@@ -150,3 +173,22 @@ personal noncommercial use, education, charitable organizations and government i
 use, including selling Publisher or parts of it, needs written permission.
 The author is open to commercial use in principle, but asks to be contacted expressly beforehand and asked
 for consent: mail@bottermann-noga.com.
+
+**Private project:** Publisher is a purely private project by Florian Bottermann-Noga. It was created
+outside his working hours, using private resources only, and has nothing to do with his professional work
+in public administration.
+
+**Disclaimer:** Florian Bottermann-Noga has developed, tested and optimised Publisher to the best of his
+knowledge and belief, also with the help of artificial intelligence. The code may still contain errors.
+**You use Publisher at your own risk.** Back up your data regularly and check important results yourself.
+
+Publisher is provided free of charge and without warranty. Liability for damage arising from its use is
+excluded as far as the law allows, for example for damage caused by errors in the code, data loss,
+outages or wrong results.
+
+Liability is not excluded for intent and gross negligence, for injury to life, body or health, for
+defects that were fraudulently concealed, or under the German Product Liability Act and other mandatory
+law. If the language versions differ, the German one applies.
+
+The details are in the terms of use that you accept at the first start. For the installed program they
+take precedence over this note.
