@@ -742,6 +742,11 @@ async def themes(b, basis):
     breite = await p.evaluate("document.documentElement.scrollWidth")
     assert breite <= 391, breite
     # Ab 0.5.0 eine Seite im Rahmen: das iframe beginnt unter dem Hinweis, nichts liegt darüber.
+    # Nach dem Wechsel der Breite zeichnet die Oberfläche neu; solange ist der Rahmen kurz ausgeblendet und
+    # misst 0. Es zählt die Lage, in der er stehen bleibt.
+    await expect(iframe).to_be_visible()
+    await bereit(p)
+    await expect(iframe).to_be_visible()
     oben = await iframe.evaluate("i => i.getBoundingClientRect().top")
     unten = await p.locator('[data-k="web-vorschau-hinweis"]').evaluate("l => l.getBoundingClientRect().bottom")
     assert oben >= unten - 1, (oben, unten)
@@ -1469,6 +1474,7 @@ async def veroeffentlichung_051(b, basis):
         await p.goto(adresse(basis, "schreibwerkstatt", "texte", tid))
         for breite in (390, 320):
             await p.set_viewport_size({"width": breite, "height": 844})
+            await bereit(p)  # erst neu gezeichnet, dann sagt der Klappknopf, ob die Leiste offen ist
             await angaben_oeffnen(p)
             await expect(schalter).to_be_visible()
             await ohne_waagrecht(p, breite, "Seitenfeld %d px" % breite)
@@ -2996,6 +3002,7 @@ async def geplant_100(b, basis):
             await expect(chip).to_have_attribute("data-wert", "geplant")
         for breite in (390, 320):
             await p.set_viewport_size({"width": breite, "height": 844})
+            await bereit(p)  # erst neu gezeichnet, dann sagt der Klappknopf, ob die Leiste offen ist
             await angaben_oeffnen(p)
             await expect(feld).to_be_visible()
             await ohne_waagrecht(p, breite, "Erscheint am %d px" % breite)

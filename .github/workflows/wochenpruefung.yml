@@ -1,0 +1,105 @@
+# Jede Woche, auch wenn niemand etwas ändert: Sind seit der letzten Änderung Lücken in den
+# Abhängigkeiten bekannt geworden, und lässt sich die veröffentlichte Fassung noch genau mit den
+# Befehlen aus dem README installieren? „Prüfen“ läuft nur bei einem Push oder Pull Request und
+# installiert Pakete vom Runner; hier kommen Skript, Manifest und Paket von den öffentlichen Adressen.
+# Veröffentlicht nichts und ändert nichts. Fremde Actions stehen mit Commit-SHA.
+name: Wochenprüfung
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    paths: [".github/workflows/wochenpruefung.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wochenpruefung-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ROH: https://raw.githubusercontent.com/${{ github.repository }}/main
+  NEUESTE: https://github.com/${{ github.repository }}/releases/latest/download
+
+jobs:
+  luecken:
+    name: Bekannte Lücken (RustSec)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Dieselbe Werkzeugfassung mit derselben Prüfsumme wie in pruefen.yml.
+      - name: cargo deny check advisories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archiv="$RUNNER_TEMP/cargo-deny.tar.gz"
+          curl --fail --show-error --silent --location --retry 5 --retry-all-errors \
+            --connect-timeout 15 --max-time 120 \
+            --header 'Accept: application/octet-stream' \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            --output "$archiv" \
+            https://api.github.com/repos/EmbarkStudios/cargo-deny/releases/assets/471598214
+          printf '%s  %s\n' 9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f "$archiv" | sha256sum --check --strict
+          tar --extract --gzip --file "$archiv" --directory "$RUNNER_TEMP" --strip-components=1 cargo-deny-0.20.2-x86_64-unknown-linux-musl/cargo-deny
+          "$RUNNER_TEMP/cargo-deny" --log-level warn --manifest-path ./Cargo.toml --workspace --all-features check advisories
+
+  linux:
+    name: Installation von außen (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Befehl aus dem README
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "$ROH/installieren.sh" | sh
+      - name: Es ist die neueste Fassung
+        run: |
+          set -euo pipefail
+          soll=$(curl -fsSL --retry 3 "$NEUESTE/werkstatt.json" | jq -er .fassung)
+          ist=$(dpkg-query -W -f='${Version}' publisher)
+          echo "veröffentlicht: $soll, installiert: $ist"
+          test "$ist" = "$soll"
+
+  windows:
+    name: Installation von außen (Windows)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      # Windows PowerShell 5.1, bei jedem Windows dabei. Das Skript vergleicht selbst die Fassung.
+      - name: Befehl aus dem README
+        shell: powershell
+        run: |
+          irm "$env:ROH/installieren.ps1" | iex
+          if ($LASTEXITCODE -ne 0) { throw 'Die Installation ist gescheitert, der Grund steht darüber.' }
+
+  # Ein Lauf nach Zeitplan hat keinen Zuschauer: Schlägt er fehl, steht es als Issue im Repository
+  # (eines, das offen bleibt, bis es jemand schließt). Einzelheiten stehen nur im Lauf.
+  melden:
+    name: Fehlschlag melden
+    needs: [luecken, linux, windows]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Issue anlegen oder ergänzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          titel='Wochenprüfung fehlgeschlagen'
+          text="Die wöchentliche Prüfung hat etwas gefunden. Einzelheiten: $LAUF"
+          nummer=$(gh issue list --state open --limit 200 --json number,title | jq -r --arg t "$titel" '[.[] | select(.title == $t)][0].number // empty')
+          if [ -n "$nummer" ]; then gh issue comment "$nummer" --body "$text"; else gh issue create --title "$titel" --body "$text"; fi
