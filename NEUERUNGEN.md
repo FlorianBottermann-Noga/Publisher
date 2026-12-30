@@ -8,6 +8,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 ## Nächste Fassung
 
 - Unter Linux behebt eine neue Fassung der Bibliothek zbus eine Sicherheitslücke (RUSTSEC-2026-0740): Ein anderes Programm konnte Publisher vom Schlüsselbund abschneiden oder viel Arbeitsspeicher belegen.
+- macOS und Linux: Lässt sich die Zwischenablage nach dem Kopieren des Wiederherstellungsschlüssels nicht gleich leeren, versucht Publisher es weiter, bis es geklappt hat. Bisher blieb der Schlüssel dann liegen.
 - Die Lizenz sagt deutlicher, dass kommerzielle Nutzung denkbar ist, aber vorher eine ausdrückliche Anfrage und Einwilligung braucht. Der Lizenztext selbst ist unverändert.
 - Lizenz, Nutzungsbedingungen und Datenschutzhinweise nennen jetzt die vollständigen Kontaktdaten des Anbieters.
 

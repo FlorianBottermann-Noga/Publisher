@@ -556,6 +556,23 @@ async def betrieb_090(b, basis):
             break
         await p.wait_for_timeout(100)
     assert await p.evaluate("() => navigator.clipboard.readText()") == "", "Zwischenablage nach einer Minute nicht geleert"
+    # Lehnt die Web-Engine das Leeren ab, bleibt der Schlüssel nicht liegen: Der nächste Tastendruck holt es nach.
+    await p.evaluate("""() => { const c = navigator.clipboard, echt = c.writeText.bind(c); window.__abgelehnt = 0;
+      c.writeText = t => t === '' && !window.__abgelehnt++ ? Promise.reject(new DOMException('abgelehnt', 'NotAllowedError')) : echt(t); }""")
+    await p.locator('[data-k="wk-neu-schluessel-kopieren"]').press("Enter")
+    for _ in range(50):
+        if await p.evaluate("() => navigator.clipboard.readText()") == schluessel:
+            break
+        await p.wait_for_timeout(100)
+    await p.clock.run_for(61000)
+    await p.wait_for_function("() => window.__abgelehnt >= 1")
+    await p.keyboard.press("Shift")
+    for _ in range(50):
+        if await p.evaluate("() => navigator.clipboard.readText()") == "":
+            break
+        await p.wait_for_timeout(100)
+    assert await p.evaluate("() => navigator.clipboard.readText()") == "", "Nach einer Ablehnung blieb der Schlüssel in der Zwischenablage"
+    await p.evaluate("() => { delete navigator.clipboard.writeText; }")
     # Unter Windows legt der Kern den Schlüssel selbst ab, ohne Verlauf und ohne Cloud
     # (werkstatt_schluessel_kopieren); die Oberfläche schreibt dann nichts in die Zwischenablage.
     # Welcher Weg gilt, sagt der Stand der Werkstatt (ablageOhneVerlauf), damit die Oberfläche ohne Hülle

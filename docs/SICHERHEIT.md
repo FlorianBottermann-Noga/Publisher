@@ -636,6 +636,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   inzwischen kopiert hat, bleibt, und lesen muss er es dafür nicht: Er vergleicht die Nummer der
   Zwischenablage und eine eigene Marke mit einer Zufallszahl je Kopieren. Unter macOS und Linux
   kopiert die Oberfläche und leert die Zwischenablage eine Minute danach, wenn er noch darin steht;
+  lehnt die Web-Engine das ab, versucht sie es weiter, spätestens beim nächsten Klick oder Tastendruck;
   darf sie nicht nachsehen, leert sie sie ohne Nachsehen. Beides, sobald das Fenster vorn ist. Was
   bleibt, steht in 13.
 - **Bilder bringt der Betreiber mit; Publisher erzeugt keine** (UMBAU E23). Auf die Website geht
