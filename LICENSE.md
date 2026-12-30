@@ -17,7 +17,10 @@ unten; die Zusammenfassung erklärt ihn nur.
   davon und für veränderte Fassungen.
 - Wer Publisher weitergibt, gibt diese Lizenz mit, dazu die Zeile „Required Notice“ unten.
 - **Kommerziell nutzen, verkaufen oder in ein kommerzielles Angebot übernehmen darfst du Publisher nur mit
-  einer eigenen schriftlichen Erlaubnis.** Das gilt für Unternehmen und Selbstständige. Frage dafür bei SlowAutomatics an: mail@bottermann-noga.com.
+  einer eigenen schriftlichen Erlaubnis.** Das gilt für Unternehmen und Selbstständige.
+- **Bitte vorher fragen:** Florian Bottermann-Noga steht einer kommerziellen Nutzung grundsätzlich offen
+  gegenüber, möchte aber vorher ausdrücklich kontaktiert und um Einwilligung gebeten werden:
+  mail@bottermann-noga.com. Dieser Hinweis ist noch keine Erlaubnis.
 
 Bestandteile Dritter stehen unter ihren eigenen Lizenzen; die Hinweise liegen jedem Paket bei
 (`DRITTANBIETER.md` und `LIZENZTEXTE.txt`).

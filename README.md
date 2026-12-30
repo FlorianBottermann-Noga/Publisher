@@ -68,8 +68,12 @@ Bei echten Hostern ist es noch nicht erprobt; den Stand nennt [docs/HOSTER.md](d
 | Unternehmen, Selbstständige und jede andere kommerzielle Nutzung | nur mit schriftlicher Erlaubnis |
 
 Ohne Erlaubnis darf niemand Publisher oder Teile davon verkaufen oder in ein kommerzielles Angebot
-übernehmen, auch nicht verändert. Kommerzielle Lizenzen gibt es auf Anfrage:
-**mail@bottermann-noga.com**.
+übernehmen, auch nicht verändert.
+
+**Kommerzielle Nutzung: bitte vorher fragen.** Florian Bottermann-Noga steht einer kommerziellen Nutzung
+grundsätzlich offen gegenüber, möchte aber vorher ausdrücklich kontaktiert und um Einwilligung gebeten
+werden: **mail@bottermann-noga.com**. Dieser Hinweis ist noch keine Erlaubnis; sie gilt erst mit einer
+schriftlichen Zusage.
 
 Verbindlich ist der Text in [LICENSE.md](LICENSE.md). Bestandteile Dritter stehen unter ihren eigenen
 Lizenzen, siehe [DRITTANBIETER.md](DRITTANBIETER.md).
@@ -131,4 +135,6 @@ curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/ma
 
 **License:** source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Free for
 personal noncommercial use, education, charitable organizations and government institutions. Any commercial
-use, including selling Publisher or parts of it, needs written permission: mail@bottermann-noga.com.
+use, including selling Publisher or parts of it, needs written permission.
+The author is open to commercial use in principle, but asks to be contacted expressly beforehand and asked
+for consent: mail@bottermann-noga.com.

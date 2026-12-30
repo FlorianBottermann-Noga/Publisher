@@ -38,6 +38,9 @@ Schlüsselbund abschneiden. Die Ausnahmen für die aufgegebenen Pakete von zbus 
 fielen damit weg. Geprüft mit dem GNOME-Schlüsselbund: Beide Fassungen lesen die Einträge der
 jeweils anderen.
 
+Am 30. Dezember 2026 kam zbus 6.11 wegen RUSTSEC-2026-0740: Eine einzelne Nachricht konnte die Verbindung
+zum D-Bus beenden oder viel Arbeitsspeicher belegen.
+
 ## Dialog des Systems: rfd (1.0.0)
 
 Geprüft am 7. Dezember 2026. Den Dialog zum Wählen eines Ordners oder einer Sicherungsdatei
