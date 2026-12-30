@@ -53,6 +53,7 @@ jobs:
   entscheiden:
     name: Neue Fassung?
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
       # Läufe von „Prüfen“ für den Stand lesen (Knopf).
@@ -175,6 +176,7 @@ jobs:
     name: Manifest signieren
     needs: [entscheiden, pakete]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     environment: release
     permissions:
       contents: read
@@ -239,6 +241,7 @@ jobs:
     name: Marke und Release
     needs: [entscheiden, signieren]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:

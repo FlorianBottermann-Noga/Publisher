@@ -998,14 +998,25 @@ window.B = (function () {
    * Steht es noch darin, wird sie geleert. Nachsehen darf die Oberfläche nur, wenn das Lesen schon
    * erlaubt ist; sonst fragte die Web-Engine den Betreiber danach (WebView2) oder zeigte „Einsetzen“
    * (WebKit). Dann wird die Zwischenablage ohne Nachsehen geleert. Beides geht nur, solange das
-   * Fenster vorn ist; sonst beim nächsten Mal, wenn es wieder nach vorn kommt. Was der Verlauf der
+   * Fenster vorn ist; sonst beim nächsten Mal, wenn es wieder nach vorn kommt. Lehnt die Web-Engine das
+   * Leeren ab, folgt der nächste Versuch nach zwei Sekunden oder schon beim nächsten Klick oder
+   * Tastendruck (WebKit erlaubt es nur dann), bis es geklappt hat. Was der Verlauf der
    * Zwischenablage des Systems schon mitgenommen hat, erreicht die Oberfläche nicht
    * (docs/SICHERHEIT.md 13). */
   function geheimLeeren(text) {
     var ablage = navigator.clipboard;
     if (!ablage || !ablage.writeText) return;
     if (!document.hasFocus()) { window.addEventListener("focus", function () { geheimLeeren(text); }, { once: true }); return; }
-    var leeren = function () { ablage.writeText("").catch(function () {}); };
+    var nochmal = function () {
+      var anlaesse = ["pointerdown", "keydown"], uhr = setTimeout(los, 2000);
+      function los() {
+        clearTimeout(uhr);
+        anlaesse.forEach(function (a) { window.removeEventListener(a, los, true); });
+        geheimLeeren(text);
+      }
+      anlaesse.forEach(function (a) { window.addEventListener(a, los, true); });
+    };
+    var leeren = function () { ablage.writeText("").catch(nochmal); };
     var erlaubt = navigator.permissions && navigator.permissions.query ? navigator.permissions.query({ name: "clipboard-read" }).then(function (r) { return r.state === "granted"; }) : Promise.resolve(false);
     erlaubt.catch(function () { return false; }).then(function (ja) {
       if (!ja || !ablage.readText) return leeren();

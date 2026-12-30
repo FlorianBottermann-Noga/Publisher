@@ -161,14 +161,19 @@ async def fremd_nur_an(c, quellen, was):
 
 
 async def tresor_oeffnen(c, passwoerter, was):
-    """Versucht die Passwörter der Reihe nach. Während eines Versuchs trägt das Formular
-    `aria-busy`; danach ist entweder der Tresor ersetzt oder die Meldung „falsch“ da."""
+    """Versucht die Passwörter der Reihe nach. Ein Versuch ist zu Ende, wenn der Tresor ersetzt ist
+    oder die Meldung „falsch“ dasteht. `aria-busy` allein sagt das nicht: Es fehlt auch dann noch,
+    wenn der Klick das Formular noch nicht erreicht hat (WebKit unter Last)."""
     p = c.p
     for pw in passwoerter:
         await p.locator("form.entschluesseln input[type=password]").fill(pw)
+        # Die Meldung des vorigen Versuchs zählt nicht für diesen.
+        await p.evaluate("() => { const f = document.getElementById('entschluesseln-fehler'); if (f) f.textContent = ''; }")
         await p.locator("form.entschluesseln button[type=submit]").click()
         await p.wait_for_function(
-            "() => !document.querySelector('section.verschluesselt') || !document.querySelector('form.entschluesseln').hasAttribute('aria-busy')",
+            """() => !document.querySelector('section.verschluesselt')
+              || ((document.getElementById('entschluesseln-fehler') || {}).textContent
+                && !document.querySelector('form.entschluesseln').hasAttribute('aria-busy'))""",
             timeout=30000,
         )
         if not await p.locator("section.verschluesselt").count():
