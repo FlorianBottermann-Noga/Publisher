@@ -210,9 +210,13 @@
     (geladen(s) ? Promise.resolve(s) : ausfuehren("updates_laden", {}, "laden")).then(function (neu) {
       uebernehmen(neu);
       if (neu.installieren !== "starten") { P.navigiere("einstellungen", "updates"); return null; }
-      U.laeuft = "installieren";
-      return gespeichert(Date.now() + 4000).then(function () { return ausfuehren("updates_installieren", {}, "installieren"); })
-        .then(function () { U.gestartet = true; P.planen(); });
+      // Publisher beendet sich gleich: Was noch nicht gespeichert ist, entscheidet die Person vorher.
+      return P.schluss.fragen().then(function (ja) {
+        if (!ja) return null;
+        U.laeuft = "installieren"; P.planen();
+        return gespeichert(Date.now() + 4000).then(function () { return ausfuehren("updates_installieren", {}, "installieren"); })
+          .then(function () { U.gestartet = true; P.planen(); });
+      });
     }).catch(function (f) {
       U.laeuft = null;
       // Die Paketverwaltung wollte nicht: Die Seite nennt den Befehl für das Terminal.

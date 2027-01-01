@@ -937,9 +937,11 @@ button.pb-begriffslabel:hover { border-color:var(--pub-border-strong); backgroun
 .pb-seitenkopf[data-rechts]:not([data-einzeilig]) > .pb-seitentitel { margin-right: 0; }
 .pb-seitenkopf[data-rechts][data-reiter]:not([data-einzeilig]) > .pb-seitentitel { margin-right: var(--pub-space-2); }
 .pb-seitenkopf[data-rechts]:not([data-einzeilig]) > :is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer) { margin-left: 0; }
-.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > :is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer):not(:is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer) ~ *) { margin-left: auto; }
-/* Stehen die Sekundäraktionen im Menü „⋯“ (Stufe 2, Handy), ist ihre Hülle leer und unsichtbar: Dann schiebt „⋯“. */
-.pb-seitenkopf[data-rechts]:not([data-einzeilig]):is([data-stufe="2"], [data-stufe="3"], [data-handy]) > .pb-seitenaktionen:not(:has(> :not(.pb-aktion))):not(:is(.pb-kopf-rechts) ~ *) + .pb-seite-mehr { margin-left: auto; }
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]) > :is(.pb-kopf-rechts, .pb-seitenaktionen, .pb-seite-mehr, .pb-primaer)[data-schiebt="1"] { margin-left: auto; }
+/* Stehen die Sekundäraktionen im Menü „⋯“ (Stufe 2, Handy), ist ihre Hülle leer und unsichtbar: Dann schiebt „⋯“.
+   Welches Element schiebt, steht im Attribut data-schiebt (bausteine.js). Ein „:has()“ mit „~ *“ an dieser Stelle
+   ließ WebKit bei jeder Änderung irgendwo auf der Seite den Stil des ganzen Dokuments neu rechnen. */
+.pb-seitenkopf[data-rechts]:not([data-einzeilig]):is([data-stufe="2"], [data-stufe="3"], [data-handy]) > .pb-seite-mehr[data-schiebt="schmal"] { margin-left: auto; }
 /* Die Linie trennt Kontext und Aktionen nur, wo beide nebeneinander stehen (im einzeiligen Kopf). */
 .pb-seitenkopf[data-rechts]:not([data-einzeilig]) > .pb-kopf-linie { display: none; }
 /* Den freien Platz der ersten Zeile nimmt das letzte Element links (Werkzeuge, sonst Kontext, sonst Reiter, sonst

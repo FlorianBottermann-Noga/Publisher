@@ -8,7 +8,8 @@
  * macOS mit {gespeichert: null, dialog: true} (die Oberfläche geht dann den Druckweg); mit w.pdfDirekt
  * speichert sie wie Windows und Linux direkt nach w.dialogWahl.speichern. werkstatt_drucken antwortet
  * {gedruckt: false} (die Oberfläche ruft dann window.print()), mit w.druckHuelle {gedruckt: true} wie
- * unter macOS; w.gedruckt sammelt die Aufrufe mit ihren Maßen. */
+ * unter macOS; w.gedruckt sammelt die Aufrufe mit ihren Maßen.
+ * werkstatt_schliessen: Die Antworten auf die Frage der Hülle (Ereignis `publisher-schliessen`) stehen in w.schliessen. */
 (function () {
   "use strict";
   var A = window.__PUBLISHER_ATTRAPPE__;
@@ -35,6 +36,11 @@
     if (a.breiteMm != null || a.hoeheMm != null) mass(a);
     w.gedruckt = (w.gedruckt || []).concat([{ breiteMm: a.breiteMm == null ? null : a.breiteMm, hoeheMm: a.hoeheMm == null ? null : a.hoeheMm }]);
     return { gedruckt: !!w.druckHuelle };
+  });
+  A.werkstattBefehl("werkstatt_schliessen", function (a, w) {
+    if (["angekommen", "fragt", "ja", "nein"].indexOf(a.antwort) < 0) throw A.fehler("ungueltig", "Diese Antwort gibt es nicht.", { feld: "antwort" });
+    w.schliessen = (w.schliessen || []).concat([a.antwort]);
+    return { ok: true };
   });
   /* Ein Dokument ist {name, titel, bloecke, hinweise}; mit {name, fehler} lässt es sich nicht öffnen. Kennt
    * die Attrappe den Namen schon, öffnet sie den vorhandenen Text (der Kern vergleicht auch den Inhalt). */

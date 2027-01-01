@@ -62,6 +62,8 @@
 
   /** Die offene Frage: {neu, fehler}, je die Antworten des Kerns. */
   var frage = null, laeuft = false, nochmal = false, gestartet = false;
+  /** Dateiname je Text, der in dieser Sitzung aus einem Dokument kam (app/schliessen.js). */
+  var dateien = {};
 
   function hinweisText(x) {
     if (x.code === "grafiken") return t("dok.hGrafiken", { n: x.anzahl });
@@ -76,6 +78,7 @@
   function zeigen(liste) {
     var texte = liste.filter(function (r) { return r.id; }), neu = texte.filter(function (r) { return !r.schonDa; }), fehler = liste.filter(function (r) { return r.fehler; });
     if (!liste.length) return;
+    texte.forEach(function (r) { dateien[r.id] = r.name; });
     if (texte.length) {
       B.neuLaden("texte");
       P.navigiere("text", texte[0].id);
@@ -137,6 +140,7 @@
     /** Die Oberfläche steht, eine Website ist offen (rahmen.js). */
     starten: function (w) { gestartet = true; if (nochmal || (w && w.dokumenteWartend)) abholen(); },
     abholen: abholen, fenster: fenster,
+    datei: function (id) { return dateien[id] || null; },
     /** „Dokument öffnen …“: der Dialog des Systems. Den Fehler (etwa im Browser) zeigt der Aufrufer. */
     waehlen: function () { return Verbindung.werkstatt("werkstatt_dokument_oeffnen", {}).then(function (r) { if (r && r.id) zeigen([r]); }); }
   };

@@ -308,15 +308,22 @@ window.B = (function () {
     var titelInhalt = reg.anzahl != null && !(titel instanceof Node) ? h("span", { class: "pb-seitentitel-text" }, titel, h("span", { class: "pb-seitentitel-zahl" }, " (" + reg.anzahl + ")")) : titel;
     // Rechts in fester Reihenfolge: Umschalter, Filter, Sekundäraktionen, Primäraktion (E4).
     var rechts = [o.umschalter, o.filter].filter(Boolean);
+    var gruppe = rechts.length ? h("div", { class: "pb-kopf-rechts", "data-align": "start" }, rechts) : null;
+    var sekundaer = aktionen.length ? h("div", { class: "pb-seitenaktionen", "data-align": "start" }, aktionen.map(function (a) { return a instanceof Node ? a : aktionKnopf(a, "btn-ghost pb-aktion"); })) : null;
+    // Das erste Element der rechten Gruppe schiebt sie nach rechts (data-schiebt, publisher.css). Stehen die
+    // Sekundäraktionen alle im Menü „⋯“ (Stufe 2, Handy), ist ihre Hülle leer: Dann schiebt „⋯“.
+    var erstes = gruppe || (o.primaerVorn && primaer) || sekundaer || mehr || primaer;
+    if (erstes) erstes.setAttribute("data-schiebt", "1");
+    if (mehr && erstes === sekundaer && [].every.call(sekundaer.children, function (x) { return x.classList.contains("pb-aktion"); })) mehr.setAttribute("data-schiebt", "schmal");
     return h("header", { class: "pb-seitenkopf" + (o.kompakt ? " pb-funktionsleiste" : ""), "data-k": "kopf", "data-schluessel": sk, "data-kleben": o.kompakt && kopfKleben[sk] ? kopfKleben[sk].stufe : null, "data-stufe": handy ? null : String(stufe), "data-handy": handy ? "1" : null, "data-reiter-zeile": !handy && reg.reiter && kopfReiterZeile[sk] ? "1" : null, "data-werkzeuge-unten": o.werkzeugeUnten && !handy ? (kopfUnten[sk] ? "1" : "0") : null, "data-einzeilig": o.kopfEinzeilig ? "1" : null, "data-titel-min": o.kopfMinBreite || null, "data-rechts": o.kopfRechts !== false ? "1" : null, "data-reiter": reg.reiter ? "1" : null },
       h("h1", { class: "pb-seitentitel", lang: P.sprache(), title: tip }, o.kompakt ? (symbol instanceof Node ? symbol : icon(symbol)) : null,
         titelInhalt),
       reg.reiter ? reiterLeiste(reg.reiter, typeof titel === "string" ? titel : null) : null,
       kontext.length ? h("div", { class: "pb-seitenkontext", "data-align": "start" }, kontext) : null,
       kontext.length && (aktionen.length || o.primaer) ? h("span", { class: "pb-kopf-linie", "aria-hidden": "true" }) : null,
-      rechts.length ? h("div", { class: "pb-kopf-rechts", "data-align": "start" }, rechts) : null,
+      gruppe,
       o.primaerVorn ? primaer : null,
-      aktionen.length ? h("div", { class: "pb-seitenaktionen", "data-align": "start" }, aktionen.map(function (a) { return a instanceof Node ? a : aktionKnopf(a, "btn-ghost pb-aktion"); })) : null,
+      sekundaer,
       // E4: „⋯“ links neben der Primäraktion, die ganz außen steht.
       mehr,
       o.primaerVorn ? null : primaer,

@@ -19,10 +19,10 @@
 .ta-speicher-knopf:hover { background: var(--pub-hover-bg); }
 .ta-speicher-knopf[aria-disabled="true"] { cursor: default; }
 .ta-speicher-knopf[aria-disabled="true"]:hover { background: transparent; }
-.ta-speicher-aktionen[data-zustand="gespeichert"] .ta-speicher-knopf > i { color: var(--pub-success); }
-.ta-speicher-aktionen[data-zustand="ausstehend"] .ta-speicher-knopf { color: var(--pub-text); }
-.ta-speicher-aktionen[data-zustand="konflikt"] .ta-speicher-knopf { color: var(--pub-warning); font-weight: var(--pub-weight-medium); }
-.ta-speicher-aktionen[data-zustand="fehler"] .ta-speicher-knopf { color: var(--pub-danger); font-weight: var(--pub-weight-medium); }
+.ta-speicher-aktionen[data-anzeige="gespeichert"] .ta-speicher-knopf > i { color: var(--pub-success); }
+.ta-speicher-aktionen[data-anzeige="offen"] .ta-speicher-knopf { color: var(--pub-text); }
+.ta-speicher-aktionen[data-anzeige="konflikt"] .ta-speicher-knopf { color: var(--pub-warning); font-weight: var(--pub-weight-medium); }
+.ta-speicher-aktionen[data-anzeige="fehler"] .ta-speicher-knopf { color: var(--pub-danger); font-weight: var(--pub-weight-medium); }
 @media (pointer: coarse) { .ta-speicher-knopf { height: 44px; } }
 @media (forced-colors: active) { .ta-speicher-knopf { border: 1px solid ButtonText; } }
 .ta-bildblock { display: flex; flex-direction: column; gap: var(--pub-space-1); }
@@ -36,7 +36,7 @@
 
 /* „+“ am leeren Absatz mit dem Fokus (ab Etappe 2d): öffnet die Bausteine an dieser Stelle. Es steht neben dem Griff (siehe „Griff“). */
 .ta-plus { display: none; }
-.ta-zeile:focus-within:has(.ta-p:empty) .ta-plus { display: flex; }
+.ta-zeile[data-fokus-in]:has(.ta-p:empty) .ta-plus { display: flex; }
 /* Rechte Seitenleiste: der Link einer Hinweiszeile steht unter dem Satz. */
 .pb-rleiste .pb-zeile-hinweis { flex-wrap: wrap; }
 .pb-rleiste .pb-hinweis-text { flex: 1 1 0; }
@@ -49,6 +49,8 @@
 /* Mittig, waagrecht wie senkrecht (die ganze Seite im Drucklayout); höher als die Fläche steht das Blatt oben. */
 .ta-blatt-rahmen { flex: none; margin: auto; position: relative; }
 .ta-blatt { box-sizing: border-box; }
+/* Das Blatt hat den Fokus nur, solange über mehrere Absätze markiert ist (editor_bereich.js): Das zeigt die Markierung selbst. */
+.ta-blatt:focus-visible { outline: none; }
 .ta-zeile { position:relative; border-radius:var(--radius-sm); transition:background-color .15s ease; }
 .ta-zinhalt { min-width:0; }
 .ta-ed { outline:none; white-space:pre-wrap; overflow-wrap:break-word; color:var(--color-text); caret-color:var(--color-accent); min-height:1lh; }
@@ -687,7 +689,7 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
    Der Griff erscheint mit dem Zeiger über dem Block oder dem Fokus darin; unsichtbar nimmt er keinen
    Klick an. Sein Polster rechts schließt die Lücke zum Block, damit der Zeiger ihn erreicht. */
 .ta-griffe { position: absolute; left: 0; top: 0; z-index: 4; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 2px; padding-right: 6px; transform: translateX(-100%); opacity: 0; pointer-events: none; transition: opacity .12s ease; font-family: var(--font-ui); }
-.ta-zeile:is(:hover, :focus-within) > .ta-griffe, .ta-griffe:has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
+.ta-zeile:is(:hover, [data-fokus-in]) > .ta-griffe, .ta-griffe:has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
 /* Über einer Überschrift ist Luft (Polster der Zeile): Der Griff steht auf Höhe ihrer ersten Zeile. */
 .ta-zeile[data-art="absatz"] > .ta-griffe { margin-top: 3px; }
 /* Im Weblayout beginnen die übrigen Blöcke nach ihrem Polster (PAD in seiten/text.js). */
@@ -729,8 +731,10 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
    Website), und ihr Hinweis erscheint nur, solange der Zeiger auf dem Block steht, er gewählt ist oder der Fokus darin.
    Das leere Feld liegt genau im Abstand nach dem Block (9 pt) und überdeckt deshalb nie die Zeile darunter. */
 :is(.ta-zitatblock, .ta-bildblock) { position: relative; }
-:is(.ta-zitatblock, .ta-bildblock) > :is(.ta-quelle, .ta-unterschrift):empty { position: absolute; top: 100%; left: 0; width: 100%; height: 12px; box-sizing: border-box; margin: 0; padding-block: 0; line-height: 12px; }
-.ta-zeile:not(:hover, :focus-within, [data-gewaehlt]) :is(.ta-quelle, .ta-unterschrift):empty::before { visibility: hidden; }
+/* „:empty“ steht hier immer an einer eigenen Klasse: In „:is(…):empty“ prüfte WebKit es an jedem Element, und eine
+   neue Zeile im Blatt rechnete danach den Stil des ganzen Texts neu. */
+.ta-zitatblock > .ta-quelle:empty, .ta-bildblock > .ta-unterschrift:empty { position: absolute; top: 100%; left: 0; width: 100%; height: 12px; box-sizing: border-box; margin: 0; padding-block: 0; line-height: 12px; }
+.ta-zeile:not(:hover, [data-fokus-in], [data-gewaehlt]) .ta-quelle:empty::before, .ta-zeile:not(:hover, [data-fokus-in], [data-gewaehlt]) .ta-unterschrift:empty::before { visibility: hidden; }
 
 /* ------------------------------------------------------------ Drucklayout: ein Fluss, eine Spalte je Seite */
 /* Das Papier in seiner echten Größe (Twips aus FORMATE und RAENDER, text.js › geo), immer weiß mit

@@ -64,7 +64,7 @@ import traceback
 
 from playwright.async_api import async_playwright
 
-from ablauf_bereiche import baukasten, druck, einstellungen, gemeinsam, hauptablauf, navigation, pruefung083, schaufenster, schreiben, schreibwerkstatt, website, werkstatt
+from ablauf_bereiche import baukasten, druck, editor, einstellungen, gemeinsam, hauptablauf, navigation, pruefung083, schaufenster, schreiben, schreibwerkstatt, website, werkstatt
 
 # Reihenfolge des vollständigen Laufs: erst der Hauptablauf, dann die Bereiche.
 BEREICHE = {
@@ -73,6 +73,7 @@ BEREICHE = {
     "einstellungen": einstellungen.TEILE,
     "navigation": navigation.TEILE,
     "schreiben": schreiben.TEILE,
+    "editor": editor.TEILE,
     "druck": druck.TEILE,
     "schreibwerkstatt": schreibwerkstatt.TEILE,
     "website": website.TEILE,

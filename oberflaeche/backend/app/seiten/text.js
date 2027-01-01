@@ -30,8 +30,11 @@
  * Zitat und Liste kommen aus der Werkzeugleiste.
  *
  * Speichern: etwa 1,5 s nach der letzten Eingabe `text_speichern`
- * {id, revision, titel, bloecke[, kategorien]}. „Gespeichert“ erscheint
- * erst, wenn der Server die neue Revision bestätigt hat. Antwortet er mit
+ * {id, revision, titel, bloecke[, kategorien]}. Das schützt vor einem Absturz, entscheidet aber
+ * nichts (ab 1.4.0): Was sich seit dem Öffnen oder dem letzten „Speichern“ geändert hat, gilt als noch
+ * nicht gespeichert (d.basis, d.offen), und vor dem Schließen fragt Publisher danach (app/schliessen.js).
+ * „Gespeichert“ erscheint erst nach „Speichern“ oder „Veröffentlichen“, und erst, wenn der Server die
+ * neue Revision bestätigt hat. Antwortet er mit
  * `konflikt` (details {id, revision, geaendert}), wird nichts überschrieben:
  * ein Dialog bietet an, die aktuelle Version mit `text_lesen` zu laden (und
  * die eigene vorher in die Zwischenablage zu kopieren).
@@ -70,7 +73,7 @@
       zeile: "Zeile", spalte: "Spalte",
       seite: "Seite {n}", seiteVon: "Seite {n} von {m}", vorherige: "Vorherige Seite", naechste: "Nächste Seite", verkleinern: "Verkleinern", vergroessern: "Vergrößern", einpassen: "Zoom {p}, ganze Seite einpassen",
       stelleFehlt: "Diese Stelle gibt es im Text nicht mehr. Der Text wurde seitdem geändert.",
-      gespeichert: "Gespeichert · Version {rev} · {zeit}", ausstehend: "Änderungen werden gleich gespeichert",
+      gespeichert: "Gespeichert · Version {rev} · {zeit}", offen: "Änderungen speichern. Bis dahin sichert Publisher sie vorläufig.", ausstehend: "Änderungen werden gleich gespeichert",
       speichert: "Wird gespeichert …", fehlerS: "Nicht gespeichert: {grund} Neuer Versuch läuft.", konfliktS: "Konflikt: deine Änderungen sind noch nicht gespeichert.", loesen: "Konflikt lösen",
       konfliktTitel: "Text wurde an anderer Stelle geändert", konfliktText: "Während du geschrieben hast, wurde dieser Text an anderer Stelle gespeichert (jetzt Version {rev}). Deine letzten Änderungen sind deshalb nicht gespeichert worden. Überschrieben wird nichts.",
       konfliktTipp: "Kopiere zuerst deinen Text, lade dann die aktuelle Version und füge deine Änderungen wieder ein.", konfliktLaden: "Aktuelle Version laden", konfliktKopieren: "Meinen Text kopieren", spaeter: "Später",
@@ -92,7 +95,7 @@
       zeile: "Row", spalte: "Column",
       seite: "Page {n}", seiteVon: "Page {n} of {m}", vorherige: "Previous page", naechste: "Next page", verkleinern: "Zoom out", vergroessern: "Zoom in", einpassen: "Zoom {p}, fit whole page",
       stelleFehlt: "This passage no longer exists in the text. The text has been changed since.",
-      gespeichert: "Saved · version {rev} · {zeit}", ausstehend: "Changes will be saved shortly",
+      gespeichert: "Saved · version {rev} · {zeit}", offen: "Save changes. Until then, Publisher keeps a provisional copy.", ausstehend: "Changes will be saved shortly",
       speichert: "Saving …", fehlerS: "Not saved: {grund} Retrying.", konfliktS: "Conflict: your changes are not saved yet.", loesen: "Resolve conflict",
       konfliktTitel: "Text was changed elsewhere", konfliktText: "While you were writing, this text was saved elsewhere (now version {rev}). Your latest changes have therefore not been saved. Nothing is overwritten.",
       konfliktTipp: "Copy your text first, then load the current version and paste your changes back in.", konfliktLaden: "Load current version", konfliktKopieren: "Copy my text", spaeter: "Later",
@@ -114,7 +117,7 @@
       zeile: "Ligne", spalte: "Colonne",
       seite: "Page {n}", seiteVon: "Page {n} sur {m}", vorherige: "Page précédente", naechste: "Page suivante", verkleinern: "Zoom arrière", vergroessern: "Zoom avant", einpassen: "Zoom {p}, ajuster la page entière",
       stelleFehlt: "Ce passage n’existe plus dans le texte. Le texte a été modifié depuis.",
-      gespeichert: "Enregistré · version {rev} · {zeit}", ausstehend: "Les modifications seront bientôt enregistrées",
+      gespeichert: "Enregistré · version {rev} · {zeit}", offen: "Enregistrer les modifications. D’ici là, Publisher les garde provisoirement.", ausstehend: "Les modifications seront bientôt enregistrées",
       speichert: "Enregistrement …", fehlerS: "Non enregistré : {grund} Nouvel essai en cours.", konfliktS: "Conflit : tes modifications ne sont pas encore enregistrées.", loesen: "Résoudre le conflit",
       konfliktTitel: "Le texte a été modifié ailleurs", konfliktText: "Pendant que tu écrivais, ce texte a été enregistré ailleurs (désormais version {rev}). Tes dernières modifications n’ont donc pas été enregistrées. Rien n’est écrasé.",
       konfliktTipp: "Copie d’abord ton texte, charge ensuite la version actuelle et réinsère tes modifications.", konfliktLaden: "Charger la version actuelle", konfliktKopieren: "Copier mon texte", spaeter: "Plus tard",
@@ -136,7 +139,7 @@
       zeile: "Fila", spalte: "Columna",
       seite: "Página {n}", seiteVon: "Página {n} de {m}", vorherige: "Página anterior", naechste: "Página siguiente", verkleinern: "Alejar", vergroessern: "Acercar", einpassen: "Zoom {p}, ajustar página completa",
       stelleFehlt: "Este pasaje ya no existe en el texto. El texto ha cambiado desde entonces.",
-      gespeichert: "Guardado · versión {rev} · {zeit}", ausstehend: "Los cambios se guardarán en breve",
+      gespeichert: "Guardado · versión {rev} · {zeit}", offen: "Guardar los cambios. Hasta entonces, Publisher los conserva de forma provisional.", ausstehend: "Los cambios se guardarán en breve",
       speichert: "Guardando …", fehlerS: "No guardado: {grund} Reintentando.", konfliktS: "Conflicto: tus cambios aún no están guardados.", loesen: "Resolver conflicto",
       konfliktTitel: "El texto se modificó en otro lugar", konfliktText: "Mientras escribías, este texto se guardó en otro lugar (ahora versión {rev}). Por eso tus últimos cambios no se han guardado. No se sobrescribe nada.",
       konfliktTipp: "Copia primero tu texto, carga luego la versión actual y vuelve a pegar tus cambios.", konfliktLaden: "Cargar la versión actual", konfliktKopieren: "Copiar mi texto", spaeter: "Más tarde",
@@ -328,6 +331,18 @@
     });
   }
   function klon(x) { return JSON.parse(JSON.stringify(x)); }
+  /** Ein geladener oder zurückgeholter Stand (Rückgängig): Blöcke, die es schon gibt, bleiben dieselben Objekte
+   *  mit neuem Inhalt. So bleiben auch ihre Zeilen im Blatt stehen (zeileHolen), und nur was anders ist, ändert sich. */
+  function bloeckeBehalten(d, neu) {
+    var da = new Map(d.bloecke.map(function (b) { return [b.id, b]; }));
+    return neu.map(function (b) {
+      var alt = da.get(b.id);
+      if (!alt) return b;
+      da.delete(b.id);
+      Object.keys(alt).forEach(function (k) { if (!(k in b)) delete alt[k]; });
+      return Object.assign(alt, b);
+    });
+  }
   function neueId() { return "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function befehlArg(d, extra) { return Object.assign({ id: d.id }, extra || {}); }
   /** Weg → {id, rest (Bereich usw.)}. */
@@ -337,9 +352,10 @@
   function textSprache(d) { return (d.kopf && d.kopf.sprache) || P.sprache(); }
 
   function uebernehmen(d, text) {
+    var vorher = d.offen && d.status === "ok" ? fassung(d) : null, rev = d.revision;
     d.kopf = Object.assign({}, text); delete d.kopf.bloecke;
     d.titel = text.titel || "";
-    d.bloecke = klon(text.bloecke || []);
+    d.bloecke = bloeckeBehalten(d, klon(text.bloecke || []));
     d.angaben = klon(text.angaben || []);
     // Ein leerer Text bekommt einen leeren Absatz, damit man sofort schreiben kann.
     if (!d.bloecke.length) d.bloecke.push({ id: neueId(), art: "absatz", text: "" });
@@ -347,9 +363,76 @@
     d.gespeichertUm = text.geaendert;
     d.status = "ok"; d.speichern = "gespeichert"; d.konflikt = null; d.konfliktZu = false; d.speicherFehler = null;
     d.taxGeaendert = false; d.rueck = []; d.vor = [];
+    basisFolgen(d, vorher, rev);
     // Gerade mit „Neuer Text“ angelegt (seiten/texte.js): Der Titel „Ohne Titel“ ist gewählt.
-    if (P.textTitelWaehlen === d.id) { P.textTitelWaehlen = null; d.fokusZiel = { key: "titel", pos: 0, ende: d.titel.length }; }
+    if (P.textTitelWaehlen === d.id) { d.neu = true; P.textTitelWaehlen = null; d.fokusZiel = { key: "titel", pos: 0, ende: d.titel.length }; }
   }
+  // ------------------------------------------------------------ Was noch nicht gespeichert ist
+  /* d.basis ist der Inhalt, den die Person zuletzt selbst gespeichert hat; beim Öffnen der geöffnete.
+   * d.offen: Der Text weicht davon ab. Das Sichern nebenher (speichern) ändert daran nichts. */
+  function fassung(d) {
+    var k = d.kopf || {};
+    return { titel: d.titel, bloecke: d.bloecke, angaben: d.angaben || [], kategorien: k.kategorien || [], beschreibung: k.beschreibung || "" };
+  }
+  function basisSetzen(d) { d.basis = JSON.stringify(fassung(d)); d.offen = false; }
+  /** Nach dem Neulesen: Die Basis bleibt, solange etwas offen ist. Was inzwischen ein anderer Befehl setzte
+   *  (der Name in „Alle Texte“, die Einordnung), gilt schon und wandert in die Basis. */
+  function basisFolgen(d, vorher, rev) {
+    if (!vorher || !d.basis) { basisSetzen(d); return; }
+    if (d.revision === rev) return;
+    var b = JSON.parse(d.basis), jetzt = fassung(d);
+    ["titel", "kategorien", "beschreibung"].forEach(function (k) { if (JSON.stringify(jetzt[k]) !== JSON.stringify(vorher[k])) b[k] = jetzt[k]; });
+    d.basis = JSON.stringify(b); offenPruefen(d);
+  }
+  function offenPruefen(d) { d.offen = JSON.stringify(fassung(d)) !== d.basis; }
+  /** „Speichern“ (Knopf, Strg+S): Der Stand von jetzt gilt. */
+  function behalten(d) {
+    if (d.konflikt) { d.konfliktZu = false; P.planen(); return Promise.reject({ code: "konflikt" }); }
+    var stand = d.aenderung;
+    // „Rückgängig“ nach dem Speichern führt zuerst zum gespeicherten Stand.
+    d.schnappKey = null;
+    d.behaelt = true; standZeigen(d);
+    return P.textSichern(d.id).then(function (rev) {
+      d.behaelt = false;
+      // Wer währenddessen weiterschreibt, hat schon wieder etwas offen.
+      if (d.aenderung === stand) { basisSetzen(d); d.neu = false; }
+      standZeigen(d); return rev;
+    }, function (f) { d.behaelt = false; standZeigen(d); throw f; });
+  }
+  function vonHand(d) { if (d.offen || d.speichern !== "gespeichert") behalten(d).catch(function () { /* der Speicherstand nennt den Grund */ }); }
+  /** „Nicht speichern“: Der Stand der Basis gilt wieder, als neue Version; die Änderungen davor stehen unter
+   *  „Versionen“. Ein neuer Text, den noch niemand gespeichert hat, kommt in den Papierkorb. Ein Konflikt ist
+   *  nicht gesichert: Dort bleibt einfach die Fassung der anderen Stelle. */
+  function verwerfen(d) {
+    clearTimeout(d.timer);
+    if (d.konflikt) { delete dok[d.id]; return Promise.resolve(); }
+    if (d.neu) return Verbindung.befehl("text_loeschen", { id: d.id }).then(function () { delete dok[d.id]; B.neuLaden("texte"); });
+    var b = JSON.parse(d.basis);
+    P.bereich.beenden();
+    sichern(d);
+    d.titel = b.titel; d.bloecke = bloeckeBehalten(d, b.bloecke); d.angaben = b.angaben;
+    d.kopf.kategorien = b.kategorien; d.taxGeaendert = true; d.kopf.beschreibung = b.beschreibung; d.beschrGeaendert = true;
+    geaendert(d);
+    return P.textSichern(d.id).then(function () { d.offen = false; P.planen(); });
+  }
+  /* Für die Frage vor dem Schließen (app/schliessen.js). */
+  P.texteOffen = {
+    /** Sichert nebenher, was noch aussteht, und nennt dann die Texte mit offenen Änderungen. Einen Text, den es
+     *  nicht mehr gibt (gelöscht, im Papierkorb), betrifft die Frage nicht. */
+    liste: function () {
+      return Promise.all(Object.keys(dok).map(function (id) { return P.textSichern(id).then(function () { return null; }, function (f) { return { id: id, fehler: f }; }); })).then(function (l) {
+        var fehler = {}; l.forEach(function (x) { if (x) fehler[x.id] = x.fehler; });
+        return Object.keys(dok).map(function (id) { return dok[id]; }).filter(function (d) {
+          if (d.status !== "ok" || (fehler[d.id] && fehler[d.id].code === "nicht_gefunden")) return false;
+          if (!fehler[d.id]) offenPruefen(d);
+          return d.offen || !!fehler[d.id];
+        }).map(function (d) { return { id: d.id, titel: d.titel.trim() || t("text.titelLos"), neu: !!d.neu }; });
+      });
+    },
+    speichern: function (ids) { return Promise.all(ids.map(function (id) { return dok[id] ? behalten(dok[id]) : null; })); },
+    verwerfen: function (ids) { return Promise.all(ids.map(function (id) { return dok[id] ? verwerfen(dok[id]) : null; })); }
+  };
+
   function laden(id) {
     var d = D(id);
     var nr = d.ladenNr = (d.ladenNr || 0) + 1;
@@ -384,14 +467,39 @@
 
   // ------------------------------------------------------------ Speichern
   function geaendert(d) {
-    d.aenderung++;
+    d.aenderung++; d.offen = true;
     // Ein stehender Druckbogen zeigt den alten Stand.
     if (bogen && bogen.d === d && !d.druckLaeuft) druckbogenWeg();
-    var vorher = d.speichern;
     if (!d.konflikt) d.speichern = "ausstehend";
     clearTimeout(d.timer);
     if (!d.konflikt) d.timer = setTimeout(function () { speichern(d); }, SPEICHERN_NACH);
-    if (vorher !== d.speichern) P.planen();
+    standZeigen(d); spaeterZeichnen();
+  }
+  /* Beim Tippen baut sich nichts neu auf: Das Feld zeigt den Buchstaben selbst, und nur was sofort stimmen
+   * muss (der Speicherstand unten, Rückgängig in der Leiste) ändert sich an Ort und Stelle. Alles Übrige
+   * (Wortzahl, Gliederung, Titel in der Kopfzeile) zeichnet die Seite, sobald die Hände kurz ruhen. */
+  var RUHE = 350, ruheUhr = 0;
+  function spaeterZeichnen() {
+    clearTimeout(ruheUhr);
+    ruheUhr = setTimeout(function () {
+      var a = document.activeElement;
+      // Mitten in einer Komposition (Akzente, asiatische Schriften) wartet der Neuaufbau.
+      if (a && a._inKomposition) spaeterZeichnen(); else P.planen();
+    }, RUHE);
+  }
+  function standZeigen(d) {
+    if (imEditor() !== d) return;
+    var alt = document.querySelector(".ta-speicher-aktionen");
+    if (alt) alt.setAttribute("data-zustand", d.speichern);
+    if (alt && alt.getAttribute("data-anzeige") !== speicherZustand(d)) {
+      var neu = speicherAktionen(d), fokus = alt.contains(document.activeElement);
+      alt.replaceWith(neu);
+      if (fokus) neu.querySelector("button").focus({ preventScroll: true });
+    }
+    [["text-band-rueck", d.rueck], ["text-band-vor", d.vor]].forEach(function (x) {
+      var k = document.querySelector(P.auswahl("data-k", x[0]));
+      if (k && k.disabled === !!x[1].length) k.disabled = !x[1].length;
+    });
   }
   function speichern(d) {
     clearTimeout(d.timer); d.timer = 0;
@@ -408,7 +516,7 @@
     if (tax) { arg.kategorien = (d.kopf.kategorien || []).slice(); d.taxGeaendert = false; }
     var beschr = d.beschrGeaendert;
     if (beschr) { arg.beschreibung = d.kopf.beschreibung || ""; d.beschrGeaendert = false; }
-    d.laeuft = true; d.speichern = "speichert"; P.planen();
+    d.laeuft = true; d.speichern = "speichert"; standZeigen(d);
     Verbindung.befehl("text_speichern", arg).then(function (x) {
       d.laeuft = false; d.speicherFehler = null;
       // Unveränderter Text: der Server antwortet ohne neue Revision, das ist kein Fehler.
@@ -424,11 +532,12 @@
       var dd = P.zustand.daten || {};
       delete dd["text-versionen:" + d.id];
       delete dd.texte;
-      if (d.aenderung === stand && !d.nochmal) d.speichern = "gespeichert";
+      // Steht wieder da, was zuletzt gespeichert war (Rückgängig), ist nichts mehr offen.
+      if (d.aenderung === stand && !d.nochmal) { d.speichern = "gespeichert"; offenPruefen(d); }
       else { d.nochmal = false; d.speichern = "ausstehend"; d.timer = setTimeout(function () { speichern(d); }, 400); }
       // Die Vorschau zeigt den gespeicherten Entwurf: nach jedem Speichern neu laden.
       if (webVorschauAn(d) && P.websiteVorschauNeu) P.websiteVorschauNeu();
-      P.planen();
+      standZeigen(d); spaeterZeichnen();
     }, function (f) {
       d.laeuft = false; d.nochmal = false;
       if (tax) d.taxGeaendert = true;
@@ -444,9 +553,9 @@
       P.planen();
     });
   }
-  // Vor „Veröffentlichen“ (website.js, ab Etappe 1): jeden offenen Text sichern (der Kern nimmt die
-  // gespeicherte Revision), danach ihre Köpfe neu lesen (Stand auf der Website).
-  P.texteSichern = function () { return Promise.all(Object.keys(dok).map(P.textSichern)); };
+  // Vor „Veröffentlichen“ (website.js, ab Etappe 1): jeden offenen Text speichern (der Kern nimmt die
+  // gespeicherte Revision, und was online geht, ist entschieden), danach ihre Köpfe neu lesen (Stand auf der Website).
+  P.texteSichern = function () { return Promise.all(Object.keys(dok).map(function (k) { return dok[k].status === "ok" ? behalten(dok[k]) : null; })); };
   P.textKoepfeNeu = function () { Object.keys(dok).forEach(function (k) { if (dok[k].status === "ok") laden(k); }); };
   // Für andere Seiten (Umbenennen in der Textliste, Website): den Text über diesen Speicherweg sichern;
   // erfüllt sich mit der gespeicherten Revision, scheitert bei Konflikt oder Fehler.
@@ -466,7 +575,7 @@
   };
   function konfliktLaden(d) {
     Verbindung.befehl("text_lesen", befehlArg(d)).then(function (x) {
-      uebernehmen(d, x); d.aenderung++; B.toast(t("text.geladen")); P.planen();
+      uebernehmen(d, x); basisSetzen(d); d.aenderung++; B.toast(t("text.geladen")); P.planen();
     }, function (f) { B.fehlerToast(f); });
   }
   function alsText(d) {
@@ -486,14 +595,17 @@
   // ------------------------------------------------------------ Rückgängig
   function stand(d) {
     var el = document.activeElement, sel = el && el._d === d ? auswahlLesen(el) : null;
-    return { titel: d.titel, bloecke: klon(d.bloecke), fokus: sel ? { block: d.fokusBlock, key: el._key, pos: sel.a } : null };
+    return { titel: d.titel, bloecke: klon(d.bloecke), fokus: sel ? { block: d.fokusBlock, key: el._key, pos: sel.a } : null, bereich: P.bereich.merken(d) };
   }
   function standLaden(d, s) {
-    d.titel = s.titel; d.bloecke = s.bloecke; d.schnappKey = null;
-    if (s.fokus) { d.folgen = s.fokus.block; d.fokusBlock = s.fokus.block; d.fokusZiel = { key: s.fokus.key, pos: s.fokus.pos }; }
+    P.bereich.beenden();
+    d.titel = s.titel; d.bloecke = bloeckeBehalten(d, s.bloecke); d.schnappKey = null;
+    if (s.bereich) P.bereich.laden(d, s.bereich);
+    else if (s.fokus) { d.folgen = s.fokus.block; d.fokusBlock = s.fokus.block; d.fokusZiel = { key: s.fokus.key, pos: s.fokus.pos }; }
     geaendert(d); P.planen();
   }
-  function sichern(d) { d.rueck.push(stand(d)); if (d.rueck.length > 100) d.rueck.shift(); d.vor = []; d.letzteSchnapp = Date.now(); }
+  /** Ein Schritt für „Rückgängig“. Was danach getippt wird, ist ein eigener (schnappKey: das Feld, in dem gerade getippt wird). */
+  function sichern(d) { d.rueck.push(stand(d)); if (d.rueck.length > 100) d.rueck.shift(); d.vor = []; d.letzteSchnapp = Date.now(); d.schnappKey = null; }
   function rueckgaengig(d) {
     if (!d.rueck.length) return;
     d.vor.push(stand(d)); var s = d.rueck.pop(); standLaden(d, s);
@@ -505,6 +617,10 @@
 
   // ------------------------------------------------------------ Editierbare Felder
   var reg = {}; // Schlüssel → Knoten des aktuellen Zeichnens
+  // Beim Bauen einer Zeile (zeileHolen): welche Felder in ihr stehen, und ob sie nur aufgefrischt werden.
+  var zeilenFelder = null, auffrischen = false;
+  function feldSchluessel(d, key) { return "text:" + d.id + ":" + key; }
+  function attribut(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
   function auswahlLesen(el) {
     var s = window.getSelection(); if (!s || !s.rangeCount) return null;
     var r = s.getRangeAt(0); if (!el.contains(r.startContainer)) return null;
@@ -529,7 +645,7 @@
    *  o: {klasse, stil, platzhalter, text, onText, onKey, onFokus, vorher, einzeilig} */
   function feld(d, key, o, statisch) {
     if (statisch) { var stat = h("div", { class: "ta-ed " + (o.klasse || ""), style: o.stil || null, "data-platzhalter": o.platzhalter || "" }); P.inline.feld(stat,d,key,Object.assign({},o,{lesen:auswahlLesen,setzen:auswahlSetzen}),true); return stat; }
-    var el = P.bleibend("text:" + d.id + ":" + key, function () {
+    var el = P.bleibend(feldSchluessel(d, key), function () {
       var n = document.createElement("div");
       n.setAttribute("contenteditable", "plaintext-only");
       if (n.contentEditable !== "plaintext-only") n.setAttribute("contenteditable", "true");
@@ -555,31 +671,43 @@
       });
       n.addEventListener("keydown", function (e) { if (n._o.onKey) n._o.onKey(e, n); });
       n.addEventListener("focus", function () { if (n._o.onFokus) n._o.onFokus(); });
-      n.addEventListener("paste", function (e) {
-        var txt = (e.clipboardData || window.clipboardData).getData("text/plain"); e.preventDefault();
-        if (n._o.einzeilig) txt = txt.replace(/[\t\r\n]+/g, " ");
-        document.execCommand("insertText", false, txt);
-      });
+      n.addEventListener("paste", function (e) { P.ablage.einfuegen(e, n); });
       return n;
     });
     el._o = o; el._key = key; el._d = d;
-    el.className = "ta-ed " + (o.klasse || "");
-    el.setAttribute("style", o.stil || "");
-    el.setAttribute("data-platzhalter", o.platzhalter || "");
-    el.setAttribute("aria-label", o.name || o.platzhalter || "");
-    el.setAttribute("aria-multiline", o.einzeilig ? "false" : "true");
-    if (o.lang) el.setAttribute("lang", o.lang);
+    attribut(el, "class", "ta-ed " + (o.klasse || ""));
+    attribut(el, "style", o.stil || "");
+    attribut(el, "data-platzhalter", o.platzhalter || "");
+    attribut(el, "aria-label", o.name || o.platzhalter || "");
+    attribut(el, "aria-multiline", o.einzeilig ? "false" : "true");
+    if (o.lang) attribut(el, "lang", o.lang);
     if (!el._inKomposition) P.inline.feld(el,d,key,Object.assign({},o,{lesen:auswahlLesen,setzen:auswahlSetzen}),false);
     reg[key] = el;
-    return el;
+    if (zeilenFelder) zeilenFelder.push(key);
+    return auffrischen ? null : el;
   }
 
-  /** Nach einer Eingabe: Das Modell steht schon. Neu zeichnen (Wortzahl, Gliederung); im Drucklayout zählt
-   *  blattPflegen danach die Seiten neu, und das Blatt folgt der Schreibmarke. */
-  function nachEingabe(d, blockId) {
+  /** Nach einer Eingabe: Modell und Feld stehen schon. Im Drucklayout zählen die Seiten mit dem nächsten Bild,
+   *  und das Blatt folgt der Schreibmarke; alles andere kommt mit der nächsten Pause (spaeterZeichnen). */
+  function nachEingabe(d) {
     geaendert(d);
-    d.markeFolgen = true;
-    P.planen();
+    if (!fliessend(d)) druckFolgen(d);
+  }
+  var folgenPlan = 0;
+  function druckFolgen(d) {
+    cancelAnimationFrame(folgenPlan);
+    folgenPlan = requestAnimationFrame(function () {
+      var m = imEditor() === d && !fliessend(d) ? flussMass(d) : null;
+      if (!m) return;
+      if (seitenZaehlen(d, m)) seiteZeigen(d, d.seite, m);
+      markeFolgen(d);
+    });
+  }
+  /** Die Zahl der Seiten aus der Marke am Ende des Flusses; wahr, wenn sie sich geändert hat. */
+  function seitenZaehlen(d, m) {
+    var ende = m.f.querySelector("[data-flussende]"), er = ende && ende.getClientRects()[0], vorher = d.seiten;
+    d.seiten = er ? spalteVon(m, er.left) + 1 : 1;
+    return d.seiten !== vorher;
   }
   function schnappschuss(d, key) {
     return function () {
@@ -607,11 +735,21 @@
   /** Fokus sofort setzen, wenn der Knoten schon im Dokument steht: sonst
    *  landen schnell getippte Zeichen bis zum nächsten Zeichnen im alten Feld. */
   function fokussieren(d, blockId, key, pos, spaeter) {
-    d.folgen = blockId; d.fokusBlock = blockId; d.markeFolgen = true;
+    P.bereich.beenden();
     var n = reg[key];
-    if (!spaeter && n && n.isConnected && n._d === d) { n.focus({ preventScroll: true }); auswahlSetzen(n, pos, pos); d.fokusZiel = null; }
+    d.folgen = blockId; d.fokusBlock = blockId; d.markeFolgen = true;
+    if (!spaeter && n && n.isConnected && n._d === d) { n.focus({ preventScroll: true }); auswahlSetzen(n, pos, pos); d.fokusZiel = null; P.bereich.markeZeigen(d, n, pos); }
     else d.fokusZiel = { key: key, pos: pos, block: blockId };
     P.planen();
+  }
+  /** Nur die Schreibmarke wandert in ein anderes Feld, am Text ändert sich nichts: Der Fokus zeichnet selbst, was
+   *  er ändert (fokusVon). So bleibt der Weg von Absatz zu Absatz auch bei gehaltener Taste flüssig. */
+  function wandern(d, blockId, key, pos) {
+    P.bereich.beenden();
+    var n = reg[key];
+    if (!n || !n.isConnected || n._d !== d) { fokussieren(d, blockId, key, pos); return; }
+    d.fokusZiel = null; n.focus({ preventScroll: true }); auswahlSetzen(n, pos, pos);
+    if (fliessend(d)) P.bereich.markeZeigen(d, n, pos); else markeFolgen(d);
   }
   function neuerBlock(art) { return P.bau.bauen(art,neuerGrundBlock); }
   function neuerGrundBlock(art) {
@@ -639,6 +777,7 @@
   var GALERIE = "tgalerie", galerieZiel = null;
   function leererAbsatz(b) { return !!b && b.art === "absatz" && !b.text && !(b.daten && b.daten.formate); }
   function einsetzen(d, neu, ersetzt) {
+    P.bereich.beenden();
     var i = index(d, ersetzt || d.fokusBlock), b = d.bloecke[i], eins = d.bloecke.length === 1;
     // Der getippte Suchtext („/tab“) gehört nicht zum Text: Rückgängig führt zur leeren Zeile zurück.
     if (b && ersetzt) { b.text = ""; domText(b.id + ":t", ""); }
@@ -824,12 +963,12 @@
     P.inline.teilen(b,n,document.activeElement && document.activeElement._key === b.id + ":r" ? "r" : "t",sel.a,sel.e);
     d.bloecke.splice(index(d, b.id) + 1, 0, n);
     geaendert(d);
-    // Das neue Feld gleich anlegen und vorläufig hinter die Zeile hängen;
-    // das nächste Zeichnen setzt es an seinen Platz.
+    // Die neue Zeile steht sofort an ihrem Platz; das nächste Zeichnen übernimmt sie, wie sie ist.
     var akt = document.activeElement, zeileAlt = akt && akt.closest ? akt.closest(".ta-zeile") : null;
     if (zeileAlt) {
       if (akt._key === b.id + ":t" || akt._key === b.id + ":r") akt.textContent = vor;
-      zeileAlt.after(textFeld(d, n, false, "ta-p", ""));
+      var wo = index(d, n.id);
+      zeileAlt.after(zeileHolen(d, n, wo, nummern(d)[wo], zeilenLage(d)));
     }
     fokussieren(d, n.id, n.id + ":t", 0);
   }
@@ -861,24 +1000,30 @@
   }
   function springen(d, b, richtung) {
     var i = index(d, b.id) + richtung;
-    while (i >= 0 && i < d.bloecke.length && d.bloecke[i].art === "umbruch") i += richtung;
-    if (i < 0) { fokussieren(d, null, "titel", -1); return true; }
+    // Was kein Schreibfeld hat (Seitenumbruch, Trennlinie, Galerie …), überspringt die Schreibmarke.
+    while (i >= 0 && i < d.bloecke.length && !ersteTaste(d.bloecke[i], richtung < 0)) i += richtung;
+    if (i < 0) { wandern(d, null, "titel", -1); return true; }
     var z = d.bloecke[i]; if (!z) return false;
-    var zk = ersteTaste(z, richtung < 0);
-    if (!zk) return false;
-    fokussieren(d, z.id, zk, richtung < 0 ? -1 : 0); return true;
+    wandern(d, z.id, ersteTaste(z, richtung < 0), richtung < 0 ? -1 : 0); return true;
   }
   function artSetzen(d, wert) {
+    if (P.bereich.aktiv(d)) {
+      var l = P.bereich.bloecke(d).filter(function (x) { return TEXTARTIG[x.art]; });
+      if (l.length) { sichern(d); l.forEach(function (x) { artDesBlocks(d, x, wert); }); geaendert(d); P.planen(); }
+      return;
+    }
     var b = d.bloecke[index(d, d.fokusBlock)];
     if (!b || !TEXTARTIG[b.art]) return;
-    sichern(d);
+    sichern(d); artDesBlocks(d, b, wert); geaendert(d);
+    fokussieren(d, b.id, b.id + ":t", -1);
+  }
+  function artDesBlocks(d, b, wert) {
     if (wert !== "zitat") quelleBewahren(d, b);
     var aus = (b.daten || {}).ausrichtung;
     b.daten = Object.assign({},b.daten && b.daten.formate ? {formate:b.daten.formate} : {}, aus ? { ausrichtung: aus } : {});
     if (/^h[1-4]$/.test(wert)) { b.art = "ueberschrift"; b.daten.ebene = +wert.slice(1); }
     else if (wert === "liste" || wert === "nummeriert") { b.art = "liste"; b.daten.nummeriert = wert === "nummeriert"; }
     else b.art = wert;
-    geaendert(d); fokussieren(d, b.id, b.id + ":t", -1);
   }
   function hEbene(b) { var n = (b.daten || {}).ebene; return [1, 2, 3, 4].indexOf(n) >= 0 ? n : 2; }
   function artWert(b) {
@@ -891,35 +1036,41 @@
   function tasten(d, b, art) {
     return function (e, el) {
       if (e.isComposing) return;
-      if (schnellTaste(d, b, e)) return;
+      if (e.defaultPrevented || schnellTaste(d, b, e)) return;
       var mod = e.ctrlKey || e.metaKey, k = e.key;
-      if (e.altKey && k === "F10") { e.preventDefault(); leisteBetretenMitTaste(); return; }
-      if (mod && (k === "z" || k === "Z")) { e.preventDefault(); if (e.shiftKey) wiederholen(d); else rueckgaengig(d); return; }
-      if (mod && (k === "y" || k === "Y")) { e.preventDefault(); wiederholen(d); return; }
-      if (mod && /^[biuBIU]$/.test(k)) { e.preventDefault(); zeichenSetzen(d,{b:"fett",i:"kursiv",u:"unterstrichen"}[k.toLowerCase()]); return; }
-      if (mod && e.shiftKey && k.toLowerCase()==="k") { e.preventDefault(); zeichenSetzen(d,"link"); return; }
-      // Wie in Word (ab 1.0.0): Strg+L, E, J richten aus; Strg+Alt+1 bis 4 setzen Überschriften (ergibt die
-      // Taste ein Zeichen wie „²“ mit AltGr, bleibt es beim Zeichen); Strg+Umschalt+N Standard, Strg+Umschalt+L
-      // Aufzählung.
-      if (mod && !e.altKey && !e.shiftKey && /^[lejLEJ]$/.test(k)) { e.preventDefault(); ausrichtungSetzen(d, { l: "links", e: "zentriert", j: "blocksatz" }[k.toLowerCase()]); return; }
-      if (mod && e.altKey && /^Digit[1-4]$/.test(e.code) && (k.length !== 1 || /[1-4]/.test(k))) { e.preventDefault(); artSetzen(d, "h" + e.code.slice(5)); return; }
-      if (mod && e.shiftKey && !e.altKey && k.toLowerCase() === "n") { e.preventDefault(); artSetzen(d, "absatz"); return; }
-      if (mod && e.shiftKey && !e.altKey && k.toLowerCase() === "l") { e.preventDefault(); artSetzen(d, "liste"); return; }
-      // Strg+Alt+F wie in Word: die Fußnote an der Schreibmarke.
-      if (mod && e.altKey && k.toLowerCase() === "f") { e.preventDefault(); zeichenSetzen(d, "fussnote"); return; }
+      if (kuerzel(d, e)) return;
+      if (P.bereich.imFeld(d, b, e, el, art)) return;
       if (b && mod && k === "Enter") { e.preventDefault(); nachBlock(d, b); return; }
       if ((k === "Delete" || k === "Backspace") && !mod && P.inline.loeschen(el,k,function(){sichern(d);},function(){geaendert(d);P.planen();})) { e.preventDefault(); return; }
       var s = auswahlLesen(el) || { a: 0, e: 0 }, len = el.textContent.length;
       if (k === "Enter" && e.shiftKey && !el._o.einzeilig) { e.preventDefault(); document.execCommand("insertText", false, "\n"); return; }
       if (art.tab && k === "Tab") { if (art.tab(e.shiftKey) !== false) e.preventDefault(); return; }
-      if (art.oben && k === "ArrowUp" && s.a === 0 && s.e === 0 && !e.shiftKey) { if (art.oben() !== false) e.preventDefault(); return; }
-      if (art.unten && k === "ArrowDown" && s.a === len && s.e === len && !e.shiftKey) { if (art.unten() !== false) e.preventDefault(); return; }
       if (k === "Enter") { e.preventDefault(); if (art.enter) art.enter(s, el.textContent); }
       else if (art.zurueck && k === "Backspace" && s.a === 0 && s.e === 0) { if (art.zurueck()) e.preventDefault(); }
       else if (art.entf && k === "Delete" && s.a === len && s.e === len) { if (art.entf()) e.preventDefault(); }
-      else if (b && k === "ArrowUp" && s.a === 0 && s.e === 0 && !e.shiftKey) { if (springen(d, b, -1)) e.preventDefault(); }
-      else if (b && k === "ArrowDown" && s.a === len && s.e === len && !e.shiftKey) { if (springen(d, b, 1)) e.preventDefault(); }
     };
+  }
+  /** Die Kürzel des Texts, im Feld wie über mehrere Absätze (editor_bereich.js). Wahr, wenn eines galt. */
+  function kuerzel(d, e) {
+    var mod = e.ctrlKey || e.metaKey, k = e.key, klein = String(k).toLowerCase(), tun = null;
+    if (e.altKey && k === "F10") tun = leisteBetretenMitTaste;
+    else if (!mod) return false;
+    else if (klein === "z") tun = function () { if (e.shiftKey) wiederholen(d); else rueckgaengig(d); };
+    else if (klein === "y") tun = function () { wiederholen(d); };
+    else if (/^[biu]$/.test(klein)) tun = function () { zeichenSetzen(d, { b: "fett", i: "kursiv", u: "unterstrichen" }[klein]); };
+    else if (e.shiftKey && klein === "k") tun = function () { zeichenSetzen(d, "link"); };
+    // Wie in Word (ab 1.0.0): Strg+L, E, J richten aus; Strg+Alt+1 bis 4 setzen Überschriften (ergibt die
+    // Taste ein Zeichen wie „²“ mit AltGr, bleibt es beim Zeichen); Strg+Umschalt+N Standard, Strg+Umschalt+L
+    // Aufzählung.
+    else if (!e.altKey && !e.shiftKey && /^[lej]$/.test(klein)) tun = function () { ausrichtungSetzen(d, { l: "links", e: "zentriert", j: "blocksatz" }[klein]); };
+    else if (e.altKey && /^Digit[1-4]$/.test(e.code) && (k.length !== 1 || /[1-4]/.test(k))) tun = function () { artSetzen(d, "h" + e.code.slice(5)); };
+    else if (e.shiftKey && !e.altKey && klein === "n") tun = function () { artSetzen(d, "absatz"); };
+    else if (e.shiftKey && !e.altKey && klein === "l") tun = function () { artSetzen(d, "liste"); };
+    // Strg+Alt+F wie in Word: die Fußnote an der Schreibmarke.
+    else if (e.altKey && klein === "f") tun = function () { zeichenSetzen(d, "fussnote"); };
+    if (!tun) return false;
+    e.preventDefault(); tun();
+    return true;
   }
 
   // ------------------------------------------------------------ Blöcke zeichnen
@@ -961,14 +1112,33 @@
     if (statisch) return h("div", { class: "ta-bildblock" }, bildVorschau(d, dt, BILD_HOEHE));
     if (!id) return h("div", { class: "ta-bildblock" }, h("div", { class: "ta-bild-leer", style: "height:" + hoehe + "px" },
       B.knopf({ icon: "image", text: t("textBedienung.bildWaehlen"), k: k, onClick: waehlen })));
-    if (d.fokusBlock === b.id) d.leisteBild = { id: b.id, teile: [
-      leisteKnopf({ icon: "image", text: t("textBedienung.bildWechseln"), k: k, onClick: waehlen }),
-      leisteKnopf({ icon: "x", titel: t("textBedienung.bildEntfernen"), k: k + "-weg", onClick: function () {
-        sichern(d); delete dt.medien; delete dt.alt; geaendert(d); P.planen(); B.fokus(k);
-      } })] };
+    (d.bildWahl || (d.bildWahl = {}))[b.id] = waehlen;
     return h("div", { class: "ta-bildblock" }, bildVorschau(d, dt, BILD_HOEHE), P.bau.bildAlt(b, function () { sichern(d); }, function () { geaendert(d); P.planen(); }));
   }
-  function fokusVon(d, b) { return function () { if (d.fokusBlock !== b.id) { d.fokusBlock = b.id; P.planen(); } }; }
+  /** Die Knöpfe „Bild wechseln“ und „Bild entfernen“ für die Leiste des gewählten Blocks (blockLeiste). */
+  function bildKnoepfe(d, b) {
+    var k = "text-bild-" + b.id, waehlen = d.bildWahl && d.bildWahl[b.id];
+    if (!waehlen || !(b.daten || {}).medien) return [];
+    return [
+      leisteKnopf({ icon: "image", text: t("textBedienung.bildWechseln"), k: k, onClick: waehlen }),
+      leisteKnopf({ icon: "x", titel: t("textBedienung.bildEntfernen"), k: k + "-weg", onClick: function () {
+        sichern(d); delete b.daten.medien; delete b.daten.alt; geaendert(d); P.planen(); B.fokus(k);
+      } })];
+  }
+  /* Ein Block bekommt den Fokus. Neu gezeichnet wird nur, wenn sich dadurch etwas zeigt: Die Werkzeugleiste
+   * nennt die Art und die Ausrichtung des Absatzes, manche Blöcke haben eine eigene Leiste. Von einem
+   * gewöhnlichen Absatz zum nächsten ändert sich nichts, und die Pfeiltasten laufen ohne Aufenthalt. */
+  function fokusVon(d, b) {
+    return function () {
+      if (d.fokusBlock === b.id) return;
+      var vorher = d.bloecke[index(d, d.fokusBlock)];
+      d.fokusBlock = b.id;
+      if (!handy() && d.gezeichnet === (vorher && vorher.id) && schlicht(d, vorher) && schlicht(d, b) && leistenArt(vorher) === leistenArt(b)) { d.gezeichnet = b.id; spaeterZeichnen(); }
+      else P.planen();
+    };
+  }
+  function schlicht(d, b) { return !!b && (b.art === "absatz" || b.art === "ueberschrift" || b.art === "liste") && !abschnittAn(d, b); }
+  function leistenArt(b) { var dt = b.daten || {}; return [b.art, dt.ebene, !!dt.nummeriert, dt.ausrichtung || ""].join("|"); }
 
   function textFeld(d, b, statisch, klasse, platzhalter, extra) {
     return feld(d, b.id + ":t", Object.assign({
@@ -1032,11 +1202,13 @@
     if (a === "schritte" || a === "checkliste") {
       var zeilen = String(b.text).split("\n");
       return h("ol", { class: "ta-schritte" }, zeilen.map(function (z, i) {
-        return h("li", null, a === "checkliste" ? h("button",{type:"button",class:"ta-check",role:"checkbox","aria-checked":String(!!(dt.erledigt||[])[i]),"aria-label":z||t("bau.checkliste"),disabled:statisch || null,onClick:function(){sichern(d);dt.erledigt=dt.erledigt||[];dt.erledigt[i]=!dt.erledigt[i];geaendert(d);P.planen();}},icon((dt.erledigt||[])[i]?"check-square":"square")) : h("span", { class: "ta-schritt-nr", "aria-hidden": "true" }, String(i + 1)),
+        return h("li", null, a === "checkliste" ? h("button",{type:"button",class:"ta-check",role:"checkbox","aria-checked":String(!!(dt.erledigt||[])[i]),"aria-label":z||t("bau.checkliste"),"data-check":String(i),disabled:statisch || null,onClick:function(){sichern(d);dt.erledigt=dt.erledigt||[];dt.erledigt[i]=!dt.erledigt[i];geaendert(d);P.planen();}},icon((dt.erledigt||[])[i]?"check-square":"square")) : h("span", { class: "ta-schritt-nr", "aria-hidden": "true" }, String(i + 1)),
           i < zeilen.length - 1 ? h("span", { class: "ta-schritt-linie", "aria-hidden": "true" }) : null,
           feld(d, b.id + ":s" + i, {
             klasse: "ta-p", stil: "padding-top:1px", platzhalter: t("text.pSchritt"), text: z, lang: textSprache(d), einzeilig: true,
-            onText: function (v) { var l = String(b.text).split("\n"); l[i] = v.replace(/\n/g, " "); b.text = l.join("\n"); nachEingabe(d, b.id); },
+            onText: function (v) { var l = String(b.text).split("\n"); l[i] = v.replace(/\n/g, " "); b.text = l.join("\n");
+              var haken = document.querySelector("[data-blatt] " + P.auswahl("data-bid", b.id) + " " + P.auswahl("data-check", String(i))); if (haken) haken.setAttribute("aria-label", l[i] || t("bau.checkliste"));
+              nachEingabe(d, b.id); },
             vorher: schnappschuss(d, b.id + ":s" + i), onFokus: fokusVon(d, b),
             onKey: tasten(d, b, {
               oben: function () { if (i > 0) fokussieren(d, b.id, b.id + ":s" + (i - 1), -1); else return springen(d, b, -1); },
@@ -1134,10 +1306,10 @@
     // Ab 0.21.0: die Stelle, zu der ein Treffer der Suche geführt hat (bis zum nächsten Weg).
     var stelle = !statisch && d.stelle === b.id;
     // Baukasten: Ein Abschnitt einer Seite zeigt Hintergrund und Ausrichtung im Blatt an; gewählt steht seine Leiste über ihm (blockLeiste).
-    var abschnitt = !statisch && abschnittAn(d, b), gewaehltGezeichnet = d.fokusBlock === b.id, gewaehlt = abschnitt && gewaehltGezeichnet;
+    var abschnitt = !statisch && abschnittAn(d, b);
     return h("div", {
       class: "ta-zeile", "data-bid": statisch ? null : b.id, "data-art": b.art, "data-ebene": b.art === "ueberschrift" ? String(hEbene(b)) : null, "data-stelle": stelle ? "1" : null,
-      "data-abschnitt": abschnitt ? "1" : null, "data-gewaehlt": gewaehlt ? "1" : null,
+      "data-abschnitt": abschnitt ? "1" : null, "data-gewaehlt": abschnitt && d.fokusBlock === b.id ? "1" : null,
       "data-hg": abschnitt ? P.abschnitte.wert(b, "hintergrund") : null, "data-ausrichtung": abschnitt ? P.abschnitte.wert(b, "ausrichtung") : null,
       "data-breite": abschnitt ? P.abschnitte.wert(b, "breite") : null, "data-abstand": abschnitt ? P.abschnitte.wert(b, "abstand") : null,
       style: satz ? null : "padding:" + zeilenPolster(b, abschnitt),
@@ -1146,15 +1318,80 @@
        * dass neu gezeichnet wurde. Bei Knöpfen nur still, solange der Fokus von einem Klick kommt: Ein
        * Neuaufbau ließe den Klick an einem neuen Knoten verpuffen; der Klick selbst zeichnet danach. */
       onFocusin: statisch ? null : function (e) {
-        if (gewaehltGezeichnet) return;
+        if (d.gezeichnet === b.id) return;
         d.fokusBlock = b.id;
         var el = e.target, eingabe = /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.type !== "checkbox";
         if (eingabe || (el.matches && el.matches(":focus-visible"))) P.planen();
       },
-      onClick: statisch ? null : function () { if (!gewaehltGezeichnet) { d.fokusBlock = b.id; P.planen(); } }
+      onClick: statisch ? null : function () { if (d.gezeichnet !== b.id) { d.fokusBlock = b.id; P.planen(); } }
     },
       statisch ? null : blockGriff(d, b, gi),
       h("div", { class: "ta-zinhalt" }, blockInhalt(d, b, statisch, nr), P.inline.notizen(b)));
+  }
+
+  /* Die Zeilen des Blatts bleiben zwischen zwei Aufbauten dieselben Knoten, solange sich an ihnen nichts
+   * ändert. Ohne das setzte die Engine bei jedem Menü, jedem Absatzwechsel und jedem Enter den ganzen Text
+   * neu, und ab etwa hundert Absätzen kämen Tasten spürbar verspätet an. Je Zeile steht im Speicher:
+   *   form   alles, wovon ihr Gerüst abhängt (Art, Angaben, Nummer, offenes Menü, Fußnoten); ändert es sich,
+   *          entsteht die Zeile neu
+   *   stand  der ganze Block; ändert sich nur der Text, frischen die Felder sich an Ort und Stelle auf
+   *   felder die Schlüssel ihrer Felder (P.bleibend), die mit ihr stehen bleiben
+   * Bausteine mit eigenem Innenleben (Galerie, Karten, Aufmacher …) entstehen weiter bei jedem Zeichnen neu. */
+  var FEST = { absatz: 1, ueberschrift: 1, zitat: 1, liste: 1, infokasten: 1, abbildung: 1, bild_text: 1, spalten: 1, schritte: 1, checkliste: 1, tabelle: 1, umbruch: 1, trennlinie: 1 };
+  /** Was für alle Zeilen gilt: Sprache und Anrede, Gerät, Layout, Ort des Texts. */
+  function zeilenLage(d) { return [P.sprache(), P.zustand.anrede, handy(), fliessend(d), textSprache(d), P.websiteAn(), (d.kopf || {}).ort].join("|"); }
+  function zeilenForm(d, b, gi, nr) {
+    if (!FEST[b.art]) return null;
+    var dt = b.daten || {}, rest = {}, form = [b.art, rest, d.stelle === b.id, P.inline.fussnoten(b)], abschnitt = abschnittAn(d, b);
+    Object.keys(dt).forEach(function (k) {
+      if (k !== "formate" && !(b.art === "zitat" && k === "von") && !(b.art === "spalten" && (k === "rechts" || k === "mitte"))) rest[k] = dt[k];
+    });
+    if (b.art === "liste") form.push(dt.nummeriert ? nr : 0);
+    if (b.art === "tabelle") { var z = zellen(b); form.push(z.length, z[0].length); }
+    if (b.art === "schritte" || b.art === "checkliste") form.push(String(b.text).split("\n").length);
+    if (dt.medien) form.push(bildMasse[dt.medien] || 0, B.istOffen("bau-alt:bau-alt-" + b.id));
+    if (abschnitt) form.push(["hintergrund", "ausrichtung", "breite", "abstand"].map(function (k) { return P.abschnitte.wert(b, k); }));
+    if (B.istOffen("text-block-menue:" + d.id + ":" + b.id)) form.push("menue", gi, d.bloecke.length);
+    return JSON.stringify(form);
+  }
+  function zeileHolen(d, b, gi, nr, lage) {
+    var da = d.zeilen || (d.zeilen = new Map()), x = da.get(b.id), form = zeilenForm(d, b, gi, nr), stand = form && JSON.stringify(b);
+    // Die Felder müssen noch stehen: Nach dem Besuch einer anderen Seite gibt es sie nicht mehr.
+    if (form && x && x.b === b && x.form === form && x.lage === lage && x.felder.every(function (k) { return (reg[k] = P.bleibend(feldSchluessel(d, k), null)); })) {
+      if (x.stand !== stand) {
+        auffrischen = true;
+        try { blockInhalt(d, b, false, nr); } finally { auffrischen = false; }
+        x.stand = stand;
+      }
+      if (x.abschnitt) { if (d.fokusBlock === b.id) x.el.setAttribute("data-gewaehlt", "1"); else x.el.removeAttribute("data-gewaehlt"); }
+      return x.el;
+    }
+    var aussen = zeilenFelder;
+    zeilenFelder = [];
+    var neu = { b: b, form: form, stand: stand, lage: lage, abschnitt: abschnittAn(d, b), el: zeile(d, b, gi, false, nr), felder: zeilenFelder };
+    zeilenFelder = aussen;
+    if (form) da.set(b.id, neu); else da.delete(b.id);
+    return neu.el;
+  }
+  /** Alle Zeilen des Blatts; was es im Text nicht mehr gibt, verlässt den Speicher. */
+  function zeilenHolen(d, nr) {
+    var lage = zeilenLage(d), gibt = new Set();
+    var l = d.bloecke.map(function (b, i) { gibt.add(b.id); return zeileHolen(d, b, i, nr[i], lage); });
+    if (d.zeilen) d.zeilen.forEach(function (x, id) { if (!gibt.has(id)) d.zeilen.delete(id); });
+    d.gezeichnet = d.fokusBlock;
+    return l;
+  }
+
+  /** Die Zeilen im Blatt sofort an den Text angleichen (nach dem Löschen und Einfügen über mehrere Absätze):
+   *  Die nächste Taste soll schon im richtigen Feld landen. Liefert das Feld zum Schlüssel `key`. */
+  function blattAngleichen(d, key) {
+    var b = document.querySelector("[data-blatt]");
+    if (!b || imEditor() !== d) return null;
+    var l = zeilenHolen(d, nummern(d)), gibt = new Set(l), ende = b.querySelector(":scope > [data-flussende]");
+    [].slice.call(b.children).forEach(function (x) { if (x.classList.contains("ta-zeile") && !gibt.has(x)) x.remove(); });
+    var c = b.querySelector(":scope > .ta-zeile");
+    l.forEach(function (x) { if (x !== c) b.insertBefore(x, c || ende); else { c = c.nextElementSibling; if (c && !c.classList.contains("ta-zeile")) c = null; } });
+    return reg[key] || null;
   }
 
   /* Die Leiste des gewählten Blocks (ab 1.0.0): seine Einstellungen (Bild links oder rechts, Spalten,
@@ -1183,9 +1420,8 @@
       if (zellen(b)[0].length < 5) teile.push(leisteKnopf({ icon: "columns-plus-right", text: t("text.spalte"), k: "text-tabelle-spalte-" + b.id, onClick: function () { sichern(d); setzeZellen(zellen(b).map(function (r) { return r.concat([""]); })); geaendert(d); P.planen(); } }));
     }
     if (a === "galerie" && dt.anordnung !== "folge") teile.push(leisteUmschalter(P.bl.galerieLeiste({ block: b, quelle: "bibliothek", ohneLeiste: true, aendern: function () { d.fokusBlock = b.id; geaendert(d); } })));
-    else { var bau = P.bau.leiste({ b: b, sichern: function () { sichern(d); d.inlineAuswahl = null; }, geaendert: function () { nachEingabe(d, b.id); } }); if (bau) teile.push(leisteUmschalter(bau)); }
-    // Das Bild des Blocks (blockBild hat es beim Zeichnen der Zeile vermerkt): wechseln und entfernen.
-    if (d.leisteBild && d.leisteBild.id === b.id) teile = teile.concat(d.leisteBild.teile);
+    else { var bau = P.bau.leiste({ b: b, sichern: function () { sichern(d); d.inlineAuswahl = null; }, geaendert: function () { nachEingabe(d, b.id); P.planen(); } }); if (bau) teile.push(leisteUmschalter(bau)); }
+    teile = teile.concat(bildKnoepfe(d, b));
     var ab = abschnittAn(d, b) ? P.abschnitte.leiste({ b: b, erster: i === 0, letzter: i === d.bloecke.length - 1,
       setzen: function (k, w) { gestaltungSetzen(d, b, k, w); },
       zuruecksetzen: function () { sichern(d); b.daten = Object.assign({}, b.daten); delete b.daten.gestaltung; d.fokusBlock = b.id; geaendert(d); P.planen(); },
@@ -1366,8 +1602,7 @@
     var m = fliessend(d) ? null : flussMass(d);
     if (!m) { d.folgen = null; d.markeFolgen = false; schwebendesSetzen(d); }
     else {
-      var ende = m.f.querySelector("[data-flussende]"), er = ende && ende.getClientRects()[0];
-      d.seiten = er ? spalteVon(m, er.left) + 1 : 1;
+      seitenZaehlen(d, m);
       var ziel = d.seite;
       if (d.folgen) { var s = blockSeiten(d, d.folgen, m); if (s && (ziel < s[0] || ziel > s[1])) ziel = s[0]; }
       d.folgen = null;
@@ -1423,7 +1658,7 @@
   window.addEventListener("keydown", function (e) {
     var d = imEditor(), z = P.zustand, ziel = e.target, mod = e.ctrlKey || e.metaKey;
     if (!d || e.defaultPrevented || e.isComposing) return;
-    var ganz = mod && !e.altKey && !e.shiftKey ? { p: drucken, s: speichern }[e.key.toLowerCase()] : e.key === "F12" && !mod && !e.altKey && !e.shiftKey ? wordSpeichern : null;
+    var ganz = mod && !e.altKey && !e.shiftKey ? { p: drucken, s: vonHand }[e.key.toLowerCase()] : e.key === "F12" && !mod && !e.altKey && !e.shiftKey ? wordSpeichern : null;
     if (ganz) { e.preventDefault(); if (!document.querySelector(".pb-modal-schleier")) ganz(d); return; }
     if (fliessend(d) || z.offen || z.palette || !ziel || !ziel.closest) return;
     var imBlatt = !!ziel.closest("[data-blatt]");
@@ -1476,21 +1711,26 @@
   // ------------------------------------------------------------ Speicherstand
   function speicherAnzeige(d) {
     var s = d.speichern;
+    if (speicherZustand(d) === "offen") return t("text.offen");
     if (s === "gespeichert") return t("text.gespeichert", { rev: d.revision, zeit: P.zeit(d.gespeichertUm, "relativ") });
     if (s === "fehler") return t("text.fehlerS", { grund: (d.speicherFehler && d.speicherFehler.text) || "" });
     return t("text." + { ausstehend: "ausstehend", speichert: "speichert", konflikt: "konfliktS" }[s]);
   }
-  /** Der Speicherstand in der Statusleiste: „Gespeichert“, solange nichts offen ist, sonst der Knopf „Speichern“. */
+  /** Der Speicherstand in der Statusleiste: „Gespeichert“, solange nichts offen ist, sonst der Knopf „Speichern“.
+   *  Das Sichern nebenher zeigt er nicht; nur wenn es misslingt, sagt er es. data-zustand nennt es trotzdem. */
+  function speicherZustand(d) {
+    if (d.speichern === "fehler" || d.speichern === "konflikt") return d.speichern;
+    return d.behaelt ? "speichert" : d.offen ? "offen" : "gespeichert";
+  }
   function speicherAktionen(d) {
-    var s = d.speichern, fertig = s === "gespeichert", laeuft = s === "speichert", schlimm = s === "fehler" || s === "konflikt";
+    var s = speicherZustand(d), fertig = s === "gespeichert", laeuft = s === "speichert", schlimm = s === "fehler" || s === "konflikt";
     var label = t(fertig ? "textBedienung.gespeichert" : laeuft ? "textSeite.k_speichert" : s === "konflikt" ? "text.loesen" : "textBedienung.speichern");
-    return h("div", { class: "ta-speicher-aktionen", "data-zustand": s },
+    return h("div", { class: "ta-speicher-aktionen", "data-zustand": d.speichern, "data-anzeige": s },
       h("button", { class: "ta-speicher-knopf", type: "button", "data-k": "text-speichern",
         title: speicherAnzeige(d) + (fertig || laeuft || schlimm ? "" : " (" + P.kuerzel("Mod+S") + ")"), "aria-label": label, "aria-disabled": String(fertig || laeuft),
         onClick: function () {
           if (fertig || laeuft) return;
-          if (d.konflikt) { d.konfliktZu = false; P.planen(); }
-          else speichern(d);
+          vonHand(d);
         } }, icon(fertig ? "check" : laeuft ? "arrows-clockwise" : schlimm ? "warning-circle" : "floppy-disk"), h("span", { class: "ta-speicher-text" }, label)),
       h("span", { class: "pb-unsichtbar", role: "status" }, label));
   }
@@ -1642,18 +1882,20 @@
    *     Esc zurück in den Text.
    *   - Sie rollt nie: Was nicht passt, wandert in der Reihenfolge UEBERLAUF nach „Mehr“ (leisteAnpassen). */
   function zeichenSetzen(d, art) {
+    if (P.bereich.aktiv(d)) { P.bereich.zeichenSetzen(d, art); return; }
     P.inline.setzen(d, art, function () { sichern(d); }, function () { geaendert(d); P.planen(); }, function (id, key, a, e) { fokussieren(d, id, key, a, true); d.fokusZiel.ende = e; });
   }
   function ausrichtungSetzen(d, wert) {
-    var b = d.bloecke[index(d, d.fokusBlock)];
-    if (!ausrichtbar(b)) return;
-    sichern(d); b.daten = Object.assign({}, b.daten);
-    if (wert === "links") delete b.daten.ausrichtung; else b.daten.ausrichtung = wert;
+    var l = (P.bereich.aktiv(d) ? P.bereich.bloecke(d) : [d.bloecke[index(d, d.fokusBlock)]]).filter(ausrichtbar);
+    if (!l.length) return;
+    sichern(d);
+    l.forEach(function (b) { b.daten = Object.assign({}, b.daten); if (wert === "links") delete b.daten.ausrichtung; else b.daten.ausrichtung = wert; });
     geaendert(d); P.planen();
   }
   function ausrichtbar(b) { return !!b && !!(TEXTARTIG[b.art] || b.art === "spalten" || b.art === "bild_text"); }
   /** Zurück zur Markierung im Text (Esc in der Leiste, nach einer Wahl in einem ihrer Menüs). */
   function inDenText(d) {
+    if (P.bereich.aktiv(d)) { P.bereich.fokus(); return; }
     var s = d.inlineAuswahl;
     if (!s || !reg[s.key]) return;
     fokussieren(d, s.key.split(":")[0], s.key, s.a, true); d.fokusZiel.ende = s.e;
@@ -1662,9 +1904,11 @@
   /** Alle Werkzeuge des Texts, einmal beschrieben: für die Knöpfe der Leiste und die Zeilen von „Mehr“.
    *  {k (data-k), ic, text, taste (P.kuerzel), an, aus, tun, fenster (öffnet ein Fenster: Fokus nicht in den Text)} */
   function werkzeuge(d) {
-    var fb = d.bloecke[index(d, d.fokusBlock)], dt = (fb && fb.daten) || {}, art = fb && fb.art, textartig = !!(fb && TEXTARTIG[art]);
+    // Gilt eine Markierung über mehrere Absätze, zeigen Vorlage und Ausrichtung den ersten von ihnen.
+    var bereich = P.bereich.aktiv(d) ? P.bereich.bloecke(d).filter(function (x) { return TEXTARTIG[x.art]; })[0] || {} : null;
+    var fb = bereich && bereich.id ? bereich : d.bloecke[index(d, d.fokusBlock)], dt = (fb && fb.daten) || {}, art = fb && fb.art, textartig = !!(fb && TEXTARTIG[art]);
     var liste = art === "liste" && !dt.nummeriert, nummern = art === "liste" && !!dt.nummeriert, aus = dt.ausrichtung || "links", s = P.zustand;
-    function zeichen(x, ic, taste) { return { k: "text-band-" + x, ic: ic, text: t((x === "fett" || x === "kursiv" ? "text." : "band.") + x), taste: taste, an: P.inline.aktiv(d, x), aus: !fb, tun: function () { zeichenSetzen(d, x); } }; }
+    function zeichen(x, ic, taste) { return { k: "text-band-" + x, ic: ic, text: t((x === "fett" || x === "kursiv" ? "text." : "band.") + x), taste: taste, an: bereich ? P.bereich.zeichenAn(d, x) : P.inline.aktiv(d, x), aus: !fb && !bereich, tun: function () { zeichenSetzen(d, x); } }; }
     function vorlage(wert, text, taste) { return { k: "text-band-vorlage-" + wert, wert: wert, text: text, taste: taste, radio: true, an: wert === "absatz" ? art === "absatz" || art === "liste" : textartig && artWert(fb) === wert, aus: !textartig, tun: function () { artSetzen(d, wert); } }; }
     function richtung(wert, ic, taste) { return { k: "text-band-" + wert, wert: wert, ic: ic, text: t("band." + wert), taste: taste, radio: true, an: ausrichtbar(fb) && aus === wert, aus: !ausrichtbar(fb), tun: function () { ausrichtungSetzen(d, wert); } }; }
     function neu(x, ic, text) { return { k: "text-band-neu-" + x, ic: ic, text: text, tun: function () { bausteinEinfuegen(d, x); } }; }
@@ -1890,6 +2134,12 @@
    *  ein Klick führt zur Wahl in der rechten Seitenleiste. */
   function ortZeile(d) {
     if (!P.websiteAn() || !fliessend(d)) return null;
+    // Auch sie bleibt stehen wie die Zeilen des Texts (zeileHolen), solange sie dasselbe sagt.
+    var form = zeilenLage(d), x = d.ortZeile;
+    if (!x || x.form !== form) x = d.ortZeile = { form: form, el: ortZeileBauen(d) };
+    return x.el;
+  }
+  function ortZeileBauen(d) {
     return h("div", { class: "ta-ort", "data-bedien": "1" },
       h("button", { type: "button", class: "ta-ort-knopf", "data-k": "text-ort", title: t("wl.ortTip"), onClick: ortZeigen },
         h("span", null, t("wl.ort_" + ((d.kopf || {}).ort || "hier"))), h("span", { class: "ta-ort-aendern" }, t("wl.ortAendern"))));
@@ -1900,7 +2150,6 @@
     var fl = fliessend(d), sc = d.zoom || d.fit, g = geo(d), nr = nummern(d), unten = handy() ? werkzeugleiste(d) : null;
     // Die Wortzahl wie in Word; auf dem Handy reicht der Platz der Statusleiste nicht.
     var n = handy() ? 0 : woerterZaehlen(d), woerter = handy() ? null : h("span", { class: "ta-woerter", "data-k": "text-woerter" }, n === 1 ? t("text.einWort") : t("text.woerter", { n: P.zahl(n) }));
-    d.leisteBild = null;
     if (webVorschauAn(d)) return { blaettern: null, zoom: null, woerter: woerter, knoten: h("div", { class: "ta-editor", "data-vorschau": "1" },
       P.editor.vorschau({ src: P.websitePortal ? P.websitePortal.entwurf(webVorschauPfad(d)) : null }), unten) };
     var titel = feld(d, "titel", {
@@ -1909,15 +2158,15 @@
       vorher: schnappschuss(d, "titel"),
       onFokus: function () { if (d.fokusBlock) { d.fokusBlock = null; P.planen(); } },
       onKey: tasten(d, null, {
-        enter: function () { var b = d.bloecke[0]; if (ersteTaste(b)) fokussieren(d, b.id, ersteTaste(b), 0); else einfuegen(d, "absatz", 0); }
+        enter: function () { var b = d.bloecke[0]; if (ersteTaste(b)) fokussieren(d, b.id, ersteTaste(b), 0); else einfuegen(d, "absatz", 0); },
+        unten: function () { var b = d.bloecke[0]; if (!ersteTaste(b)) return springen(d, b, 1); wandern(d, b.id, ersteTaste(b), 0); }
       })
     }, false);
     titel.addEventListener("blur", titelBlur);
-    var inhalt = [titel, ortZeile(d),
-      d.bloecke.map(function (b, i) { return zeile(d, b, i, false, nr[i]); })];
-    var rahmen;
+    // Der Titel und die Zeilen bleiben im Dokument stehen, auch wenn die Seite rundherum neu entsteht (P.halten).
+    var inhalt = [titel, ortZeile(d), zeilenHolen(d, nr)], rahmen;
     if (fl) rahmen = h("div", { class: "ta-blatt-rahmen", "data-blatt-rahmen": "1", "data-fliessend": "1", "data-website": P.abschnitte.blatt(d) },
-      h("div", { class: "ta-blatt", "data-blatt": "1", role: "group", "aria-label": t("textMobil.text") }, inhalt));
+      P.halten(h("div", { class: "ta-blatt", "data-blatt": "1", "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, role: "group", "aria-label": t("textMobil.text") }), "text:" + d.id + ":web", inhalt));
     else {
       d.seite = Math.max(0, Math.min(d.seite, d.seiten - 1));
       /* Der Rahmen hat die Größe des Papiers im Maßstab und schneidet die übrigen Seiten ab. Die Engine
@@ -1925,8 +2174,8 @@
       rahmen = h("div", { class: "ta-blatt-rahmen", "data-blatt-rahmen": "1", "data-druck": "1", style: "width:" + (g.b * sc) + "px;height:" + (g.h * sc) + "px",
         onScroll: function (e) { var x = e.currentTarget; if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } },
         h("div", { class: "ta-papier", "data-papier": "1", "data-seite": String(d.seite + 1), "data-seiten": String(d.seiten), style: "width:" + g.bMm + "mm;height:" + g.hMm + "mm;transform:scale(" + sc + ")" },
-          h("div", { class: "ta-blatt ta-fluss", "data-blatt": "1", "data-fluss": "1", role: "group", "aria-label": t("text.seite", { n: d.seite + 1 }), style: flussStil(g, d.seite) },
-            inhalt, h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" })),
+          P.halten(h("div", { class: "ta-blatt ta-fluss", "data-blatt": "1", "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, "data-fluss": "1", role: "group", "aria-label": t("text.seite", { n: d.seite + 1 }), style: flussStil(g, d.seite) }), "text:" + d.id + ":druck",
+            [inhalt, h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" })]),
           seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", "data-seitenzahl": "1", "aria-hidden": "true", style: zahlStil(g) }, String(d.seite + 1)) : null));
     }
     var leiste = blockLeiste(d);
@@ -2097,13 +2346,16 @@
   /** Word und PDF gibt es nur im Programmfenster: Im Browser sagt es ein Satz, alles andere ist ein Fehler. */
   function nurProgramm(f) { if (f && f.code === "nicht_verfuegbar") B.toast(t("band.nurProgramm"), null, true); else B.fehlerToast(f); }
   /** Die Wörter des Texts für die Statusleiste (Titel, Text und die übrigen Felder der Blöcke). */
+  var WORT = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu, woerterJe = new WeakMap();
   function woerterZaehlen(d) {
-    var n = 0, re = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu;
-    function z(s) { if (typeof s === "string" && s) n += (s.match(re) || []).length; }
+    function z(l) { return l.reduce(function (n, s) { return n + (typeof s === "string" && s ? (s.match(WORT) || []).length : 0); }, 0); }
     // „Ohne Titel“ ist kein geschriebenes Wort: Ein neuer Text beginnt bei null.
-    if (d.titel !== t("texte.ohneTitel")) z(d.titel);
-    d.bloecke.forEach(function (b) { var dt = b.daten || {}; z(b.text); z(dt.von); z(dt.rechts); z(dt.mitte); z(dt.titel); });
-    return n;
+    return d.bloecke.reduce(function (n, b) {
+      // Gezählt wird nur, was sich geändert hat.
+      var dt = b.daten || {}, l = [b.text, dt.von, dt.rechts, dt.mitte, dt.titel], x = woerterJe.get(b);
+      if (!x || l.some(function (s, i) { return s !== x.l[i]; })) woerterJe.set(b, x = { l: l, n: z(l) });
+      return n + x.n;
+    }, d.titel !== t("texte.ohneTitel") ? z([d.titel]) : 0);
   }
   /** „Als Word speichern“: erst sichern, dann setzt der Kern das Dokument (werkstatt_text_speichern_als).
    *  Das PDF entsteht nicht mehr dort, sondern aus dem Druckbogen (pdfSpeichern). */
@@ -2315,6 +2567,12 @@
       inhalt: [vorne, handy() ? null : werkzeugleiste(d), ed.knoten]
     };
   }
+  var kern = { TEXTARTIG: TEXTARTIG, feld: function (key) { return reg[key]; }, index: index, punkt: punkt, versatz: versatz, auswahlLesen: auswahlLesen, auswahlSetzen: auswahlSetzen,
+    klon: klon, neueId: neueId, neuerBlock: neuerBlock, ersteTaste: ersteTaste, quelleBewahren: quelleBewahren, blattAngleichen: blattAngleichen,
+    sichern: sichern, rueckgaengig: rueckgaengig, geaendert: nachEingabe, fokussieren: fokussieren, wandern: wandern, springen: springen, blockOhneFeld: blockOhneFeld, kuerzel: kuerzel,
+    imEditor: function () { var d = imEditor(); return d && d.status === "ok" && !webVorschauAn(d) ? d : null; },
+    fliessend: fliessend, flussMass: flussMass, spalteVon: spalteVon, seiteZeigen: seiteZeigen, spaeterZeichnen: spaeterZeichnen };
+  P.bereich.anbinden(kern); P.ablage.anbinden(kern);
   // Wege der früheren Teile (bis Etappe 2d eigene Seiten) führen in den Editor.
   var ALTE_TEILE = ["einordnung", "versionen", "veroeffentlichen", "einstellungen"];
 
@@ -2340,6 +2598,7 @@
     wechsel: function (weg) { naviZuklappen(); ladenFuer(weg, false); },
     bau: function (weg, z) {
       reg = {};
+      clearTimeout(ruheUhr); // Dieses Zeichnen zeigt schon alles.
       naviPruefen();
       var w = wegTeile(weg), id = w.id;
       if (!id) { setTimeout(function () { P.navigiere("texte"); }, 0); return B.laden(); }
@@ -2398,6 +2657,7 @@
           merk.el.focus({ preventScroll: true });
           if (merk.sel) auswahlSetzen(merk.el, merk.sel.a, merk.sel.e, merk.sel.notiz);
         }
+        P.bereich.nachBau(d);
       });
 
       var seite = B.seite(Object.assign(kopf(d), teil(d), {

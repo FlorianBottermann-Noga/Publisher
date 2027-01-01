@@ -450,9 +450,8 @@
 
   // ------------------------------------------------------------ Seite
   // Neuladen oder Schließen fragt nach, solange ein Feld nicht gespeichert ist.
-  P.ungespeichert("website-angaben", function () {
-    return beschaeftigt() || FORMULARE.some(function (z) { return Object.keys(z.entwurf).some(z.offen); });
-  });
+  function offen() { return beschaeftigt() || FORMULARE.some(function (z) { return Object.keys(z.entwurf).some(z.offen); }); }
+  P.ungespeichert("website-angaben", offen);
 
   P.stil("wan", [
     ".wan{display:flex;flex-direction:column;gap:40px}",
@@ -471,6 +470,8 @@
   ].join("\n"));
 
   P.websiteAngaben = {
+    /** Steht noch eine Eingabe da, die nicht gespeichert ist? */
+    offen: offen,
     /** Schickt ab, was noch offen ist, und wartet, bis nichts mehr unterwegs ist (vor dem Veröffentlichen). */
     sichern: function () {
       offenesAbschicken();

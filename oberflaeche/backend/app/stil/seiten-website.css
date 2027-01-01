@@ -143,7 +143,7 @@
 .wst-titel { display: flex; align-items: center; min-width: 0; }
 .wst-griff { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 36px; color: var(--pub-text-muted); font-size: 18px; cursor: grab; touch-action: none; opacity: .6; }
 .wst-griff[data-fest] { cursor: inherit; }
-.wst-zeile:is(:hover, :focus-within, [data-zieht]) .wst-griff { opacity: 1; }
+.wst-zeile:is(:hover, [data-fokus-in], [data-zieht]) .wst-griff { opacity: 1; }
 .wst-symbol { flex: none; color: var(--pub-text-muted); }
 .wst-unter { display: block; font-size: var(--pub-text-xs); line-height: 18px; color: var(--pub-text-muted); }
 .wst-zeile[data-aus] .tx-titel, .wst-zeile[data-aus] .tx-titel-link { color: var(--pub-text-muted); }

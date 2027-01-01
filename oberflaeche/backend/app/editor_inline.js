@@ -56,9 +56,36 @@
     punkt(0);g.slice(0,-1).forEach(function(a,i){aus.push({text:text.slice(a,g[i+1]),bis:g[i+1],formate:l.filter(function(x){return x.von<=a&&x.bis>=g[i+1]&&x.bis>x.von;})});punkt(g[i+1]);});return aus;
   }
   function noten(b) { var f=(b.daten||{}).formate||{},l=[];Object.keys(f).sort(function(a,b){return a===b?0:a==="t"?-1:b==="t"?1:a.localeCompare(b,"en",{numeric:true});}).forEach(function(k){f[k].forEach(function(x){if(x.art==="fussnote")l.push(x);});});return l; }
+  /* Meist zeigt das Feld nach einer Eingabe schon, was das Modell sagt: Die Engine hat den Buchstaben selbst
+   * gesetzt. Dann bleibt alles stehen. Neu aufgebaut würde sonst bei jedem Tastendruck der ganze Absatz, und
+   * das Setzen der Schreibmarke danach kostet in langen Texten ein Vielfaches des Tippens. Verglichen werden
+   * Läufe: zusammenhängender Text mit denselben Formaten, dazwischen die Fußnoten. */
+  var FORMATTAG={STRONG:"fett",EM:"kursiv",U:"unterstrichen",S:"durchgestrichen"};
+  function lauf(l,text,form){var v=l[l.length-1];if(v&&v[1]===form&&form!=="#")v[0]+=text;else if(text||form==="#")l.push([text,form]);}
+  function laeufeImFeld(el){
+    var l=[],gut=true;
+    (function geh(k,formen){for(var n=k.firstChild;n&&gut;n=n.nextSibling){
+      if(n.nodeType===3){lauf(l,n.data,formen.slice().sort().join("\u0001"));continue;}
+      var art=n.nodeType===1&&FORMATTAG[n.tagName];
+      if(art)geh(n,formen.concat(art));
+      else if(n.nodeType===1&&n.className==="ta-inline-link")geh(n,formen.concat("link:"+n.title));
+      else if(n.nodeType===1&&n.className==="ta-inline-fussnote")lauf(l,n.getAttribute("data-notiz")+n.getAttribute("data-notiz-wert"),"#");
+      else gut=false;
+    }})(el,[]);
+    return gut?JSON.stringify(l):null;
+  }
+  function laeufeImModell(b,text,l){
+    var aus=[];
+    teile(text,l).forEach(function(s){
+      lauf(aus,s.text,s.formate.filter(function(x){return x.art!=="fussnote";}).map(function(x){return x.art==="link"?"link:"+x.wert:x.art;}).sort().join("\u0001"));
+      s.formate.forEach(function(x){if(x.art==="fussnote"&&x.bis===s.bis)lauf(aus,(noten(b).indexOf(x)+1)+JSON.stringify(x),"#");});
+    });
+    return JSON.stringify(aus);
+  }
   function zeichnen(el,d,key,text) {
     var z=bezug(d,key), l=z?liste(z.b,z.feld):[], signatur=JSON.stringify([text,l,z?noten(z.b):[]]);
     if(el._inlineStand===signatur&&el.textContent===text)return;
+    if(laeufeImFeld(el)===laeufeImModell(z&&z.b,text,l)){el._inlineStand=signatur;return;}
     var sel=document.activeElement===el&&el._inlineOptionen&&el._inlineOptionen.lesen(el);
     el.replaceChildren.apply(el,teile(text,l).map(function(s){
       var n=document.createTextNode(s.text);
@@ -142,11 +169,26 @@
     /* Ein Hauptknopf; „Entfernen“ steht ruhig daneben und nur, wenn es etwas zu entfernen gibt. */
     fuss:[w.vorhanden?B.knopf({text:t("zeichen.entfernen"),art:"ruhig",aus:!w.wert.trim(),k:"text-inline-entfernen",onClick:function(){w.anwenden(true);}}):null,h("button",{class:"btn btn-primary",type:"button","data-art":"haupt","data-k":"text-inline-uebernehmen",onClick:function(){w.anwenden(false);}},t("zeichen.uebernehmen"))]});}
   function teilen(b,n,feld,a,e) { var l=liste(b,feld),rechts=l.filter(function(x){return x.bis>e;}).map(function(x){return Object.assign({},x,{von:Math.max(0,x.von-e),bis:x.bis-e});});schreiben(b,feld,l.filter(function(x){return x.von<a||(x.art==="fussnote"&&x.von===x.bis&&x.von===a);}).map(function(x){return Object.assign({},x,{bis:Math.min(a,x.bis)});}));schreiben(n,"t",rechts); }
+  /** Im Feld [a, e) durch `n` Zeichen mit den Formaten `l` (ab 0 gezählt) ersetzen: Was links und rechts davon steht, behält seine. */
+  function ersetzen(d,key,a,e,n,l) {
+    var z=bezug(d,key);if(!z)return;
+    var nach=a+n-e;d.inlineNotenWeg=null;
+    var neu=liste(z.b,z.feld).reduce(function(aus,x){
+      if(x.von===x.bis){if(x.von<=a)aus.push(x);else if(x.von>=e)aus.push(Object.assign({},x,{von:x.von+nach,bis:x.bis+nach}));return aus;}
+      // Ohne eigene Formate des Eingefügten läuft ein Format darüber hinweg wie beim Tippen.
+      if(!l.length&&x.von<a&&x.bis>=e){aus.push(Object.assign({},x,{bis:x.bis+nach}));return aus;}
+      if(x.von<a)aus.push(Object.assign({},x,{bis:Math.min(x.bis,a)}));
+      if(x.bis>e)aus.push(Object.assign({},x,{von:Math.max(x.von,e)+nach,bis:x.bis+nach}));
+      return aus;
+    },[]);
+    schreiben(z.b,z.feld,neu);
+    l.forEach(function(x){if(x.art==="fussnote")schreiben(z.b,z.feld,liste(z.b,z.feld).concat(Object.assign({},x,{von:x.von+a,bis:x.bis+a})));else if(x.bis>x.von)bereichSetzen(z.b,z.feld,x.von+a,x.bis+a,x.art,x.wert,false);});
+  }
   function verbinden(b,n,pos) {schreiben(b,"t",liste(b,"t").concat(liste(n,"t").map(function(x){return Object.assign({},x,{von:x.von+pos,bis:x.bis+pos});})));}
   function notizen(b){var l=noten(b);return l.length?h("ol",{class:"ta-fussnoten","aria-label":t("zeichen.anmerkungen")},l.map(function(x){return h("li",null,x.wert);})):null;}
   function listeEntfernen(b,praefix,index){var f=(b.daten||{}).formate;if(!f)return;var neu={},muster=new RegExp("^"+praefix+"(\\d+)(.*)$");Object.keys(f).forEach(function(k){var m=k.match(muster);if(!m)neu[k]=f[k];else if(+m[1]!==index)neu[praefix+(+m[1]>index?+m[1]-1:+m[1])+m[2]]=f[k];});b.daten.formate=neu;}
   function schrittTeilen(b,i,a,e){var f=(b.daten||{}).formate||{},l=liste(b,"s"+i),neu={};Object.keys(f).forEach(function(k){var m=k.match(/^s(\d+)$/);if(!m)neu[k]=f[k];else if(+m[1]!==i)neu["s"+(+m[1]>i?+m[1]+1:+m[1])]=f[k];});b.daten=b.daten||{};b.daten.formate=neu;schreiben(b,"s"+i,l.filter(function(x){return x.von<a||(x.art==="fussnote"&&x.von===x.bis&&x.von===a);}).map(function(x){return Object.assign({},x,{bis:Math.min(a,x.bis)});}));schreiben(b,"s"+(i+1),l.filter(function(x){return x.bis>e;}).map(function(x){return Object.assign({},x,{von:Math.max(0,x.von-e),bis:x.bis-e});}));}
   function begrenzen(b,praefix,n){var f=(b.daten||{}).formate;if(!f)return;var re=new RegExp("^"+praefix+"(\\d+)$");Object.keys(f).forEach(function(k){var m=k.match(re);if(m&&+m[1]>=n)delete f[k];});}
   function hatNotiz(b,feld){return liste(b,feld).some(function(x){return x.art==="fussnote";});}
-  P.inline={markeOrt:markeOrt,markePunkt:markePunkt,vorEingabe:vorEingabe,loeschen:loeschen,schrittTeilen:schrittTeilen,begrenzen:begrenzen,hatNotiz:hatNotiz,listeEntfernen:listeEntfernen,feld:feld,aendern:aendern,setzen:setzen,aktiv:aktiv,fenster:fenster,teilen:teilen,verbinden:verbinden,notizen:notizen,zeichnen:zeichnen};
+  P.inline={fussnoten:noten,liste:liste,teile:teile,bereichSetzen:bereichSetzen,ersetzen:ersetzen,markeOrt:markeOrt,markePunkt:markePunkt,vorEingabe:vorEingabe,loeschen:loeschen,schrittTeilen:schrittTeilen,begrenzen:begrenzen,hatNotiz:hatNotiz,listeEntfernen:listeEntfernen,feld:feld,aendern:aendern,setzen:setzen,aktiv:aktiv,fenster:fenster,teilen:teilen,verbinden:verbinden,notizen:notizen,zeichnen:zeichnen};
 })();
