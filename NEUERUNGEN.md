@@ -5,6 +5,15 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## 1.4.0
+
+- Schreiben und Löschen im Editor reagieren jetzt sofort, auch in langen Texten. Bisher lief eine gehaltene Löschtaste noch lange nach und löschte zu viel.
+- Über Absätze hinweg markieren: Zieh mit der Maus oder halte Umschalt und klicke. Löschen, Überschreiben, Fett, Kursiv, Ausrichtung und Formatvorlage gelten dann für alles Markierte; Strg+A markiert den ganzen Text.
+- Kopieren, Ausschneiden und Einfügen über mehrere Absätze. Was du aus Word, LibreOffice oder dem Browser einfügst, behält Überschriften, Listen, Tabellen, Fett, Kursiv und Links. Strg+Umschalt+V fügt nur den Text ein.
+- Die Pfeiltasten führen von Absatz zu Absatz, in Tabellen und bis zum Titel, ohne dass die Schreibmarke zur Seite springt. Strg+Pos1 und Strg+Ende führen an den Anfang und das Ende des Texts. Ein Klick neben den Text setzt die Schreibmarke an die nächste Stelle.
+- Vor dem Schließen fragt Publisher jetzt „Änderungen speichern?“, wenn du einen Text geändert und noch nicht gespeichert hast: „Speichern“, „Nicht speichern“ oder „Abbrechen“. Ebenso vor einem Update und beim Wechsel der Website.
+- Unten rechts im Editor steht dafür „Speichern“, bis du es anklickst oder Strg+S drückst. Publisher sichert weiter nebenher, damit ein Absturz nichts kostet.
+
 ## 1.3.0
 
 - Publisher legt beim Einschalten der Website keine Seiten mehr von selbst an. Es fragt, welche du willst: Startseite, Blog, Über mich, Kontakt, Impressum, Datenschutzerklärung und Nutzungsbedingungen. Du kannst auch ohne Seiten beginnen; Website › Seiten und die Übersicht zeigen das dann.

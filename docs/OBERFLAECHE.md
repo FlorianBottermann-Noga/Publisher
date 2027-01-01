@@ -114,7 +114,23 @@ istAttrappe}`.
 `gemeinsam/kern.js` stellt `window.P` bereit. Bei jeder Zustandsänderung baut er die ganze Oberfläche
 neu, einmal je Animationsbild (`P.setze(teil)`, `P.planen()`). Zwischen `pointerdown` und Klick und
 solange die Leertaste auf einem Knopf liegt, wartet das Zeichnen; `P.nachBedienung(f)` läuft danach.
-Was einen Neuaufbau nicht übersteht, hält `P.bleibend(schluessel, erzeugen)`, etwa den Editor.
+Was einen Neuaufbau nicht übersteht, hält `P.bleibend(schluessel, erzeugen)`, etwa die Schreibfelder des
+Editors. `P.halten(element, schluessel, kinder)` (ab 1.4.0) hält einen Behälter samt Kindern: Gleiche Knoten
+bleiben stehen, nur neue und fehlende ändern sich. So bleibt das Blatt eines langen Texts beim Zeichnen
+unberührt. Ein Nachbar ohne Hörer mit `data-bleibt-gleich` (die Seitenzahl am Blatt) bleibt ebenfalls stehen,
+solange er gleich aussieht: Kommt neben oder in den Spaltensatz ein neuer Knoten, setzt WebKit den ganzen Text noch einmal.
+
+**CSS und WebKit** (ab 1.4.0): WebKit (das Programm unter Linux und macOS) berechnet bei manchen Regeln nach
+jeder Änderung die Stile der ganzen Seite neu; in einem langen Text dauert eine Taste dann eine Sekunde und mehr.
+Deshalb in allem, was neben dem Editor steht:
+
+- kein `:focus-within` vor einem Nachfahren (`.a:focus-within .b`). Dafür setzt der Kern `data-fokus-in` an die
+  Elemente in `FOKUS_IN` (kern.js); ohne Nachfahren dahinter ist `:focus-within` in Ordnung.
+- kein `~ *` und kein `:has()` in einer Verneinung oder vor einem Geschwister, etwa
+  `.a:not(:has(> .b)) + .c`. Was gilt, weiß die Oberfläche beim Bauen und schreibt es als Attribut
+  (`data-schiebt` im Seitenkopf).
+- `:empty`, `:first-child` und Ähnliches nur an einer Klasse (`.ta-quelle:empty`), nicht hinter `:is(…)`.
+- `document.documentElement` nur ändern, wenn sich der Wert ändert (auch `lang`).
 
 - **Seiten:** `P.seite(name, {bau, betreten, wechsel, umleiten, krumen, fokusFaehig})`. `betreten` läuft
   beim Wechsel auf die Seite, `wechsel` bei einem neuen Weg auf derselben. `P.beiWegwechsel(f)` läuft
@@ -546,7 +562,7 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   Ausrichtung, Listen, Link, Exportieren, Vorschau, Wiederholen, Rückgängig; zuletzt Kursiv, Fett und
   die Formatvorlage). Jede Funktion bleibt so bei jeder Breite erreichbar.
 - **Statusleiste**: Seiten und Wörter, Weblayout und Drucklayout, Zoom und der Speicherstand
-  (`text-speichern`: „Gespeichert“ leise mit Haken, ungesichert „Speichern“). Kein Schalter steht an
+  (`text-speichern`: „Gespeichert“ leise mit Haken, mit offenen Änderungen „Speichern“). Kein Schalter steht an
   zwei Stellen.
 - **Tasten**: Strg+B, I, U, Strg+Umschalt+K (Link), Strg+Alt+F (Fußnote), Strg+L, E, J (Ausrichtung),
   Strg+Alt+1 bis 4 (Überschrift; ergibt die Taste mit AltGr ein Zeichen wie „²“, bleibt es beim
@@ -575,7 +591,11 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   ein Fluss mit allen Bausteinen als Mehrspaltensatz, eine Spalte je Seite; die Engine bricht
   zeilengenau um. Gedruckt und als PDF gespeichert wird derselbe Satz über den Druckbogen
   (`[data-druckbogen]`, neben `#app`).
-- **Speichern:** etwa 1,5 s nach der letzten Eingabe mit `text_speichern`. Bei einem Konflikt steht der
+- **Speichern:** nebenher etwa 1,5 s nach der letzten Eingabe mit `text_speichern` (`data-zustand` an
+  `.ta-speicher-aktionen`). Zu sehen ist, was die Person entschieden hat (`data-anzeige`, ab 1.4.0): „Speichern“,
+  solange etwas offen ist, sonst „Gespeichert“. Vor dem Schließen, einem Update und dem Wechsel der Website
+  fragt das Fenster „Änderungen speichern?“ (`app/schliessen.js`, `schluss`, `schluss-ja`, `-nein`,
+  `-abbrechen`; docs/EDITOR.md › Speichern). Bei einem Konflikt steht der
   Hinweis `text-konflikt`; das Fenster bietet „Aktuelle Version laden“ und „Meine Version kopieren“.
 - **Galerie „Einfügen“** (`app/editor_abschnitte.js`, `P.abschnitte`; der einzige Ort zum Einfügen, zu
   öffnen aus der Werkzeugleiste, `text-baustein`, und mit „+“ am leeren Absatz): bis zu fünf Gruppen als

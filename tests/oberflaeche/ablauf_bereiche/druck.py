@@ -373,14 +373,25 @@ async def drucklayout_satz_100(b, basis):
     await feld.click(position={"x": 30, "y": 8})
     await feld.evaluate("e => { e.__probe = 1; }")
     await expect(papier).to_have_attribute("data-seite", str(s1))
+    # Strg+Ende führt ans Ende des Texts (ab 1.4.0, wie in Word), Strg+Pos1 an seinen Anfang.
     await p.keyboard.press("Control+End")
+    await expect(papier).to_have_attribute("data-seite", str(seiten))
+    await p.keyboard.press("Control+Home")
+    await expect(papier).to_have_attribute("data-seite", "1")
+    # Ans Ende des eigenen Absatzes, auf der nächsten Seite.
+    await zur_seite(p, s1)
+    await feld.click(position={"x": 30, "y": 8})
+    await feld.evaluate("e => getSelection().collapse(e, e.childNodes.length)")
+    await p.keyboard.press("End")
     await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
     assert await p.evaluate("() => document.activeElement.__probe === 1"), "Fokus bleibt im selben Feld"
     await p.keyboard.type(" Nachtrag.")
     await expect(feld).to_have_text(re.compile(r" Nachtrag\.$"))
     await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
     assert await p.evaluate("() => document.activeElement.__probe === 1"), "Fokus bleibt beim Tippen"
-    await p.keyboard.press("Control+Home")
+    await zur_seite(p, s1)
+    await feld.evaluate("e => getSelection().collapse(e, 0)")
+    await p.keyboard.press("Home")
     await expect(papier).to_have_attribute("data-seite", str(s1))
     # Zeile für Zeile nach unten: Am Seitenende wechselt das Blatt mit der Marke.
     zeilen_oben = erster["zeilen"][0]
@@ -420,7 +431,7 @@ async def drucklayout_satz_100(b, basis):
 
     # Die Gliederung nennt die Seite jeder Überschrift und springt dorthin. Erst das Speichern abwarten:
     # Es beginnt von selbst 1,5 s nach dem letzten Strg+Z und baut die Seite neu auf, mit neuen Knöpfen.
-    await expect(p.locator('[data-k="text-speichern"]')).to_have_text("Gespeichert")
+    await expect(p.locator(".ta-speicher-aktionen")).to_have_attribute("data-zustand", "gespeichert")
     await bereit(p)
     await angaben_oeffnen(p, "gliederung")
     await bereit(p)

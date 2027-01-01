@@ -472,6 +472,13 @@
   P.websiteAngaben = {
     /** Steht noch eine Eingabe da, die nicht gespeichert ist? */
     offen: offen,
+    /** Lässt Eingaben fallen, die der Kern nicht annahm („Nicht speichern“, app/schliessen.js). */
+    verwerfen: function () {
+      FORMULARE.forEach(function (z) {
+        Object.keys(z.uhr).forEach(function (k) { clearTimeout(z.uhr[k]); delete z.uhr[k]; });
+        z.entwurf = {}; z.gesichert = {}; z.fehler = {};
+      });
+    },
     /** Schickt ab, was noch offen ist, und wartet, bis nichts mehr unterwegs ist (vor dem Veröffentlichen). */
     sichern: function () {
       offenesAbschicken();

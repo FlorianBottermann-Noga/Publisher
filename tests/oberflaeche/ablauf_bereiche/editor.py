@@ -101,6 +101,25 @@ async def tippen_140(b, basis):
     assert await p.evaluate("() => window.__zeilen.filter(z => z.isConnected).length") >= 299, "Rückgängig baut alles neu"
     assert not fehler, fehler
     schritt("Tippen und Löschen in 300 Absätzen: Eine Taste ändert nur ihr Feld, die Zeilen bleiben stehen, Formate auch; Speicherstand und Rückgängig folgen sofort, alles andere in der Pause; Enter und Rücktaste am Rand wirken ohne Warten")
+
+    # Im Drucklayout stehen auch die Seitenzahl am Blatt und die Marke am Textende still: Käme eine davon bei
+    # jedem Zeichnen neu, setzte WebKit den ganzen Text noch einmal.
+    await p.locator('[data-k="text-ansicht-einzeln"]').click()
+    await expect(p.locator("[data-papier] [data-seitenzahl]")).to_have_text("1")
+    await bereit(p)
+    await setzen(p, 2, 3)
+    await p.wait_for_timeout(700)
+    await p.evaluate("""() => { window.__fest = ["[data-blatt]", "[data-seitenzahl]", "[data-flussende]"].map(x => document.querySelector(x)); window.__raus = 0;
+      const m = new MutationObserver(l => l.forEach(x => x.removedNodes.forEach(n => { if (window.__fest.includes(n)) window.__raus++; }))); m.observe(document.querySelector("[data-blatt-rahmen]"), { childList: true, subtree: true }); }""")
+    await p.keyboard.press("Enter")
+    await p.keyboard.type("Neu")
+    await p.keyboard.press("Backspace")
+    await p.wait_for_timeout(700)
+    assert await p.evaluate("() => window.__fest.every(x => x.isConnected) && window.__raus === 0"), "Blatt, Seitenzahl oder Marke am Textende kamen neu"
+    await p.locator('[data-k="text-seite-vor"]').click()
+    await expect(p.locator("[data-papier] [data-seitenzahl]")).to_have_text("2")
+    assert not fehler, fehler
+    schritt("Drucklayout: Blatt, Seitenzahl und Marke am Textende bleiben beim Schreiben dieselben Knoten; die Seitenzahl folgt dem Blättern")
     await k.close()
 
 
@@ -241,6 +260,28 @@ async def bereich_140(b, basis):
     assert (await p.evaluate(MARKE_JS))[0] == 3, "Die Trennlinie hat kein Feld: Die Schreibmarke überspringt sie"
     assert not fehler, fehler
     schritt("Tabelle und Trennlinie in der Markierung gehen mit; die Pfeile führen in die Tabelle hinein, durch ihre Zeilen und über die Linie hinweg")
+
+    # Alt mit einem Buchstaben ist ein Kürzel: Es löscht nichts. Am Mac führen ⌘ und ⌥ statt Strg.
+    await p.keyboard.press("Control+a")
+    await p.keyboard.press("Alt+q")
+    await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(5)
+    await p.add_init_script("Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })")
+    await _text(p, basis, [absatz(eins), absatz(zwei), absatz(vier)])
+    await setzen(p, 1, 2)
+    await p.keyboard.press("Meta+ArrowDown")
+    assert await p.evaluate(MARKE_JS) == [2, len(vier)], await p.evaluate(MARKE_JS)
+    await p.keyboard.press("Meta+ArrowUp")
+    assert await p.evaluate(MARKE_JS) == [0, 0], await p.evaluate(MARKE_JS)
+    await setzen(p, 1, len(zwei))
+    await p.keyboard.press("Shift+ArrowRight")
+    await p.keyboard.press("Shift+Alt+ArrowRight")
+    assert await p.evaluate(AUSWAHL_JS) == "|Und ", await p.evaluate(AUSWAHL_JS)
+    await p.keyboard.press("Shift+Meta+ArrowRight")
+    assert await p.evaluate(AUSWAHL_JS) == "|" + vier, await p.evaluate(AUSWAHL_JS)
+    await p.keyboard.press("Shift+Meta+ArrowUp")
+    assert await p.evaluate(AUSWAHL_JS) == eins + "|" + zwei, await p.evaluate(AUSWAHL_JS)
+    assert not fehler, fehler
+    schritt("Alt mit einem Buchstaben löscht nichts Markiertes; am Mac führen ⌘ und ⌥ mit den Pfeilen an den Rand des Texts, der Zeile und des Worts")
     await k.close()
 
 

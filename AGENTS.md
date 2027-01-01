@@ -106,8 +106,11 @@ Eine Handlung, ein Wort, auf jedem Knopf gleich:
 Ob ein Text auf der Website steht, sagen Listen und Übersichten mit denselben Wörtern: „Nicht veröffentlicht“,
 „Auf der Website“, „Geplant“ (nicht: online, offline, live).
 
-Was sich selbst speichert (Texte, Website › Aussehen, Website › Angaben), hat keinen Knopf „Speichern“; der
+Was sich selbst speichert (Website › Aussehen, Website › Angaben), hat keinen Knopf „Speichern“; der
 Seitenkopf sagt „Gespeichert“, „Wird gespeichert …“ oder „Nicht gespeichert“, ein Fehler steht am Feld.
+Texte sichert Publisher nebenher, entscheiden muss die Person (ab 1.4.0): Unten im Editor steht „Speichern“, bis
+sie es tut, und vor dem Schließen fragt Publisher „Änderungen speichern?“ (docs/EDITOR.md › Speichern). Nichts
+gilt stillschweigend.
 
 Ein Knopf, der erst einen Dialog des Systems oder ein Fenster öffnet, endet auf „ …“ („Ordner wählen …“).
 Datum und Uhrzeit setzt nur `P.zeit` (`gemeinsam/kern.js`): in Listen kurz („29.10.2026, 05:00“), wo es

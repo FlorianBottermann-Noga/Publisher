@@ -1149,6 +1149,7 @@
         if (schnell && schnell.id === b.id) schnell.i = 0;
         else if (leer && v === "/" && b.art === "absatz") schnell = { d: d, id: b.id, i: 0 };
         nachEingabe(d, b.id);
+        if (schnell) P.planen(); // Die Liste folgt jeder Taste sofort.
       },
       vorher: schnappschuss(d, b.id + ":t"),
       onFokus: fokusVon(d, b),
@@ -2175,8 +2176,9 @@
         onScroll: function (e) { var x = e.currentTarget; if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } },
         h("div", { class: "ta-papier", "data-papier": "1", "data-seite": String(d.seite + 1), "data-seiten": String(d.seiten), style: "width:" + g.bMm + "mm;height:" + g.hMm + "mm;transform:scale(" + sc + ")" },
           P.halten(h("div", { class: "ta-blatt ta-fluss", "data-blatt": "1", "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, "data-fluss": "1", role: "group", "aria-label": t("text.seite", { n: d.seite + 1 }), style: flussStil(g, d.seite) }), "text:" + d.id + ":druck",
-            [inhalt, h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" })]),
-          seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", "data-seitenzahl": "1", "aria-hidden": "true", style: zahlStil(g) }, String(d.seite + 1)) : null));
+            // Dieselbe Marke, nicht eine neue: Sonst setzt WebKit das Ende des Flusses bei jedem Zeichnen noch einmal.
+            [inhalt, P.bleibend("text-flussende", function () { return h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" }); })]),
+          seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", "data-seitenzahl": "1", "data-bleibt-gleich": "1", "aria-hidden": "true", style: zahlStil(g) }, String(d.seite + 1)) : null));
     }
     var leiste = blockLeiste(d);
 

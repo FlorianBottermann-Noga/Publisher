@@ -396,7 +396,9 @@ window.P = (function () {
    * selbst wiederverwendet (dieselben Knoten, solange sich an ihnen nichts ändert). Steht beim Zeichnen schon
    * ein Behälter mit demselben Schlüssel an derselben Stelle, bleiben er und seine Vorfahren stehen: Sie
    * übernehmen Attribute und Hörer der neuen Elemente, alles neben ihnen wird getauscht, und unter den
-   * Kindern bewegt sich nur, was wirklich dazukam, wegfiel oder umzog. */
+   * Kindern bewegt sich nur, was wirklich dazukam, wegfiel oder umzog. Ein Nachbar ohne Hörer mit
+   * `data-bleibt-gleich` (die Seitenzahl am Blatt) bleibt stehen, solange er gleich aussieht: Käme er neu
+   * dazu, setzte WebKit daneben den ganzen Text noch einmal (bei 400 Absätzen rund 100 ms). */
   var haltNeu = null, haltAlt = null;
   function halten(el, schluessel, kinder) {
     var l = [];
@@ -434,9 +436,10 @@ window.P = (function () {
           angleichen(alt, b[i]);
           var bleibt = a[i + 1];
           if (!bleibt) { kinderAngleichen(alt, jetzt.kinder); return; }
-          [].slice.call(alt.childNodes).forEach(function (x) { if (x !== bleibt) alt.removeChild(x); });
-          while (b[i].firstChild !== b[i + 1]) alt.insertBefore(b[i].firstChild, bleibt);
-          while (b[i].lastChild !== b[i + 1]) alt.insertBefore(b[i].lastChild, bleibt.nextSibling);
+          var stehen = [].slice.call(alt.children).filter(function (x) { return x !== bleibt && x.hasAttribute("data-bleibt-gleich"); });
+          kinderAngleichen(alt, [].slice.call(b[i].childNodes).map(function (x) {
+            return x === b[i + 1] ? bleibt : stehen.filter(function (y) { return y.isEqualNode(x); })[0] || x;
+          }));
         });
         haltAlt = { el: vorher.el, k: jetzt.k };
         return;

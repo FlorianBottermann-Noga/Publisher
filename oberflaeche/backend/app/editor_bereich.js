@@ -343,7 +343,8 @@
   /** Schreibt diese Taste etwas? Auch tote Tasten (´, ^) und Eingabemethoden. */
   function schreibt(e) {
     if (/^(Dead|Process|Unidentified)$/.test(e.key)) return true;
-    return Array.from(e.key).length === 1 && ((!e.ctrlKey && !e.metaKey) || (e.getModifierState && e.getModifierState("AltGraph")));
+    // Alt mit einem Buchstaben ist ein Kürzel; am Mac schreibt es Sonderzeichen, anderswo tut das AltGr.
+    return Array.from(e.key).length === 1 && ((!e.ctrlKey && !e.metaKey && (!e.altKey || P.istMac)) || !!(e.getModifierState && e.getModifierState("AltGraph")));
   }
   /** Tasten, solange ein Bereich gilt: Das Blatt hat den Fokus. */
   document.addEventListener("keydown", function (e) {

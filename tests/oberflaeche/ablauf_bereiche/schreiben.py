@@ -1610,6 +1610,10 @@ async def schreiben_050(b, basis, geraete=None):
     await expect(p.locator(".ta-blatt .ta-titel")).to_be_focused()
     await p.keyboard.type("Was wäre wenn …")
     await expect(p.locator(".ta-blatt .ta-titel")).to_have_text("Was wäre wenn …")
+    # Ab 1.4.0 sichert Publisher nebenher, gespeichert hat erst, wer es sagt (Strg+S).
+    await expect(p.locator(".ta-speicher-aktionen")).to_have_attribute("data-zustand", "gespeichert")
+    await expect(p.locator('[data-k="text-speichern"]')).to_have_text("Speichern")
+    await p.keyboard.press("Control+s")
     await expect(p.locator('[data-k="text-speichern"]')).to_have_text("Gespeichert")
     await expect(p.locator(".pb-toast")).to_have_count(0, timeout=15000)
     await p.mouse.move(5, 985)
@@ -2463,7 +2467,8 @@ async def ruhiger_start_100(b, basis):
     await expect(titel).to_have_text("")
     await warte_auf(p, "z.texte.find(t => t.id === '%s').titel !== 'Innenhof'" % tid)
     assert (await p.evaluate("id => Verbindung.befehl('text_lesen', { id }).then(x => x.titel)", tid)) == "Ohne Titel"
-    await expect(p.locator('[data-k="text-speichern"]')).to_have_text("Gespeichert")
+    await expect(p.locator(".ta-speicher-aktionen")).to_have_attribute("data-zustand", "gespeichert")
+    await expect(p.locator('[data-k="text-speichern"]')).to_have_text("Speichern")
     await expect(titel).to_have_text("")
     await p.reload()
     await expect(p.locator(".ta-blatt")).to_be_visible()

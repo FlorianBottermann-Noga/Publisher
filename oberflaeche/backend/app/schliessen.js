@@ -18,28 +18,28 @@
       ohne: "Ohne Speichern gilt wieder der Stand von vorher. Deine Änderungen findest du dann noch unter „Mehr › Versionen“.",
       neu: "Ohne Speichern kommt der neue Text in den Papierkorb.", ohneMehrere: "Ohne Speichern gilt wieder der Stand von vorher (Änderungen dann unter „Mehr › Versionen“), und neue Texte kommen in den Papierkorb.",
       datei: "Die Datei „{x}“ selbst ändert Publisher nicht. Eine neue Word-Datei bekommst du mit „Exportieren › Als Word speichern …“.",
-      speichern: "Speichern", nicht: "Nicht speichern", abbrechen: "Abbrechen", angaben: "Angaben der Website", fehler: "Das hat nicht geklappt: {grund}", trotzdem: "Ohne Speichern schließen"
+      speichern: "Speichern", nicht: "Nicht speichern", abbrechen: "Abbrechen", angaben: "Angaben der Website", feld: "Ein Feld unter Website › Angaben lässt sich so nicht speichern.", fehler: "Das hat nicht geklappt: {grund}", trotzdem: "Ohne Speichern schließen"
     },
     en: {
       titel: "Save changes?", eins: "You have changed “{x}” and not saved it yet.", mehrere: "You have changed these and not saved them yet:",
       ohne: "Without saving, the previous state applies again. You can then still find your changes under “More › Versions”.",
       neu: "Without saving, the new text goes to the trash.", ohneMehrere: "Without saving, the previous state applies again (changes are then under “More › Versions”), and new texts go to the trash.",
       datei: "Publisher does not change the file “{x}” itself. For a new Word file, use “Export › Save as Word …”.",
-      speichern: "Save", nicht: "Don’t save", abbrechen: "Cancel", angaben: "Website details", fehler: "That did not work: {grund}", trotzdem: "Close without saving"
+      speichern: "Save", nicht: "Don’t save", abbrechen: "Cancel", angaben: "Website details", feld: "A field under Website › Details cannot be saved like this.", fehler: "That did not work: {grund}", trotzdem: "Close without saving"
     },
     fr: {
       titel: "Enregistrer les modifications ?", eins: "Tu as modifié « {x} » sans l’enregistrer.", mehrere: "Tu as modifié ceci sans l’enregistrer :",
       ohne: "Sans enregistrement, l’état précédent s’applique à nouveau. Tu retrouves alors tes modifications sous « Plus › Versions ».",
       neu: "Sans enregistrement, le nouveau texte va dans la corbeille.", ohneMehrere: "Sans enregistrement, l’état précédent s’applique à nouveau (modifications sous « Plus › Versions ») et les nouveaux textes vont dans la corbeille.",
       datei: "Publisher ne modifie pas le fichier « {x} » lui-même. Pour un nouveau fichier Word, utilise « Exporter › Enregistrer au format Word … ».",
-      speichern: "Enregistrer", nicht: "Ne pas enregistrer", abbrechen: "Annuler", angaben: "Informations du site", fehler: "Cela n’a pas fonctionné : {grund}", trotzdem: "Fermer sans enregistrer"
+      speichern: "Enregistrer", nicht: "Ne pas enregistrer", abbrechen: "Annuler", angaben: "Informations du site", feld: "Un champ sous Site web › Informations ne peut pas être enregistré ainsi.", fehler: "Cela n’a pas fonctionné : {grund}", trotzdem: "Fermer sans enregistrer"
     },
     es: {
       titel: "¿Guardar los cambios?", eins: "Has cambiado «{x}» y aún no lo has guardado.", mehrere: "Has cambiado esto y aún no lo has guardado:",
       ohne: "Sin guardar, vuelve a valer el estado anterior. Tus cambios siguen entonces en «Más › Versiones».",
       neu: "Sin guardar, el texto nuevo va a la papelera.", ohneMehrere: "Sin guardar, vuelve a valer el estado anterior (los cambios siguen en «Más › Versiones») y los textos nuevos van a la papelera.",
       datei: "Publisher no cambia el archivo «{x}» en sí. Para un nuevo archivo de Word, usa «Exportar › Guardar como Word …».",
-      speichern: "Guardar", nicht: "No guardar", abbrechen: "Cancelar", angaben: "Datos del sitio", fehler: "No ha funcionado: {grund}", trotzdem: "Cerrar sin guardar"
+      speichern: "Guardar", nicht: "No guardar", abbrechen: "Cancelar", angaben: "Datos del sitio", feld: "Un campo en Sitio web › Datos no se puede guardar así.", fehler: "No ha funcionado: {grund}", trotzdem: "Cerrar sin guardar"
     }
   });
 
@@ -91,14 +91,14 @@
       if (!F) return;
       // Was sich nicht speichern ließ, steht weiter da.
       if (!o.texte.length && !o.angaben) { antworten(true); return; }
-      F.texte = o.texte; F.angaben = o.angaben; F.laeuft = false; P.planen();
+      F.texte = o.texte; F.angaben = o.angaben; F.laeuft = false; F.fehler = o.angaben ? t("schluss.feld") : null; P.planen();
     }).catch(function (f) { misslungen(f, false); });
   }
   function nicht() {
     if (F.laeuft) return;
     if (F.trotzdem) { antworten(true); return; }
     F.laeuft = true; F.fehler = null; P.planen();
-    P.texteOffen.verwerfen(ids()).then(function () { if (F) antworten(true); }).catch(function (f) { misslungen(f, true); });
+    P.texteOffen.verwerfen(ids()).then(function () { if (F.angaben) P.websiteAngaben.verwerfen(); antworten(true); }).catch(function (f) { misslungen(f, true); });
   }
   function misslungen(f, trotzdem) {
     if (!F) return;

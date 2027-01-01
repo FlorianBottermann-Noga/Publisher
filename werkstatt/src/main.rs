@@ -42,6 +42,9 @@
 //! „Publisher beenden“ ([`infobereich`]). Ist „Im Hintergrund weiterlaufen“ eingestellt, versteckt
 //! Schließen das Hauptfenster nur: Abgleich, Sicherungen und geplante Beiträge laufen weiter
 //! (UMBAU 12.4, Schritt 6). Ohne Symbol schließt das Fenster wie gewohnt.
+//!
+//! Vor dem Schließen und vor „Publisher beenden“ fragt die Hülle die Oberfläche, ob es Änderungen
+//! gibt, die der Betreiber noch nicht gespeichert hat ([`vor_dem_ende`]).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 // Schnittstellen von Windows ruft nur der Kern (`publisher::system`); die Hülle hat keinen

@@ -249,6 +249,44 @@ Seitenumbruch noch „Seite einrichten“; exportieren lässt er sich.
 **Word** setzt der Kern selbst (`src/dokumente/`), mit den Formatvorlagen von Word, und nur im
 Programmfenster über den Dialog des Systems (`werkstatt_text_speichern_als`, docs/BEFEHLE.md). Das PDF kommt nicht mehr aus dem Kern (unten, „Drucken und PDF“).
 
+**Speichern** (ab 1.4.0). Zweierlei: Etwa 1,5 s nach der letzten Eingabe sichert der Editor nebenher mit
+`text_speichern`; das schützt vor einem Absturz. Ob die Änderungen gelten, entscheidet die Person: mit
+„Speichern“ unten rechts (`text-speichern`), Strg+S oder „Veröffentlichen“. Was sie zuletzt gespeichert
+hat (beim Öffnen: was sie geöffnet hat), ist die Basis (`d.basis`); weicht der Text davon ab, ist er offen
+(`d.offen`), auch über einen Seitenwechsel hinweg. Führt „Rückgängig“ zur Basis zurück, ist nichts mehr
+offen. Bevor die Arbeit endet (Fenster schließen, „Publisher beenden“, Update, Wechsel der Website), fragt
+`app/schliessen.js` einmal für alle offenen Texte: „Speichern“ macht den Stand zur Basis; „Nicht speichern“
+legt die Basis als neue Version ab, die verworfene Fassung bleibt unter „Versionen“, und ein neuer Text, den
+noch niemand gespeichert hat, kommt in den Papierkorb; „Abbrechen“ und Esc führen zurück an die
+Schreibmarke. Misslingt das Speichern, bleibt Publisher offen und nennt den Grund. Kam der Text aus einem
+Dokument, steht dabei, dass die Datei selbst bleibt, wie sie ist.
+
+**Tempo** (ab 1.4.0). Eine Taste ändert nur ihr Feld: Der Browser zeigt den Buchstaben selbst, der Editor
+führt Text und Formate mit, und sofort folgen nur Speicherstand und Rückgängig (`standZeigen`). Alles
+andere (Wortzahl, Gliederung, Titel oben) zeichnet die Seite 350 ms nach der letzten Taste
+(`spaeterZeichnen`). Auch dann bleiben die Zeilen dieselben Knoten: `zeileHolen` baut eine Zeile nur neu,
+wenn ihr Block, seine Nummer oder ihre Umgebung sich geändert hat, und `P.halten` gleicht das Blatt an, statt
+es auszutauschen. Die Regeln für CSS, die WebKit sonst bei jeder Taste den ganzen Text neu berechnen ließen,
+stehen in docs/OBERFLAECHE.md › Darstellungskern.
+
+**Markieren und Bewegen** (ab 1.4.0, `app/editor_bereich.js`). Jeder Absatz ist ein eigenes Schreibfeld;
+eine Markierung über mehrere führt der Editor selbst (`P.bereich`: Anfang und Ende als Block und Stelle) und
+malt sie mit der Auswahl des Browsers. Sie entsteht mit Ziehen, Umschalt und Klick, Umschalt und Pfeilen
+(mit Strg wortweise), Strg+A, Strg+Umschalt+Pos1 und Ende; Bausteine dazwischen gehören ganz dazu. Löschen,
+Überschreiben, Fett, Kursiv, Ausrichtung, Formatvorlage und Listen gelten für alles Markierte, Link und
+Anmerkung nur innerhalb eines Absatzes. Am Rand eines Absatzes führen die Pfeile in den Nachbarn, auf und ab
+bei derselben waagrechten Lage, auch durch Tabellen und bis zum Titel; Strg+Pos1, Strg+Ende, Strg+Pfeil
+auf und ab, Bild auf und ab wirken im ganzen Text. Ein Klick neben oder zwischen die Absätze setzt die
+Schreibmarke an die nächste Stelle. Markierten Text mit der Maus zu verschieben gibt es nicht.
+
+**Zwischenablage** (ab 1.4.0, `app/editor_ablage.js`). Kopieren und Ausschneiden legen einfachen Text und
+schlichtes HTML ab; in Publisher selbst kommen die Blöcke unverändert zurück. Fremdes HTML (Word,
+LibreOffice, Google Docs, Browser) liest ein eigener kleiner Leser als Zeichenkette; es wird nie zu
+Elementen der Seite (docs/SICHERHEIT.md). Es bleiben Überschriften, Absätze mit Ausrichtung, Listen (auch die
+von Word), Zitate, Tabellen, Trennlinien, Fett, Kursiv, Unterstrichen, Durchgestrichen und Links mit
+`http(s)`; Farben, Schriften und Bilder nicht. Einfacher Text wird je Zeile ein Absatz. Strg+Umschalt+V fügt
+nur den Text ein. Eine Zelle und andere einzeilige Felder nehmen nur Text in einer Zeile.
+
 **Dokumente öffnen** (ab 1.3.0 `.doc`, `.odt` und `.rtf` neben `.docx`): über „Dokument öffnen …“ unter
 „Mehr“ (`werkstatt_dokument_oeffnen`) oder vom System übergeben (`werkstatt_dokument_von_aussen`,
 docs/ARCHITEKTUR.md). Jedes wird ein neuer Text im Editor, seine Bilder kommen in die Bibliothek; was nicht
