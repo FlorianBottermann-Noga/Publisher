@@ -775,7 +775,9 @@ window.B = (function () {
       var l=Array.from(document.querySelectorAll(".pb-modal-schleier,.pb-palette-schleier")),oben=l[l.length-1],d=n.querySelector('[role="dialog"]');
       if(oben!==n||!d||d.contains(document.activeElement))return;
       var fokus=d.querySelector('[data-autofokus]')||d.querySelector('input:not([type="file"]):not([disabled]),textarea:not([disabled])')||d.querySelector('button:not([disabled])');
-      if(fokus)fokus.focus({preventScroll:true});
+      // Ein Fenster ohne Knopf und Feld bekommt ihn selbst; sonst schriebe die Tastatur darunter weiter.
+      if(!fokus){d.tabIndex=-1;fokus=d;}
+      fokus.focus({preventScroll:true});
     });
     /* Gestalt der Knöpfe: ausdrücklich über data-art/data-schliesst (B.knopf {art, schliesst}); ohne
      * Angabe über die Bedeutung des Texts in allen vier Sprachen (P.gleichbedeutend), nicht über eine
@@ -802,7 +804,7 @@ window.B = (function () {
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (!menueImFenster(e.currentTarget) && o.onSchliessen) o.onSchliessen(); return; }
       if (e.key !== "Tab") return;
       var l = Array.prototype.filter.call(e.currentTarget.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"), function (x) { return x.offsetParent !== null || x === document.activeElement; });
-      if (!l.length) return;
+      if (!l.length) { e.preventDefault(); return; }
       var erst = l[0], letzt = l[l.length - 1];
       if (e.shiftKey && document.activeElement === erst) { e.preventDefault(); letzt.focus(); }
       else if (!e.shiftKey && document.activeElement === letzt) { e.preventDefault(); erst.focus(); }
@@ -812,7 +814,8 @@ window.B = (function () {
         "data-k": k, onClick: P.stopp, onKeydown: tasten, style: o.breite ? "width:min(" + o.breite + ", 100%)" : null },
         h("div", { class: "pb-modal-leiste" },
           h("h2", { class: "pb-label pb-fenster-titel", id: k + "-titel" }, o.icon ? icon(o.icon) : null, h("span", null, o.titel)),
-          h("button", { class: "btn btn-ghost btn-icon pb-iknopf", type: "button", title: P.t("b.schliessen"), "aria-label": P.t("b.schliessen"), "data-k": k + "-zu", onClick: o.onSchliessen }, icon("x"))),
+          // Ohne onSchliessen lässt sich das Fenster nicht schließen (etwa solange ein Update installiert).
+          o.onSchliessen ? h("button", { class: "btn btn-ghost btn-icon pb-iknopf", type: "button", title: P.t("b.schliessen"), "aria-label": P.t("b.schliessen"), "data-k": k + "-zu", onClick: o.onSchliessen }, icon("x")) : null),
         h("div", { class: "pb-modal-inhalt", "data-scroll": k + "-inhalt" },
           h("div", { class: "pb-modal-innen" }, o.beschreibung ? h("p", { class: "pb-fenster-text", id: k + "-beschreibung" }, o.beschreibung) : null, o.inhalt)),
         o.fuss ? h("div", { class: "pb-fenster-fuss" }, o.fuss) : null));

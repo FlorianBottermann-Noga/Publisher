@@ -16,7 +16,8 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Linux: Publisher lässt sich als Standardprogramm für Word-Dokumente wählen. Klicke in der Dateiverwaltung mit der rechten Maustaste auf die Datei, dann auf „Öffnen mit …“ und „Publisher“. Das Dokument öffnet sich im Editor.
 - Nach dem Öffnen fragt Publisher, ob auch das Original in die Bibliothek soll. Die Datei selbst bleibt unverändert. Öffnest du dieselbe Datei noch einmal, kommt der Text, den es dazu schon gibt.
 - Bilder aus Word-Dokumenten, die bisher manchmal fehlten, kommen jetzt mit.
-- Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate und die Frage nach dem Original.
+- Updates mit einem Klick: Gibt es eine neue Fassung, steht unten in der Seitenleiste „Update … installieren“. Publisher lädt, prüft und installiert sie dann gleich. Unter Linux fragt das System nach deinem Passwort, und Publisher startet von selbst neu; der Befehl für das Terminal ist nicht mehr nötig. Unter macOS führt der Klick zur Anleitung.
+- Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate, die Frage nach dem Original und das Installieren der Updates.
 
 ## 1.2.0
 

@@ -93,6 +93,7 @@
         "Die Suche schaltest du unter Einstellungen › Updates aus. Dann fragt Publisher nur noch, wenn du auf „Jetzt prüfen“ klickst.",
         "Dort kannst du unter „Erweitert“ auch eine eigene Quelle eintragen. Dann fragt Publisher nur diese und nicht GitHub.",
         "Auch die Installationspakete liegen bei GitHub. Lädst du eines herunter, sieht GitHub deine IP-Adresse.",
+        "Unter Linux installiert die Paketverwaltung deines Systems das Update. Sie kann dabei ihre eigenen Quellen abrufen. Dein Passwort fragt das System ab, Publisher sieht es nicht.",
         "Unter Windows lädt das Installationsprogramm WebView2 bei Microsoft, wenn es fehlt. Was System und Web-Engine sonst übertragen, regelt Publisher nicht."
       ] },
       { id: "webspace", titel: "6 Dein Webspace", inhalt: [

@@ -16,11 +16,13 @@
  *   signatur   "gut" oder "falsch" (die Prüfung lehnt ab wie der Kern, Grund „signatur“)
  *   verlangt   {benutzer, passwort} oder null: Ohne passende Anmeldung lehnt die Quelle ab
  *   laden      "gut" oder "pruefsumme" (die geladene Datei passt nicht und ist gelöscht)
- * Außerdem: w.updatesSystem (Vorgabe windows-x86_64; unter macOS und Linux installiert der Betreiber
- * selbst), w.updatesOhneFenster = true (wie der Prüfserver ohne Programmfenster),
+ * Außerdem: w.updatesSystem (Vorgabe windows-x86_64; unter macOS installiert der Betreiber selbst),
+ * w.updatesVonHand = true (ein Linux, auf dem Publisher nicht selbst installieren kann),
+ * w.updatesScheitert = "abgebrochen" (kein Passwort) oder "installation" (die Paketverwaltung bricht ab),
+ * w.updatesOhneFenster = true (wie der Prüfserver ohne Programmfenster),
  * w.updatesVeraendert = true (das Paket hat sich seit dem Laden verändert), w.updatesWurzel (ein
- * anderer Ordner der Werkstatt, etwa mit Zeichen, die eine Shell auswertet). Startet das
- * Installationsprogramm, steht seine Fassung in w.updatesGestartet. */
+ * anderer Ordner der Werkstatt, etwa mit Zeichen, die eine Shell auswertet). Installiert
+ * Publisher, steht seine Fassung in w.updatesGestartet. */
 (function () {
   "use strict";
   var A = window.__PUBLISHER_ATTRAPPE__;
@@ -83,8 +85,10 @@
     }
     var p = r.paket ? { fassung: r.paket.fassung, datei: r.paket.datei, groesse: r.paket.groesse, zeit: r.paket.zeit, ort: ort(w, r.paket.datei) } : null;
     return { fassung: A.fassung, system: sys, adresse: e.adresse, benutzer: e.benutzer, passwort: e.passwort, vonSelbst: !e.vonHand, laeuft: null,
-      letzte: r.letzte, update: u, paket: p, installieren: /^windows-/.test(sys) ? "starten" : "von_hand" };
+      letzte: r.letzte, update: u, paket: p, installieren: selbst(w) ? "starten" : "von_hand" };
   }
+  /** Wie updates::installiert_selbst. */
+  function selbst(w) { return !/^macos-/.test(system(w)) && !w.updatesVonHand; }
 
   /** Wie updates::eingabe_pruefen und Werkstatt::updates_einstellen. */
   function einstellen(a, w) {
@@ -175,8 +179,10 @@
         r.paket = null; w.updatesVeraendert = false;
         throw konflikt("pruefsumme", "Das geladene Paket fehlt oder hat sich seit dem Laden verändert. Publisher hat es gelöscht und installiert nichts. Lade das Update noch einmal.");
       }
-      if (!/^windows-/.test(system(w))) throw konflikt("von_hand", "Unter diesem System installierst du das geprüfte Paket selbst, wie beim ersten Mal. Es liegt hier: " + ort(w, p.datei));
+      if (!selbst(w)) throw konflikt("von_hand", "Unter diesem System installierst du das geprüfte Paket selbst, wie beim ersten Mal. Es liegt hier: " + ort(w, p.datei));
       if (w.updatesOhneFenster) throw konflikt("ohne_fenster", "Installieren geht nur im Programmfenster von Publisher.");
+      if (w.updatesScheitert === "abgebrochen") throw konflikt("abgebrochen", "Ohne das Passwort bleibt alles, wie es ist. Ein Klick auf das Update versucht es noch einmal.");
+      if (w.updatesScheitert === "installation") throw konflikt("installation", "Das Update ist nicht installiert. Die Paketverwaltung von Linux hat abgebrochen. Unter Einstellungen › Updates steht der Befehl für das Terminal.");
       w.updatesGestartet = p.fassung;
       return { gestartet: true, fassung: p.fassung };
     }

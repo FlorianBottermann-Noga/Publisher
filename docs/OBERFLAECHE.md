@@ -154,8 +154,8 @@ mit Funktionsleiste, Inhalt, wahlweise Kontextspalte oder rechte Seitenleiste, S
   → öffnet oder geht zum ersten Kind, ← schließt oder geht zum Bereich, Leertaste klappt. Zähler
   (`nav-<id>-zahl`) nennt auch das `aria-label`. Im Fuß „Einstellungen“ (`nav-einst`) und als Symbole
   mit Namensschild Papierkorb (`nav-papierkorb`) und Hilfe (`nav-hilfe`). Liegt eine neue Fassung bereit,
-  steht über dem Fuß „Publisher … ist da“ (`nav-update`, Klasse `pb-nav-angebot`) und führt zu
-  Einstellungen › Updates; eingeklappt nur das Symbol mit Namensschild.
+  steht über dem Fuß der Knopf „Update … installieren“ (`nav-update`, Klasse `pb-nav-angebot`): Ein Klick
+  lädt und installiert sie; eingeklappt nur das Symbol mit Namensschild.
 - **Eingeklappt** zeigt die Leiste nur Symbole. Ein Bereich mit Kindern öffnet bei Hover, Klick oder
   Tastatur ein Menü (`#pb-nav-menue-<id>`); ein einzelner Eintrag zeigt seinen Namen.
 - **Kopf:** links Zurück und Vor (`kopf-zurueck`, `kopf-vor`, wie `history.back()` und `forward()`;
@@ -1006,8 +1006,9 @@ Updates mit ihren Zugangsdaten.
   Briefkastens (`bk-schluessel`, `bk-wechseln`, gebaut in `briefkasten.js`), Wiederherstellen, „Auf eine Sicherung
   zurücksetzen“ (`pe-zr-fenster`; der Schlüssel geht nur an den Kern) und eingeklappt die Sicherungen.
   Zeitplan und Aufbewahrung sind fest: täglich, die letzten zehn.
-- **Updates** (`einstellungen_updates.js`): Fassung, letzte Prüfung, „Jetzt prüfen“, „Laden“, unter
-  Windows „Installieren“ mit Rückfrage, unter macOS und Linux Ort und Anleitung. Der Schalter „Von selbst
+- **Updates** (`einstellungen_updates.js`): Fassung, letzte Prüfung, „Jetzt prüfen“ und „Installieren“
+  (dasselbe wie der Klick in der Seitenleiste; währenddessen das Fenster `upd-lauf` ohne Schließen), unter
+  macOS, und wo Linux es nicht hergibt, „Laden“ mit Ort und Anleitung. Der Schalter „Von selbst
   nach Updates suchen“ (`upd-von-selbst`) gilt sofort. Ab Werk kommen Updates von GitHub; eine eigene Quelle
   (Adresse, Benutzer, Passwort) steht unter „Erweitert“ (`pe-erweitert-updates`). Ein Passwort zeigt die
   Oberfläche nie.

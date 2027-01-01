@@ -468,21 +468,22 @@
       zu || !P.werkstatt ? null : P.werkstatt.wechsler(z),
       h("div", { class: "pb-leiste-liste pb-nav-liste", "data-scroll": "pb-nav-liste", onScroll: function () { if (P.zustand.navOffen) popPlatzieren(); } },
         zu ? suchKnopf(true, "nav-suche") : null, liste),
-      updateAngebot(zu),
+      updateAngebot(),
       // Fuß: „Einstellungen“, daneben der Papierkorb (Texte und Dateien) und die Hilfe als Symbole mit
       // Namensschild und Namen für Vorlesende; eingeklappt untereinander.
       h("div", { class: "pb-leiste-fuss pb-nav-fuss" },
         fussEintrag("einstellungen", "einst", fussAktiv, zu), fussEintrag("papierkorb", "papierkorb", fussAktiv, true), fussEintrag("hilfe", "hilfe", fussAktiv, true)));
   }
   /** Liegt eine neue Fassung bereit (P.updates, seiten/einstellungen_updates.js), steht über dem Fuß ein
-   *  Eintrag, der zu Einstellungen › Updates führt; eingeklappt nur sein Symbol. */
-  function updateAngebot(zu) {
+   *  Knopf: Ein Klick lädt und installiert sie. Eingeklappt ist nur sein Symbol zu sehen. */
+  function updateAngebot() {
     var f = P.updates && P.updates.angebot();
     if (!f) return null;
-    var lang = t("upd.angebotLang", { f: f });
+    var was = P.updates.laeuft(), text = was ? t(was === "laden" ? "upd.angebotLaedt" : "upd.angebotInstalliert") : t("upd.angebot", { f: f });
+    var lang = was ? text : t("upd.angebotLang", { f: f });
     return h("div", { class: "pb-nav-angebot" },
-      h("a", { class: "pb-leiste-eintrag pb-nav-eintrag", href: P.nav.href(P.nav.knoten("einst-updates")), "data-k": "nav-update", title: lang, "aria-label": lang },
-        icon("arrow-circle-up"), h("span", { class: "pb-nav-text" }, h("span", null, t("upd.angebot", { f: f })))));
+      h("button", { class: "pb-leiste-eintrag pb-nav-eintrag", type: "button", "data-k": "nav-update", title: lang, "aria-label": lang, "aria-busy": was ? "true" : null, "aria-disabled": was ? "true" : null, onClick: P.updates.aktualisieren },
+        icon(was ? "circle-notch" : "arrow-circle-up"), h("span", { class: "pb-nav-text" }, h("span", null, text))));
   }
   /** Ein Eintrag im Fuß (Knoten des Registers, `ausserhalb`); `symbol`: nur das Symbol ist zu sehen. */
   function fussEintrag(id, kurz, aktiv, symbol) {
@@ -874,7 +875,8 @@
       rechts,
       // Fenster der Werkstatt (neue Website, Entfernen, neuer Schlüssel; seiten/werkstatt.js).
       // Darunter, wenn keines offen ist: die Frage nach dem Öffnen eines Dokuments (dokumente.js).
-      (P.werkstatt ? P.werkstatt.ueber(z) : null) || P.dokumente.fenster(),
+      // Solange ein Update installiert wird, steht nur dessen Fenster da (einstellungen_updates.js).
+      (P.updates ? P.updates.fenster() : null) || (P.werkstatt ? P.werkstatt.ueber(z) : null) || P.dokumente.fenster(),
       // „Kategorien verwalten“ (seiten/taxonomie.js): dasselbe Fenster von jeder Seite aus.
       P.kategorienFenster(),
       // Das Fenster „Veröffentlichen“ (website.js).

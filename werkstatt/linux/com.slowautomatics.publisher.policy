@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Die Frage nach dem Passwort, wenn Publisher sein Update installiert (src/updates/linux.rs). -->
+<policyconfig>
+  <vendor>SlowAutomatics</vendor>
+  <action id="com.slowautomatics.publisher.update">
+    <description>Install a new version of Publisher</description>
+    <description xml:lang="de">Eine neue Fassung von Publisher installieren</description>
+    <description xml:lang="fr">Installer une nouvelle version de Publisher</description>
+    <description xml:lang="es">Instalar una nueva versión de Publisher</description>
+    <message>Publisher wants to install its new version.</message>
+    <message xml:lang="de">Publisher möchte die neue Fassung installieren.</message>
+    <message xml:lang="fr">Publisher veut installer sa nouvelle version.</message>
+    <message xml:lang="es">Publisher quiere instalar su nueva versión.</message>
+    <icon_name>publisher</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/publisher</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--update-einspielen</annotate>
+  </action>
+</policyconfig>

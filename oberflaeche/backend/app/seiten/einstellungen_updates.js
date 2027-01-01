@@ -4,9 +4,10 @@
  * die letzte Prüfung und, wenn es eines gibt, das Update mit Fassung, Datum, Neuerungen und Größe.
  * „Jetzt prüfen“ fragt die Quelle sofort. Von selbst sucht der Kern kurz nach dem Start und dann täglich,
  * solange der Schalter an ist; was er findet, bietet die Seitenleiste an (P.updates.angebot).
- * „Laden“ holt das Paket dieses Systems und prüft es; „Installieren“ (nur Windows) startet nach einer
- * Rückfrage das Installationsprogramm, und Publisher beendet sich. Unter macOS und Linux nennt der
- * Abschnitt den Ort des Pakets und wie man es installiert. Ab Werk kommen Updates von den Releases auf
+ * Ein Klick dort oder auf „Installieren“ (P.updates.aktualisieren) lädt, prüft und installiert es: Unter
+ * Windows startet das Installationsprogramm, und Publisher beendet sich; unter Linux fragt das System nach
+ * dem Passwort, und Publisher startet neu. Unter macOS, und wo Linux das nicht hergibt, lädt „Laden“ das
+ * Paket, und der Abschnitt nennt seinen Ort und wie man es installiert. Ab Werk kommen Updates von den Releases auf
  * GitHub; eine eigene Quelle steht unter „Erweitert“. Ein Teil der Einstellungen (P.einstellungen.teil).
  *
  * Befehle (POST /api/werkstatt, docs/BEFEHLE.md „Werkstatt“):
@@ -20,8 +21,8 @@
  *   updates_von_selbst_setzen {an} → Stand
  *   updates_pruefen → Stand (auch eine Ablehnung steht in `letzte`)
  *   updates_laden → Stand mit `paket`; 424 `pruefsumme` oder `zu_gross`, wenn die Datei nicht passt
- *   updates_installieren → {gestartet, fassung}; 409 `von_hand` (macOS, Linux), `ohne_fenster`,
- *     `pruefsumme` (das Paket hat sich verändert und ist gelöscht)
+ *   updates_installieren → {gestartet, fassung}; 409 `von_hand`, `ohne_fenster`, `pruefsumme` (das Paket
+ *     hat sich verändert und ist gelöscht), unter Linux `abgebrochen` (kein Passwort) und `installation`
  * Kein Befehl liefert das Passwort. Das Feld leert sich nach jedem Versuch. */
 (function () {
   "use strict";
@@ -29,8 +30,8 @@
 
   P.texte("upd", {
     de: {
-      intro: "Neue Fassungen von Publisher kommen von GitHub. Publisher übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Laden und installieren musst du selbst anstoßen.",
-      angebot: "Publisher {f} ist da", angebotLang: "Publisher {f} ist da. Ansehen und installieren",
+      intro: "Neue Fassungen von Publisher kommen von GitHub. Publisher übernimmt nur, was SlowAutomatics signiert hat, und nie eine ältere Fassung. Installiert wird erst mit deinem Klick.",
+      angebot: "Update {f} installieren", angebotLang: "Publisher {f} ist da. Klicken lädt und installiert das Update", angebotLaedt: "Update wird geladen …", angebotInstalliert: "Update wird installiert …",
       vonSelbst: "Von selbst nach Updates suchen", vonSelbstAn: "Publisher sucht von selbst nach Updates", vonSelbstAus: "Publisher sucht nur noch mit „Jetzt prüfen“",
       vonSelbstText: "Kurz nach dem Start und danach einmal am Tag fragt Publisher nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. GitHub sieht dabei deine IP-Adresse und die Fassung von Publisher.",
       vonSelbstTextEigene: "Kurz nach dem Start und danach einmal am Tag fragt Publisher deine Quelle nach einer neuen Fassung. Gibt es eine, steht unten in der Seitenleiste ein Hinweis. Die Quelle sieht dabei deine IP-Adresse und die Fassung von Publisher.",
@@ -44,9 +45,11 @@
       ladenText: "Publisher lädt das Paket für dieses System und prüft Größe und Prüfsumme. Installiert wird noch nichts.",
       ohnePaket: "Für dieses System gibt es zu dieser Fassung noch kein Paket. Sieh später wieder nach.",
       paketTitel: "Bereit zur Installation", paket: "Paket", paketText: "Geladen und geprüft: Größe und Prüfsumme passen zu den signierten Angaben von SlowAutomatics.",
-      installieren: "Installieren", installierenText: "Publisher prüft das Paket noch einmal, startet das Installationsprogramm und schließt sich. Deine Websites bleiben, wie sie sind.",
-      installierenFrage: "Publisher {f} installieren?", installierenFrageText: "Publisher schließt sich gleich und startet das Installationsprogramm. Deine Websites bleiben, wie sie sind; danach öffnest du Publisher wie gewohnt.",
-      gestartetTitel: "Das Installationsprogramm startet", gestartetText: "Publisher schließt sich gleich. Folge den Schritten des Installationsprogramms und öffne Publisher danach wieder.",
+      installieren: "Installieren", installierenText: "Publisher lädt und prüft das Update, startet das Installationsprogramm und schließt sich. Deine Websites bleiben, wie sie sind.",
+      installierenTextLinux: "Publisher lädt, prüft und installiert das Update und startet dann neu. Linux fragt dabei nach deinem Passwort. Deine Websites bleiben, wie sie sind.",
+      laufTitel: "Publisher {f} wird installiert", laufText: "Publisher schließt sich gleich. Folge den Schritten des Installationsprogramms und öffne Publisher danach wieder.",
+      laufTextLinux: "Linux fragt nach deinem Passwort. Danach dauert es einen Moment, und Publisher startet von selbst neu.",
+      ungespeichert: "Noch ist nicht alles gespeichert. Speichere deine Änderungen und klicke dann noch einmal auf das Update.",
       ort: "Ort", ortKopieren: "Ort kopieren", befehl: "Befehl", befehlKopieren: "Befehl kopieren",
       h_macos: "Beende Publisher. Öffne dann die Datei mit einem Doppelklick und zieh Publisher in den Ordner „Programme“; ersetze die alte Fassung. Deine Websites bleiben, wo sie sind.",
       h_linux: "Beende Publisher und installiere das Paket im Terminal mit dem Befehl darunter. Deine Websites bleiben, wo sie sind.",
@@ -58,8 +61,8 @@
       schutz: "Publisher prüft die Signatur von SlowAutomatics, bevor es etwas übernimmt, und die Prüfsumme des Pakets beim Laden und noch einmal vor der Installation."
     },
     en: {
-      intro: "New versions of Publisher come from GitHub. Publisher only accepts what SlowAutomatics has signed, and never an older version. Downloading and installing only happen when you start them.",
-      angebot: "Publisher {f} is available", angebotLang: "Publisher {f} is available. View and install",
+      intro: "New versions of Publisher come from GitHub. Publisher only accepts what SlowAutomatics has signed, and never an older version. Installing only happens when you click.",
+      angebot: "Install update {f}", angebotLang: "Publisher {f} is available. Click to download and install the update", angebotLaedt: "Downloading update …", angebotInstalliert: "Installing update …",
       vonSelbst: "Look for updates automatically", vonSelbstAn: "Publisher looks for updates automatically", vonSelbstAus: "Publisher now only looks when you choose “Check now”",
       vonSelbstText: "Shortly after starting and then once a day, Publisher asks for a new version. If there is one, a note appears at the bottom of the sidebar. GitHub sees your IP address and the version of Publisher when this happens.",
       vonSelbstTextEigene: "Shortly after starting and then once a day, Publisher asks your source for a new version. If there is one, a note appears at the bottom of the sidebar. The source sees your IP address and the version of Publisher when this happens.",
@@ -73,9 +76,11 @@
       ladenText: "Publisher downloads the package for this system and checks its size and checksum. Nothing is installed yet.",
       ohnePaket: "There is no package for this system in this version yet. Check again later.",
       paketTitel: "Ready to install", paket: "Package", paketText: "Downloaded and checked: size and checksum match the details signed by SlowAutomatics.",
-      installieren: "Install", installierenText: "Publisher checks the package once more, starts the installer and closes. Your websites stay as they are.",
-      installierenFrage: "Install Publisher {f}?", installierenFrageText: "Publisher will close and start the installer. Your websites stay as they are; afterwards you open Publisher as usual.",
-      gestartetTitel: "The installer is starting", gestartetText: "Publisher is about to close. Follow the steps of the installer and then open Publisher again.",
+      installieren: "Install", installierenText: "Publisher downloads and checks the update, starts the installer and closes. Your websites stay as they are.",
+      installierenTextLinux: "Publisher downloads, checks and installs the update and then restarts. Linux asks for your password on the way. Your websites stay as they are.",
+      laufTitel: "Installing Publisher {f}", laufText: "Publisher is about to close. Follow the steps of the installer and then open Publisher again.",
+      laufTextLinux: "Linux asks for your password. After that it takes a moment, and Publisher restarts by itself.",
+      ungespeichert: "Not everything has been saved yet. Save your changes and then click the update again.",
       ort: "Location", ortKopieren: "Copy location", befehl: "Command", befehlKopieren: "Copy command",
       h_macos: "Quit Publisher. Then open the file with a double click and drag Publisher into the Applications folder, replacing the old version. Your websites stay where they are.",
       h_linux: "Quit Publisher and install the package in a terminal with the command below. Your websites stay where they are.",
@@ -87,8 +92,8 @@
       schutz: "Publisher checks the SlowAutomatics signature before accepting anything, and the package checksum when downloading and again before installing."
     },
     fr: {
-      intro: "Les nouvelles versions de Publisher viennent de GitHub. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. Le téléchargement et l’installation ne se font que lorsque tu les lances.",
-      angebot: "Publisher {f} est disponible", angebotLang: "Publisher {f} est disponible. Voir et installer",
+      intro: "Les nouvelles versions de Publisher viennent de GitHub. Publisher n’accepte que ce que SlowAutomatics a signé, et jamais une version plus ancienne. L’installation ne se fait que lorsque tu cliques.",
+      angebot: "Installer la version {f}", angebotLang: "Publisher {f} est disponible. Cliquer télécharge et installe la mise à jour", angebotLaedt: "Téléchargement …", angebotInstalliert: "Installation …",
       vonSelbst: "Chercher les mises à jour automatiquement", vonSelbstAn: "Publisher cherche les mises à jour automatiquement", vonSelbstAus: "Publisher ne cherche plus qu’avec « Vérifier maintenant »",
       vonSelbstText: "Peu après le démarrage, puis une fois par jour, Publisher demande s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. GitHub voit alors ton adresse IP et la version de Publisher.",
       vonSelbstTextEigene: "Peu après le démarrage, puis une fois par jour, Publisher demande à ta source s’il y a une nouvelle version. S’il y en a une, une indication apparaît en bas de la barre latérale. La source voit alors ton adresse IP et la version de Publisher.",
@@ -102,9 +107,11 @@
       ladenText: "Publisher télécharge le paquet pour ce système et vérifie sa taille et sa somme de contrôle. Rien n’est encore installé.",
       ohnePaket: "Il n’y a pas encore de paquet pour ce système dans cette version. Reviens plus tard.",
       paketTitel: "Prêt à installer", paket: "Paquet", paketText: "Téléchargé et vérifié : la taille et la somme de contrôle correspondent aux indications signées par SlowAutomatics.",
-      installieren: "Installer", installierenText: "Publisher vérifie encore une fois le paquet, lance le programme d’installation et se ferme. Tes sites restent tels quels.",
-      installierenFrage: "Installer Publisher {f} ?", installierenFrageText: "Publisher va se fermer et lancer le programme d’installation. Tes sites restent tels quels ; ensuite tu ouvres Publisher comme d’habitude.",
-      gestartetTitel: "Le programme d’installation démarre", gestartetText: "Publisher va se fermer. Suis les étapes du programme d’installation, puis rouvre Publisher.",
+      installieren: "Installer", installierenText: "Publisher télécharge et vérifie la mise à jour, lance le programme d’installation et se ferme. Tes sites restent tels quels.",
+      installierenTextLinux: "Publisher télécharge, vérifie et installe la mise à jour, puis redémarre. Linux demande ton mot de passe. Tes sites restent tels quels.",
+      laufTitel: "Installation de Publisher {f}", laufText: "Publisher va se fermer. Suis les étapes du programme d’installation, puis rouvre Publisher.",
+      laufTextLinux: "Linux demande ton mot de passe. Ensuite, cela prend un instant et Publisher redémarre tout seul.",
+      ungespeichert: "Tout n’est pas encore enregistré. Enregistre tes modifications, puis clique de nouveau sur la mise à jour.",
       ort: "Emplacement", ortKopieren: "Copier l’emplacement", befehl: "Commande", befehlKopieren: "Copier la commande",
       h_macos: "Quitte Publisher. Ouvre ensuite le fichier d’un double-clic et fais glisser Publisher dans le dossier Applications en remplaçant l’ancienne version. Tes sites restent où ils sont.",
       h_linux: "Quitte Publisher et installe le paquet dans un terminal avec la commande ci-dessous. Tes sites restent où ils sont.",
@@ -116,8 +123,8 @@
       schutz: "Publisher vérifie la signature de SlowAutomatics avant d’accepter quoi que ce soit, et la somme de contrôle du paquet au téléchargement puis de nouveau avant l’installation."
     },
     es: {
-      intro: "Las nuevas versiones de Publisher vienen de GitHub. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. La descarga y la instalación solo ocurren cuando tú las inicias.",
-      angebot: "Publisher {f} está disponible", angebotLang: "Publisher {f} está disponible. Ver e instalar",
+      intro: "Las nuevas versiones de Publisher vienen de GitHub. Publisher solo acepta lo que SlowAutomatics ha firmado, y nunca una versión anterior. Solo se instala cuando tú haces clic.",
+      angebot: "Instalar la versión {f}", angebotLang: "Publisher {f} está disponible. Un clic descarga e instala la actualización", angebotLaedt: "Descargando …", angebotInstalliert: "Instalando …",
       vonSelbst: "Buscar actualizaciones automáticamente", vonSelbstAn: "Publisher busca actualizaciones automáticamente", vonSelbstAus: "Publisher ya solo busca con «Comprobar ahora»",
       vonSelbstText: "Poco después de iniciarse y luego una vez al día, Publisher pregunta si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. GitHub ve entonces tu dirección IP y la versión de Publisher.",
       vonSelbstTextEigene: "Poco después de iniciarse y luego una vez al día, Publisher pregunta a tu fuente si hay una versión nueva. Si la hay, aparece un aviso abajo en la barra lateral. La fuente ve entonces tu dirección IP y la versión de Publisher.",
@@ -131,9 +138,11 @@
       ladenText: "Publisher descarga el paquete para este sistema y comprueba su tamaño y su suma de comprobación. Todavía no se instala nada.",
       ohnePaket: "Aún no hay paquete para este sistema en esta versión. Vuelve a mirar más tarde.",
       paketTitel: "Listo para instalar", paket: "Paquete", paketText: "Descargado y comprobado: el tamaño y la suma de comprobación coinciden con los datos firmados por SlowAutomatics.",
-      installieren: "Instalar", installierenText: "Publisher comprueba el paquete una vez más, inicia el instalador y se cierra. Tus sitios quedan como están.",
-      installierenFrage: "¿Instalar Publisher {f}?", installierenFrageText: "Publisher se cerrará e iniciará el instalador. Tus sitios quedan como están; después abres Publisher como siempre.",
-      gestartetTitel: "El instalador se está iniciando", gestartetText: "Publisher se cerrará enseguida. Sigue los pasos del instalador y luego vuelve a abrir Publisher.",
+      installieren: "Instalar", installierenText: "Publisher descarga y comprueba la actualización, inicia el instalador y se cierra. Tus sitios quedan como están.",
+      installierenTextLinux: "Publisher descarga, comprueba e instala la actualización y luego se reinicia. Linux te pide la contraseña. Tus sitios quedan como están.",
+      laufTitel: "Instalando Publisher {f}", laufText: "Publisher se cerrará enseguida. Sigue los pasos del instalador y luego vuelve a abrir Publisher.",
+      laufTextLinux: "Linux te pide la contraseña. Después tarda un momento y Publisher se reinicia solo.",
+      ungespeichert: "Todavía no está todo guardado. Guarda tus cambios y vuelve a hacer clic en la actualización.",
       ort: "Ubicación", ortKopieren: "Copiar ubicación", befehl: "Orden", befehlKopieren: "Copiar orden",
       h_macos: "Cierra Publisher. Abre luego el archivo con un doble clic y arrastra Publisher a la carpeta Aplicaciones, sustituyendo la versión anterior. Tus sitios se quedan donde están.",
       h_linux: "Cierra Publisher e instala el paquete en un terminal con la orden de abajo. Tus sitios se quedan donde están.",
@@ -148,8 +157,9 @@
 
   /* stand: die letzte Antwort des Kerns; laeuft: der Knopf, dessen Befehl gerade läuft (pruefen, laden,
    * installieren, speichern); form: die Felder der Quelle (das Passwort nur bis zum nächsten Versuch);
-   * frage: die Rückfrage vor dem Installieren ist offen; gestartet: das Installationsprogramm startet. */
-  var U = { stand: null, fehler: null, laeuft: null, form: null, frage: false, gestartet: null, vonSelbst: null, nr: 0, timer: 0 };
+   * gestartet: Installiert ist oder wird gerade, Publisher beendet sich gleich; vonHand: Das Installieren
+   * scheiterte, die Seite nennt den Befehl. */
+  var U = { stand: null, fehler: null, laeuft: null, form: null, gestartet: false, vonHand: false, vonSelbst: null, nr: 0, timer: 0 };
 
   function formAus(s) { s = s || {}; return { adresse: s.adresse || "", benutzer: s.benutzer || "", passwort: "", feld: null, fehler: null }; }
   function uebernehmen(s) {
@@ -182,10 +192,33 @@
     if (U.laeuft) return;
     ausfuehren("updates_laden", {}, "laden").then(function (s) { uebernehmen(s); B.toast(t("upd.geladenToast")); }, function (f) { E.fehlerToast(f); standLaden(); });
   }
-  function installieren() {
-    if (U.laeuft) return;
-    ausfuehren("updates_installieren", {}, "installieren").then(function (r) { U.frage = false; U.gestartet = r || {}; P.planen(); },
-      function (f) { U.frage = false; E.fehlerToast(f); standLaden(); });
+  /** Liegt das Paket der angebotenen Fassung schon geladen da? */
+  function geladen(s) { return !!s.paket && (!s.update || s.update.fassung === s.paket.fassung); }
+  /** Wartet kurz, bis der Editor gespeichert hat. Ein Formular mit offenen Änderungen muss die Person
+   *  selbst speichern: Publisher beendet sich gleich. */
+  function gespeichert(bis) {
+    if (!P.hatUngespeichertes()) return Promise.resolve();
+    if (Date.now() > bis) return Promise.reject({ text: t("upd.ungespeichert") });
+    return new Promise(function (ja) { setTimeout(ja, 200); }).then(function () { return gespeichert(bis); });
+  }
+  /** Der eine Klick, in der Seitenleiste und auf der Seite: laden, prüfen, installieren. Wo Publisher nicht
+   *  selbst installieren kann, führt er zur Anleitung. */
+  function aktualisieren() {
+    var s = U.stand;
+    if (U.laeuft || U.gestartet || !s) return;
+    U.vonHand = false;
+    (geladen(s) ? Promise.resolve(s) : ausfuehren("updates_laden", {}, "laden")).then(function (neu) {
+      uebernehmen(neu);
+      if (neu.installieren !== "starten") { P.navigiere("einstellungen", "updates"); return null; }
+      U.laeuft = "installieren";
+      return gespeichert(Date.now() + 4000).then(function () { return ausfuehren("updates_installieren", {}, "installieren"); })
+        .then(function () { U.gestartet = true; P.planen(); });
+    }).catch(function (f) {
+      U.laeuft = null;
+      // Die Paketverwaltung wollte nicht: Die Seite nennt den Befehl für das Terminal.
+      if (f && f.code === "installation") { U.vonHand = true; P.navigiere("einstellungen", "updates"); }
+      E.fehlerToast(f); standLaden();
+    });
   }
   /** Speichert die Quelle; ein leeres Passwort lässt das gespeicherte, wie es ist. */
   function speichern() {
@@ -250,10 +283,16 @@
     var text = (n && (n[P.sprache()] || n.de)) || "";
     return h("div", { class: "upd-neuerungen", "data-k": "upd-neuerungen" }, text.split(/\n+/).filter(Boolean).map(function (z) { return h("p", null, z); }));
   }
+  /** „Installieren“ auf der Seite tut dasselbe wie der Klick in der Seitenleiste. */
+  function installierenZeile(s) {
+    var laeuft = U.laeuft === "laden" || U.laeuft === "installieren";
+    return E.zeile({ titel: t("upd.installieren"), text: t(/^linux-/.test(s.system || "") ? "upd.installierenTextLinux" : "upd.installierenText"), k: "upd-installieren-zeile",
+      steuerung: E.knopf({ icon: laeuft ? "circle-notch" : "arrow-circle-up", text: t(U.laeuft === "laden" ? "upd.laedt" : "upd.installieren"), art: "akzent", k: "upd-installieren", aus: !!U.laeuft || U.gestartet, onClick: aktualisieren }) });
+  }
   function updateAbschnitt(s) {
     var u = s.update;
     if (!u) return null;
-    var geladen = s.paket && s.paket.fassung === u.fassung, laedt = U.laeuft === "laden";
+    var laedt = U.laeuft === "laden";
     return E.ab(t("upd.neuTitel"), [
       h("div", { class: "pe-zeilen", "data-k": "upd-update" },
         E.angabe(t("upd.fassungTitel"), u.fassung, "upd-neu-fassung"),
@@ -262,7 +301,8 @@
       h("h4", { class: "upd-unter" }, t("upd.neuerungen")),
       neuerungen(u.neuerungen),
       !u.datei ? B.hinweis({ icon: "info", text: t("upd.ohnePaket"), k: "upd-ohne-paket" })
-        : geladen ? null
+        : s.installieren === "starten" ? installierenZeile(s)
+        : geladen(s) ? null
         : E.zeile({ titel: t("upd.laden"), text: t("upd.ladenText"), k: "upd-laden-zeile",
           steuerung: E.knopf({ icon: laedt ? "circle-notch" : "download-simple", text: t(laedt ? "upd.laedt" : "upd.laden"), art: "akzent", k: "upd-laden", aus: !!U.laeuft, onClick: paketLaden }) })
     ], "upd-neu");
@@ -285,24 +325,23 @@
     ];
   }
   function paketAbschnitt(s) {
-    var p = s.paket;
-    if (!p) return null;
+    var p = s.paket, selbst = s.installieren === "starten";
+    // Installiert Publisher selbst, steht der Knopf schon beim Update; ohne dessen Angaben (nach einem Neustart) hier.
+    if (!p || (selbst && s.update && !U.vonHand)) return null;
     return E.ab(t("upd.paketTitel"), [
       E.intro(t("upd.paketText")),
       h("div", { class: "pe-zeilen", "data-k": "upd-paket" }, E.angabe(t("upd.paket"), p.datei + " · " + P.groesse(p.groesse), "upd-paket-datei")),
-      s.installieren === "starten"
-        ? E.zeile({ titel: t("upd.installieren"), text: t("upd.installierenText"), k: "upd-installieren-zeile",
-          steuerung: E.knopf({ icon: "arrow-circle-up", text: t("upd.installieren"), art: "akzent", k: "upd-installieren", aus: !!U.laeuft || !!U.gestartet, onClick: function () { U.frage = true; P.planen(); } }) })
-        : vonHand(s, p)
+      selbst && !s.update ? installierenZeile(s) : null,
+      !selbst || U.vonHand ? vonHand(s, p) : null
     ], "upd-paket-ab");
   }
-  function frageFenster(s) {
-    if (!U.frage || !s.paket) return null;
-    var laeuft = U.laeuft === "installieren";
-    function zu() { if (!laeuft) { U.frage = false; P.planen(); B.fokus("upd-installieren"); } }
-    return B.fenster({ k: "upd-installieren-frage", titel: t("upd.installierenFrage", { f: s.paket.fassung }), icon: "arrow-circle-up", breite: "520px",
-      beschreibung: t("upd.installierenFrageText"), onSchliessen: zu,
-      fuss: [B.knopf({ icon: laeuft ? "circle-notch" : "arrow-circle-up", text: t("upd.installieren"), art: "erfolg", k: "upd-installieren-ja", aus: laeuft, onClick: installieren })] });
+  /** Solange installiert wird: ein Fenster ohne Schließen. Was jetzt noch jemand schriebe, ginge mit dem
+   *  Neustart verloren. */
+  function fenster() {
+    var s = U.stand;
+    if (!s || !(U.laeuft === "installieren" || U.gestartet)) return null;
+    return B.fenster({ k: "upd-lauf", titel: t("upd.laufTitel", { f: angebot() }), icon: "arrow-circle-up", breite: "460px",
+      beschreibung: t(/^linux-/.test(s.system || "") ? "upd.laufTextLinux" : "upd.laufText") });
   }
 
   // ------------------------------------------------------------ Quelle
@@ -343,28 +382,32 @@
     if (!s) return [E.intro(t("upd.intro")), U.fehler ? B.fehler(U.fehler, standLaden, "upd-fehler") : B.laden()];
     return [
       E.intro(t("upd.intro")),
-      U.gestartet ? B.hinweis({ icon: "arrow-circle-up", titel: t("upd.gestartetTitel"), text: t("upd.gestartetText"), k: "upd-gestartet" }) : null,
       standZeile(s),
       updateAbschnitt(s),
       paketAbschnitt(s),
       vonSelbstZeile(s),
-      h("p", { class: "pe-klein upd-schutz", "data-k": "upd-schutz" }, icon("shield-check"), h("span", null, t("upd.schutz"))),
-      frageFenster(s)
+      h("p", { class: "pe-klein upd-schutz", "data-k": "upd-schutz" }, icon("shield-check"), h("span", null, t("upd.schutz")))
     ];
   }
   // ------------------------------------------------------------ Angebot in der Seitenleiste
   /* Die Fassung, die bereitliegt: ein gefundenes Update mit Paket für dieses System oder ein schon
-   * geladenes Paket; sonst null. Der Rahmen (rahmen.js) zeigt dafür einen Eintrag über „Einstellungen“.
+   * geladenes Paket; sonst null. Der Rahmen (rahmen.js) zeigt dafür einen Knopf über „Einstellungen“, der
+   * das Update installiert, und solange das läuft, was gerade geschieht (laeuft) und das Fenster dazu.
    * Den Stand liest die Oberfläche alle paar Minuten beim Kern auf diesem Rechner; ins Netz geht dabei
    * nichts, das entscheidet allein der Kern. */
-  P.updates = { angebot: function () {
+  function angebot() {
     var s = U.stand;
     return !s ? null : s.update && s.update.datei ? s.update.fassung : s.paket ? s.paket.fassung : null;
-  } };
+  }
+  function laeuft() {
+    var l = U.laeuft || (U.stand && U.stand.laeuft);
+    return U.gestartet || l === "installieren" ? "installieren" : l === "laden" ? "laden" : null;
+  }
+  P.updates = { angebot: angebot, laeuft: laeuft, aktualisieren: aktualisieren, fenster: fenster };
   var AUFFRISCHEN_MS = 2 * 60 * 1000;
   function auffrischen() {
     var w = P.zustand.werkstatt;
-    if (document.hidden || U.laeuft || !w || !w.eingerichtet || !w.zugestimmt) return;
+    if (document.hidden || U.laeuft || U.gestartet || !w || !w.eingerichtet || !w.zugestimmt) return;
     var nr = ++U.nr;
     // Nur neu zeichnen, wenn sich etwas geändert hat; ein Fehler hier stört niemanden.
     Verbindung.werkstatt("updates_stand", {}).then(function (s) { if (nr === U.nr && JSON.stringify(s) !== JSON.stringify(U.stand)) uebernehmen(s); }, function () {});
@@ -373,9 +416,9 @@
   // Kurz nach dem Start: ein geladenes Paket sofort, das Ergebnis der ersten Suche des Kerns nach einer Minute.
   setTimeout(auffrischen, 3000); setTimeout(auffrischen, 60000);
 
-  // Bei jedem Betreten: frischer Stand, die Felder aus dem Stand, keine offene Rückfrage.
+  // Bei jedem Betreten: frischer Stand, die Felder aus dem Stand.
   P.einstellungen.teil({ ab: "updates", reihe: 10, zeichnen: teil,
     // Eine eigene Quelle (Adresse, Benutzer, Passwort) braucht kaum jemand: unter „Erweitert“.
     erweitert: function () { return U.stand ? quelleAbschnitt(U.stand) : null; },
-    betreten: function () { U.form = null; U.frage = false; U.gestartet = null; standLaden(); } });
+    betreten: function () { U.form = null; standLaden(); } });
 })();

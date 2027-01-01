@@ -1,7 +1,7 @@
 //! Die Hülle: das Programmfenster um den Kern (`werkstatt/`).
 //!
 //! Der Kern öffnet keine Fenster und keine Dialoge. Was nur das Programmfenster kann, verlangt er
-//! über [`Huelle`]: Publisher beenden (für ein Update unter Windows), den Dialog des Systems
+//! über [`Huelle`]: Publisher beenden oder neu starten (für ein Update), den Dialog des Systems
 //! zum Wählen eines Ordners oder einer Datei zeigen und das Menü im Infobereich in der Sprache der
 //! Oberfläche halten (docs/SICHERHEIT.md 10: Dateien kommen nur
 //! über diesen Dialog oder einen Pfad, den der Betreiber selbst eingibt). Die Hülle meldet sich
@@ -34,6 +34,10 @@ pub trait Huelle: Send + Sync {
     /// Beendet Publisher geordnet, wie beim Schließen des Fensters: Websites schließen, Sperre
     /// freigeben. Kehrt sofort zurück; das Beenden geschieht danach.
     fn beenden(&self);
+
+    /// Beendet Publisher wie [`Huelle::beenden`] und startet danach das installierte Programm, also die
+    /// neue Fassung (Updates unter Linux). Vorgabe: nur beenden.
+    fn neu_starten(&self) { self.beenden() }
 
     /// Zeigt den Dialog des Systems zum Wählen eines Ordners.
     fn ordner_waehlen(&self) -> Wahl;
