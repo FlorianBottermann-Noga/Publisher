@@ -22,6 +22,8 @@ irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/inst
 curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/installieren.sh | sh
 ```
 
+Fehlt `curl`, wie auf einem frischen Ubuntu, installiere es zuerst mit `sudo apt install curl`.
+
 Der Befehl prüft Signatur und Prüfsumme des Pakets, bevor er etwas installiert. Danach sucht Publisher von
 selbst nach Updates und bietet sie an; auch derselbe Befehl aktualisiert es.
 
@@ -161,6 +163,8 @@ irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/inst
 # Debian, Ubuntu, Linux Mint, Fedora
 curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/installieren.sh | sh
 ```
+
+If `curl` is missing, as on a fresh Ubuntu, install it first with `sudo apt install curl`.
 
 **License:** Publisher is open source under the [GNU General Public License, version 3](LICENSE)
 (GPL-3.0-only): anyone may use, study, change and share it, commercially too. Whoever passes it on,
