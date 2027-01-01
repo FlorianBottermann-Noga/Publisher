@@ -1,5 +1,5 @@
 //! Dokumente für die Schreibwerkstatt: ein Text als Word-Dokument (.docx) speichern und ein
-//! Word-Dokument als neuen Text öffnen.
+//! Dokument als neuen Text öffnen: von Word (.docx und .doc), LibreOffice (.odt) oder als .rtf.
 //!
 //! Alles geschieht hier im Kern, ohne fremde Dienste und ohne Bildbibliothek: Bilder gehen so in
 //! das Dokument, wie sie auf die Website gingen (ohne Metadaten, `medien::fuer_dokument`), und
@@ -9,8 +9,13 @@
 //! Ein PDF setzt der Kern nicht selbst: Es entsteht aus dem Satz der Seitenansicht, den die
 //! Web-Engine des Fensters schreibt (`huelle::text_als_pdf`, Befehl `werkstatt_text_pdf`).
 
+mod aufbau;
+mod doc_lesen;
 pub mod docx;
 mod docx_lesen;
+mod odt_lesen;
+pub mod oeffnen;
+mod rtf_lesen;
 mod zip;
 
 use crate::fehler::{Ergebnis, Fehler};
@@ -22,7 +27,7 @@ use serde_json::{json, Map, Value};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
-pub use docx_lesen::lesen as docx_lesen;
+pub use aufbau::Gelesen;
 
 // ------------------------------------------------------------------ Seite
 
@@ -250,9 +255,6 @@ async fn bilder_laden(z: &Status, bloecke: &[Block]) -> Bilder {
 
 // ------------------------------------------------------------------ Befehle
 
-/// Größte Datei, die „Word-Dokument öffnen“ liest.
-pub const MAX_DOCX: u64 = 100 * 1024 * 1024;
-
 /// Ein Dateiname aus dem Titel: ohne Zeichen, die ein System im Namen nicht erlaubt.
 pub(crate) fn dateiname(titel: &str, endung: &str) -> String {
     let rein: String = titel.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { ' ' } else { c }).collect();
@@ -301,36 +303,27 @@ async fn schreiben_nach(ziel: &std::path::Path, bytes: &[u8]) -> std::io::Result
     Ok(())
 }
 
-/// `werkstatt_text_docx_oeffnen {}`: liest ein Word-Dokument, das der Betreiber im Dialog wählt,
-/// als neuen Text. Bilder kommen in die Bibliothek (Ordner mit dem Namen des Dokuments). Liefert
-/// `{id, titel, bilder, hinweise}` oder `{id: null}`, wenn der Betreiber abbricht.
-pub async fn docx_oeffnen(h: &dyn Huelle, z: &Status) -> Ergebnis<Value> {
-    let Some(pfad) = h.datei_waehlen("docx").await else {
-        return Ok(json!({ "id": null }));
-    };
-    let name = pfad.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    // Einmal öffnen und begrenzt lesen: Eine Verknüpfung auf ein Gerät oder eine Röhre (etwa
-    // /dev/zero) meldet die Größe 0 und liefert ohne Ende.
-    let lesefehler = || Fehler::ungueltig("Das Dokument ließ sich nicht lesen.");
-    let datei = tokio::fs::File::open(&pfad).await.map_err(|_| lesefehler())?;
-    if !datei.metadata().await.map_err(|_| lesefehler())?.is_file() {
-        return Err(lesefehler());
+/// Liest ein Dokument. Das Format ergibt sich aus dem Inhalt, nicht aus der Endung: Eine .doc aus
+/// einem Programm oder dem Internet ist oft in Wahrheit RTF oder ein .docx.
+pub fn lesen(roh: &[u8]) -> Ergebnis<Gelesen> {
+    if roh.starts_with(b"PK") {
+        let archiv = zip::Archiv::lesen(roh)?;
+        // OpenDocument nennt sich in einer eigenen Datei; Vorlagen heißen dort `…text-template`.
+        return match archiv.text("mimetype") {
+            Some(m) if m.trim().starts_with(odt_lesen::MIMETYPE) => odt_lesen::lesen(&archiv),
+            _ => docx_lesen::lesen(&archiv),
+        };
     }
-    let mut roh = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut tokio::io::AsyncReadExt::take(datei, MAX_DOCX + 1), &mut roh).await.map_err(|_| lesefehler())?;
-    if roh.len() as u64 > MAX_DOCX {
-        return Err(Fehler::zu_gross("Ein Word-Dokument darf höchstens 100 MB groß sein."));
-    }
-    let doc = tokio::task::spawn_blocking(move || docx_lesen(&roh)).await.map_err(|_| Fehler::intern("Das Dokument ließ sich nicht lesen."))??;
-    text_aus_dokument(z, doc, &name).await
+    if roh.starts_with(doc_lesen::KENNUNG) { return doc_lesen::lesen(roh); }
+    rtf_lesen::lesen(roh)
 }
 
-/// Legt den Text eines gelesenen Dokuments an (`docx_oeffnen`, auch für Tests ohne Dialog).
+/// Legt den Text eines gelesenen Dokuments an ([`oeffnen`]).
 ///
 /// Die Bilder kommen vor dem Text in die Bibliothek (der Text braucht ihre Kennungen). Kommt der
 /// Text danach nicht zustande, verschwinden sie wieder: Übrig bliebe sonst ein Ordner mit Bildern,
 /// die zu keinem Text gehören.
-pub async fn text_aus_dokument(z: &Status, mut doc: docx_lesen::Gelesen, name: &str) -> Ergebnis<Value> {
+pub async fn text_aus_dokument(z: &Status, mut doc: Gelesen, name: &str) -> Ergebnis<Value> {
     let titel = doc.titel.take().filter(|t| !t.trim().is_empty()).unwrap_or_else(|| name.trim().to_string());
     let titel: String = titel.chars().take(texte::MAX_TITEL).collect();
     // Erst prüfen, ob die Blöcke als Text gehen (mit einer Platzhalter-Kennung für jedes Bild): Sonst
@@ -340,7 +333,7 @@ pub async fn text_aus_dokument(z: &Status, mut doc: docx_lesen::Gelesen, name: &
     }
     let probe: Vec<_> = doc.bloecke.iter().cloned().map(|mut b| {
         if let Some(Value::Object(d)) = b.daten.as_mut() {
-            if d.remove(docx_lesen::BILD).is_some() { d.insert("medien".into(), json!("00000000-0000-4000-8000-000000000000")); }
+            if d.remove(aufbau::BILD).is_some() { d.insert("medien".into(), json!("00000000-0000-4000-8000-000000000000")); }
         }
         b
     }).collect();
@@ -406,13 +399,16 @@ impl Bestand {
     }
 }
 
+/// Der Ordner der Bibliothek für die Bilder eines Dokuments: sein Titel.
+fn ordnername(titel: &str) -> String { if titel.trim().is_empty() { "Dokument".to_string() } else { titel.chars().take(100).collect() } }
+
 /// Die Bilder in die Bibliothek, dann der Text. `abgelegt` nennt danach jede Datei, die dabei in
 /// der Bibliothek ankam (auch, wenn der Text scheitert).
-async fn text_mit_bildern(z: &Status, mut doc: docx_lesen::Gelesen, titel: String, abgelegt: &mut Vec<String>) -> Ergebnis<Value> {
+async fn text_mit_bildern(z: &Status, mut doc: Gelesen, titel: String, abgelegt: &mut Vec<String>) -> Ergebnis<Value> {
     // Blöcke mit einem Bild, das in der Bibliothek nicht ankommt, entfallen.
     let mut ids: Vec<Option<String>> = Vec::with_capacity(doc.bilder.len());
     let mut hinweise = std::mem::take(&mut doc.hinweise);
-    let ordner = if titel.trim().is_empty() { "Word".to_string() } else { titel.chars().take(100).collect() };
+    let ordner = ordnername(&titel);
     let mut angekommen = 0;
     for (i, (bildname, bytes)) in doc.bilder.drain(..).enumerate() {
         let n = if bildname.is_empty() { format!("Bild {}", i + 1) } else { bildname };
@@ -426,11 +422,11 @@ async fn text_mit_bildern(z: &Status, mut doc: docx_lesen::Gelesen, titel: Strin
     }
     let mut bloecke = Vec::with_capacity(doc.bloecke.len());
     for mut b in doc.bloecke {
-        if let Some(i) = b.daten.as_ref().and_then(|d| d.get(docx_lesen::BILD)).and_then(Value::as_u64) {
+        if let Some(i) = b.daten.as_ref().and_then(|d| d.get(aufbau::BILD)).and_then(Value::as_u64) {
             match ids.get(i as usize).cloned().flatten() {
                 Some(id) => {
                     if let Some(Value::Object(d)) = b.daten.as_mut() {
-                        d.remove(docx_lesen::BILD);
+                        d.remove(aufbau::BILD);
                         d.insert("medien".into(), json!(id));
                     }
                 }
@@ -469,6 +465,32 @@ mod tests {
             Stueck::Zeile,
             t("Drei", false, None),
         ]);
+    }
+
+    /// Das Format steht im Inhalt: Die Meldung nennt, was Publisher öffnet, und was ein Passwort hat.
+    #[test]
+    fn fremde_dateien() {
+        let zip = |dateien: &[(&str, &str)]| {
+            let mut s = zip::Schreiber::neu();
+            for (name, inhalt) in dateien { s.datei(name, inhalt.as_bytes()).unwrap(); }
+            s.ende().unwrap()
+        };
+        const ODT: (&str, &str) = ("mimetype", odt_lesen::MIMETYPE);
+        for (was, roh) in [
+            ("leer", Vec::new()),
+            ("Text", b"Nur Text".to_vec()),
+            ("PDF", b"%PDF-1.7\n".to_vec()),
+            ("halbes ZIP", zip(&[ODT])[..40].to_vec()),
+            ("Kennung ohne Datei", doc_lesen::KENNUNG.to_vec()),
+            ("Tabelle von Excel", zip(&[("_rels/.rels", r#"<Relationships><Relationship Id="a" Type="http://x/officeDocument" Target="xl/workbook.xml"/></Relationships>"#), ("xl/workbook.xml", "<workbook></workbook>")])),
+            ("Tabelle von LibreOffice", zip(&[("mimetype", "application/vnd.oasis.opendocument.spreadsheet"), ("content.xml", "<a/>")])),
+            ("ohne Inhalt", zip(&[ODT, ("content.xml", "<a></a>")])),
+        ] {
+            let f = lesen(&roh).err().unwrap_or_else(|| panic!("{was} gelesen"));
+            assert!(f.text.ends_with("Publisher öffnet .docx, .doc, .odt und .rtf."), "{was}: {}", f.text);
+        }
+        let f = lesen(&zip(&[ODT, ("content.xml", "x"), ("META-INF/manifest.xml", "<m><encryption-data/></m>")])).err().unwrap();
+        assert!(f.text.contains("Passwort"), "{}", f.text);
     }
 
     #[test]

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "fileAssociations": [
+      { "ext": ["docx"], "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "role": "Editor" },
+      { "ext": ["docm"], "mimeType": "application/vnd.ms-word.document.macroEnabled.12", "role": "Editor" },
+      { "ext": ["dotx"], "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.template", "role": "Editor" },
+      { "ext": ["doc"], "mimeType": "application/msword", "role": "Editor" },
+      { "ext": ["odt"], "mimeType": "application/vnd.oasis.opendocument.text", "role": "Editor" },
+      { "ext": ["ott"], "mimeType": "application/vnd.oasis.opendocument.text-template", "role": "Editor" },
+      { "ext": ["rtf"], "mimeType": "application/rtf", "role": "Editor" }
+    ]
+  }
+}

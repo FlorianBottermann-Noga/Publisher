@@ -21,6 +21,7 @@ mod bilder_ohne_metadaten;
 mod briefkasten;
 mod cloudflare;
 mod datenschutz;
+mod dokumente;
 mod editor_070;
 mod ein_knopf;
 mod editor_ueberschriften;

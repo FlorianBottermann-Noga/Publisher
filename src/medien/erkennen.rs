@@ -78,10 +78,10 @@ pub fn typ_erkennen(k: &[u8], name: &str) -> &'static str {
     }
     if ab(0, b"PK\x03\x04") {
         return match endung(name).as_str() {
-            "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx" | "docm" | "dotx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            "odt" => "application/vnd.oasis.opendocument.text",
+            "odt" | "ott" => "application/vnd.oasis.opendocument.text",
             "ods" => "application/vnd.oasis.opendocument.spreadsheet",
             "odp" => "application/vnd.oasis.opendocument.presentation",
             "epub" => "application/epub+zip",
@@ -95,6 +95,9 @@ pub fn typ_erkennen(k: &[u8], name: &str) -> &'static str {
             "ppt" => "application/vnd.ms-powerpoint",
             _ => UNBEKANNT,
         };
+    }
+    if ab(0, b"{\\rtf") {
+        return "application/rtf";
     }
     if ist_text(k) {
         return match endung(name).as_str() {
@@ -131,7 +134,7 @@ pub fn art(typ: &str) -> &'static str {
         t if t.starts_with("image/") => "bild",
         t if t.starts_with("audio/") => "audio",
         t if t.starts_with("video/") => "video",
-        t if t.starts_with("text/") || t.starts_with("application/vnd.") || t == "application/msword" || t == "application/epub+zip" => "doc",
+        t if t.starts_with("text/") || t.starts_with("application/vnd.") || t == "application/msword" || t == "application/rtf" || t == "application/epub+zip" => "doc",
         _ => "datei",
     }
 }
@@ -192,6 +195,7 @@ mod tests {
         assert_eq!(typ_erkennen(b"GIF89a\x01\0", "a.gif"), "image/gif");
         assert_eq!(typ_erkennen(b"RIFF\x24\0\0\0WEBPVP8 ", "a"), "image/webp");
         assert_eq!(typ_erkennen(b"%PDF-1.7\n", "bericht.docx"), "application/pdf");
+        assert_eq!((typ_erkennen(b"{\\rtf1 Text}", "brief.doc"), art("application/rtf")), ("application/rtf", "doc"));
         assert_eq!(typ_erkennen(b"\0\0\0\x20ftypM4A \0\0", "i.m4a"), "audio/mp4");
         assert_eq!(typ_erkennen(b"\0\0\0\x20ftypisom\0\0", "v.mp4"), "video/mp4");
         assert_eq!(typ_erkennen(b"ID3\x04\0", "a.mp3"), "audio/mpeg");

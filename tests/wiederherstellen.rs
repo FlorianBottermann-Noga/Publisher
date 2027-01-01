@@ -223,8 +223,8 @@ impl Huelle for Testhuelle {
         let p = self.0.clone();
         Box::pin(async move { p })
     }
-    fn datei_waehlen(&self, endung: &str) -> Wahl {
-        let p = self.0.clone().map(|p| p.join(format!("x.{endung}")));
+    fn datei_waehlen(&self, endungen: &[&str]) -> Wahl {
+        let p = self.0.clone().map(|p| p.join(format!("x.{}", endungen[0])));
         Box::pin(async move { p })
     }
     fn speichern_unter(&self, name: &str) -> Wahl {
@@ -285,7 +285,7 @@ struct Dateihuelle {
 impl Huelle for Dateihuelle {
     fn beenden(&self) {}
     fn ordner_waehlen(&self) -> Wahl { Box::pin(async { None }) }
-    fn datei_waehlen(&self, _: &str) -> Wahl {
+    fn datei_waehlen(&self, _: &[&str]) -> Wahl {
         let p = self.oeffnen.clone();
         Box::pin(async move { p })
     }
@@ -371,7 +371,7 @@ async fn word_speichern_und_oeffnen() {
     let d = tempfile::tempdir().unwrap();
     let bund = Schluesselbund::im_arbeitsspeicher();
     let (w, _) = eingerichtet(&d.path().join("werkstatt"), &bund).await;
-    let (st, v) = befehl(&w, "werkstatt_text_docx_oeffnen", json!({})).await;
+    let (st, v) = befehl(&w, "werkstatt_dokument_oeffnen", json!({})).await;
     assert_eq!((st, v["code"].as_str()), (StatusCode::CONFLICT, Some("nicht_verfuegbar")), "{v}");
 
     let foto = d.path().join("Hof.jpg");
@@ -420,7 +420,7 @@ async fn word_speichern_und_oeffnen() {
     assert_eq!(gespeichert, ["Brief an Kim.docx"], "nur das Word-Dokument");
 
     w.huelle_setzen(Arc::new(Dateihuelle { oeffnen: Some(docx), ..Default::default() }));
-    let r = ok(&w, "werkstatt_text_docx_oeffnen", json!({})).await;
+    let r = ok(&w, "werkstatt_dokument_oeffnen", json!({})).await;
     assert_eq!((r["titel"].as_str(), r["bilder"].as_u64()), (Some("Brief: an Kim"), Some(1)), "{r}");
     assert_eq!(r["hinweise"], json!([]), "{r}");
     let neu = an_die_website(&w, "text_lesen", json!({ "id": r["id"] })).await.unwrap();
@@ -429,11 +429,11 @@ async fn word_speichern_und_oeffnen() {
     assert_eq!(ohne_ids(&neu), ohne_ids(&alt), "dieselben Blöcke, dasselbe Bild");
 
     w.huelle_setzen(Arc::new(Dateihuelle::default()));
-    assert_eq!(ok(&w, "werkstatt_text_docx_oeffnen", json!({})).await, json!({ "id": null }), "abgebrochen");
+    assert_eq!(ok(&w, "werkstatt_dokument_oeffnen", json!({})).await, json!({ "id": null }), "abgebrochen");
     let kaputt = d.path().join("kaputt.docx");
     std::fs::write(&kaputt, b"kein Word").unwrap();
     w.huelle_setzen(Arc::new(Dateihuelle { oeffnen: Some(kaputt), ..Default::default() }));
-    let (st, v) = befehl(&w, "werkstatt_text_docx_oeffnen", json!({})).await;
+    let (st, v) = befehl(&w, "werkstatt_dokument_oeffnen", json!({})).await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{v}");
 
     // Ein Dokument mit zwei Bildern, aus dem kein Text wird (es hat keinen Titel, und sein Name gibt
@@ -457,17 +457,84 @@ async fn word_speichern_und_oeffnen() {
     let ohne_titel = d.path().join(" .docx");
     std::fs::write(&ohne_titel, publisher::dokumente::docx::schreiben("", abbildungen.as_slice(), &bilder, Default::default()).unwrap()).unwrap();
     w.huelle_setzen(Arc::new(Dateihuelle { oeffnen: Some(ohne_titel), ..Default::default() }));
-    let (st, v) = befehl(&w, "werkstatt_text_docx_oeffnen", json!({})).await;
+    let (st, v) = befehl(&w, "werkstatt_dokument_oeffnen", json!({})).await;
     assert_eq!((st, v["text"].as_str()), (StatusCode::UNPROCESSABLE_ENTITY, Some("Ein Text braucht einen Titel.")), "{v}");
     assert_eq!(bestand().await, vorher, "kein verwaistes Bild, kein leerer Ordner, kein Text");
     // Dasselbe Dokument unter einem Namen, der einen Titel hergibt: Jetzt kommen Text und Bild an.
     let mit_namen = d.path().join("Zwei Bilder.docx");
     std::fs::copy(d.path().join(" .docx"), &mit_namen).unwrap();
     w.huelle_setzen(Arc::new(Dateihuelle { oeffnen: Some(mit_namen), ..Default::default() }));
-    let r = ok(&w, "werkstatt_text_docx_oeffnen", json!({})).await;
+    let r = ok(&w, "werkstatt_dokument_oeffnen", json!({})).await;
     assert_eq!((r["titel"].as_str(), r["bilder"].as_u64()), (Some("Zwei Bilder"), Some(2)), "{r}");
     let nachher = bestand().await;
     assert_eq!(nachher.0.as_array().map(Vec::len), Some(2), "{}", nachher.0);
+    w.schliessen().await;
+}
+
+/// Dokumente, die das System übergibt („Öffnen mit“): Sie warten, bis eine Website offen ist, kommen
+/// der Reihe nach als Text, und ein kaputtes hält die übrigen nicht auf. Das Original kommt nur auf
+/// Wunsch in die Bibliothek, neben seine Bilder; die Datei selbst bleibt, wie sie ist. Dieselbe Datei
+/// noch einmal öffnet den vorhandenen Text, solange es ihn gibt.
+#[tokio::test]
+async fn dokumente_von_aussen() {
+    let d = tempfile::tempdir().unwrap();
+    let bund = Schluesselbund::im_arbeitsspeicher();
+    let vorlage = |endung: &str| std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/dokumente/Lernheft").with_extension(endung)).unwrap();
+    let doc = d.path().join("Mein Lernheft.doc");
+    std::fs::write(&doc, vorlage("doc")).unwrap();
+    let rtf = d.path().join("Notiz.rtf");
+    std::fs::write(&rtf, br"{\rtf1 Nur eine Zeile.}").unwrap();
+
+    let leer = Werkstatt::aus_repository(&d.path().join("leer"), bund.clone()).await.unwrap();
+    leer.dokumente_vormerken(vec![doc.clone()]);
+    let (st, v) = befehl(&leer, "werkstatt_dokument_von_aussen", json!({})).await;
+    assert_eq!(st, StatusCode::CONFLICT, "ohne Website: {v}");
+    assert_eq!(ok(&leer, "werkstatt_stand", json!({})).await["dokumenteWartend"], 1, "es wartet weiter");
+    leer.schliessen().await;
+
+    let (w, _) = eingerichtet(&d.path().join("werkstatt"), &bund).await;
+    w.dokumente_vormerken(vec![doc.clone(), d.path().join("fort.docx"), rtf.clone(), doc.clone()]);
+    assert_eq!(ok(&w, "werkstatt_stand", json!({})).await["dokumenteWartend"], 3, "zweimal dasselbe zählt einmal");
+    let erstes = ok(&w, "werkstatt_dokument_von_aussen", json!({})).await;
+    assert_eq!((erstes["name"].as_str(), erstes["titel"].as_str(), erstes["bilder"].as_u64()), (Some("Mein Lernheft.doc"), Some("Lernheft Schwimmen"), Some(2)), "{erstes}");
+    let v = ok(&w, "werkstatt_dokument_von_aussen", json!({})).await;
+    assert_eq!(v["name"], "fort.docx", "{v}");
+    assert!(v["fehler"].as_str().unwrap().contains("ließ sich nicht lesen") && v.get("id").is_none(), "{v}");
+    let notiz = ok(&w, "werkstatt_dokument_von_aussen", json!({})).await;
+    assert_eq!(notiz["titel"], "Notiz", "ohne Titel im Dokument: der Dateiname: {notiz}");
+    assert_eq!(ok(&w, "werkstatt_dokument_von_aussen", json!({})).await, json!({ "name": null }), "keines wartet mehr");
+
+    // In der Bibliothek liegen nur die Bilder, bis der Betreiber das Original aufnimmt.
+    let namen = || async {
+        let mut n: Vec<(String, String)> = an_die_website(&w, "bibliothek_liste", json!({})).await.unwrap().as_array().unwrap().iter().map(|d| (d["name"].as_str().unwrap().to_string(), d["ordner"].as_str().unwrap_or("").to_string())).collect();
+        n.sort();
+        n
+    };
+    let vorher = namen().await;
+    assert_eq!(vorher.len(), 2, "{vorher:?}");
+    let r = ok(&w, "werkstatt_dokument_in_bibliothek", json!({ "originale": [erstes["original"], notiz["original"]] })).await;
+    assert_eq!(r, json!({ "hochgeladen": 2, "fehler": [] }));
+    let nachher = namen().await;
+    let ordner = |name: &str| nachher.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("{name} fehlt: {nachher:?}")).1.clone();
+    assert_eq!(nachher.len(), 4, "{nachher:?}");
+    assert_eq!(ordner("Mein Lernheft.doc"), vorher[0].1, "neben seinen Bildern");
+    assert_eq!(ordner("Notiz.rtf"), "", "ohne Bilder in keinem Ordner");
+    assert_eq!(std::fs::read(&doc).unwrap(), vorlage("doc"), "die Datei bleibt unverändert");
+    let (st, v) = befehl(&w, "werkstatt_dokument_in_bibliothek", json!({ "originale": [erstes["original"]] })).await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "jede Nummer gilt einmal: {v}");
+
+    // Noch einmal dieselbe Datei, auch über den Dialog: der vorhandene Text, ohne neue Frage.
+    w.huelle_setzen(Arc::new(Dateihuelle { oeffnen: Some(doc.clone()), ..Default::default() }));
+    let v = ok(&w, "werkstatt_dokument_oeffnen", json!({})).await;
+    assert_eq!((&v["id"], v["schonDa"].as_bool(), v.get("original")), (&erstes["id"], Some(true), None), "{v}");
+    // Geändert ist es ein neues Dokument.
+    std::fs::write(&doc, vorlage("rtf")).unwrap();
+    let v = ok(&w, "werkstatt_dokument_oeffnen", json!({})).await;
+    assert!(v["id"] != erstes["id"] && v.get("schonDa").is_none(), "{v}");
+    // Liegt der Text im Papierkorb, entsteht er neu.
+    an_die_website(&w, "text_loeschen", json!({ "id": v["id"] })).await.unwrap();
+    let neu = ok(&w, "werkstatt_dokument_oeffnen", json!({})).await;
+    assert!(neu["id"] != v["id"] && neu.get("schonDa").is_none(), "{neu}");
     w.schliessen().await;
 }
 
@@ -631,7 +698,7 @@ struct Druckhuelle {
 impl Huelle for Druckhuelle {
     fn beenden(&self) {}
     fn ordner_waehlen(&self) -> Wahl { Box::pin(async { None }) }
-    fn datei_waehlen(&self, _: &str) -> Wahl { Box::pin(async { None }) }
+    fn datei_waehlen(&self, _: &[&str]) -> Wahl { Box::pin(async { None }) }
     fn speichern_unter(&self, name: &str) -> Wahl {
         self.gefragt.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let p = self.ordner.clone().map(|p| p.join(name));

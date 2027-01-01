@@ -71,7 +71,7 @@ async fn einstellung_lesen<T: DeserializeOwned + Default>(z: &Status, schluessel
 /// Liest eine Einstellung, ändert sie und schreibt sie zurück, in einer Transaktion mit
 /// Schreibsperre: Zwei Änderungen zugleich überschreiben einander nie mit einem alten Stand (etwa
 /// den Empfänger der Sicherung). Scheitert `aendern`, bleibt alles, wie es war.
-async fn einstellung_aendern<T, R>(z: &Status, schluessel: &str, aendern: impl FnOnce(&mut T) -> Ergebnis<R>) -> Ergebnis<(T, R)>
+pub(crate) async fn einstellung_aendern<T, R>(z: &Status, schluessel: &str, aendern: impl FnOnce(&mut T) -> Ergebnis<R>) -> Ergebnis<(T, R)>
 where
     T: Serialize + DeserializeOwned + Default,
 {

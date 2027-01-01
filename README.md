@@ -36,7 +36,8 @@ die Systeme deshalb fragen, steht dort.
 
 - **Schreiben:** ein Blatt, eine Werkzeugleiste, die Tastenkürzel von Word. Seitenansicht, Druck und PDF
   zeigen dieselben Seiten.
-- **Word:** `.docx` öffnen und speichern.
+- **Word:** `.docx`, `.doc`, `.odt` und `.rtf` öffnen, als `.docx` speichern. Unter Linux auf Wunsch als
+  Standardprogramm für diese Dateien.
 - **Bibliothek:** Bilder, Dokumente und Filme an einem Ort.
 - **Website, wenn du sie willst:** sechs Themes, fertige Abschnitte zum Zusammenstellen, Blog und
   Kontaktformular. Publisher überträgt die fertigen Dateien per SFTP auf deinen Webspace.

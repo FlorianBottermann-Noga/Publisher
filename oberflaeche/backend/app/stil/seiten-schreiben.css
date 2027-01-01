@@ -494,7 +494,7 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
 .ta-mz[data-vorlage="h4"] > span:first-child { font-size: 14px; }
 .ta-mz[data-vorlage="zitat"] > span:first-child { font-family: var(--pub-font-editorial); font-style: italic; }
 .ta-woerter { font-size: var(--pub-text-sm); color: var(--pub-text-muted); white-space: nowrap; }
-.ta-docx-hinweise { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.ta-dok-hinweise { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 /* „Seite einrichten“ */
 .ta-seite-einrichten { display: flex; flex-direction: column; gap: var(--pub-space-3); }
 .ta-seite-wahl { display: flex; align-items: center; justify-content: space-between; gap: var(--pub-space-4); min-height: 36px; font-size: var(--pub-text-sm); }

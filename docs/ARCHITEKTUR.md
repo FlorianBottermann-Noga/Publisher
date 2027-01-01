@@ -66,17 +66,27 @@ und bindet dafür UDP an alle Adressen, was die Paketprobe als offenen Anschluss
   still. Antwortet niemand, zeigt sein Fenster nur einen Satz dazu (`werkstatt::laeuft_schon_app`)
   und öffnet keine Website. Die Datei trägt nichts; wer sie anlegen kann, kann das Fenster nur nach
   vorn holen.
+- **Dokumente vom System** (`src/dokumente/oeffnen.rs`): Das .deb und das .rpm melden Publisher als
+  Programm für `.docx`, `.docm`, `.dotx`, `.doc`, `.odt`, `.ott` und `.rtf` an
+  (`werkstatt/tauri.linux.conf.json`; im Starter `MimeType` und `Exec=publisher %F`). Zum Standard macht
+  es nur der Betreiber. Das System nennt die Dokumente im Aufruf; `main` merkt sie beim Kern vor
+  (`Werkstatt::dokumente_vormerken`, höchstens 50). Läuft Publisher schon, legt der zweite Start die Pfade
+  in `werkstatt.dokumente-<zeit>-<prozess>` in die Wurzel, bevor er anklopft, und das laufende liest und
+  entfernt die Datei, sobald es das Anklopfen sieht. Holt sie niemand, entfernt der zweite Start sie
+  wieder; was älter als eine Minute ist, öffnet Publisher nicht mehr. Die Hülle meldet der Oberfläche nur
+  mit einem festen Ereignis, dass etwas wartet (`publisher-dokumente`); beim Start und bei jeder Rückkehr
+  ins Fenster sagt es `werkstatt_stand`. Geöffnet wird, sobald eine Website offen ist.
 - Nach dem Öffnen meldet sich das Fenster beim Kern als Hülle an (`src/huelle.rs`,
   `Werkstatt::huelle_setzen`). Der Kern kann damit nur wenig: Publisher geordnet beenden
   (`AppHandle::exit`), nachdem er unter Windows das geprüfte Installationsprogramm eines Updates
   gestartet hat, und den Dialog des Systems zeigen lassen, für einen Ordner (`ordner_waehlen`),
-  eine Datei mit einer Endung (`datei_waehlen`), mehrere Dateien für die Bibliothek
+  eine Datei mit einer von mehreren Endungen (`datei_waehlen`), mehrere Dateien für die Bibliothek
   (`dateien_waehlen`) oder einen Ort zum Speichern (`speichern_unter`), alle mit der Crate `rfd`
   (unter Linux GTK3, das Tauri ohnehin mitbringt), unter Windows ein Geheimnis so in die
   Zwischenablage legen, dass der Verlauf der Zwischenablage es nicht behält (`geheim_kopieren`), und
   die geprüfte Adresse der Website im Browser des Systems öffnen (`im_browser_oeffnen`). Die Seite im
   Fenster kann den Dialog nicht selbst öffnen; sie bittet den Kern darum (etwa `werkstatt_waehlen`,
-  `werkstatt_sicherung_speichern`, `werkstatt_bibliothek_hinzufuegen`, `werkstatt_text_docx_oeffnen`,
+  `werkstatt_sicherung_speichern`, `werkstatt_bibliothek_hinzufuegen`, `werkstatt_dokument_oeffnen`,
   `werkstatt_text_speichern_als`), und der nimmt nur, was der Betreiber gewählt hat. Ohne Hülle
   (Prüfserver, Tests) gibt es keinen Dialog, und die Oberfläche zeigt ein Feld für den Pfad oder
   einen Link zum Herunterladen.

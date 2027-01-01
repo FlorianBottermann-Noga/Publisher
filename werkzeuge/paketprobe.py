@@ -3,7 +3,8 @@ ausgeliefert wird.
 
 1. Inhalt: Im Paket steckt kein Prüfserver (keine Datei mit „pruefserver“ im Namen), Oberfläche und
    Themes sind dabei, und das Programm enthält den echten Paketschlüssel, aber nicht den
-   Testschlüssel aus vertrauen/test/ (AGENTS.md › Prüfen, docs/UPDATES.md).
+   Testschlüssel aus vertrauen/test/ (AGENTS.md › Prüfen, docs/UPDATES.md). Unter Linux meldet der
+   Starter Publisher als Programm für Word-Dokumente und verwandte an.
 2. Mit --starten: installieren, starten und prüfen, dass das laufende Programm mit allen seinen
    Kindprozessen (Web-Engine) keinen Netzwerkanschluss offen hat, weder TCP im Zustand LISTEN noch
    ein gebundenes UDP (AGENTS.md, Regel 6 „Kein offener Port“). Startet das Programm nicht oder
@@ -28,6 +29,7 @@ Variablen (öffnet den Port). Das erste muss die Probe bestehen, das zweite nich
 
 import argparse
 import base64
+import json
 import os
 import plistlib
 import re
@@ -112,6 +114,23 @@ def programm_pruefen(programm, dateien):
         if "PLATZHALTER-LIZENZTEXTE" in text or "Text 1 von" not in text:
             probleme.append(fehler("LIZENZTEXTE.txt ist der Platzhalter aus dem Repository; werkzeuge/lizenztexte.py lief nicht."))
     print(f"Programm {programm}: {len(daten)} Bytes, {len(namen)} Dateien im Paket geprüft.", flush=True)
+    return probleme
+
+
+def dokumente_pruefen(dateien):
+    """Der Starter meldet jeden Typ aus der Einstellung an und nimmt Dokumente im Aufruf entgegen (%F).
+    Nur so steht Publisher unter „Öffnen mit“ und lässt sich als Standard wählen."""
+    starter = [Path(d) for d in dateien if Path(d).suffix == ".desktop"]
+    if len(starter) != 1:
+        return [fehler(f"Im Paket liegt nicht genau ein Starter (.desktop): {starter}")]
+    eintraege = dict(z.split("=", 1) for z in starter[0].read_text(encoding="utf-8").splitlines() if "=" in z)
+    soll = {a["mimeType"] for a in json.loads((WURZEL / "werkstatt" / "tauri.linux.conf.json").read_text(encoding="utf-8"))["bundle"]["fileAssociations"]}
+    probleme = []
+    fehlt = soll - set(eintraege.get("MimeType", "").split(";"))
+    if fehlt:
+        probleme.append(fehler(f"Der Starter meldet diese Dokumente nicht an: {sorted(fehlt)}"))
+    if eintraege.get("Exec") != "publisher %F":
+        probleme.append(fehler(f"Der Starter nimmt keine Dokumente entgegen: Exec={eintraege.get('Exec')}"))
     return probleme
 
 
@@ -482,6 +501,8 @@ def main():
     else:
         raise SystemExit(fehler(f"Unbekannte Paketart: {paket.name}"))
     probleme = programm_pruefen(programm, dateien)
+    if name.endswith((".deb", ".rpm")):
+        probleme += dokumente_pruefen(dateien)
     if args.starten and not probleme:
         probleme += laufen_lassen([str(programm)], werkstatt_wurzel())
         if not probleme:

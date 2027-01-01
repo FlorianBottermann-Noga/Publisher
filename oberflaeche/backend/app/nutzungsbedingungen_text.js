@@ -75,7 +75,7 @@
         "Für Publisher brauchst du kein Konto und keine Anmeldung bei SlowAutomatics.",
         "Publisher bringt dafür mit:",
         { liste: [
-          "die Schreibwerkstatt für Texte, die auch Word-Dokumente (.docx) öffnet, Texte druckt und sie als Word-Dokument oder PDF speichert",
+          "die Schreibwerkstatt für Texte, die auch Dokumente (.docx, .doc, .odt, .rtf) öffnet, Texte druckt und sie als Word-Dokument oder PDF speichert",
           "die Bibliothek für Bilder, Dokumente, Filme und andere Dateien",
           "die Website mit Seiten, Blog, Gestaltung und Kontaktformular",
           "den Briefkasten, der Nachrichten aus dem Kontaktformular verschlüsselt annimmt",
@@ -84,7 +84,7 @@
           "die Suche nach Updates, die du selbst lädst und installierst"
         ] },
         "Die Website-Funktion schaltest du unter Einstellungen › Du und Publisher aus, wenn du nur schreiben willst. Dann blendet Publisher Website, Briefkasten, Veröffentlichen und Webspace aus und baut für die Website keine Verbindung ins Netz auf. Deine Daten bleiben.",
-        "Word-Dokumente liest und schreibt Publisher selbst, ohne Microsoft Word und ohne Dienst im Netz. Ein Word-Dokument kommt nicht immer vollständig mit; was fehlt, sagt Publisher beim Öffnen.",
+        "Dokumente liest und schreibt Publisher selbst, ohne Microsoft Word und ohne Dienst im Netz. Ein Dokument kommt nicht immer vollständig mit; was fehlt, sagt Publisher beim Öffnen, soweit es das erkennt. Die geöffnete Datei ändert Publisher nicht.",
         "Ein PDF entsteht aus der Seitenansicht: unter Windows und Linux direkt, unter macOS über den Druckdialog des Systems.",
         "Alle Websites liegen im Ordner von Publisher auf deinem Rechner."
       ] },

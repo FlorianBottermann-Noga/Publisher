@@ -38,8 +38,8 @@ pub trait Huelle: Send + Sync {
     /// Zeigt den Dialog des Systems zum Wählen eines Ordners.
     fn ordner_waehlen(&self) -> Wahl;
 
-    /// Zeigt den Dialog des Systems zum Wählen einer Datei mit der Endung `endung` (ohne Punkt).
-    fn datei_waehlen(&self, endung: &str) -> Wahl;
+    /// Zeigt den Dialog des Systems zum Wählen einer Datei mit einer der `endungen` (ohne Punkt).
+    fn datei_waehlen(&self, endungen: &[&str]) -> Wahl;
 
     /// Die Sprache der Oberfläche hat sich geändert (`werkstatt_sprache_setzen`); das Menü des
     /// Symbols im Infobereich folgt ihr. Vorgabe: nichts.

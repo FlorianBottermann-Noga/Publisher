@@ -136,3 +136,12 @@ Quellen: https://rustsec.org/advisories/RUSTSEC-2026-0543, https://rustsec.org/a
 Mit dem E-Mail-Versand entfällt Lettre; die Meldungen RUSTSEC-2026-0560 bis 0565 betreffen
 Publisher damit nicht mehr. Ebenso entfallen die Sperrdatei der Erweiterungen und die Pakete der
 Apps, der Dienste und von PostgreSQL (`sqlx` nutzt nur noch SQLite).
+
+## Dokumente lesen: cfb und encoding_rs (1.3.0)
+
+Geprüft am 1. Januar 2027. Word 97 bis 2003 speichert in einem „Compound File“ (OLE), RTF und alte
+Word-Dateien in den Codeseiten von Windows. `cfb` (MIT) liest die Hülle, `encoding_rs` (Apache 2.0 oder MIT,
+dazu BSD 3-Clause für die Tabellen) die Zeichen. Beide bringt der Bau über Tauri und axum ohnehin mit; als
+eigene Abhängigkeiten ziehen sie nichts Neues in die Sperrdatei. Das Format selbst liest Publisher nach der
+offenen Beschreibung von Microsoft ([MS-DOC]) in `src/dokumente/doc_lesen.rs`: Eine gepflegte Bibliothek in
+Rust dafür gibt es nicht, und ein fremdes Programm (LibreOffice, antiword) soll Publisher nicht brauchen.

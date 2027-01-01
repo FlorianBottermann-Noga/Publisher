@@ -1106,7 +1106,7 @@ fn stile() -> String {
 mod tests {
     use super::*;
     use crate::dokumente::zip::Archiv;
-    use crate::dokumente::{docx_lesen, Ausrichtung, Format, Raender};
+    use crate::dokumente::{aufbau, lesen, Ausrichtung, Format, Raender};
     use quick_xml::events::Event;
     use serde_json::json;
     use sha2::{Digest, Sha256};
@@ -1580,7 +1580,7 @@ mod tests {
         assert!(p[14].starts_with("<w:pPr><w:pStyle w:val=\"Abbildung\"/><w:keepNext/><w:pageBreakBefore/>"), "{}", p[14]);
         assert!(p[22].starts_with("<w:pPr><w:pStyle w:val=\"Trennlinie\"/><w:pageBreakBefore/></w:pPr>"), "{}", p[22]);
         // Hin und zurück: dieselben Umbrüche an denselben Stellen.
-        let g = docx_lesen::lesen(&schreiben("", &bloecke, &bilder, Seite::default()).unwrap()).unwrap();
+        let g = lesen(&schreiben("", &bloecke, &bilder, Seite::default()).unwrap()).unwrap();
         let arten: Vec<&str> = g.bloecke.iter().map(|b| b.art.as_str()).collect();
         assert_eq!(arten, ["absatz", "umbruch", "ueberschrift", "umbruch", "liste", "umbruch", "zitat", "umbruch", "infokasten", "umbruch", "tabelle", "umbruch", "spalten", "umbruch", "abbildung", "umbruch", "bild_text", "umbruch", "bild_text", "umbruch", "trennlinie", "umbruch", "liste", "liste"]);
         // Zwei Umbrüche nacheinander lassen wie in der Seitenansicht eine Seite leer.
@@ -1614,7 +1614,7 @@ mod tests {
         let koerper = |x: &str| x[x.find("<w:body>").unwrap()..x.find("<w:sectPr>").unwrap()].to_string();
         assert_eq!(koerper(&xml), koerper(&teil(&ohne, "word/document.xml")));
         // Beim Öffnen ist eine bloße Seitenzahl keine Kopf- oder Fußzeile, die verloren ginge.
-        let g = docx_lesen::lesen(&schreiben("Titel", &text, &Bilder::new(), Seite { seitenzahlen: true, ..Seite::default() }).unwrap()).unwrap();
+        let g = lesen(&schreiben("Titel", &text, &Bilder::new(), Seite { seitenzahlen: true, ..Seite::default() }).unwrap()).unwrap();
         assert!(g.hinweise.is_empty(), "{:?}", g.hinweise);
         assert_eq!((g.titel.as_deref(), g.bloecke.len()), (Some("Titel"), 1));
     }
@@ -2012,7 +2012,7 @@ mod tests {
         assert_eq!(l.iter().filter(|n| **n == 2).count(), 3, "die drei Aufzählungspunkte ebenso");
         // Hin und zurück: Was die Schreibwerkstatt selbst setzt, kommt gleich wieder; Schritte und
         // Checkliste als Listen, die Bilder der Galerie als Abbildungen, Bausteine als Absätze.
-        let g = docx_lesen::lesen(&roh).unwrap();
+        let g = lesen(&roh).unwrap();
         assert_eq!(g.titel.as_deref(), Some("Die Werkstatt am Hafen"));
         assert!(g.hinweise.is_empty(), "{:?}", g.hinweise);
         assert_eq!(g.bilder.iter().map(|(n, b)| (n.as_str(), b.len())).collect::<Vec<_>>(), [("bild1.png", bilder["hof"].daten.len()), ("bild2.jpeg", bilder["presse"].daten.len()), ("bild3.png", bilder["papier"].daten.len())]);
@@ -2023,7 +2023,7 @@ mod tests {
             match block.art.as_str() {
                 "schritte" | "checkliste" => for zeile in block.text.split('\n') { erwartet.push(b("liste", zeile, if block.art == "schritte" { json!({ "nummeriert": true }) } else { Value::Null })) },
                 "galerie" => for x in d["bilder"].as_array().unwrap() {
-                    let mut neu = json!({ docx_lesen::BILD: nr(x["medien"].as_str().unwrap()) });
+                    let mut neu = json!({ aufbau::BILD: nr(x["medien"].as_str().unwrap()) });
                     if let Some(alt) = x.get("alt") { neu["alt"] = alt.clone(); }
                     erwartet.push(b("abbildung", x.get("unterschrift").and_then(Value::as_str).unwrap_or(""), neu));
                 },
@@ -2031,7 +2031,7 @@ mod tests {
                     let mut d = d;
                     if let Some(id) = d.get("medien").and_then(Value::as_str).map(str::to_string) {
                         d.as_object_mut().unwrap().remove("medien");
-                        d[docx_lesen::BILD] = json!(nr(&id));
+                        d[aufbau::BILD] = json!(nr(&id));
                     }
                     erwartet.push(b(&block.art, &block.text, d));
                 }

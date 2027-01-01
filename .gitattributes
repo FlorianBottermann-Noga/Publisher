@@ -6,3 +6,8 @@
 *.png binary
 *.ico binary
 *.ttf binary
+# Testdokumente bleiben, wie das Schreibprogramm sie speichert.
+tests/dokumente/*.doc binary
+tests/dokumente/*.docx binary
+tests/dokumente/*.odt binary
+tests/dokumente/*.rtf binary

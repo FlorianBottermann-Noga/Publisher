@@ -469,7 +469,10 @@
     var w = stand();
     if (!w || !w.offen || S.anders || document.visibilityState === "hidden" || Date.now() - zuletztGeprueft < 2000) return;
     zuletztGeprueft = Date.now();
-    Verbindung.werkstatt("werkstatt_stand", {}).then(function (neu) { if (neu && neu.offen !== w.offen) P.andereWebsite(); }, function () {});
+    Verbindung.werkstatt("werkstatt_stand", {}).then(function (neu) {
+      if (neu && neu.offen !== w.offen) P.andereWebsite();
+      else if (neu && neu.dokumenteWartend) P.dokumente.abholen();
+    }, function () {});
   }
   window.addEventListener("focus", nachsehen);
   document.addEventListener("visibilitychange", nachsehen);

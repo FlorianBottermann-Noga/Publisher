@@ -120,7 +120,7 @@ pub async fn annehmen_von_platte(z: &Status, pfad: &Path, name: &str) -> Ergebni
 }
 
 /// Nimmt Bytes an, die der Kern selbst gelesen hat (die Bilder eines Word-Dokuments,
-/// `dokumente::docx_oeffnen`; höchstens [`MAX_DATEI`]).
+/// `dokumente::text_aus_dokument`; höchstens [`MAX_DATEI`]).
 pub async fn annehmen_bytes(z: &Status, daten: Vec<u8>, name: &str) -> Ergebnis<Angenommen> {
     annehmen_aus(z, futures_util::stream::once(async move { Ok(Bytes::from(daten)) }), name, MAX_DATEI, zu_gross).await
 }

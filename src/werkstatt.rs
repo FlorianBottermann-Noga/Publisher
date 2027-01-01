@@ -90,6 +90,7 @@ use tokio::task::JoinHandle;
 use tower::ServiceExt;
 use zeroize::Zeroizing;
 
+use crate::dokumente::oeffnen::Dokumente;
 pub use crate::huelle::Huelle;
 
 /// Die Einstellungen der Werkstatt in ihrer Wurzel.
@@ -144,7 +145,9 @@ pub const BEFEHLE: &[Vertrag] = &[
     lesen("werkstatt_text_speichern_als"),
     lesen("werkstatt_text_pdf"),
     lesen("werkstatt_drucken"),
-    schreiben("werkstatt_text_docx_oeffnen"),
+    schreiben("werkstatt_dokument_oeffnen"),
+    schreiben("werkstatt_dokument_von_aussen"),
+    schreiben("werkstatt_dokument_in_bibliothek"),
     lesen("werkstatt_website_herunterladen"),
     lesen("werkstatt_website_ansehen"),
     schreiben("werkstatt_sicherungsordner_setzen"),
@@ -454,6 +457,8 @@ pub struct Werkstatt {
     /// Das Wiederherstellen vom Webspace: ein Vorgang zur Zeit, nur im Arbeitsspeicher
     /// ([`vom_webspace`]).
     vom_webspace: vom_webspace::Vorgaenge,
+    /// Dokumente, die das System zum Öffnen übergeben hat, und die zuletzt geöffneten.
+    dokumente: Dokumente,
 }
 
 /// Der Zugang, mit dem eine Website vom Webspace geholt wurde ([`vom_webspace`]): Er ersetzt in der
@@ -536,6 +541,7 @@ impl Werkstatt {
             hintergrund,
             infobereich: AtomicBool::new(false),
             vom_webspace: vom_webspace::Vorgaenge::default(),
+            dokumente: Dokumente::default(),
         });
         w.updates_planen();
         let mut e = w.einstellungen.lock().await;
@@ -870,6 +876,8 @@ impl Werkstatt {
             // Legt die Hülle den Wiederherstellungsschlüssel ohne Verlauf ab
             // (`werkstatt_schluessel_kopieren`)? Nur im Programmfenster unter Windows.
             "ablageOhneVerlauf": self.huelle.read().unwrap_or_else(PoisonError::into_inner).as_ref().is_some_and(|h| h.kann_geheim_kopieren()),
+            // So viele Dokumente hat das System übergeben, die noch niemand geöffnet hat.
+            "dokumenteWartend": self.dokumente.wartend(),
             // Die Herkunft der Vorschau: Entwurf unter `/_entwurf/`, die erzeugte Website darunter.
             "vorschau": self.herkunft.vorschau,
             // Für das Anlegen einer Website (auch in der Einrichtung, wenn noch keine offen ist).
@@ -1197,6 +1205,11 @@ impl Werkstatt {
         }
     }
 
+    /// Die Hülle übergibt Dokumente, die der Betreiber mit Publisher öffnet („Öffnen mit“,
+    /// Doppelklick). Die Oberfläche holt sie mit `werkstatt_dokument_von_aussen` ab, sobald eine
+    /// Website offen ist (`werkstatt_stand.dokumenteWartend`).
+    pub fn dokumente_vormerken(&self, pfade: Vec<PathBuf>) { self.dokumente.vormerken(pfade); }
+
     /// Die Hülle meldet, ob sie ein Symbol im Infobereich hat. Ohne Symbol schließt das Fenster
     /// wie gewohnt, auch mit der Einstellung `hintergrund`.
     pub fn infobereich_setzen(&self, da: bool) { self.infobereich.store(da, Ordering::SeqCst); }
@@ -1288,7 +1301,7 @@ impl Werkstatt {
         }
         let h = self.huelle.read().unwrap_or_else(PoisonError::into_inner).clone();
         let h = h.ok_or_else(|| Fehler::neu(StatusCode::CONFLICT, "nicht_verfuegbar", "Hier gibt es keinen Dialog des Systems. Gib den Pfad von Hand ein."))?;
-        let wahl = if art == "sicherung" { h.datei_waehlen("age") } else { h.ordner_waehlen() };
+        let wahl = if art == "sicherung" { h.datei_waehlen(&["age"]) } else { h.ordner_waehlen() };
         let wahl = wahl.await;
         // Für die Daten: In einem Ordner mit anderem Inhalt schlägt die Werkstatt „Publisher“ darin vor.
         Ok(if art == "datenordner" { wahl.map(datenordner_vorschlag) } else { wahl })
@@ -2377,12 +2390,21 @@ pub async fn ausfuehren(w: &Werkstatt, mut b: Befehl) -> Ergebnis<Value> {
                 None => Ok(serde_json::json!({ "gedruckt": false })),
             }
         }
-        "werkstatt_text_docx_oeffnen" => {
-            // Ein Word-Dokument als neuer Text; der Pfad kommt nur aus dem Dialog des Systems.
+        "werkstatt_dokument_oeffnen" => {
+            // Ein Dokument als neuer Text; der Pfad kommt nur aus dem Dialog des Systems.
             let o = w.offen().ok_or_else(keine_website)?;
             let h = w.huelle.read().unwrap_or_else(PoisonError::into_inner).clone();
             let h = h.ok_or_else(|| Fehler::neu(StatusCode::CONFLICT, "nicht_verfuegbar", "Hier gibt es keinen Dialog des Systems zum Öffnen."))?;
-            crate::dokumente::docx_oeffnen(h.as_ref(), &o.z).await
+            w.dokumente.waehlen(h.as_ref(), &o.z, &o.kennung).await
+        }
+        "werkstatt_dokument_von_aussen" => {
+            // Das nächste Dokument, das das System übergeben hat; ohne Website bleibt es vorgemerkt.
+            let o = w.offen().ok_or_else(keine_website)?;
+            w.dokumente.naechstes(&o.z, &o.kennung).await
+        }
+        "werkstatt_dokument_in_bibliothek" => {
+            let o = w.offen().ok_or_else(keine_website)?;
+            w.dokumente.in_bibliothek(&o.z, &o.kennung, &arg::<Vec<u64>>(a, "originale")?).await
         }
         "werkstatt_website_herunterladen" => {
             // Das Paket der Website (ZIP) über den Dialog der Hülle, wie eine Sicherung (`statik::paket`).
@@ -2656,7 +2678,7 @@ mod tests {
         impl Huelle for Merken {
             fn beenden(&self) {}
             fn ordner_waehlen(&self) -> crate::huelle::Wahl { Box::pin(async { None }) }
-            fn datei_waehlen(&self, _: &str) -> crate::huelle::Wahl { Box::pin(async { None }) }
+            fn datei_waehlen(&self, _: &[&str]) -> crate::huelle::Wahl { Box::pin(async { None }) }
             fn sprache_geaendert(&self, s: &str) { self.0.lock().unwrap().push(s.into()); }
         }
         let d = tempfile::tempdir().unwrap();
@@ -2681,7 +2703,7 @@ mod tests {
         impl Huelle for Ablage {
             fn beenden(&self) {}
             fn ordner_waehlen(&self) -> crate::huelle::Wahl { Box::pin(async { None }) }
-            fn datei_waehlen(&self, _: &str) -> crate::huelle::Wahl { Box::pin(async { None }) }
+            fn datei_waehlen(&self, _: &[&str]) -> crate::huelle::Wahl { Box::pin(async { None }) }
             fn kann_geheim_kopieren(&self) -> bool { self.1.lock().unwrap().is_some() }
             fn geheim_kopieren(&self, text: &str) -> Option<std::io::Result<()>> {
                 let kann = (*self.1.lock().unwrap())?;

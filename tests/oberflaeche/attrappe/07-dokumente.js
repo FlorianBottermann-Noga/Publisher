@@ -1,7 +1,8 @@
-/* Test-Attrappe: Word, PDF und Drucken (werkstatt_text_speichern_als, werkstatt_text_docx_oeffnen,
- * werkstatt_text_pdf und werkstatt_drucken). Word nur mit dem Dialog des Systems (w.dialog): „Speichern
- * unter“ wählt w.dialogWahl.speichern, „Öffnen“ w.dialogWahl.docx ({titel, bloecke, hinweise}); ohne Angabe
- * bricht der Betreiber ab. Was gespeichert wurde, merkt sich w.dokument ({id, format, seite, pfad}; beim
+/* Test-Attrappe: Word, PDF und Drucken (werkstatt_text_speichern_als, werkstatt_text_pdf und
+ * werkstatt_drucken) und Dokumente öffnen (werkstatt_dokument_oeffnen, _von_aussen und _in_bibliothek).
+ * Word nur mit dem Dialog des Systems (w.dialog): „Speichern unter“ wählt w.dialogWahl.speichern, „Öffnen“
+ * w.dialogWahl.dokument; ohne Angabe bricht der Betreiber ab. Was das System übergeben hat, steht in
+ * w.dokumente; was davon in die Bibliothek ging, in w.aufgenommen. Was gespeichert wurde, merkt sich w.dokument ({id, format, seite, pfad}; beim
  * PDF {id, format: "pdf", breiteMm, hoeheMm, pfad}).
  * Das PDF macht die Hülle aus dem Druckbogen der Oberfläche. Die Attrappe antwortet wie der Browser und
  * macOS mit {gespeichert: null, dialog: true} (die Oberfläche geht dann den Druckweg); mit w.pdfDirekt
@@ -35,11 +36,28 @@
     w.gedruckt = (w.gedruckt || []).concat([{ breiteMm: a.breiteMm == null ? null : a.breiteMm, hoeheMm: a.hoeheMm == null ? null : a.hoeheMm }]);
     return { gedruckt: !!w.druckHuelle };
   });
-  A.werkstattBefehl("werkstatt_text_docx_oeffnen", function (a, w) {
-    if (!w.dialog) throw A.fehler("nicht_verfuegbar", "Hier gibt es keinen Dialog des Systems.");
-    var doc = (w.dialogWahl || {}).docx;
-    if (!doc) return { id: null };
+  /* Ein Dokument ist {name, titel, bloecke, hinweise}; mit {name, fehler} lässt es sich nicht öffnen. Kennt
+   * die Attrappe den Namen schon, öffnet sie den vorhandenen Text (der Kern vergleicht auch den Inhalt). */
+  function oeffnen(w, doc) {
+    if (doc.fehler) return { name: doc.name, fehler: doc.fehler };
+    var bekannt = (w.geoeffnet = w.geoeffnet || {})[doc.name];
+    if (bekannt) return { name: doc.name, id: bekannt.id, titel: bekannt.titel, bilder: 0, hinweise: [], schonDa: true };
     var t = A.befehlFn("text_anlegen")({ titel: doc.titel, bloecke: doc.bloecke }, A.zustand());
-    return { id: t.id, titel: t.titel, bilder: 0, hinweise: doc.hinweise || [] };
+    w.geoeffnet[doc.name] = { id: t.id, titel: t.titel };
+    w.originale = (w.originale || []).concat([{ nummer: ((w.originale || []).length || 0) + 1, name: doc.name }]);
+    return { name: doc.name, id: t.id, titel: t.titel, bilder: 0, hinweise: doc.hinweise || [], original: w.originale.length };
+  }
+  A.werkstattBefehl("werkstatt_dokument_oeffnen", function (a, w) {
+    if (!w.dialog) throw A.fehler("nicht_verfuegbar", "Hier gibt es keinen Dialog des Systems.");
+    var doc = (w.dialogWahl || {}).dokument;
+    return doc ? oeffnen(w, doc) : { id: null };
+  });
+  A.werkstattBefehl("werkstatt_dokument_von_aussen", function (a, w) {
+    var doc = (w.dokumente || []).shift();
+    return doc ? oeffnen(w, doc) : { name: null };
+  });
+  A.werkstattBefehl("werkstatt_dokument_in_bibliothek", function (a, w) {
+    w.aufgenommen = (w.originale || []).filter(function (o) { return (a.originale || []).indexOf(o.nummer) >= 0; }).map(function (o) { return o.name; });
+    return { hochgeladen: w.aufgenommen.length, fehler: [] };
   });
 })();
