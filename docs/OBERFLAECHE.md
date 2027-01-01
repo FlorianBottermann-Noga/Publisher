@@ -490,12 +490,12 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   ausgeschalteter Website. Solange sie aus ist, steht unter der Liste (auch unter der Begrüßung) eine
   ruhige Karte `tx-website-angebot` („Website“, ein Satz, was sie bringt) mit dem Schalter
   `tx-website-schalter` („Website einschalten“). Er ruft `P.werkstatt.websiteSetzen(true, "tx-neu")`
-  wie der Schalter unter Einstellungen. Hat der Kern dabei die ersten Seiten angelegt (Antwort
-  `standardseiten`), erklärt das Fenster `wk-website-neu` sie: welche Seiten (Liste
-  `wk-website-neu-seiten`), dass sie unter Alle Texte stehen und wie weitere dazukommen
-  („Veröffentlichung“ › „Seite der Website“). „Fertig“ (`wk-website-neu-ok`, Fokus) schließt es, der Fokus
-  geht zu „Neuer Text“; „Website gestalten“ (`wk-website-neu-aussehen`) führt zu Website › Aussehen.
-  Ohne neue Seiten genügt die Meldung „Die Website ist eingeschaltet.“. Die Seiten der Website zeigt die
+  wie der Schalter unter Einstellungen. Hat die Website noch keine Seiten (Antwort `standardseitenOffen`), fragt
+  das Fenster `wk-seiten-frage` („Erste Seiten anlegen?“, `P.werkstatt.ersteSeiten`): je Seite ein Haken
+  (`wk-seite-<kennung>`; Startseite, Blog, Über mich, Kontakt und im Fuß Impressum, Datenschutzerklärung,
+  Nutzungsbedingungen), „Seiten anlegen“ (`wk-seiten-anlegen`, Fokus) oder „Ohne Seiten beginnen“
+  (`wk-seiten-ohne`). Schließen verschiebt die Frage; sie kommt unter Übersicht und Website einmal je
+  Sitzung wieder, solange sie niemand beantwortet hat. Danach geht der Fokus zu „Neuer Text“. Die Seiten der Website zeigt die
   Liste nur mit eingeschalteter Website (der Kern filtert `texte_liste` und `texte_zuletzt`; so auch
   Suche und Seitenleiste).
 - **Adresse:** Die Auswahl der Chips steht in der Adresse und überlebt so Neuladen und Lesezeichen:
@@ -795,7 +795,7 @@ zeigt die Vorschau immer den Entwurf.
 
 `seiten/website_seiten.js` (`P.websiteSeiten`), Weg `/admin/website/seiten`. Die Tabelle `wst-tabelle`
 zeigt jede Seite (`wst-zeile-<id>`) in der Reihenfolge des Menüs: oben fest die Startseite („über Name oder
-Logo“), dann das Menü samt der Suche, unten fest Impressum und Datenschutzerklärung („im Fuß“). Spalten:
+Logo“), dann das Menü samt der Suche, unten fest Impressum, Datenschutzerklärung und Nutzungsbedingungen („im Fuß“). Spalten:
 Titel (`wst-oeffnen-<id>`, öffnet den Editor), Status wie in „Alle Texte“, zuletzt bearbeitet,
 „Im Menü“. Auf dem Handy steht der Stand unter dem Titel.
 
@@ -809,7 +809,13 @@ Titel (`wst-oeffnen-<id>`, öffnet den Editor), Status wie in „Alle Texte“, 
   (`website_vorlagen_lesen`, dazu „Leere Seite“). `text_anlegen` und `text_website_setzen {ort: "seite"}`
   legen sie an, danach öffnet sich der Editor. Der Titel steht vorher fest, weil aus ihm die Adresse
   entsteht.
-- **Leer:** `wst-leer` mit einem Satz und „Neue Seite“.
+- **Menü „⋯“** (`wst-mehr-<id>`, ab 1.3.0, am Ende jeder Zeile außer der Suche): „Umbenennen“ (Fenster
+  `wst-um-fenster`, `text_umbenennen`; die Adresse bleibt), „Zur Startseite machen“ und „In den Papierkorb“
+  (`text_loeschen`, ohne Rückfrage, mit „Rückgängig“). Nur die Startseite fragt vorher (`wst-start-frage`).
+  Ohne Startseite steht oben ein Hinweis (`wst-ohne-start`), und Veröffentlichen antwortet 409
+  `keine_startseite`.
+- **Leer:** `wst-leer` mit einem Satz, „Neue Seite“ und „Erste Seiten anlegen …“ (`wst-erste-seiten`). Die erste
+  Seite einer Website ohne Startseite wird von selbst die Startseite.
 
 ### Aussehen
 
@@ -867,7 +873,7 @@ Vorschau im Editor).
 
 ### Angaben
 
-`seiten/website_angaben.js` (`P.websiteAngaben`), Weg `/admin/website/angaben`. Fünf Abschnitte
+`seiten/website_angaben.js` (`P.websiteAngaben`), Weg `/admin/website/angaben`. Sechs Abschnitte
 (`section.wan-abschnitt`, `data-k` wie die `id`), je eine Karte mit Zeilen `B.einstellung`:
 
 - **Website** (`wan-website`): Name, Adresse, Kurzbeschreibung und Sprache (`ws-<feld>`,
@@ -875,14 +881,19 @@ Vorschau im Editor).
   hier; Webspace nennt sie und führt her.
 - **Pflichtangaben** (`wan-pflicht`): Name, Anschrift, E-Mail, Telefon freiwillig (`an-<feld>`,
   `website_angaben_setzen`).
-- **Impressum und Datenschutzerklärung** (`wan-recht`): je eine Seite wählen oder aus der Vorlage
-  anlegen (`website_rechtsseite_anlegen`; ohne Name, Anschrift und E-Mail gesperrt). Danach ist sie ein
-  gewöhnlicher Text.
+- **Rechtliche Seiten** (`wan-recht`): für Impressum, Datenschutzerklärung und (freiwillig, ab 1.3.0)
+  Nutzungsbedingungen je eine Seite wählen oder aus der Vorlage anlegen (`website_rechtsseite_anlegen`; ohne
+  Name, Anschrift und E-Mail gesperrt). Danach ist sie ein gewöhnlicher Text. Steht dort noch der
+  Platzhalter der ersten Seiten, sagt die Zeile es, und die Vorlage füllt diese Seite. Für
+  Nutzungsbedingungen gibt es keine Vorlage, nur die Seite mit Platzhalter.
 - **Kontaktformular** (`wan-kontakt`): ob es annimmt oder welcher Schritt fehlt (Webspace, Briefkasten,
   Probe, Datenschutzerklärung), auf welchen Seiten es steht und die Benachrichtigung per E-Mail
   (`wkf-empfaenger`).
 - **Zugriff** (`wan-zugriff`): öffentlich oder ein Passwort für die ganze Website
   (`website_zugriff_setzen`), wirkt sofort und ohne Veröffentlichung.
+- **Wartungsmodus** (`wan-wartung`, ab 1.3.0): der Schalter `wan-wartung-an` und der eigene Satz für Besucher
+  (`wwa-text`), beides `website_optionen_setzen`, wirkt sofort. Solange er an ist, steht er in der Übersicht
+  unter „Zu tun“ (`wu-tun-wartung`).
 
 **Selbst speichern:** Es gibt keinen Knopf zum Speichern. Ein Feld speichert beim Verlassen und mit Enter,
 Name und freie Texte auch 0,9 Sekunden nach der letzten Eingabe; Adresse, E-Mail und Telefon warten auf das

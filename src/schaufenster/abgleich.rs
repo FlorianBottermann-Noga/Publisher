@@ -279,6 +279,8 @@ struct Lage {
     netz: Option<Netz>,
     /// Warum der Inhalt über SFTP geprüft wird.
     hinweis: Option<String>,
+    /// Die hochgeladene Website ist in Wartung (`website::wartung`).
+    wartung: bool,
 }
 
 const SATZ_PASSWORT: &str = "Die Website verlangt ein Passwort. Der Abgleich hat den Inhalt deshalb über SFTP geprüft und sieht nicht, was der Webserver ausliefert.";
@@ -317,9 +319,10 @@ async fn lage_lesen(z: &Status, w: &webspace::Zeile) -> Ergebnis<Lage> {
             None => (None, Some(SATZ_OHNE_HTTPS.to_string())),
         }
     };
+    let wartung = tokio::fs::read_to_string(ausgabe.join(&ordner).join("web/.htaccess")).await.is_ok_and(|h| h.contains(statik::htaccess::WARTUNG));
     let innen = (w.publisher_lage.as_deref() == Some("innen")).then(|| publisher.strip_prefix(web).and_then(|r| r.strip_prefix('/')).map(str::to_string)).flatten();
     let stand = stand.bytes().map(<[u8]>::to_vec).unwrap_or_default();
-    Ok(Lage { web: web.to_string(), publisher: publisher.to_string(), innen, web_soll, publisher_soll, stand, schluessel, netz, hinweis })
+    Ok(Lage { web: web.to_string(), publisher: publisher.to_string(), innen, web_soll, publisher_soll, stand, schluessel, netz, hinweis, wartung })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -509,7 +512,8 @@ async fn pruefen(s: &Sftp, l: &Lage, nur: Option<&BTreeSet<(Ort, String)>>, zeig
         let (g, h) = &l.web_soll[pfad];
         b.geprueft += 1;
         let ausgeliefert = match netz {
-            Some(n) if !ueber_sftp(pfad) => n.auslieferung(&adresse(pfad), *g).await,
+            // Im Wartungsmodus steht `index.html` hinter jeder gesperrten Adresse, auch hinter `/404.html`.
+            Some(n) if !ueber_sftp(pfad) && !(l.wartung && pfad == "404.html") => n.auslieferung(&adresse(pfad), *g, l.wartung && pfad == "index.html").await,
             _ => Auslieferung::Keine(String::new()),
         };
         let abweichung = match ausgeliefert {

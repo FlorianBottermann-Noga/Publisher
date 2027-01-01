@@ -283,8 +283,8 @@ async def einrichtung_100(b, basis):
     # ------------------------------------------------ Danach: die Schreibwerkstatt
     await fertig.click()
     # Publisher ist zuerst eine Schreibwerkstatt (ab 1.0.0 mit ausgeschalteter Website und ohne Seiten):
-    # Alle Texte begrüßt mit Namen und bietet darunter die Website an. Der Schalter legt die vier Seiten an
-    # (Startseite, Blog, Über mich, Kontakt), ein Fenster erklärt sie; danach stehen sie in der Liste.
+    # Alle Texte begrüßt mit Namen und bietet darunter die Website an. Der Schalter fragt ab 1.3.0
+    # nach den ersten Seiten; angelegt werden nur die gewählten, danach stehen sie in der Liste.
     await expect(p).to_have_url(adresse(basis, "schreibwerkstatt", "texte"))
     await expect(p.locator('[data-k="tx-leer"]')).to_contain_text("Welcome, Kim Beispiel")
     await expect(p.locator(".tx-zeile")).to_have_count(0)
@@ -298,14 +298,17 @@ async def einrichtung_100(b, basis):
     await expect(schalter).to_have_attribute("aria-label", "Switch website on")
     await foto("schreibwerkstatt-leer")
     await schalter.click()
-    neu = p.locator('[data-k="wk-website-neu"]')
+    neu = p.locator('[data-k="wk-seiten-frage"]')
     await expect(neu).to_be_visible()
-    await expect(neu.locator(".pb-fenster-titel")).to_have_text("Your website is switched on")
-    await expect(neu.locator('[data-k="wk-website-neu-seiten"] li')).to_have_text(["Startseite", "Blog", "Über mich", "Kontakt"])
-    await expect(neu).to_contain_text("You can add more pages at any time: “New page” under Website › Pages.")
-    await expect(p.locator('[data-k="wk-website-neu-ok"]')).to_be_focused()
+    await expect(neu.locator(".pb-fenster-titel")).to_have_text("Create first pages?")
+    await expect(neu.locator("label")).to_have_text(["Home", "Blog", "About me", "Contact", "Legal notice", "Privacy policy", "Terms of use"])
+    await expect(neu).to_contain_text("You can rename, delete and add pages at any time under Website › Pages.")
+    await expect(p.locator('[data-k="wk-seiten-anlegen"]')).to_be_focused()
+    await expect(p.locator(".tx-zeile")).to_have_count(0)
     await foto("website-eingeschaltet")
-    await p.keyboard.press("Enter")
+    for x in ("impressum", "datenschutz", "nutzungsbedingungen"):
+        await p.locator('[data-k="wk-seite-%s"]' % x).uncheck()
+    await p.locator('[data-k="wk-seiten-anlegen"]').click()
     await expect(neu).to_have_count(0)
     await expect(p.locator('[data-k="tx-neu"]')).to_be_focused()
     await expect(p.locator(".pb-seitentitel")).to_have_text("All texts (4)")
@@ -499,6 +502,11 @@ async def websites_100(b, basis):
     # Die neue Website beginnt mit ihren eigenen Ansichten (die Sortierung nach Titel gehört zu Alex Beispiel).
     assert await p.evaluate("() => P.jeWebsite('publisher.ansichten')") == "publisher.ansichten@atelier-sommer"
     assert await p.evaluate("() => P.ansicht.lesen('texte')") == {}
+    # Ab 1.3.0 hat sie noch keine Seiten; Publisher fragt danach.
+    frage = p.locator('[data-k="wk-seiten-frage"]')
+    await expect(frage).to_be_visible()
+    await frage.locator('[data-k="wk-seiten-anlegen"]').click()
+    await expect(frage).to_have_count(0)
     ohne_fehler("Neue Website")
     schritt("Mit einer Website kein Wechsler; „Neue Website“ in Einstellungen › Du und Publisher: Fenster mit Name, Adresse, Sprache und Theme, „Anlegen“ erst mit Namen, Esc gibt den Fokus zurück; danach geöffnet und neu geladen, Ansichten je Website")
 

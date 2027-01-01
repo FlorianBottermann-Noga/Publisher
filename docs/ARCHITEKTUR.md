@@ -292,10 +292,22 @@ positive Projektion aus dem Entwurf: Er enthält nur, was Besucher sehen dürfen
 er selbst enthält. Die öffentliche Darstellung liest ausschließlich Veröffentlichungen. Texte haben
 eine feste Website-Fassung; eine spätere Bearbeitung geht nie ungeprüft online ([TEXTE.md](TEXTE.md)).
 Ab Format 6 führt der Stand auch das Favicon (die Datei unter ihrer Prüfsumme in `website_logos`) und
-das Kontaktformular, wie Besucher es sehen. Sofort wirken nur noch der Zugriff, der Publisher-Hinweis
-und die Adresse für die Benachrichtigung. Ab Format 7 (Etappe 2c) sind Seiten Texte mit Ort `seite`:
+das Kontaktformular, wie Besucher es sehen. Sofort wirken nur noch der Zugriff, der Publisher-Hinweis,
+der Wartungsmodus und die Adresse für die Benachrichtigung. Ab Format 7 (Etappe 2c) sind Seiten Texte mit Ort `seite`:
 Ihre Blöcke stehen im Format der Texte, ältere Stände hebt `stand::lesen` beim Lesen an, und Kacheln
 gibt es nur noch in älteren Ständen.
+
+**Erste Seiten** (`website::standardseiten_anlegen`, ab 1.3.0): Eine neue oder gerade eingeschaltete
+Website hat keine Seiten. Die Oberfläche fragt, welche entstehen sollen; die Einstellung
+`website.standardseiten` hält fest, dass die Frage beantwortet ist, auch mit „Ohne Seiten beginnen“.
+Startseite, Blog, Über mich und Kontakt stehen in der ersten Veröffentlichung. Impressum,
+Datenschutzerklärung und Nutzungsbedingungen bleiben Entwurf: Sie enthalten nur den Hinweis, was noch
+redaktionell einzufügen ist (`website::angaben::PLATZHALTER`). Ohne Startseite gibt es keine
+Veröffentlichung (409 `keine_startseite`).
+
+**Wartungsmodus** (`src/website/wartung.rs`, ab 1.3.0): Der Bau sieht die Veröffentlichung durch
+`wartung::anwenden`, das nur die Rechtsseiten lässt; Entwurf und Veröffentlichung ändern sich nicht.
+Was dann auf dem Webspace steht, sagt [SICHERHEIT.md](SICHERHEIT.md) › 6.7.
 
 **Geplante Beiträge** (`src/website/geplant.rs`, ab 1.0.0): Ein Text, der noch nie online war, lässt
 sich mit „Erscheint am“ vormerken; der Zeitpunkt ist sein `veroeffentlicht_am`. Die Veröffentlichung

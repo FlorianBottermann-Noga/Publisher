@@ -334,14 +334,16 @@
       slug = seitenadresse(a.adresse);
       if (vergeben(z, slug, t.id, true) !== slug) throw fehler("ungueltig", "Die Adresse „/" + slug + "“ hat schon eine andere Seite.", { feld: "adresse" });
     } else if (seite !== (t.ort === "seite")) slug = vergeben(z, slug, t.id, seite);
-    var start = seite && (a.startseite == null ? !!t.startseite : !!a.startseite);
+    // Die erste Seite einer Website ohne Startseite wird es von selbst.
+    var erste = seite && t.ort !== "seite" && a.startseite == null && !z.texte.some(function (x) { return x.startseite; });
+    var start = seite && (erste || (a.startseite == null ? !!t.startseite : !!a.startseite));
     if (start && !t.startseite) z.texte.forEach(function (x) { x.startseite = false; });
     t.ort = ort; t.slug = slug; t.startseite = start;
     t.geplantAm = ort !== "beitrag" ? null : plan === undefined ? t.geplantAm || null : plan || null;
     t.geplantVersatz = !t.geplantAm ? 0 : planVersatz !== undefined ? planVersatz : t.geplantVersatz || 0;
     return ergaenzen(z, A.textKopf(t, z));
   });
-  A.startseiteBleibt = function () { return fehler("konflikt", "Das ist die Startseite der Website. Mache zuerst eine andere Seite zur Startseite.", { grund: "startseite" }); };
+  A.startseiteBleibt = function () { return fehler("konflikt", "Das ist die Startseite der Website. Mache zuerst eine andere Seite zur Startseite, oder lösche sie unter Website › Seiten.", { grund: "startseite" }); };
 
   /** Die Seiten des Entwurfs (wie website::seiten_laden), mit ihren Blöcken für die Attrappe. */
   A.seiten = function (z) {

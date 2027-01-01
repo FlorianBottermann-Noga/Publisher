@@ -188,6 +188,9 @@
 }
 
 /* Das Fenster nach dem Einschalten der Website (seiten/werkstatt.js › websiteNeuFenster): die angelegten Seiten als ruhige Liste. */
-.wk-website-neu-seiten { display: grid; gap: var(--pub-space-1); margin: var(--pub-space-3) 0; padding: 0; list-style: none; }
-.wk-website-neu-seiten li { display: flex; align-items: center; gap: var(--pub-space-2); padding: var(--pub-space-2) var(--pub-space-3); border-radius: var(--pub-radius-control); background: var(--pub-subtle); font: var(--pub-weight-medium) var(--pub-text-sm)/1.3 var(--font-ui); }
-.wk-website-neu-seiten li svg, .wk-website-neu-seiten li i { flex: none; color: var(--pub-text-muted); }
+.wk-seiten { display: grid; gap: var(--pub-space-1); min-width: 0; margin: var(--pub-space-3) 0 0; padding: 0; border: 0; }
+.wk-seiten > legend { padding: 0; margin-bottom: var(--pub-space-1); font-size: var(--pub-text-sm); font-weight: var(--pub-weight-semibold); }
+.wk-seite { display: flex; align-items: center; gap: var(--pub-space-3); min-height: 36px; font-size: var(--pub-text-sm); cursor: pointer; }
+.wk-seite > input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--pub-accent); }
+.wk-seiten-hilfe { margin: var(--pub-space-1) 0 0; font-size: var(--pub-text-xs); line-height: 18px; color: var(--pub-text-muted); }
+@media (pointer: coarse) { .wk-seite { min-height: 44px; } }

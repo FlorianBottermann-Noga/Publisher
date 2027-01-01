@@ -40,6 +40,7 @@ mod papierkorb_0190;
 mod pruefung083_darstellung;
 mod pruefung083_sicherheit;
 mod schaufenster;
+mod seiten_und_wartung;
 mod selbstpruefung;
 mod sicherheit_017;
 mod sicherheit_017_themes;

@@ -230,9 +230,9 @@ mod tests {
 
     #[test]
     fn anbieter_aus_der_htaccess() {
-        let h = super::super::htaccess::text(&["https://player.vimeo.com", "https://www.youtube-nocookie.com"], &Default::default(), true);
+        let h = super::super::htaccess::text(&["https://player.vimeo.com", "https://www.youtube-nocookie.com"], &Default::default(), true, None);
         assert_eq!(rahmen_aus(&h), vec!["https://player.vimeo.com", "https://www.youtube-nocookie.com"]);
-        assert!(rahmen_aus(&super::super::htaccess::text(&[], &Default::default(), true)).is_empty());
+        assert!(rahmen_aus(&super::super::htaccess::text(&[], &Default::default(), true, None)).is_empty());
     }
 
     #[test]

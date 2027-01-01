@@ -3,7 +3,7 @@
 //! Telefon aus Website › Angaben). Alles gehört zum Entwurf und wird mit der nächsten
 //! Veröffentlichung öffentlich. Das Copyright lautet immer „© Jahr Name der Website“.
 //!
-//! - `website_rahmen_setzen {impressum?, datenschutz?, sozial?, kontaktZeigen?}`: Genannte Felder
+//! - `website_rahmen_setzen {impressum?, datenschutz?, nutzungsbedingungen?, sozial?, kontaktZeigen?}`: Genannte Felder
 //!   werden ersetzt (`null` entfernt), die übrigen bleiben.
 //! - `POST /api/website/logo` (multipart `bild`): die Datei des Betreibers (PNG, JPEG, WebP oder
 //!   GIF, am Inhalt erkannt) so, wie sie hochgeladen wurde, nur ohne Metadaten
@@ -134,7 +134,7 @@ fn sozial_lesen(v: &Value) -> Ergebnis<Vec<SozialLink>> {
 /// `aufbau::oberflaeche`.
 pub async fn setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     // Was es ab Etappe 4b nicht mehr gibt (Copyright, Kontaktblock, zweites Logo), lehnt der Kern ab.
-    if let Some(f) = a.as_object().into_iter().flat_map(|o| o.keys()).find(|f| !matches!(f.as_str(), "impressum" | "datenschutz" | "sozial" | "kontaktZeigen")) {
+    if let Some(f) = a.as_object().into_iter().flat_map(|o| o.keys()).find(|f| !matches!(f.as_str(), "impressum" | "datenschutz" | "nutzungsbedingungen" | "sozial" | "kontaktZeigen")) {
         return Err(Fehler::ungueltig(format!("Kopf und Fuß kennen die Angabe „{f}“ nicht.")));
     }
     let feld = |n: &str| a.get(n).cloned();
@@ -143,9 +143,10 @@ pub async fn setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     let mut r = alt.clone();
     if let Some(v) = feld("impressum") { r.impressum = rechtslink_lesen(&v)?; }
     if let Some(v) = feld("datenschutz") { r.datenschutz = rechtslink_lesen(&v)?; }
+    if let Some(v) = feld("nutzungsbedingungen") { r.nutzungsbedingungen = rechtslink_lesen(&v)?; }
     if let Some(v) = feld("sozial") { r.sozial = sozial_lesen(&v)?; }
     if let Some(v) = feld("kontaktZeigen") { r.kontakt_zeigen = v.as_bool().ok_or_else(|| Fehler::ungueltig("kontaktZeigen ist true oder false."))?; }
-    for (neu, vorher) in [(&r.impressum, &alt.impressum), (&r.datenschutz, &alt.datenschutz)] {
+    for (neu, vorher) in [(&r.impressum, &alt.impressum), (&r.datenschutz, &alt.datenschutz), (&r.nutzungsbedingungen, &alt.nutzungsbedingungen)] {
         let Some(id) = neu.as_ref().and_then(|x| x.seite).filter(|id| vorher.as_ref().and_then(|x| x.seite) != Some(*id)) else { continue };
         let da: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM texte WHERE id = $1 AND ort = 'seite' AND geloescht_am IS NULL)").bind(id).fetch_one(&mut *tx).await?;
         if !da { return Err(Fehler::ungueltig("Diese Seite gibt es nicht (mehr).")); }
@@ -283,6 +284,7 @@ pub fn projizieren(r: &Rahmen, seite_ok: &dyn Fn(Uuid) -> bool, logo_da: &dyn Fn
         logo: r.logo.clone().filter(|l| logo_da(&l.sha256)),
         impressum: recht(&r.impressum),
         datenschutz: recht(&r.datenschutz),
+        nutzungsbedingungen: recht(&r.nutzungsbedingungen),
         sozial: r.sozial.iter().filter(|s| sozial::plattform(&s.plattform).is_some() && s.url.starts_with("https://") && url_ok(&s.url)).cloned().collect(),
         kontakt_zeigen: false,
         kontaktdaten: (r.kontakt_zeigen && !a.email.is_empty()).then(|| Kontaktdaten { email: a.email.clone(), telefon: a.telefon.clone() }),
@@ -290,13 +292,15 @@ pub fn projizieren(r: &Rahmen, seite_ok: &dyn Fn(Uuid) -> bool, logo_da: &dyn Fn
 }
 
 /// Wie ein Link zu Impressum oder Datenschutzerklärung steht: `ok`, `fehlt`, `geloescht`,
-/// `geschuetzt` (die Seite hat ein Passwort) oder `ungueltig`; dazu der Titel der Seite.
+/// `geschuetzt` (die Seite hat ein Passwort), `platzhalter` (die Angaben sind noch einzufügen) oder
+/// `ungueltig`; dazu der Titel der Seite.
 fn rechtslink_zustand<'a>(x: &Option<Rechtslink>, seiten: &'a [SeiteKurz]) -> (&'static str, Option<&'a str>) {
     let Some(x) = x else { return ("fehlt", None) };
     match (&x.seite, &x.url) {
         (Some(id), _) => match seiten.iter().find(|s| s.id == *id) {
             None => ("geloescht", None),
             Some(s) if s.geschuetzt => ("geschuetzt", Some(&s.titel)),
+            Some(s) if s.platzhalter => ("platzhalter", Some(&s.titel)),
             Some(s) => ("ok", Some(&s.titel)),
         },
         (None, Some(u)) if url_ok(u) => ("ok", None),
@@ -305,10 +309,12 @@ fn rechtslink_zustand<'a>(x: &Option<Rechtslink>, seiten: &'a [SeiteKurz]) -> (&
 }
 
 /// Pflichtangaben für Veröffentlichen: `[{art: "impressum"|"datenschutz", zustand}]` für jeden
-/// Link, der fehlt oder nirgendwohin führt. Sperrt nichts.
+/// Link, der fehlt, nirgendwohin führt oder zu einem Platzhalter. Nutzungsbedingungen sind
+/// freiwillig und zählen erst, wenn es sie gibt. Sperrt nichts.
 pub fn pflicht(r: &Rahmen, seiten: &[SeiteKurz]) -> Vec<Value> {
-    [("impressum", &r.impressum), ("datenschutz", &r.datenschutz)]
+    [("impressum", &r.impressum), ("datenschutz", &r.datenschutz), ("nutzungsbedingungen", &r.nutzungsbedingungen)]
         .into_iter()
+        .filter(|(art, x)| *art != "nutzungsbedingungen" || x.is_some())
         .filter_map(|(art, x)| {
             let (z, _) = rechtslink_zustand(x, seiten);
             (z != "ok").then(|| json!({ "art": art, "zustand": z }))
@@ -316,11 +322,11 @@ pub fn pflicht(r: &Rahmen, seiten: &[SeiteKurz]) -> Vec<Value> {
         .collect()
 }
 
-/// Kopf und Fuß in der Form der Oberfläche: `{logo, impressum, datenschutz, sozial, plattformen,
-/// kontaktZeigen}`.
+/// Kopf und Fuß in der Form der Oberfläche: `{logo, impressum, datenschutz, nutzungsbedingungen,
+/// sozial, plattformen, kontaktZeigen}`.
 pub fn fuer_oberflaeche(r: &Rahmen, seiten: &[SeiteKurz]) -> Value {
     let mut v = logos_json(r);
-    for (n, x) in [("impressum", &r.impressum), ("datenschutz", &r.datenschutz)] {
+    for (n, x) in [("impressum", &r.impressum), ("datenschutz", &r.datenschutz), ("nutzungsbedingungen", &r.nutzungsbedingungen)] {
         let (zustand, titel) = rechtslink_zustand(x, seiten);
         v[n] = match x {
             Some(x) => json!({ "seite": x.seite, "url": x.url, "zustand": zustand, "titel": titel }),
@@ -341,6 +347,7 @@ pub fn aus_stand(st: &Stand) -> Value {
     let mut v = logos_json(r);
     v["impressum"] = json!(recht(&r.impressum));
     v["datenschutz"] = json!(recht(&r.datenschutz));
+    v["nutzungsbedingungen"] = json!(recht(&r.nutzungsbedingungen));
     v["sozial"] = json!(r.sozial);
     v["kontaktdaten"] = json!(r.kontaktdaten);
     v

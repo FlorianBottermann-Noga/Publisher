@@ -46,7 +46,8 @@
  *   werkstatt_schluessel_erneuern → {wiederherstellungsschluessel, schluessel, uebernommen, hinweis}
  *   werkstatt_schluessel_kopieren {schluessel} → {kopiert} (nur der gültige Schlüssel der Werkstatt; die
  *     Hülle unter Windows legt ihn ohne Verlauf ab; sonst 409 `nicht_verfuegbar`, 503 `zwischenablage`)
- *   werkstatt_website_anlegen {name, adresse?, sprache?, theme?} → Stand (die neue Website ist offen)
+ *   werkstatt_website_anlegen {name, adresse?, sprache?, theme?, seiten?} → Stand (die neue Website ist offen;
+ *     `seiten: false`: ohne Seiten, das Fenster „Erste Seiten anlegen?“ fragt danach)
  *   werkstatt_website_oeffnen {kennung} → Stand
  *   werkstatt_website_entfernen {kennung} → Stand und entfernt: {kennung, ordner}
  *   werkstatt_waehlen {art: "ordner" | "sicherung" | "datenordner"} → {pfad | null} (Dialog des Systems; nur im Programmfenster,
@@ -130,7 +131,7 @@
       entferntTitel: "Website entfernt", entferntText: "„{n}“ ist nicht mehr in Publisher. Ihr Ordner liegt jetzt hier:", ortKopieren: "Ort kopieren",
       introWebsites: "Publisher verwaltet mehrere Websites. Jede Website hat einen eigenen Ordner mit Datenbank und Dateien. Der Wiederherstellungsschlüssel und die Sprache von Publisher gelten für alle.",
       ordner: "Ordner von Publisher", ordnerText: "Hier liegen alle Websites; entfernte im Unterordner „entfernt“.",
-      websiteTitel: "Website", websiteFunktion: "Website-Funktion", websiteFunktionText: "Ausgeschaltet ist Publisher nur eine Schreibwerkstatt: Website, Briefkasten, Veröffentlichen und Webspace sind ausgeblendet und gehen nicht mehr ins Netz. Deine Daten bleiben; einschalten bringt alles zurück.", websiteAn: "Die Website ist eingeschaltet.", websiteAnSeiten: "Die Website ist eingeschaltet. Neu angelegt: {s}.", websiteAus: "Die Website ist ausgeschaltet. Publisher ist jetzt nur Schreibwerkstatt.", websiteAusSeite: "Die Website ist ausgeschaltet", websiteAusSeiteText: "Du nutzt Publisher als Schreibwerkstatt. Schalte die Website ein, um sie zu gestalten und zu veröffentlichen.", websiteEinschalten: "Website einschalten", webNeuTitel: "Deine Website ist eingeschaltet", webNeuText: "Publisher hat die ersten Seiten deiner Website angelegt. Du findest sie unter Alle Texte und bearbeitest sie wie jeden anderen Text:", webNeuMehr: "Weitere Seiten kommen jederzeit dazu: „Neue Seite“ unter Website › Seiten. Wie die Website aussieht, stellst du unter Website › Aussehen ein.", webNeuAussehen: "Website gestalten", webNeuOk: "Fertig",
+      websiteTitel: "Website", websiteFunktion: "Website-Funktion", websiteFunktionText: "Ausgeschaltet ist Publisher nur eine Schreibwerkstatt: Website, Briefkasten, Veröffentlichen und Webspace sind ausgeblendet und gehen nicht mehr ins Netz. Deine Daten bleiben; einschalten bringt alles zurück.", websiteAn: "Die Website ist eingeschaltet.", websiteAus: "Die Website ist ausgeschaltet. Publisher ist jetzt nur Schreibwerkstatt.", websiteAusSeite: "Die Website ist ausgeschaltet", websiteAusSeiteText: "Du nutzt Publisher als Schreibwerkstatt. Schalte die Website ein, um sie zu gestalten und zu veröffentlichen.", websiteEinschalten: "Website einschalten", seitenTitel: "Erste Seiten anlegen?", seitenText: "Deine Website hat noch keine Seiten. Wähle, welche Publisher dir anlegt. Umbenennen, löschen und neue anlegen kannst du jederzeit unter Website › Seiten.", seitenFuss: "Im Fuß der Website", seitenFussText: "In diesen Seiten steht zuerst nur, was du noch redaktionell einfügen musst. Online gehen sie erst, wenn du veröffentlichst.", seitenOhne: "Ohne Seiten beginnen", seitenAnlegen: "Seiten anlegen", seitenLaeuft: "Wird angelegt …", seitenFertig: "Angelegt: {s}.", seitenKeine: "Die Website beginnt ohne Seiten. Eine neue legst du unter Website › Seiten an.", se_startseite: "Startseite", se_blog: "Blog", se_ueber: "Über mich", se_kontakt: "Kontakt", se_impressum: "Impressum", se_datenschutz: "Datenschutzerklärung", se_nutzungsbedingungen: "Nutzungsbedingungen",
       hintergrund: "Im Hintergrund weiterlaufen",
       hintergrundText: "Schließt du das Fenster, bleibt Publisher mit seinem Symbol im Infobereich (unter macOS in der Menüleiste) und erledigt weiter, was ansteht: Abgleich, Sicherungen, geplante Beiträge. Über das Symbol holst du das Fenster zurück oder beendest Publisher.",
       hintergrundOhne: "Dafür braucht Publisher ein Symbol im Infobereich. Das gibt es hier nicht, deshalb beendet Schließen Publisher.",
@@ -213,7 +214,7 @@
       entferntTitel: "Website removed", entferntText: "“{n}” is no longer in Publisher. Its folder is now here:", ortKopieren: "Copy location",
       introWebsites: "Publisher manages several websites. Each website has its own folder with database and files. The recovery key and the language of Publisher apply to all of them.",
       ordner: "Publisher folder", ordnerText: "All websites live here; removed ones in the “entfernt” subfolder.",
-      websiteTitel: "Website", websiteFunktion: "Website features", websiteFunktionText: "Switched off, Publisher is only a writing workshop: Website, Mailbox, Publish and Webspace are hidden and no longer go online. Your data stays; switching on brings everything back.", websiteAn: "The website is switched on.", websiteAnSeiten: "The website is switched on. Newly created: {s}.", websiteAus: "The website is switched off. Publisher is now only a writing workshop.", websiteAusSeite: "The website is switched off", websiteAusSeiteText: "You are using Publisher as a writing workshop. Switch the website on to design and publish it.", websiteEinschalten: "Switch website on", webNeuTitel: "Your website is switched on", webNeuText: "Publisher has created the first pages of your website. You will find them under All texts and edit them like any other text:", webNeuMehr: "You can add more pages at any time: “New page” under Website › Pages. You set how the website looks under Website › Appearance.", webNeuAussehen: "Design website", webNeuOk: "Done",
+      websiteTitel: "Website", websiteFunktion: "Website features", websiteFunktionText: "Switched off, Publisher is only a writing workshop: Website, Mailbox, Publish and Webspace are hidden and no longer go online. Your data stays; switching on brings everything back.", websiteAn: "The website is switched on.", websiteAus: "The website is switched off. Publisher is now only a writing workshop.", websiteAusSeite: "The website is switched off", websiteAusSeiteText: "You are using Publisher as a writing workshop. Switch the website on to design and publish it.", websiteEinschalten: "Switch website on", seitenTitel: "Create first pages?", seitenText: "Your website has no pages yet. Choose which ones Publisher creates for you. You can rename, delete and add pages at any time under Website › Pages.", seitenFuss: "In the website’s footer", seitenFussText: "At first, these pages only say what you still have to add yourself. They go online only when you publish.", seitenOhne: "Start without pages", seitenAnlegen: "Create pages", seitenLaeuft: "Creating …", seitenFertig: "Created: {s}.", seitenKeine: "The website starts without pages. Create a new one under Website › Pages.", se_startseite: "Home", se_blog: "Blog", se_ueber: "About me", se_kontakt: "Contact", se_impressum: "Legal notice", se_datenschutz: "Privacy policy", se_nutzungsbedingungen: "Terms of use",
       hintergrund: "Keep running in the background",
       hintergrundText: "When you close the window, Publisher stays in the notification area (the menu bar on macOS) and keeps doing what is due: checking the webspace, backups, scheduled posts. Use the icon to bring the window back or to quit Publisher.",
       hintergrundOhne: "This needs a Publisher icon in the notification area, which isn’t available here, so closing quits Publisher.",
@@ -296,7 +297,7 @@
       entferntTitel: "Site retiré", entferntText: "« {n} » ne fait plus partie de Publisher. Son dossier se trouve maintenant ici :", ortKopieren: "Copier l’emplacement",
       introWebsites: "Publisher gère plusieurs sites. Chaque site a son propre dossier avec base de données et fichiers. La clé de récupération et la langue de Publisher valent pour tous.",
       ordner: "Dossier de Publisher", ordnerText: "Tous les sites se trouvent ici ; les sites retirés dans le sous-dossier « entfernt ».",
-      websiteTitel: "Site web", websiteFunktion: "Fonction site web", websiteFunktionText: "Désactivé, Publisher n’est qu’un atelier d’écriture : Site web, Boîte aux lettres, Publier et Hébergement sont masqués et ne vont plus sur Internet. Tes données restent ; réactiver ramène tout.", websiteAn: "Le site web est activé.", websiteAnSeiten: "Le site web est activé. Pages créées : {s}.", websiteAus: "Le site web est désactivé. Publisher n’est plus qu’un atelier d’écriture.", websiteAusSeite: "Le site web est désactivé", websiteAusSeiteText: "Tu utilises Publisher comme atelier d’écriture. Active le site web pour le mettre en forme et le publier.", websiteEinschalten: "Activer le site web", webNeuTitel: "Ton site web est activé", webNeuText: "Publisher a créé les premières pages de ton site. Tu les trouves sous Tous les textes et tu les modifies comme n’importe quel autre texte :", webNeuMehr: "Tu peux ajouter d’autres pages à tout moment : « Nouvelle page » sous Site web › Pages. L’apparence du site se règle sous Site web › Apparence.", webNeuAussehen: "Mettre en forme le site", webNeuOk: "Terminé",
+      websiteTitel: "Site web", websiteFunktion: "Fonction site web", websiteFunktionText: "Désactivé, Publisher n’est qu’un atelier d’écriture : Site web, Boîte aux lettres, Publier et Hébergement sont masqués et ne vont plus sur Internet. Tes données restent ; réactiver ramène tout.", websiteAn: "Le site web est activé.", websiteAus: "Le site web est désactivé. Publisher n’est plus qu’un atelier d’écriture.", websiteAusSeite: "Le site web est désactivé", websiteAusSeiteText: "Tu utilises Publisher comme atelier d’écriture. Active le site web pour le mettre en forme et le publier.", websiteEinschalten: "Activer le site web", seitenTitel: "Créer les premières pages ?", seitenText: "Ton site n’a pas encore de pages. Choisis celles que Publisher crée pour toi. Tu peux renommer, supprimer et ajouter des pages à tout moment sous Site web › Pages.", seitenFuss: "En pied de page du site", seitenFussText: "Au début, ces pages disent seulement ce qu’il te reste à compléter. Elles ne sont mises en ligne que lorsque tu publies.", seitenOhne: "Commencer sans pages", seitenAnlegen: "Créer les pages", seitenLaeuft: "Création …", seitenFertig: "Pages créées : {s}.", seitenKeine: "Le site commence sans pages. Crées-en une sous Site web › Pages.", se_startseite: "Accueil", se_blog: "Blog", se_ueber: "À propos", se_kontakt: "Contact", se_impressum: "Mentions légales", se_datenschutz: "Politique de confidentialité", se_nutzungsbedingungen: "Conditions d’utilisation",
       hintergrund: "Continuer en arrière-plan",
       hintergrundText: "Quand tu fermes la fenêtre, Publisher reste dans la zone de notification (la barre des menus sur macOS) et continue ce qui est prévu : vérification de l’hébergement, sauvegardes, articles programmés. L’icône te permet de rouvrir la fenêtre ou de quitter Publisher.",
       hintergrundOhne: "Il faut pour cela une icône de Publisher dans la zone de notification ; elle n’est pas disponible ici, donc fermer quitte Publisher.",
@@ -379,7 +380,7 @@
       entferntTitel: "Sitio quitado", entferntText: "«{n}» ya no está en Publisher. Su carpeta está ahora aquí:", ortKopieren: "Copiar ubicación",
       introWebsites: "Publisher gestiona varios sitios. Cada sitio tiene su propia carpeta con base de datos y archivos. La clave de recuperación y el idioma de Publisher valen para todos.",
       ordner: "Carpeta de Publisher", ordnerText: "Aquí están todos los sitios; los quitados, en la subcarpeta «entfernt».",
-      websiteTitel: "Sitio web", websiteFunktion: "Función de sitio web", websiteFunktionText: "Desactivado, Publisher es solo un taller de escritura: Sitio web, Buzón, Publicar y Alojamiento web quedan ocultos y ya no salen a internet. Tus datos se quedan; al activarlo vuelve todo.", websiteAn: "El sitio web está activado.", websiteAnSeiten: "El sitio web está activado. Páginas creadas: {s}.", websiteAus: "El sitio web está desactivado. Publisher es ahora solo un taller de escritura.", websiteAusSeite: "El sitio web está desactivado", websiteAusSeiteText: "Usas Publisher como taller de escritura. Activa el sitio web para diseñarlo y publicarlo.", websiteEinschalten: "Activar el sitio web", webNeuTitel: "Tu sitio web está activado", webNeuText: "Publisher ha creado las primeras páginas de tu sitio. Las encuentras en Todos los textos y las editas como cualquier otro texto:", webNeuMehr: "Puedes añadir más páginas en cualquier momento: «Página nueva» en Sitio web › Páginas. El aspecto del sitio se ajusta en Sitio web › Apariencia.", webNeuAussehen: "Diseñar el sitio", webNeuOk: "Listo",
+      websiteTitel: "Sitio web", websiteFunktion: "Función de sitio web", websiteFunktionText: "Desactivado, Publisher es solo un taller de escritura: Sitio web, Buzón, Publicar y Alojamiento web quedan ocultos y ya no salen a internet. Tus datos se quedan; al activarlo vuelve todo.", websiteAn: "El sitio web está activado.", websiteAus: "El sitio web está desactivado. Publisher es ahora solo un taller de escritura.", websiteAusSeite: "El sitio web está desactivado", websiteAusSeiteText: "Usas Publisher como taller de escritura. Activa el sitio web para diseñarlo y publicarlo.", websiteEinschalten: "Activar el sitio web", seitenTitel: "¿Crear las primeras páginas?", seitenText: "Tu sitio web aún no tiene páginas. Elige cuáles te crea Publisher. Puedes renombrar, eliminar y añadir páginas en cualquier momento en Sitio web › Páginas.", seitenFuss: "En el pie del sitio", seitenFussText: "Al principio, estas páginas solo dicen lo que aún tienes que completar. No se publican hasta que pulses publicar.", seitenOhne: "Empezar sin páginas", seitenAnlegen: "Crear páginas", seitenLaeuft: "Creando …", seitenFertig: "Páginas creadas: {s}.", seitenKeine: "El sitio empieza sin páginas. Crea una nueva en Sitio web › Páginas.", se_startseite: "Inicio", se_blog: "Blog", se_ueber: "Sobre mí", se_kontakt: "Contacto", se_impressum: "Aviso legal", se_datenschutz: "Política de privacidad", se_nutzungsbedingungen: "Condiciones de uso",
       hintergrund: "Seguir en segundo plano",
       hintergrundText: "Al cerrar la ventana, Publisher se queda en el área de notificación (en macOS, en la barra de menús) y sigue con lo pendiente: revisar el alojamiento, copias de seguridad, entradas programadas. Desde el icono recuperas la ventana o cierras Publisher.",
       hintergrundOhne: "Para esto Publisher necesita un icono en el área de notificación; aquí no está disponible, así que cerrar la ventana cierra Publisher.",
@@ -879,7 +880,7 @@
     if (!f.name.trim()) { fehlerAn(f, { details: { feld: "name" }, text: t("wk.nameFehlt") }); P.planen(); return; }
     if (!darfWechseln()) return;
     S.laeuft = "anlegen"; f.fehler = null; f.feld = null; P.planen();
-    Verbindung.werkstatt("werkstatt_website_anlegen", angaben(f)).then(neuLaden, function (fehler) { S.laeuft = null; fehlerAn(f, fehler); P.planen(); });
+    Verbindung.werkstatt("werkstatt_website_anlegen", Object.assign({ seiten: false }, angaben(f))).then(neuLaden, function (fehler) { S.laeuft = null; fehlerAn(f, fehler); P.planen(); });
   }
   function neuFenster() {
     var f = S.neu, laeuft = S.laeuft === "anlegen";
@@ -950,7 +951,7 @@
     if (S.vom) return vomFenster();
     if (S.neu) return neuFenster();
     if (S.hgFrage) return hintergrundFenster();
-    if (S.websiteNeu) return websiteNeuFenster();
+    if (seitenFrageFaellig()) return seitenFenster();
     return null;
   }
 
@@ -1327,37 +1328,73 @@
         h("button", { class: "btn btn-primary", type: "button", "data-k": "wk-hg-ja", "data-autofokus": "wk-hg-ja", onClick: function () { antwort(true); } }, icon("check"), t("wk.hgJa"))] });
   }
   /** Die Website-Funktion für alle Websites (werkstatt.json): aus ist Publisher nur Schreibwerkstatt
-   *  (ab 1.0.0 die Vorgabe einer neuen Einrichtung). Legt das Einschalten die ersten Seiten an
-   *  (Antwort `standardseiten`, src/website.rs › standardseiten), erklärt ein Fenster, was entstanden ist
-   *  und wie weitere Seiten dazukommen; sonst genügt eine Meldung. Die Textliste zeigt die Seiten der
-   *  Website nur mit eingeschalteter Funktion, darum lädt sie danach frisch. `zurueck`: wohin der Fokus
-   *  danach geht: eine Kennung (nach dem Fenster; ohne: der Schalter unter Einstellungen) oder eine
-   *  Funktion, die ihn selbst setzt (nach dem Fenster und auch ohne Fenster, etwa wenn der Auslöser
-   *  mit dem Einschalten verschwindet). `ohneFenster`: Der Weg geht gleich weiter (Vom Webspace
-   *  wiederherstellen); die Meldung nennt dann, was entstanden ist. */
+   *  (ab 1.0.0 die Vorgabe einer neuen Einrichtung). Seiten entstehen ab 1.3.0 nie von selbst: Hat die
+   *  Website noch keine (Antwort `standardseitenOffen`), fragt das Fenster „Erste Seiten anlegen?“ danach.
+   *  Die Textliste zeigt die Seiten der Website nur mit eingeschalteter Funktion, darum lädt sie danach
+   *  frisch. `zurueck`: wohin der Fokus danach geht: eine Kennung (nach dem Fenster; ohne: der Schalter
+   *  unter Einstellungen) oder eine Funktion, die ihn selbst setzt (nach dem Fenster und auch ohne Fenster,
+   *  etwa wenn der Auslöser mit dem Einschalten verschwindet). `ohneFenster`: Der Weg geht gleich weiter
+   *  (Vom Webspace wiederherstellen); gefragt wird dann später unter Website. */
   function websiteSetzen(an, zurueck, ohneFenster) {
     if (S.websiteFunktion) return;
     S.websiteFunktion = true; P.planen();
     Verbindung.werkstatt("werkstatt_website_funktion_setzen", { an: an }).then(function (w) {
-      var seiten = w.standardseiten || [], selbst = typeof zurueck === "function" ? zurueck : null;
-      delete w.standardseiten;
+      var fragen = !!w.standardseitenOffen && an && !ohneFenster, selbst = typeof zurueck === "function" ? zurueck : null;
+      delete w.standardseitenOffen;
       S.websiteFunktion = false; P.werkstattUebernehmen(w);
       B.daten("texte", "texte_liste", {}, true);
       // Was ohne Website-Funktion nicht geladen werden durfte, jetzt frisch holen.
       if (an && P.webspace) P.webspace.betreten();
-      if (an && seiten.length && !ohneFenster) { S.websiteNeu = seiten; S.websiteNeuZurueck = selbst || (typeof zurueck === "string" ? zurueck : "wk-website-funktion"); P.planen(); }
-      else { B.toast(an && seiten.length ? t("wk.websiteAnSeiten", { s: seiten.join(", ") }) : t(an ? "wk.websiteAn" : "wk.websiteAus")); if (selbst) selbst(); }
+      B.toast(t(an ? "wk.websiteAn" : "wk.websiteAus"));
+      if (fragen) ersteSeiten(selbst || (typeof zurueck === "string" ? zurueck : "wk-website-funktion"));
+      else if (selbst) selbst();
     }, function (f) { S.websiteFunktion = false; P.planen(); fehlerToast(f); });
   }
-  /** Nach dem Einschalten: Welche Seiten Publisher angelegt hat und wie weitere dazukommen. */
-  function websiteNeuFenster() {
-    function zu() { var z = S.websiteNeuZurueck; S.websiteNeu = null; if (typeof z === "function") z(); else P.fokusZurueck(z); P.planen(); }
-    return B.fenster({ k: "wk-website-neu", titel: t("wk.webNeuTitel"), icon: "globe-simple", breite: "540px", onSchliessen: zu,
-      beschreibung: t("wk.webNeuText"),
-      inhalt: [h("ul", { class: "wk-website-neu-seiten", "data-k": "wk-website-neu-seiten" }, S.websiteNeu.map(function (x) { return h("li", null, icon("file-text"), h("span", null, x)); })),
-        h("p", { class: "pb-fenster-text" }, t("wk.webNeuMehr"))],
-      fuss: [h("button", { class: "btn btn-ghost pb-umrandet pe-btn", type: "button", "data-k": "wk-website-neu-aussehen", onClick: function () { S.websiteNeu = null; P.navigiere("website", "aussehen"); } }, icon("paint-brush"), t("wk.webNeuAussehen")),
-        h("button", { class: "btn btn-primary", type: "button", "data-k": "wk-website-neu-ok", "data-autofokus": "wk-website-neu-ok", onClick: zu }, icon("check"), t("wk.webNeuOk"))] });
+  /* Die ersten Seiten einer Website, nur auf Wunsch (website_standardseiten_anlegen). Das Fenster öffnet das
+   * Einschalten der Website-Funktion, der Leerzustand unter Website › Seiten und, einmal je Sitzung, jede
+   * Website ohne Seiten, die noch niemand gefragt hat (`standardseitenOffen` in website_lesen). „Ohne Seiten
+   * beginnen“ beantwortet die Frage; Schließen verschiebt sie. */
+  var ERSTE = ["startseite", "blog", "ueber", "kontakt"], RECHT = ["impressum", "datenschutz", "nutzungsbedingungen"];
+  function ersteSeiten(zurueck) {
+    S.seiten = { wahl: ERSTE.concat(RECHT), laeuft: false, fehler: null, zurueck: zurueck || null };
+    P.planen(); B.fokus("wk-seiten-anlegen");
+  }
+  function seitenFrageFaellig() {
+    if (S.seiten) return true;
+    var e = (P.zustand.daten || {}).website, w = e && e.status === "ok" ? e.wert : null, ort = (P.zustand.weg || {}).name;
+    if (S.seitenSpaeter || !w || !w.standardseitenOffen || !P.websiteAn() || (ort !== "website" && ort !== "uebersicht")) return false;
+    S.seiten = { wahl: ERSTE.concat(RECHT), laeuft: false, fehler: null, zurueck: null };
+    return true;
+  }
+  function seitenZu() {
+    var z = S.seiten && S.seiten.zurueck;
+    S.seiten = null; S.seitenSpaeter = true;
+    if (typeof z === "function") z(); else if (z) P.fokusZurueck(z);
+    P.planen();
+  }
+  function seitenAnlegen(wahl) {
+    var f = S.seiten;
+    if (!f || f.laeuft) return;
+    f.laeuft = true; f.fehler = null; P.planen();
+    Verbindung.befehl("website_standardseiten_anlegen", { seiten: wahl }).then(function (r) {
+      B.daten("texte", "texte_liste", {}, true); P.websiteStand.neu(); P.veroeff.auffrischen();
+      B.toast(r.titel.length ? t("wk.seitenFertig", { s: r.titel.join(", ") }) : t("wk.seitenKeine"));
+      seitenZu();
+    }, function (x) { f.laeuft = false; f.fehler = B.fehlerText(x); P.planen(); });
+  }
+  function seitenFenster() {
+    var f = S.seiten;
+    function haken(k) {
+      var an = f.wahl.indexOf(k) >= 0;
+      return h("label", { class: "wk-seite" }, h("input", { type: "checkbox", checked: an, disabled: f.laeuft || null, "data-k": "wk-seite-" + k,
+        onChange: function () { f.wahl = ERSTE.concat(RECHT).filter(function (x) { return x === k ? !an : f.wahl.indexOf(x) >= 0; }); P.planen(); } }), h("span", null, t("wk.se_" + k)));
+    }
+    return B.fenster({ k: "wk-seiten-frage", titel: t("wk.seitenTitel"), icon: "files", breite: "540px", beschreibung: t("wk.seitenText"), onSchliessen: function () { if (!f.laeuft) seitenZu(); },
+      inhalt: [h("div", { class: "wk-seiten", role: "group", "aria-label": t("wk.seitenTitel") }, ERSTE.map(haken)),
+        h("fieldset", { class: "wk-seiten", "aria-describedby": "wk-seiten-hilfe" }, h("legend", null, t("wk.seitenFuss")), RECHT.map(haken), h("p", { class: "wk-seiten-hilfe", id: "wk-seiten-hilfe" }, t("wk.seitenFussText"))),
+        f.fehler ? B.hinweis({ art: "fehler", icon: "warning-circle", k: "wk-seiten-fehler", text: f.fehler }) : null],
+      fuss: [h("button", { class: "btn btn-ghost pb-umrandet pe-btn", type: "button", "data-k": "wk-seiten-ohne", disabled: f.laeuft || null, onClick: function () { seitenAnlegen([]); } }, t("wk.seitenOhne")),
+        B.aktionKnopf({ icon: f.laeuft ? "circle-notch" : "plus", text: t(f.laeuft ? "wk.seitenLaeuft" : "wk.seitenAnlegen"), aus: f.laeuft || !f.wahl.length, k: "wk-seiten-anlegen", onClick: function () { seitenAnlegen(f.wahl); } }, "btn-primary")] });
   }
   function websiteZeile(w, e) {
     return e.zeile({ titel: t("wk.websiteFunktion"), text: t("wk.websiteFunktionText"), k: "wk-website-zeile",
@@ -1366,8 +1403,8 @@
   /** Statt einer Seite der Website, solange sie ausgeschaltet ist (rahmen.js). Der Ort behält seinen
    *  Namen (Website oder Briefkasten, P.nav.stand); nach „Website einschalten“ steht dort die echte
    *  Seite, und der Fokus geht auf den Eintrag „Website“ der Seitenleiste (auf dem Handy auf den Knopf
-   *  des Menüs), statt mit dem Knopf zu verschwinden; legt das Einschalten Seiten an, erst nach dem
-   *  Fenster dazu. */
+   *  des Menüs), statt mit dem Knopf zu verschwinden; fragt das Fenster nach den ersten Seiten, erst
+   *  danach. */
   function websiteAusSeite() {
     var ort = P.nav.stand().segmente[0] || {};
     function fokusDanach() {
@@ -1412,7 +1449,7 @@
     starten: starten, vorApp: vorApp, wechsler: wechsler, ueber: ueber,
     neueWebsite: neueWebsite, schluesselErneuern: schluesselErneuern, hintergrundFragen: hintergrundFragen, websiteAusSeite: websiteAusSeite, wiederherstellen: woher,
     /** Die Website-Funktion ein- oder ausschalten (auch unter Alle Texte, seiten/texte.js); `websiteLaeuft`: gerade unterwegs. */
-    websiteSetzen: websiteSetzen, websiteLaeuft: function () { return !!S.websiteFunktion; },
+    websiteSetzen: websiteSetzen, ersteSeiten: ersteSeiten, websiteLaeuft: function () { return !!S.websiteFunktion; },
     /** Läuft gerade ein Schritt der Werkstatt (etwa ein Schlüssel wird erzeugt)? */
     laeuft: function () { return S.laeuft; }
   };

@@ -111,6 +111,9 @@ impl Datei {
 /// Alles, was in einen Bau eingeht.
 pub struct Eingabe {
     pub stand: Arc<Stand>,
+    /// Im Wartungsmodus der eigene Satz (leer: der vorgegebene) und der ganze Stand, dessen Bilder
+    /// liegen bleiben; `stand` enthält dann nur die Rechtsseiten (`website::wartung`).
+    pub wartung: Option<(String, Arc<Stand>)>,
     pub nummer: i32,
     pub erstellt: Zeitpunkt,
     pub website: Uuid,
@@ -199,13 +202,16 @@ pub fn erzeugen(e: &Eingabe, schluessel: &SigningKey) -> Ergebnis<Ausgabe> {
     let annahme = e.briefkasten.as_ref().filter(|b| b.bereit);
     let theme = theme::dateien(&e.themes, &e.schriften, &sicht.website.theme, &sicht.website.design, &stil, hat_geschuetzte(&e.stand), annahme.is_some())?;
     let statisch = Statisch { dateien: theme.adressen.clone(), https: true };
-    let werte = Werte { favicon: e.favicon.is_some(), publisher_hinweis: e.publisher_hinweis, offen: e.offen, kontakt: annahme.is_some() };
+    let werte = Werte { favicon: e.favicon.is_some(), publisher_hinweis: e.publisher_hinweis, offen: e.offen, kontakt: annahme.is_some(), wartung: e.wartung.as_ref().map(|w| w.0.clone()) };
     let mut web = BTreeMap::new();
     let mut rahmen = BTreeSet::new();
 
-    // Bilder, die die Hauptsprache öffentlich zeigt; nur sie gehen offen hinaus (E3, E12).
-    let oeffentlich = crate::website::stand::oeffentlich_gezeigt(&sicht);
-    let offen_sha: BTreeSet<&str> = sicht.medien.iter().filter(|(id, _)| oeffentlich.contains(id)).map(|(_, m)| m.sha256.as_str()).collect();
+    // Bilder, die die Hauptsprache öffentlich zeigt; nur sie gehen offen hinaus (E3, E12). In Wartung
+    // zählt der ganze Stand: Seine Bilder bleiben auf dem Webspace liegen.
+    let mit_bildern = e.wartung.as_ref().map(|(_, s)| ausgabe::oeffentlicher_stand(s));
+    let mit_bildern = mit_bildern.as_ref().unwrap_or(&sicht);
+    let oeffentlich = crate::website::stand::oeffentlich_gezeigt(mit_bildern);
+    let offen_sha: BTreeSet<&str> = mit_bildern.medien.iter().filter(|(id, _)| oeffentlich.contains(id)).map(|(_, m)| m.sha256.as_str()).collect();
     // Jedes andere Bild, das ein geschützter Inhalt zeigt, geht nur verschlüsselt hinaus, auch
     // eines, das sonst nur eine Fassung in einer anderen Sprache zeigt. Nach der Prüfsumme jeder
     // Datei: Typ und Name.
@@ -253,7 +259,7 @@ pub fn erzeugen(e: &Eingabe, schluessel: &SigningKey) -> Ergebnis<Ausgabe> {
     // Bilder: je Bild genau eine Datei, die des Betreibers ohne Metadaten. Was nur geschützte
     // Inhalte zeigen, geht nicht im Klartext hinaus, was nur Fassungen anderer Sprachen zeigen,
     // gar nicht (E3).
-    for (_, m) in sicht.medien.iter().filter(|(id, m)| oeffentlich.contains(id) && crate::medien::ist_bild(&m.typ)) {
+    for (_, m) in mit_bildern.medien.iter().filter(|(id, m)| oeffentlich.contains(id) && crate::medien::ist_bild(&m.typ)) {
         let sha = m.sha256.as_str();
         if sha.len() != 64 || !sha.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()) {
             return Err(Fehler::intern(format!("Das Bild „{}“ hat eine ungültige Kennung.", m.name)));
@@ -279,7 +285,7 @@ pub fn erzeugen(e: &Eingabe, schluessel: &SigningKey) -> Ergebnis<Ausgabe> {
     }
     let rahmen: Vec<&str> = rahmen.into_iter().collect();
     let webspace = Webspace { briefkasten: e.briefkasten.is_some(), ..e.webspace.clone() };
-    einfuegen(&mut web, ".htaccess".into(), Datei::aus_bytes(htaccess::text(&rahmen, &webspace, e.offen).into_bytes()))?;
+    einfuegen(&mut web, ".htaccess".into(), Datei::aus_bytes(htaccess::text(&rahmen, &webspace, e.offen, e.wartung.as_ref().map(|_| crate::website::wartung::offene_adressen(&e.stand)).as_deref()).into_bytes()))?;
 
     let pfade: BTreeSet<String> = web.keys().cloned().collect();
     let bericht = pruefung::pruefen(&pfade, &|p| web.get(p).and_then(Datei::bytes).and_then(|b| std::str::from_utf8(b).ok()).map(str::to_string), true, &geheim);
@@ -451,6 +457,13 @@ async fn eingabe_laden(z: &Status, nummer: i32, erstellt: Zeitpunkt, stand: Arc<
         Cow::Owned(s) => Some(s),
     };
     let stand = projiziert.map(Arc::new).unwrap_or(stand);
+    // Der Briefkasten richtet sich nach dem ganzen Stand: Er bleibt in Wartung, damit kein Brief
+    // verloren geht, der gerade unterwegs ist, und danach keine neue Probe nötig ist.
+    let briefkasten = crate::schaufenster::briefkasten::fuer_bau(z, &stand).await?;
+    let (stand, wartung) = match crate::website::wartung::laden(&z.db).await? {
+        Some(text) => (Arc::new(crate::website::wartung::anwenden(&stand)), Some((text, stand))),
+        None => (stand, None),
+    };
     let (zugriff, zugriff_hash, zugriff_name, publisher_hinweis, favicon_stand): (String, Option<String>, String, bool, Option<String>) =
         sqlx::query_as("SELECT zugriff, zugriff_hash, zugriff_name, publisher_hinweis, favicon_stand FROM website WHERE id = 1").fetch_one(&z.db).await?;
     let offen = zugriff == "oeffentlich";
@@ -482,7 +495,6 @@ async fn eingabe_laden(z: &Status, nummer: i32, erstellt: Zeitpunkt, stand: Arc<
         sqlx::query_as::<_, (String, Vec<u8>)>("SELECT sha256, daten FROM website_logos WHERE sha256 IN (SELECT value FROM json_each($1))").bind(crate::db::liste(&gesucht)).fetch_all(&z.db).await?.into_iter().collect()
     };
     let webspace = crate::schaufenster::webspace::fuer_bau(z).await?;
-    let briefkasten = crate::schaufenster::briefkasten::fuer_bau(z, &stand).await?;
     let mut text = format!(
         "{nummer}|{}|{}|{zugriff}|{publisher_hinweis}|{}|https|{}|{}|{}|{}",
         erstellt.rfc3339(),
@@ -500,9 +512,15 @@ async fn eingabe_laden(z: &Status, nummer: i32, erstellt: Zeitpunkt, stand: Arc<
         text.push('|');
         text.push_str(&plan);
     }
+    // Ebenso ohne Wartungsmodus.
+    if let Some((satz, _)) = &wartung {
+        text.push_str("|wartung:");
+        text.push_str(satz);
+    }
     let kennung = sha256(text.as_bytes());
     let e = Eingabe {
         stand,
+        wartung,
         nummer,
         erstellt,
         website,

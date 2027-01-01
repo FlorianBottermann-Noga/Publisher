@@ -92,6 +92,7 @@ pub async fn wiederherstellen(z: &Status, id: Uuid) -> Ergebnis<Value> {
     if !aktiv {
         return Err(texte::nicht_gefunden());
     }
+    texte::startseite_zurueck(&mut tx, id).await?;
     let kopf: TextKopf = texte::kopf_nach_aenderung(&mut tx, id).await?;
     tx.commit().await?;
     Ok(json!({ "ok": true, "wiederhergestellt": zurueck.is_some(), "text": kopf }))

@@ -33,6 +33,7 @@ ein Konto bei Cloudflare, die Konto-ID, der Name eines Projekts und ein API-Toke
 | Geplante Beiträge | ja | ja |
 | Einzelne Beiträge und Seiten mit Passwort | ja | ja |
 | Sicherheitsköpfe und HTTPS | `.htaccess`, geprüft | `_headers`, nicht nachgeprüft |
+| Wartungsmodus (docs/SICHERHEIT.md, 6.7) | ja, mit Status 503 | ja, ohne Status 503 |
 | Kontaktformular | mit PHP und `sodium` | nein |
 | Passwort für die ganze Website | ja | nein |
 | Notfallsicherung | ja | nein |

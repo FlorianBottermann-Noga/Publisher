@@ -19,7 +19,7 @@
  *    Angaben = {name, anschrift (Zeilen mit \n), email, telefon}
  *  website_grunddaten_setzen {name?, adresse?, beschreibung?, sprache?} → {name, sprache, adresse, beschreibung}
  *  website_angaben_setzen {name?, anschrift?, email?, telefon?} → Angaben; 422 mit details.feld
- *  website_rechtsseite_anlegen {art: "impressum"|"datenschutz"} → {id, titel, slug}; ohne Name,
+ *  website_rechtsseite_anlegen {art: "impressum"|"datenschutz"|"nutzungsbedingungen"} → {id, titel, slug}; ohne Name,
  *    Anschrift und E-Mail 422 mit details {feld: "angaben", fehlend}
  *  website_rahmen_setzen {impressum?|datenschutz?: {seite}|null} → {rahmen, pflicht}
  *  website_kontaktformular_lesen → {empfaenger, grenzen: {email}, seiten: [{id, titel, slug}],
@@ -37,15 +37,15 @@
       anschrift: "Anschrift", anschriftText: "Straße und Hausnummer, Postleitzahl und Ort, je in einer Zeile. Ein Postfach genügt nicht.",
       email: "E-Mail", telefon: "Telefon (freiwillig)",
       anWirkung: "Impressum und Datenschutzerklärung übernehmen sie, wenn sie aus der Vorlage entstehen.",
-      recht: "Impressum und Datenschutzerklärung",
-      rechtText: "Beide stehen im Fuß jeder Seite. Die Vorlage füllt die Pflichtangaben ein und beschreibt, was Publisher technisch tut. Prüfe sie trotzdem und ergänze, was für deine Website gilt, etwa den Namen deines Hosters. Das ist keine Rechtsberatung.",
+      recht: "Rechtliche Seiten",
+      rechtText: "Sie stehen im Fuß jeder Seite. Die Vorlage füllt die Pflichtangaben ein und beschreibt, was Publisher technisch tut. Prüfe sie trotzdem und ergänze, was für deine Website gilt, etwa den Namen deines Hosters. Das ist keine Rechtsberatung.",
       impressum: "Impressum", datenschutz: "Datenschutzerklärung", seiteFuer: "Seite für {n}", keineSeite: "Keine Seite",
       ausVorlage: "Aus Vorlage anlegen", neuAusVorlage: "Neu aus Vorlage anlegen",
       vorlageFehlt: "Für die Vorlage fehlen noch Name, Anschrift oder E-Mail in den Pflichtangaben.",
       angelegt: "Seite „{n}“ angelegt.", pruefen: "Die Seite geht mit der nächsten Veröffentlichung online. Vorher in Ruhe prüfen.", oeffnen: "Seite öffnen",
 
       zFehlt: "Fehlt noch.", zGeloescht: "Die gewählte Seite ist gelöscht.", zGeschuetzt: "Die gewählte Seite ist verschlüsselt; Besucher lesen sie nur mit Passwort.",
-      zUngueltig: "Die frühere eigene Adresse ist ungültig.", zUrl: "Eigene Adresse: {u}", zugriff: "Zugriff"
+      zUngueltig: "Die frühere eigene Adresse ist ungültig.", zPlatzhalter: "Hier steht erst ein Hinweis. Füge deine Angaben ein.", nutzungsbedingungen: "Nutzungsbedingungen", freiwillig: "Freiwillig. Für sie gibt es keine Vorlage, nur eine Seite mit Hinweis, was hineingehört.", seiteAnlegen: "Seite anlegen", wartung: "Wartungsmodus", wartungText: "Solange er an ist, zeigt deine Website statt ihrer Seiten nur einen Hinweis. Impressum, Datenschutzerklärung und Nutzungsbedingungen bleiben erreichbar. Er wirkt sofort, ohne Veröffentlichung, und ändert nichts an deinen Seiten.", wartungSchalter: "Website im Wartungsmodus zeigen", wartungSatz: "Hinweis für Besucher", wartungSatzText: "Zum Beispiel, bis wann die Wartung dauert. Leer steht dort der vorgegebene Satz.", wartungVorgabe: "Diese Website wird gerade überarbeitet und ist bald wieder da.", wartungAn: "Der Wartungsmodus ist an.", wartungAus: "Der Wartungsmodus ist aus. Die Website zeigt wieder ihre Seiten.", wartungNichts: "Die Website ist noch nicht veröffentlicht. Der Modus gilt, sobald sie online ist.", zUrl: "Eigene Adresse: {u}", zugriff: "Zugriff"
     },
     en: {
       titel: "Details", stOk: "Saved", stLaeuft: "Saving …", stOffen: "Not saved yet", stFehler: "Not saved", nichtGespeichert: "Details not saved: {g}", zuAngaben: "Go to details", erneut: "Try again", website: "Website", pflicht: "Required details",
@@ -54,15 +54,15 @@
       anschrift: "Postal address", anschriftText: "Street and number, postcode and town, each on its own line. A PO box is not enough.",
       email: "Email", telefon: "Phone (optional)",
       anWirkung: "The legal notice and privacy policy take them over when they are created from the template.",
-      recht: "Legal notice and privacy policy",
-      rechtText: "Both appear in the footer of every page. The template fills in the required details and describes what Publisher does technically. Check it all the same and add what applies to your website, such as the name of your hosting provider. This is not legal advice.",
+      recht: "Legal pages",
+      rechtText: "They appear in the footer of every page. The template fills in the required details and describes what Publisher does technically. Check it all the same and add what applies to your website, such as the name of your hosting provider. This is not legal advice.",
       impressum: "Legal notice", datenschutz: "Privacy policy", seiteFuer: "Page for {n}", keineSeite: "No page",
       ausVorlage: "Create from template", neuAusVorlage: "Create again from template",
       vorlageFehlt: "The template still needs the name, postal address and email in the required details.",
       angelegt: "Page “{n}” created.", pruefen: "The page goes online with the next publication. Check it carefully beforehand.", oeffnen: "Open page",
 
       zFehlt: "Missing.", zGeloescht: "The selected page has been deleted.", zGeschuetzt: "The selected page is encrypted; visitors can only read it with a password.",
-      zUngueltig: "The earlier custom address is invalid.", zUrl: "Custom address: {u}", zugriff: "Access"
+      zUngueltig: "The earlier custom address is invalid.", zPlatzhalter: "So far there is only a note here. Add your details.", nutzungsbedingungen: "Terms of use", freiwillig: "Optional. There is no template for them, only a page with a note about what belongs there.", seiteAnlegen: "Create page", wartung: "Maintenance mode", wartungText: "While it is on, your website shows only a note instead of its pages. The legal notice, privacy policy and terms of use stay available. It takes effect immediately, without publishing, and changes nothing about your pages.", wartungSchalter: "Show the website in maintenance mode", wartungSatz: "Note for visitors", wartungSatzText: "For example, how long the maintenance takes. If empty, the default sentence appears.", wartungVorgabe: "This website is being worked on and will be back soon.", wartungAn: "Maintenance mode is on.", wartungAus: "Maintenance mode is off. The website shows its pages again.", wartungNichts: "The website is not published yet. The mode applies as soon as it is online.", zUrl: "Custom address: {u}", zugriff: "Access"
     },
     fr: {
       titel: "Informations", stOk: "Enregistré", stLaeuft: "Enregistrement …", stOffen: "Pas encore enregistré", stFehler: "Non enregistré", nichtGespeichert: "Informations non enregistrées : {g}", zuAngaben: "Vers les informations", erneut: "Réessayer", website: "Site web", pflicht: "Informations obligatoires",
@@ -71,15 +71,15 @@
       anschrift: "Adresse postale", anschriftText: "Rue et numéro, code postal et ville, chacun sur une ligne. Une boîte postale ne suffit pas.",
       email: "E-mail", telefon: "Téléphone (facultatif)",
       anWirkung: "Les mentions légales et la politique de confidentialité les reprennent lorsqu’elles sont créées à partir du modèle.",
-      recht: "Mentions légales et politique de confidentialité",
-      rechtText: "Les deux figurent dans le pied de chaque page. Le modèle reprend les informations obligatoires et décrit ce que Publisher fait techniquement. Vérifie-les tout de même et complète ce qui vaut pour ton site, par exemple le nom de ton hébergeur. Ceci n’est pas un conseil juridique.",
+      recht: "Pages légales",
+      rechtText: "Elles figurent dans le pied de chaque page. Le modèle reprend les informations obligatoires et décrit ce que Publisher fait techniquement. Vérifie-les tout de même et complète ce qui vaut pour ton site, par exemple le nom de ton hébergeur. Ceci n’est pas un conseil juridique.",
       impressum: "Mentions légales", datenschutz: "Politique de confidentialité", seiteFuer: "Page pour {n}", keineSeite: "Aucune page",
       ausVorlage: "Créer à partir du modèle", neuAusVorlage: "Recréer à partir du modèle",
       vorlageFehlt: "Pour le modèle, il manque encore le nom, l’adresse postale ou l’e-mail dans les informations obligatoires.",
       angelegt: "Page « {n} » créée.", pruefen: "La page sera en ligne à la prochaine publication. À vérifier tranquillement avant.", oeffnen: "Ouvrir la page",
 
       zFehlt: "Manquant.", zGeloescht: "La page choisie a été supprimée.", zGeschuetzt: "La page choisie est chiffrée ; les visiteurs ne la lisent qu’avec un mot de passe.",
-      zUngueltig: "L’ancienne adresse personnalisée n’est pas valide.", zUrl: "Adresse personnalisée : {u}", zugriff: "Accès"
+      zUngueltig: "L’ancienne adresse personnalisée n’est pas valide.", zPlatzhalter: "Il n’y a ici qu’une note pour l’instant. Ajoute tes informations.", nutzungsbedingungen: "Conditions d’utilisation", freiwillig: "Facultatif. Il n’y a pas de modèle, seulement une page avec une note sur ce qui doit y figurer.", seiteAnlegen: "Créer la page", wartung: "Mode maintenance", wartungText: "Tant qu’il est activé, ton site n’affiche qu’une note à la place de ses pages. Les mentions légales, la politique de confidentialité et les conditions d’utilisation restent accessibles. Il agit aussitôt, sans publication, et ne change rien à tes pages.", wartungSchalter: "Afficher le site en mode maintenance", wartungSatz: "Note pour les visiteurs", wartungSatzText: "Par exemple, la durée de la maintenance. Si le champ est vide, la phrase par défaut s’affiche.", wartungVorgabe: "Ce site est en cours de maintenance et sera bientôt de retour.", wartungAn: "Le mode maintenance est activé.", wartungAus: "Le mode maintenance est désactivé. Le site affiche à nouveau ses pages.", wartungNichts: "Le site n’est pas encore publié. Le mode s’applique dès qu’il est en ligne.", zUrl: "Adresse personnalisée : {u}", zugriff: "Accès"
     },
     es: {
       titel: "Datos", stOk: "Guardado", stLaeuft: "Guardando …", stOffen: "Aún sin guardar", stFehler: "Sin guardar", nichtGespeichert: "Datos sin guardar: {g}", zuAngaben: "Ir a los datos", erneut: "Reintentar", website: "Sitio web", pflicht: "Datos obligatorios",
@@ -88,15 +88,15 @@
       anschrift: "Dirección postal", anschriftText: "Calle y número, código postal y localidad, cada uno en una línea. Un apartado de correos no basta.",
       email: "Correo electrónico", telefon: "Teléfono (opcional)",
       anWirkung: "El aviso legal y la política de privacidad los recogen cuando se crean a partir de la plantilla.",
-      recht: "Aviso legal y política de privacidad",
-      rechtText: "Ambos aparecen en el pie de cada página. La plantilla rellena los datos obligatorios y describe lo que Publisher hace técnicamente. Aun así, revísalos y añade lo que se aplique a tu sitio, por ejemplo el nombre de tu proveedor de alojamiento. Esto no es asesoramiento jurídico.",
+      recht: "Páginas legales",
+      rechtText: "Aparecen en el pie de cada página. La plantilla rellena los datos obligatorios y describe lo que Publisher hace técnicamente. Aun así, revísalas y añade lo que se aplique a tu sitio, por ejemplo el nombre de tu proveedor de alojamiento. Esto no es asesoramiento jurídico.",
       impressum: "Aviso legal", datenschutz: "Política de privacidad", seiteFuer: "Página para {n}", keineSeite: "Ninguna página",
       ausVorlage: "Crear a partir de la plantilla", neuAusVorlage: "Crear de nuevo a partir de la plantilla",
       vorlageFehlt: "Para la plantilla aún faltan el nombre, la dirección postal o el correo electrónico en los datos obligatorios.",
       angelegt: "Página «{n}» creada.", pruefen: "La página se publica con la próxima publicación. Conviene revisarla antes con calma.", oeffnen: "Abrir la página",
 
       zFehlt: "Falta.", zGeloescht: "La página elegida se ha eliminado.", zGeschuetzt: "La página elegida está cifrada; los visitantes solo la leen con contraseña.",
-      zUngueltig: "La dirección propia anterior no es válida.", zUrl: "Dirección propia: {u}", zugriff: "Acceso"
+      zUngueltig: "La dirección propia anterior no es válida.", zPlatzhalter: "Aquí solo hay una nota por ahora. Añade tus datos.", nutzungsbedingungen: "Condiciones de uso", freiwillig: "Opcional. No hay plantilla, solo una página con una nota sobre lo que debe incluir.", seiteAnlegen: "Crear página", wartung: "Modo de mantenimiento", wartungText: "Mientras está activado, tu sitio muestra solo una nota en lugar de sus páginas. El aviso legal, la política de privacidad y las condiciones de uso siguen accesibles. Actúa de inmediato, sin publicar, y no cambia nada en tus páginas.", wartungSchalter: "Mostrar el sitio en modo de mantenimiento", wartungSatz: "Nota para los visitantes", wartungSatzText: "Por ejemplo, hasta cuándo dura el mantenimiento. Si está vacío, aparece la frase predeterminada.", wartungVorgabe: "Este sitio web está en mantenimiento y volverá pronto.", wartungAn: "El modo de mantenimiento está activado.", wartungAus: "El modo de mantenimiento está desactivado. El sitio vuelve a mostrar sus páginas.", wartungNichts: "El sitio aún no está publicado. El modo se aplica en cuanto esté en línea.", zUrl: "Dirección propia: {u}", zugriff: "Acceso"
     }
   });
 
@@ -363,10 +363,13 @@
   function rechtsseite(w, art) {
     var r = ((w.aufbau || {}).rahmen || {})[art] || null, zustand = r ? r.zustand : "fehlt", name = t("wan." + art);
     var seite = r && r.seite ? (w.seiten || []).find(function (x) { return x.id === r.seite; }) : null;
-    var warnung = { fehlt: "wan.zFehlt", geloescht: "wan.zGeloescht", geschuetzt: "wan.zGeschuetzt", ungueltig: "wan.zUngueltig" }[zustand];
+    var warnung = { fehlt: "wan.zFehlt", geloescht: "wan.zGeloescht", geschuetzt: "wan.zGeschuetzt", ungueltig: "wan.zUngueltig", platzhalter: "wan.zPlatzhalter" }[zustand];
+    // Nutzungsbedingungen sind freiwillig: Ohne sie fehlt nichts.
+    var frei = art === "nutzungsbedingungen";
+    if (frei && !r) warnung = null;
     return h("div", { class: "wan-recht", "data-k": "wan-recht-" + art, "data-zustand": zustand },
       B.einstellung({ id: "wan-recht-" + art, titel: name,
-        text: warnung ? h("span", { class: "wan-warnung", "data-k": "wan-recht-hinweis-" + art }, icon("warning-circle"), h("span", null, t(warnung))) : r && r.url ? t("wan.zUrl", { u: r.url }) : null,
+        text: warnung ? h("span", { class: "wan-warnung", "data-k": "wan-recht-hinweis-" + art }, icon("warning-circle"), h("span", null, t(warnung))) : r && r.url ? t("wan.zUrl", { u: r.url }) : frei && !r ? t("wan.freiwillig") : null,
         steuerung: h("div", { class: "wan-feld" },
           h("select", { class: "input", "aria-label": t("wan.seiteFuer", { n: name }), "data-k": "wan-recht-" + art + "-wahl", disabled: !!re.laeuft || null,
             onChange: function (e) { rechtSetzen(art, e.target.value || null); } },
@@ -374,13 +377,13 @@
             (w.seiten || []).map(function (x) { return h("option", { value: x.id, selected: (r && r.seite === x.id) || null }, x.titel + " (" + x.slug + ")"); })),
           h("div", { class: "wan-knoepfe", "data-align": "start" },
             seite ? h("a", { class: "btn btn-ghost pb-umrandet", href: P.adresse("text", seite.id), "data-k": "wan-recht-" + art + "-oeffnen" }, t("wan.oeffnen")) : null,
-            B.knopf({ icon: "file-plus", text: r && r.seite ? t("wan.neuAusVorlage") : t("wan.ausVorlage"), k: "wan-recht-" + art + "-vorlage",
-              klasse: "pb-umrandet", aus: !vollstaendig(w) || !!re.laeuft, onClick: function () { rechtAnlegen(art); } }))) }),
+            frei && r && r.seite ? null : B.knopf({ icon: "file-plus", text: t(frei ? "wan.seiteAnlegen" : r && r.seite && zustand !== "platzhalter" ? "wan.neuAusVorlage" : "wan.ausVorlage"), k: "wan-recht-" + art + "-vorlage",
+              klasse: "pb-umrandet", aus: (!frei && !vollstaendig(w)) || !!re.laeuft, onClick: function () { rechtAnlegen(art); } }))) }),
       re.neu && re.neu.art === art ? B.hinweis({ icon: "magnifying-glass", k: "wan-recht-pruefen-" + art, text: t("wan.pruefen") }) : null);
   }
   function rechtAbschnitt(w) {
     return abschnitt("wan-recht", t("wan.recht"), t("wan.rechtText"), [
-      h("div", { class: "wse-form" }, rechtsseite(w, "impressum"), rechtsseite(w, "datenschutz")),
+      h("div", { class: "wse-form" }, rechtsseite(w, "impressum"), rechtsseite(w, "datenschutz"), rechtsseite(w, "nutzungsbedingungen")),
       vollstaendig(w) ? null : h("p", { class: "wa-klein", "data-k": "wan-vorlage-fehlt" }, t("wan.vorlageFehlt"))]);
   }
 
@@ -421,6 +424,28 @@
     var e = B.daten("webVeroeff", "website_veroeffentlichung");
     return abschnitt("wan-zugriff", t("wan.zugriff"), t("wse.zugriffText"),
       B.jeNach(e, t("wan.zugriff"), function (v) { return h("div", { class: "wse-gruppe", "data-k": "ws-zugriff-karte" }, P.websiteOptionen.zugriff(v || {})); }));
+  }
+
+  // ------------------------------------------------------------ Wartungsmodus
+  // Wirkt sofort (website_optionen_setzen {wartung, wartungText}): Der Kern baut neu und überträgt.
+  var wa = selbst({ k: "wwa",
+    stand: function () { var w = geladen("website"); return w && { text: w.wartungText || "" }; },
+    befehl: function (k, wert) { return Verbindung.befehl("website_optionen_setzen", { wartungText: wert }); },
+    antwort: function (r) { if (r) P.websiteStand.website({ wartung: r.wartung, wartungText: r.wartungText }); } });
+  var waLaeuft = null;
+  function wartungSchalten(an) {
+    if (waLaeuft != null) return;
+    waLaeuft = an; P.planen();
+    Verbindung.befehl("website_optionen_setzen", { wartung: an }).then(function (r) {
+      waLaeuft = null; P.websiteStand.website({ wartung: r.wartung, wartungText: r.wartungText }); P.veroeff.auffrischen(); P.planen();
+      B.toast(t(an ? "wan.wartungAn" : "wan.wartungAus"));
+    }, function (f) { waLaeuft = null; P.planen(); B.fehlerToast(f); });
+  }
+  function wartungAbschnitt(w) {
+    var an = waLaeuft != null ? waLaeuft : !!w.wartung;
+    return abschnitt("wan-wartung", t("wan.wartung"), t("wan.wartungText"), h("div", { class: "wse-form", "data-k": "wan-wartung-karte", "data-an": an ? "1" : null },
+      B.einstellung({ id: "wan-wartung-schalter", titel: t("wan.wartungSchalter"), text: an && !w.veroeffentlicht ? t("wan.wartungNichts") : null, steuerung: B.schalter(an, wartungSchalten, t("wan.wartungSchalter"), waLaeuft != null, "wan-wartung-an") }),
+      zeile(wa, "text", { id: "wan-wartung-satz", titel: t("wan.wartungSatz"), text: t("wan.wartungSatzText"), mehrzeilig: true, attr: { rows: "3", maxlength: "500", placeholder: t("wan.wartungVorgabe") } })));
   }
 
   // ------------------------------------------------------------ Seite
@@ -467,7 +492,7 @@
       return g.webSeite({
         titel: t("wan.titel"), scroll: "web-angaben", stand: handy ? null : stand, kontext: zeileOben,
         inhaltAttr: { class: "web-inhalt web-einst-seite wan", "data-bereich": "angaben", "data-k": "web-angaben" },
-        inhalt: s ? [websiteAbschnitt(), angabenAbschnitt(s), rechtAbschnitt(s), kontaktAbschnitt(), zugriffAbschnitt()]
+        inhalt: s ? [websiteAbschnitt(), angabenAbschnitt(s), rechtAbschnitt(s), kontaktAbschnitt(), zugriffAbschnitt(), wartungAbschnitt(s)]
           : B.jeNach(g.e, t("wan.titel"), function () { return null; })
       });
     }

@@ -63,6 +63,7 @@ findet sie als Aliasse (`a_…` im Register). Bezeichner und Befehle dürfen alt
 | Veröffentlichen | was die Person tut: den Stand erzeugen und auf die Website bringen; technisch „auf den Webspace übertragen“ | Publish / Publier / Publicar | Hochladen, Deploy |
 | Abgleich | Prüfung, ob der Webspace genau den veröffentlichten Stand enthält, mit Reparatur | Integrity check / Contrôle d’intégrité / Comprobación de integridad | Selbstheilung |
 | Quarantäne | fremde Dateien vom Webspace, beiseitegelegt zum Untersuchen | Quarantine / Quarantaine / Cuarentena | |
+| Wartungsmodus | zeigt statt der Website einen Hinweis, Rechtsseiten bleiben (Schalter unter Website › Angaben) | Maintenance mode / Mode maintenance / Modo de mantenimiento | |
 | Briefkasten | Nachrichten aus dem Kontaktformular, eigener Eintrag der Seitenleiste; eine Nachricht heißt „Brief“ | Mailbox / Boîte aux lettres / Buzón | Nachrichten, Eingang |
 | Verschlüsselter Beitrag | Beitrag, den Besucher nur mit Passwort lesen | Encrypted post / Article chiffré / Entrada cifrada | Passwortschutz, geschützter Beitrag |
 | Notfallsicherung | verschlüsselte Sicherung auf dem Webspace | Emergency backup / Sauvegarde de secours / Copia de emergencia | |
