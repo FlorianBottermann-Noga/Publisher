@@ -836,13 +836,14 @@ UPD_PASSWORT, UPD_RICHTIG = "geheim-1234", "richtig-5678"
 async def updates_100(b, basis):
     """Einstellungen › Updates (einstellungen_updates.js; Attrappe 61-updates.js; ab 1.0.0,
     docs/UPDATES.md): ab Werk GitHub, noch ohne veröffentlichte Fassung; der Schalter „Von selbst nach
-    Updates suchen“; das Angebot in der Seitenleiste (offen, eingeklappt, führt hierher) und nur, solange
-    eine Fassung bereitliegt; eine eigene Quelle mit Fehlern am Feld (nur https, ein Passwort braucht einen Benutzer), das Passwort nur
+    Updates suchen“; das Angebot in der Seitenleiste (offen und eingeklappt) und nur, solange eine Fassung
+    bereitliegt: Ein Klick lädt und installiert, mit Fenster ohne Schließen, erst wenn alles gespeichert ist;
+    ohne Passwort bleibt alles, wie es ist, und bricht die Paketverwaltung ab, nennt die Seite den Befehl; eine eigene Quelle mit Fehlern am Feld (nur https, ein Passwort braucht einen Benutzer), das Passwort nur
     im Schlüsselbund (in keiner Antwort, nicht im Stand der Werkstatt, das Feld leert sich);
-    „Jetzt prüfen“ zeigt das Update mit Fassung, Datum, Neuerungen und Größe, „Laden“ das geprüfte
-    Paket, „Installieren“ nach einer Rückfrage den Start des Installationsprogramms; eine falsche
+    „Jetzt prüfen“ zeigt das Update mit Fassung, Datum, Neuerungen und Größe, „Installieren“ tut dasselbe
+    wie der Klick in der Seitenleiste; eine falsche
     Signatur als Warnung ohne Laden; eine abgelehnte Anmeldung; aktuell und eine ältere Fassung der
-    Quelle; „Passwort entfernen“; unter macOS und Linux Ort und Anleitung statt „Installieren“; Handy
+    Quelle; „Passwort entfernen“; unter macOS, und wo Linux es nicht hergibt, Ort und Anleitung statt „Installieren“; Handy
     390 ohne waagrechtes Scrollen."""
     k = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="de-DE")
     await k.grant_permissions(["clipboard-read", "clipboard-write"], origin=basis)
@@ -918,22 +919,63 @@ async def updates_100(b, basis):
     await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.werkstatt('updates_pruefen', {})")
     await expect(angebot).to_have_count(0)
     await p.evaluate("() => window.dispatchEvent(new Event('focus'))")
-    await expect(angebot).to_contain_text("Publisher 0.2.0 ist da")
-    await expect(angebot).to_have_attribute("aria-label", "Publisher 0.2.0 ist da. Ansehen und installieren")
+    await expect(angebot).to_have_text("Update 0.2.0 installieren")
+    await expect(angebot).to_have_attribute("aria-label", "Publisher 0.2.0 ist da. Klicken lädt und installiert das Update")
     lage = await p.evaluate("""() => { const r = s => document.querySelector(s).getBoundingClientRect(), a = r('[data-k="nav-update"]'), e = r('[data-k="nav-einst"]'), n = r('nav.pb-nav');
-      return { hoehe: Math.round(a.height), einst: Math.round(e.height), ueber: a.bottom <= e.top, links: Math.round(a.left - e.left), innen: a.right <= n.right }; }""")
-    assert lage["hoehe"] == lage["einst"] and lage["ueber"] and lage["links"] == 0 and lage["innen"], lage
+      return { hoehe: Math.round(a.height), einst: Math.round(e.height), ueber: a.bottom <= e.top, links: Math.round(a.left - e.left), innen: a.right <= n.right,
+      ganz: [...document.querySelectorAll('[data-k="nav-update"] span')].every(x => x.scrollWidth <= x.clientWidth || getComputedStyle(x).display === "inline") }; }""")
+    assert lage["hoehe"] == lage["einst"] and lage["ueber"] and lage["links"] == 0 and lage["innen"] and lage["ganz"], lage
     await foto("angebot")
     await p.locator('nav.pb-nav [data-k="nav-klappe"]').click()
     await expect(p.locator('nav.pb-nav[data-zu="1"] [data-k="nav-update"] .pb-nav-text')).to_be_hidden()
     await expect(angebot).to_be_visible()
     await foto("angebot-eingeklappt")
+    await p.locator('nav.pb-nav [data-k="nav-klappe"]').click()
+    # Ein Klick genügt. Ist noch etwas offen, das die Person selbst speichern muss, wird nichts installiert.
+    lauf = p.locator('[data-k="upd-lauf"]')
+    gestartet = lambda: p.evaluate("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet || null")
+    await quelle("w.updatesSystem = 'linux-x86_64-deb';")
+    await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.werkstatt('updates_stand', {}).then(() => window.dispatchEvent(new Event('focus')))")
+    await p.evaluate("() => P.ungespeichert('probe', () => true)")
+    await angebot.click()
+    await expect(p.locator(".pb-toast")).to_contain_text("Noch ist nicht alles gespeichert")
+    await expect(lauf).to_have_count(0)
+    assert await gestartet() is None
+    await p.evaluate("() => P.ungespeichert('probe', null)")
+    # Ohne Passwort bleibt alles, wie es ist; der nächste Klick versucht es wieder.
+    await quelle("w.updatesScheitert = 'abgebrochen';")
+    await angebot.click()
+    await expect(p.locator(".pb-toast")).to_contain_text("Ohne das Passwort bleibt alles, wie es ist")
+    await expect(lauf).to_have_count(0)
+    await expect(p).to_have_url(adresse(basis, "hilfe"))
+    # Bricht die Paketverwaltung ab, führt Publisher zum Befehl für das Terminal.
+    await quelle("w.updatesScheitert = 'installation';")
     await angebot.click()
     await expect(p).to_have_url(adresse(basis, "einstellungen", "updates"))
-    await expect(p.locator('[data-k="upd-neu-fassung"]')).to_contain_text("0.2.0")
-    await p.locator('nav.pb-nav [data-k="nav-klappe"]').click()
+    await expect(p.locator(".pb-toast")).to_contain_text("Die Paketverwaltung von Linux hat abgebrochen")
+    await expect(p.locator('[data-k="upd-befehl"]')).to_have_text(re.compile(r"^sudo apt install '.*/updates/publisher-0\.2\.0-linux-x86_64-deb\.deb'$"))
+    await foto("befehl")
+    await quelle("delete w.updatesScheitert;")
+    await p.goto(adresse(basis, "hilfe"))
+    await p.evaluate("() => window.dispatchEvent(new Event('focus'))")
+    await angebot.click()
+    await expect(lauf).to_contain_text("Publisher 0.2.0 wird installiert")
+    await expect(lauf).to_contain_text("Linux fragt nach deinem Passwort")
+    await expect(lauf.locator("button")).to_have_count(0)
+    await expect(lauf).to_be_focused()
+    await p.keyboard.press("Tab")
+    await expect(lauf).to_be_focused()
+    await p.keyboard.press("Escape")
+    await expect(lauf).to_be_visible()
+    await expect(angebot).to_have_text("Update wird installiert …")
+    await expect(angebot).to_have_attribute("aria-busy", "true")
+    await expect(p).to_have_url(adresse(basis, "hilfe"))
+    await p.wait_for_function("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet === '0.2.0'")
+    await foto("installiert")
     ohne_fehler("Updates: Angebot")
-    schritt("Updates: Findet Publisher von selbst eine Fassung, steht „Publisher 0.2.0 ist da“ über dem Fuß der Seitenleiste (eingeklappt als Symbol) und führt zu Einstellungen › Updates")
+    schritt("Updates: Findet Publisher von selbst eine Fassung, steht „Update 0.2.0 installieren“ über dem Fuß der Seitenleiste (eingeklappt als Symbol); ein Klick lädt und installiert, mit einem Fenster ohne Schließen. Ungespeichertes und ein fehlendes Passwort halten es auf; bricht die Paketverwaltung ab, steht der Befehl da")
+    await quelle("delete w.updatesSystem; delete w.updatesGestartet; delete w.updatesErgebnis;")
+    await p.goto(adresse(basis, "einstellungen", "updates"))
 
     # ------------------------------------------------ Eigene Quelle eintragen
     feld_adresse, feld_benutzer, feld_passwort = (p.locator('[data-k="upd-%s"]' % x) for x in ("adresse", "benutzer", "passwort"))
@@ -987,32 +1029,26 @@ async def updates_100(b, basis):
     await expect(p.locator('[data-k="upd-neuerungen"]')).to_contain_text("Updates kommen jetzt mit Signatur")
     await expect(p.locator('[data-k="upd-paket"]')).to_have_count(0)
     await foto("update")
-    await p.locator('[data-k="upd-laden"]').click()
-    await expect(p.locator(".pb-toast")).to_contain_text("Geladen und geprüft")
-    await expect(p.locator('[data-k="upd-paket-datei"]')).to_contain_text("publisher-0.2.0-windows-x86_64.exe")
     await expect(p.locator('[data-k="upd-laden"]')).to_have_count(0)
     installieren = p.locator('[data-k="upd-installieren"]')
     await expect(installieren).to_be_enabled()
     await expect(p.locator('[data-k="upd-ort"], [data-k="upd-anleitung"]')).to_have_count(0)
-    # Erst eine Rückfrage; Esc schließt sie, ohne etwas zu starten.
+    await expect(p.locator('[data-k="upd-installieren-zeile"]')).to_contain_text("startet das Installationsprogramm und schließt sich")
     await installieren.click()
-    frage = p.locator('[data-k="upd-installieren-frage"]')
-    await expect(frage).to_be_visible()
-    await expect(frage).to_contain_text("Publisher 0.2.0 installieren?")
-    await foto("installieren-frage")
-    await p.keyboard.press("Escape")
-    await expect(frage).to_have_count(0)
-    await expect(installieren).to_be_focused()
-    assert await p.evaluate("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet || null") is None
-    await installieren.click()
-    await p.locator('[data-k="upd-installieren-ja"]').click()
-    await expect(frage).to_have_count(0)
-    await expect(p.locator('[data-k="upd-gestartet"]')).to_contain_text("Das Installationsprogramm startet")
+    await expect(lauf).to_contain_text("Folge den Schritten des Installationsprogramms")
     await expect(installieren).to_be_disabled()
-    assert await p.evaluate("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet") == "0.2.0"
+    await p.wait_for_function("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet === '0.2.0'")
     await foto("gestartet")
+    # Nach einem Neustart kennt Publisher nur noch das geladene Paket: Der Knopf steht dann dort.
+    await quelle("delete w.updatesGestartet; w.updatesErgebnis.angebot = null;")
+    await p.reload()
+    await expect(p.locator('[data-k="upd-paket-datei"]')).to_contain_text("publisher-0.2.0-windows-x86_64.exe")
+    await expect(p.locator('[data-k="upd-update"]')).to_have_count(0)
+    await installieren.click()
+    await expect(lauf).to_be_visible()
+    await p.wait_for_function("() => JSON.parse(localStorage.getItem('publisher.attrappe.werkstatt')).updatesGestartet === '0.2.0'")
     ohne_fehler("Updates: Prüfen, Laden, Installieren")
-    schritt("Updates: „Jetzt prüfen“ zeigt Publisher 0.2.0 mit Datum, zwei Absätzen Neuerungen und Größe; „Laden“ das geprüfte Paket; „Installieren“ erst nach einer Rückfrage (Esc bricht ab, Fokus zurück), dann startet das Installationsprogramm")
+    schritt("Updates: „Jetzt prüfen“ zeigt Publisher 0.2.0 mit Datum, zwei Absätzen Neuerungen und Größe; „Installieren“ lädt, prüft und startet das Installationsprogramm, auch nach einem Neustart mit dem schon geladenen Paket")
 
     # ------------------------------------------------ Signatur, Anmeldung, aktuell, ältere Fassung
     await p.reload()
@@ -1057,7 +1093,7 @@ async def updates_100(b, basis):
     ohne_fehler("Updates: Ablehnungen")
     schritt("Updates: falsche Signatur als Warnung „nicht installieren“ ohne Laden, abgelehnte Anmeldung, neues Passwort verwirft das letzte Ergebnis, aktuell und eine ältere Fassung der Quelle (zurück geht es nie), „Passwort entfernen“")
 
-    # ------------------------------------------------ macOS und Linux: von Hand
+    # ------------------------------------------------ macOS, und wo Linux es nicht hergibt: von Hand
     await quelle("w.updatesSystem = 'macos-aarch64'; w.updatesQuelle = { fassung: '0.2.0' }; delete w.updatesErgebnis;")
     await p.reload()
     await pruefen.click()
@@ -1069,7 +1105,13 @@ async def updates_100(b, basis):
     await p.locator("#pe-updates").get_by_role("button", name="Ort kopieren").click()
     assert (await p.evaluate("() => navigator.clipboard.readText()")).endswith("/updates/publisher-0.2.0-macos-aarch64.dmg")
     await foto("macos")
-    await quelle("w.updatesSystem = 'linux-x86_64-rpm'; delete w.updatesErgebnis;")
+    # In der Seitenleiste führt der Klick hier zur Anleitung.
+    await p.goto(adresse(basis, "hilfe"))
+    await p.evaluate("() => window.dispatchEvent(new Event('focus'))")
+    await angebot.click()
+    await expect(p).to_have_url(adresse(basis, "einstellungen", "updates"))
+    await expect(ort).to_be_visible()
+    await quelle("w.updatesSystem = 'linux-x86_64-rpm'; w.updatesVonHand = true; delete w.updatesErgebnis;")
     await p.reload()
     await pruefen.click()
     await p.locator('[data-k="upd-laden"]').click()

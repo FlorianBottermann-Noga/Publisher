@@ -5,7 +5,7 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Stand 1. 1. 2027), von SlowAutomatics am 1. 1. 2027 freigegeben.
+ * Fassung 1 (Stand 2. 1. 2027). SlowAutomatics gibt den Text vor jeder Fassung frei (AGENTS.md).
  * Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
@@ -56,7 +56,7 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2027-01-01",
+    stand: "2027-01-02",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
@@ -81,7 +81,7 @@
           "den Briefkasten, der Nachrichten aus dem Kontaktformular verschlüsselt annimmt",
           "die Selbstprüfung und den Abgleich deines Webspace",
           "verschlüsselte Sicherungen auf deinem Rechner und die Notfallsicherung auf dem Webspace",
-          "die Suche nach Updates, die du selbst lädst und installierst"
+          "die Suche nach Updates, die du mit einem Klick lädst und installierst"
         ] },
         "Die Website-Funktion schaltest du unter Einstellungen › Du und Publisher aus, wenn du nur schreiben willst. Dann blendet Publisher Website, Briefkasten, Veröffentlichen und Webspace aus und baut für die Website keine Verbindung ins Netz auf. Deine Daten bleiben.",
         "Dokumente liest und schreibt Publisher selbst, ohne Microsoft Word und ohne Dienst im Netz. Ein Dokument kommt nicht immer vollständig mit; was fehlt, sagt Publisher beim Öffnen, soweit es das erkennt. Die geöffnete Datei ändert Publisher nicht.",
@@ -269,7 +269,7 @@
         "Es fragt 30 Sekunden nach dem Start, danach täglich und beim Klick auf „Jetzt prüfen“, aber erst nach deiner Zustimmung zu diesen Bedingungen.",
         "Gibt es eine neue Fassung, zeigt Publisher einen Hinweis in der Seitenleiste. Ein Paket lädt es erst auf deinen Klick.",
         "Es nimmt nur Pakete mit gültiger Signatur von SlowAutomatics an, die neuer sind als deine Fassung.",
-        "Unter Windows installiert Publisher nach deiner Bestätigung und beendet sich dafür. Unter macOS und Linux installierst du das Paket selbst.",
+        "Mit demselben Klick installiert Publisher unter Windows und Linux und beendet sich dafür. Linux fragt vorher nach deinem Passwort, Windows je nach Einstellung nach deiner Zustimmung. Unter macOS installierst du das Paket selbst.",
         "GitHub sieht dabei deine IP-Adresse, den Zeitpunkt und die Fassung von Publisher.",
         "Unter Einstellungen › Updates schaltest du die Suche aus oder trägst eine eigene Quelle ein. Dann musst du selbst auf neue Fassungen achten.",
         "SlowAutomatics stellt Updates bereit, solange es Publisher weiterentwickelt. Eine feste Mindestdauer sagt es nicht zu. Gesetzliche Pflichten zur Aktualisierung bleiben unberührt."

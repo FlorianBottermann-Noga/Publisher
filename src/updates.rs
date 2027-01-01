@@ -38,8 +38,9 @@
 //! oder löschen kann, rechnet die Prüfsumme über diesen Zugriff und hält ihn bis nach dem Start.
 //! Unter Windows startet sie dann das Installationsprogramm (nur die Datei, die sie selbst geprüft
 //! hat; der Pfad kommt nie aus der Oberfläche) und bittet die Hülle, Publisher geordnet zu beenden
-//! ([`Huelle`]). Unter macOS und Linux zeigt die Seite den Ort des Pakets und wie man es
-//! installiert.
+//! ([`Huelle`]). Unter Linux installiert die Paketverwaltung, nachdem Linux nach dem Passwort gefragt
+//! hat, und Publisher startet neu (`updates::linux`). Unter macOS zeigt die Seite den Ort des Pakets und
+//! wie man es installiert.
 //!
 //! **Netz** wie bei der Selbstprüfung (`schaufenster::pruefung::Netz`): reqwest mit rustls,
 //! Zertifikate prüft das System; nur HTTPS, kein Proxy, keine Cookies, Fristen für Verbindung, Antwort
@@ -68,6 +69,9 @@ use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
 use zeroize::Zeroizing;
+
+#[cfg(target_os = "linux")]
+pub mod linux;
 
 /// Die Releases von Publisher auf GitHub.
 const RELEASES: &str = "https://github.com/FlorianBottermann-Noga/Publisher/releases";
@@ -705,7 +709,7 @@ struct Stand {
     letzte: Option<Pruefung>,
     angebot: Option<Angebot>,
     paket: Option<Paket>,
-    /// `pruefen` oder `laden`, solange das läuft.
+    /// `pruefen`, `laden` oder (unter Linux) `installieren`, solange das läuft.
     laeuft: Option<&'static str>,
     /// Unix-Sekunden, ab denen die nächste Prüfung im Hintergrund fällig ist; `None`: sofort.
     naechste: Option<i64>,
@@ -836,9 +840,8 @@ impl Updates {
             "letzte": s.letzte,
             "update": update,
             "paket": paket,
-            // Unter Windows startet Publisher das Installationsprogramm, sonst installiert der
-            // Betreiber selbst.
-            "installieren": if cfg!(windows) { "starten" } else { "von_hand" },
+            // Unter Windows und Linux installiert Publisher auf einen Klick, sonst der Betreiber selbst.
+            "installieren": if installiert_selbst() { "starten" } else { "von_hand" },
         })
     }
 
@@ -986,8 +989,9 @@ impl Updates {
     }
 
     /// Prüft das geladene Paket noch einmal; unter Windows startet es das Installationsprogramm und
-    /// bittet die Hülle, Publisher zu beenden. Unter macOS und Linux installiert der Betreiber
-    /// selbst (409 `von_hand`).
+    /// bittet die Hülle, Publisher zu beenden. Unter Linux lässt es die Paketverwaltung installieren
+    /// ([`linux`]) und bittet die Hülle dann, Publisher neu zu starten. Unter macOS, und wo Linux das
+    /// nicht hergibt, installiert der Betreiber selbst (409 `von_hand`).
     ///
     /// Geprüft wird gegen das signierte Manifest, nicht gegen `updates.json` ([`Paket`]), und über
     /// denselben Zugriff, den die Werkstatt bis nach dem Start des Installationsprogramms offen hält
@@ -1033,13 +1037,35 @@ impl Updates {
             self.merken();
             return Err(Fehler::neu(StatusCode::CONFLICT, "pruefsumme", "Das geladene Paket fehlt oder hat sich seit dem Laden verändert. Publisher hat es gelöscht und installiert nichts. Lade das Update noch einmal."));
         };
-        if !cfg!(windows) {
+        if !installiert_selbst() {
             return Err(Fehler::neu(StatusCode::CONFLICT, "von_hand", format!("Unter diesem System installierst du das geprüfte Paket selbst, wie beim ersten Mal. Es liegt hier: {}", pfad.display())));
         }
         let Some(huelle) = huelle else {
             return Err(Fehler::neu(StatusCode::CONFLICT, "ohne_fenster", "Installieren geht nur im Programmfenster von Publisher."));
         };
-        let datei = installationsprogramm_starten(&pfad, datei).await.map_err(|f| {
+        self.ausfuehren(&p, fassung, &pfad, datei, weg, huelle).await
+    }
+
+    /// Linux: Die Paketverwaltung installiert das geprüfte Paket ([`linux`]), danach startet Publisher neu.
+    #[cfg(target_os = "linux")]
+    async fn ausfuehren(&self, p: &Paket, fassung: String, _pfad: &Path, datei: std::fs::File, _weg: Vec<std::fs::File>, huelle: Arc<dyn Huelle>) -> Ergebnis<Value> {
+        let _laeuft = self.laeuft("installieren");
+        let b64 = base64::engine::general_purpose::STANDARD;
+        let lesen = |s: &str| b64.decode(s).map_err(|_| Fehler::intern("Die Angaben zum geladenen Paket sind nicht lesbar."));
+        linux::einspielen_lassen(datei, lesen(&p.manifest)?, lesen(&p.signatur)?).await?;
+        tracing::info!("Updates: {fassung} ist installiert; Publisher startet neu");
+        // Kurz warten, damit die Antwort die Oberfläche noch erreicht.
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            huelle.neu_starten();
+        });
+        Ok(json!({ "gestartet": true, "fassung": fassung }))
+    }
+
+    /// Windows: das Installationsprogramm starten und Publisher beenden. (Unter macOS kommt es nie so weit.)
+    #[cfg(not(target_os = "linux"))]
+    async fn ausfuehren(&self, _p: &Paket, fassung: String, pfad: &Path, datei: std::fs::File, weg: Vec<std::fs::File>, huelle: Arc<dyn Huelle>) -> Ergebnis<Value> {
+        let datei = installationsprogramm_starten(pfad, datei).await.map_err(|f| {
             tracing::error!("Updates: Installationsprogramm nicht gestartet: {f}");
             Fehler::intern("Das Installationsprogramm wurde nicht gestartet. Hast du die Frage von Windows abgelehnt? Dann versuche es noch einmal. Sonst starte es selbst; es liegt im Ordner „updates“ von Publisher.")
         })?;
@@ -1058,12 +1084,20 @@ impl Updates {
     }
 }
 
+/// Installiert Publisher hier auf einen Klick, oder nennt es nur, wie es geht?
+fn installiert_selbst() -> bool {
+    #[cfg(target_os = "linux")]
+    return linux::moeglich();
+    #[cfg(not(target_os = "linux"))]
+    cfg!(windows)
+}
+
 /// Der Ordner `System32`, wie Windows selbst ihn nennt ([`crate::system::systemordner`]).
 #[cfg(windows)]
 fn systemordner() -> std::io::Result<PathBuf> { crate::system::systemordner() }
 
 /// Außerhalb von Windows startet Publisher kein Installationsprogramm mit PowerShell.
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "linux")))]
 fn systemordner() -> std::io::Result<PathBuf> { Err(std::io::Error::other("nur unter Windows")) }
 
 /// Startet das Installationsprogramm, solange `datei` es gesperrt hält, und gibt die Sperre zurück.
@@ -1073,6 +1107,7 @@ fn systemordner() -> std::io::Result<PathBuf> { Err(std::io::Error::other("nur u
 /// endet erst, wenn das Programm läuft oder der Betreiber abgelehnt hat. Der Explorer, den die
 /// Werkstatt früher nahm, startet dagegen irgendwann später und ohne Rückmeldung; bis dahin wäre
 /// die Sperre womöglich schon fort.
+#[cfg(not(target_os = "linux"))]
 async fn installationsprogramm_starten(pfad: &Path, datei: std::fs::File) -> std::io::Result<std::fs::File> {
     let pfad = pfad.to_path_buf();
     tokio::task::spawn_blocking(move || {
@@ -1160,8 +1195,8 @@ fn weg_sperren(ordner: &Path) -> std::io::Result<Vec<std::fs::File>> {
     Ok(offen)
 }
 
-/// Unter macOS und Linux startet die Werkstatt nichts ([`Updates::installieren`]); den Weg prüft
-/// dort [`gesperrt_oeffnen`] nur an der Datei selbst.
+/// Unter macOS und Linux startet die Werkstatt keine Datei über ihren Pfad ([`Updates::installieren`]);
+/// den Weg prüft dort [`gesperrt_oeffnen`] nur an der Datei selbst.
 #[cfg(not(windows))]
 fn weg_sperren(_ordner: &Path) -> std::io::Result<Vec<std::fs::File>> {
     Ok(Vec::new())
@@ -1186,8 +1221,9 @@ fn gesperrt_oeffnen(pfad: &Path) -> std::io::Result<std::fs::File> {
     Ok(f)
 }
 
-/// Unter macOS und Linux startet die Werkstatt nichts; sie prüft nur, dass sie eine gewöhnliche
-/// Datei liest und keine Verknüpfung (dieselbe Datei vor und nach dem Öffnen).
+/// Unter macOS und Linux prüft sie nur, dass sie eine gewöhnliche Datei liest und keine Verknüpfung
+/// (dieselbe Datei vor und nach dem Öffnen). Unter Linux prüft der Aufruf mit Rechten des Systems das
+/// Paket noch einmal (`linux::einspielen`).
 #[cfg(not(windows))]
 fn gesperrt_oeffnen(pfad: &Path) -> std::io::Result<std::fs::File> {
     let vorher = std::fs::symlink_metadata(pfad)?;

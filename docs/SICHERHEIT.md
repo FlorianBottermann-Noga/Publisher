@@ -883,8 +883,15 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   Installationsprogramm gestartet ist. Sie startet nur die Datei, die sie selbst geprüft hat; den
   Pfad nennt nie die Oberfläche. Verlangt das Installationsprogramm Rechte des Systems, fragt
   PowerShell aus dem Ordner `System32`, wie Windows selbst ihn nennt (`GetSystemDirectoryW`), nicht
-  wie die Umgebungsvariable `SystemRoot` ihn nennt. Unter macOS und Linux installiert der Betreiber selbst. Das Passwort der
+  wie die Umgebungsvariable `SystemRoot` ihn nennt. Unter macOS installiert der Betreiber selbst. Das Passwort der
   Quelle steht in keiner Antwort und keiner Datei.
+- **Rechte des Systems unter Linux** bekommt Publisher nie. Zum Installieren ruft es über `pkexec` das
+  installierte Programm auf (`/usr/bin/publisher --update-einspielen`, `src/updates/linux.rs`); Linux fragt
+  jedes Mal nach dem Passwort eines Verwalters, und Publisher sieht es nicht. Der Aufruf prüft alles selbst
+  noch einmal: Signatur mit dem eingebauten Schlüssel, nur eine neuere Fassung, Größe und SHA-256, während er
+  das Paket in einen Ordner schreibt, den nur das System ändern kann. Er nimmt keinen Pfad und keine Adresse
+  an und öffnet weder Fenster noch Netz; ins Netz geht nur die Paketverwaltung zu ihren eigenen Quellen. Wer
+  ihn missbraucht, erreicht höchstens eine echte, neuere Fassung von Publisher.
 - **Veröffentlichen** (`.github/workflows/veroeffentlichen.yml`): GitHub baut und signiert nur einen Stand von
   `main`, für den alle Prüfungen grün sind. Den Paketschlüssel bekommen nur die zwei Jobs in der Umgebung
   `release`; dort läuft kein Programm aus dem Bau. Öffentlich wird ein Release erst, wenn die von GitHub

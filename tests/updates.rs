@@ -243,8 +243,8 @@ async fn gueltiges_update_wird_erkannt_geladen_und_geprueft() {
     assert_eq!(s["paket"]["datei"], datei2);
     assert_eq!(p.geladen(), std::slice::from_ref(&datei2));
 
-    // Installieren: im Test gibt es kein Programmfenster; unter macOS und Linux installiert der
-    // Betreiber selbst.
+    // Installieren: im Test gibt es kein Programmfenster; unter macOS installiert der Betreiber selbst,
+    // und unter Linux installiert nur das installierte Programm.
     let (status, f) = p.befehl("updates_installieren", json!({})).await;
     assert_eq!(status, StatusCode::CONFLICT);
     assert_eq!(f["code"], if cfg!(windows) { "ohne_fenster" } else { "von_hand" }, "{f}");

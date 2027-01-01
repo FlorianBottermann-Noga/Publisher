@@ -157,6 +157,10 @@ und `.rtf`. Das Dokument wird ein Text im Editor; danach fragt Publisher, ob das
 Bibliothek soll. Die Datei selbst bleibt, wie sie ist. Als Word-Datei speicherst du den Text über
 **Exportieren › Als Word speichern …**.
 
+**Aktualisieren:** Gibt es eine neue Fassung, steht unten in der Seitenleiste **Update … installieren**. Ein
+Klick genügt; Linux fragt nach deinem Passwort, und Publisher startet neu. Ohne Publisher geht es mit dem
+Installationsbefehl von oben.
+
 ## Der erste Start
 
 Die **Sprache von Publisher** wählst du oben rechts im Menü, auf jedem Schritt. Die Einrichtung

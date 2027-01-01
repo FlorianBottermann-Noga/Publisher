@@ -117,6 +117,16 @@ def programm_pruefen(programm, dateien):
     return probleme
 
 
+def update_pruefen(dateien):
+    """Ohne diese Datei fragt Linux nicht nach dem Passwort, und Publisher kann sich nicht selbst aktualisieren."""
+    name = "com.slowautomatics.publisher.policy"
+    soll = (WURZEL / "werkstatt" / "linux" / name).read_bytes()
+    da = [Path(d) for d in dateien if str(d).endswith(f"/usr/share/polkit-1/actions/{name}")]
+    if len(da) != 1 or da[0].read_bytes() != soll:
+        return [fehler(f"Die Erlaubnis für das Installieren von Updates fehlt im Paket oder ist eine andere: {da}")]
+    return []
+
+
 def dokumente_pruefen(dateien):
     """Der Starter meldet jeden Typ aus der Einstellung an und nimmt Dokumente im Aufruf entgegen (%F).
     Nur so steht Publisher unter „Öffnen mit“ und lässt sich als Standard wählen."""
@@ -502,7 +512,7 @@ def main():
         raise SystemExit(fehler(f"Unbekannte Paketart: {paket.name}"))
     probleme = programm_pruefen(programm, dateien)
     if name.endswith((".deb", ".rpm")):
-        probleme += dokumente_pruefen(dateien)
+        probleme += dokumente_pruefen(dateien) + update_pruefen(dateien)
     if args.starten and not probleme:
         probleme += laufen_lassen([str(programm)], werkstatt_wurzel())
         if not probleme:

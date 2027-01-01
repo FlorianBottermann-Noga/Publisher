@@ -79,7 +79,7 @@ und bindet dafür UDP an alle Adressen, was die Paketprobe als offenen Anschluss
 - Nach dem Öffnen meldet sich das Fenster beim Kern als Hülle an (`src/huelle.rs`,
   `Werkstatt::huelle_setzen`). Der Kern kann damit nur wenig: Publisher geordnet beenden
   (`AppHandle::exit`), nachdem er unter Windows das geprüfte Installationsprogramm eines Updates
-  gestartet hat, und den Dialog des Systems zeigen lassen, für einen Ordner (`ordner_waehlen`),
+  gestartet hat, unter Linux nach dem Installieren neu starten (`neu_starten`), und den Dialog des Systems zeigen lassen, für einen Ordner (`ordner_waehlen`),
   eine Datei mit einer von mehreren Endungen (`datei_waehlen`), mehrere Dateien für die Bibliothek
   (`dateien_waehlen`) oder einen Ort zum Speichern (`speichern_unter`), alle mit der Crate `rfd`
   (unter Linux GTK3, das Tauri ohnehin mitbringt), unter Windows ein Geheimnis so in die
@@ -237,7 +237,7 @@ Publisher läuft, auch nicht lesen.
 - **Updates** (`src/updates.rs`, [UPDATES.md](UPDATES.md)) gehören der Werkstatt. Ab Werk kommen
   sie von den Releases auf GitHub; eine eigene Quelle steht in `werkstatt.json`, ihr Passwort im Schlüsselbund unter der UUID der Werkstatt, die Prüfung kurz nach
   dem Start und dann täglich (eine Aufgabe der Werkstatt, nicht einer Website), Laden und
-  Installieren auf Knopfdruck (`updates_…`). Geprüft wird ein Manifest mit Ed25519-Signatur gegen den
+  Installieren mit einem Klick (`updates_…`), unter Linux über `pkexec` (`src/updates/linux.rs`). Geprüft wird ein Manifest mit Ed25519-Signatur gegen den
   eingebauten Schlüssel; nur eine neuere Fassung gilt.
 
 ## Router und Schnittstelle

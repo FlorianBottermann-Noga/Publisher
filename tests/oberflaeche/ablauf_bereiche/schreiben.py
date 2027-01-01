@@ -2339,7 +2339,22 @@ async def werkzeugleiste_100(b, basis):
             await ohne_waagrecht(p, breite, "%s %d px" % (art, breite))
     # Am Computer stehen alle Knöpfe da, auch bei 1024 px (dort ohne die Wörter daneben).
     assert all(zahl[(x, "Beitrag")] == len(LEISTE_1440) for x in (1440, 1280, 1024)), zahl
-    schritt("Werkzeugleiste bei 1440, 1280, 1024 und 390 px (Beitrag, Text, Seite der Website): rollt nicht, nichts überdeckt, jede Funktion erreichbar, Menüs im Bild; bei Seiten nichts vom Druck, Vorschau nur für Texte auf der Website")
+
+    # Lädt bei offenem Menü eine Schrift, misst die Leiste sich neu. Das Menü zählt dabei nicht mit, sonst
+    # räumte sie alles nach „Mehr“ und bliebe so.
+    for breite, hoehe in ((1280, 800), (390, 844)):
+        await p.set_viewport_size({"width": breite, "height": hoehe})
+        await oeffnen("t-stadtklima")
+        vorher = await leiste_messen(p, "%d px vor dem Menü" % breite)
+        await p.locator('[data-k="text-band-mehr"]').click()
+        await expect(p.locator('.pb-menue [data-k="text-band-lesen"]')).to_be_visible()
+        await p.evaluate("() => { Object.defineProperty(document.fonts, 'status', { value: 'probe', configurable: true }); P.planen(); }")
+        assert await leiste_messen(p, "%d px, Menü offen" % breite) == vorher, (breite, "Leiste räumt sich leer", vorher)
+        await p.keyboard.press("Escape")
+        await expect(p.locator(".pb-menue:visible")).to_have_count(0)
+        assert await leiste_messen(p, "%d px, Menü zu" % breite) == vorher, (breite, "Leiste bleibt leer", vorher)
+        await p.evaluate("() => { delete document.fonts.status; }")
+    schritt("Werkzeugleiste bei 1440, 1280, 1024 und 390 px (Beitrag, Text, Seite der Website): rollt nicht, nichts überdeckt, jede Funktion erreichbar, Menüs im Bild, auch wenn bei offenem Menü eine Schrift lädt; bei Seiten nichts vom Druck, Vorschau nur für Texte auf der Website")
 
     # Beide Seitenleisten offen: Die Leiste wird schmaler und gibt Knöpfe nach „Mehr“ ab, dort wirken sie.
     for breite in (1280, 1024):

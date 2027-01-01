@@ -3,8 +3,8 @@
 Ab 1.0.0 ist Publisher ein Programm auf dem Rechner (die Werkstatt). Neue Fassungen kommen als
 Installationspaket je System. Welche es gibt, sagt ein kleines Manifest, das SlowAutomatics
 signiert. Die Werkstatt übernimmt nur, was diese Signatur trägt, und nie eine ältere Fassung
-(docs/UMBAU.md › 12.4, Schritt 7; docs/SICHERHEIT.md › 12). Code: `src/updates.rs`, die Befehle in
-`src/werkstatt.rs`, die Seite in `oberflaeche/backend/app/seiten/einstellungen_updates.js`.
+(docs/UMBAU.md › 12.4, Schritt 7; docs/SICHERHEIT.md › 12). Code: `src/updates.rs`, für Linux dazu
+`src/updates/linux.rs`, die Befehle in `src/werkstatt.rs`, die Seite in `oberflaeche/backend/app/seiten/einstellungen_updates.js`.
 
 Pakete und Manifest baut, prüft, signiert und veröffentlicht GitHub (`.github/workflows/veroeffentlichen.yml`)
 als Release dieses Repositorys, sobald die Versionsnummer auf `main` steigt. Ab Werk sucht Publisher
@@ -30,24 +30,28 @@ dort; eine eigene Quelle ist eine Einstellung (F3 im Umbauplan, Entscheidung des
   Publisher schon nach einer Stunde wieder. Von selbst geht keine Anfrage hinaus, bevor den geltenden
   Rechtstexten zugestimmt ist. Ein Entwicklungsbau (`debug_assertions`) fragt GitHub nie von selbst.
 - **Angebot:** Liegt eine neuere Fassung für dieses System bereit, steht über „Einstellungen“ in der
-  Seitenleiste „Publisher … ist da“ und führt hierher (`nav-update`, `P.updates.angebot`). Die Oberfläche
-  fragt dafür alle zwei Minuten den Kern auf diesem Rechner, nie das Netz.
+  Seitenleiste „Update … installieren“ (`nav-update`, `P.updates.angebot`). Die Oberfläche fragt dafür alle
+  zwei Minuten den Kern auf diesem Rechner, nie das Netz.
+- **Ein Klick** darauf lädt, prüft und installiert das Update (`P.updates.aktualisieren`); „Installieren“ auf
+  dieser Seite tut dasselbe. Eine Rückfrage gibt es nicht. Vorher wartet Publisher, bis der Editor gespeichert
+  hat; ein Formular mit offenen Änderungen hält es auf. Solange installiert wird, steht ein Fenster ohne
+  Schließen da. Kann Publisher nicht selbst installieren, lädt der Klick das Paket und führt zur Anleitung.
 - **Was die Seite zeigt:** die laufende Fassung, wann zuletzt geprüft wurde und mit welchem
   Ergebnis, bei einem Update Fassung, Datum, Neuerungen und Größe. Ergebnis und geladenes Paket
   stehen auch in `<wurzel>/updates.json` und sind nach einem Neustart wieder da, das Paket samt den
   Bytes des Manifests und seiner Signatur (Base64); die Neuerungen bringt erst die nächste Prüfung
   zurück. Ein Paket, dessen gemerktes Manifest die Prüfung nicht besteht, zeigt die Seite nicht.
-- **Laden** nur auf Knopfdruck: das Paket dieses Systems nach `<wurzel>/updates/`. Es gilt erst als
+- **Laden** nur auf diesen Klick oder mit „Laden“: das Paket dieses Systems nach `<wurzel>/updates/`. Es gilt erst als
   geprüft, wenn Größe und SHA-256 zum signierten Manifest passen. Es bleibt nur das neueste geprüfte
   Paket.
 - **Installieren:**
 
   | System | Was geschieht |
   |---|---|
-  | Windows | „Installieren“ fragt nach. Publisher prüft Signatur und Paket noch einmal, startet das Installationsprogramm (verlangt es Administratorrechte, zeigt Windows die Frage der Benutzerkontensteuerung) und beendet sich geordnet: Websites schließen, Sperre freigeben. |
+  | Windows | Publisher prüft Signatur und Paket noch einmal, startet das Installationsprogramm (verlangt es Administratorrechte, zeigt Windows die Frage der Benutzerkontensteuerung) und beendet sich geordnet: Websites schließen, Sperre freigeben. |
   | macOS | Die Seite nennt den Ort des Pakets (zum Kopieren). Publisher beenden, die `.dmg` öffnen, Publisher in „Programme“ ziehen und die alte Fassung ersetzen. |
-  | Linux (deb) | Publisher beenden, dann `sudo apt install "<ort>"`. Die Seite zeigt den Befehl mit dem Ort. |
-  | Linux (rpm) | Publisher beenden, dann `sudo dnf install "<ort>"`. |
+  | Linux | Linux fragt in seinem eigenen Fenster nach dem Passwort. Danach prüft das installierte Programm das Paket mit Rechten des Systems noch einmal selbst und gibt es `apt-get` oder `dnf`; Publisher beendet sich geordnet und startet als neue Fassung. |
+  | Linux, von Hand | Fehlt `pkexec` oder die Erlaubnis für polkit, läuft Publisher nicht als `/usr/bin/publisher` oder bricht die Paketverwaltung ab, nennt die Seite den Befehl mit dem Ort: `sudo apt install '<ort>'` oder `sudo dnf install '<ort>'`. |
 
   Deb oder rpm wählt die Werkstatt nach `/etc/os-release` (`ID`, `ID_LIKE`), sonst danach, ob es
   `dpkg` oder `rpm` gibt. Die Websites bleiben bei jeder Installation, wo sie sind.
@@ -229,6 +233,16 @@ Nummer noch einmal.
    nichts. So kann zwischen Prüfen und Starten niemand die Datei tauschen, auch nicht über einen
    umgebogenen Ordner. Gestartet wird nur die Datei, die die Werkstatt selbst geprüft hat; der
    Pfad kommt aus der Werkstatt, nie aus der Oberfläche. Ein verändertes Paket wird gelöscht.
+9. **Installieren unter Linux** (`src/updates/linux.rs`): Publisher selbst bekommt nie Rechte des Systems.
+   Es ruft mit `pkexec` das installierte Programm auf, `/usr/bin/publisher --update-einspielen`, und reicht
+   ihm Manifest, Signatur und Paket über die Standardeingabe. Erlaubt ist das durch
+   `com.slowautomatics.publisher.policy` (im Paket, `werkstatt/linux/`): nur für genau dieses Programm und
+   dieses erste Wort, jedes Mal mit dem Passwort eines Verwalters. Der Aufruf traut dem aufrufenden
+   Publisher nichts. Er prüft die Signatur mit dem eingebauten Schlüssel, nimmt nur eine neuere Fassung für
+   dieses System, schreibt das Paket in einen neuen Ordner unter `/run`, den nur das System ändern kann,
+   vergleicht dabei Größe und SHA-256 und gibt erst diese Datei der Paketverwaltung. Einen Pfad nimmt er
+   nicht an. Der Ordner ist danach gelöscht. Wer den Aufruf selbst ausführt, kann damit nur eine echte,
+   neuere Fassung von Publisher installieren.
 
 ### Schlüssel im Programm und in Tests
 
@@ -256,7 +270,9 @@ dem Neustart gefälschtes `updates.json` (ein fremdes Paket mit eigener Signatur
 Manifest mit fremdem Dateinamen, Größe und Prüfsumme) zeigt kein Paket und installiert nichts
 (`gefaelschtes_updates_json_nach_neustart_wird_abgelehnt`).
 Einheitstests in `src/updates.rs` decken SemVer, die Zerlegung des PEM, Manifest, Dateinamen,
-Systeme und Adressen ab. Die Oberfläche prüft der Ablauf `updates_100`
+Systeme und Adressen ab, die in `src/updates/linux.rs` den Aufruf mit Rechten des Systems: nur ein echtes,
+neueres Paket kommt bis zur Paketverwaltung, und die Datei für polkit passt zum Aufruf. Dass sie im .deb und
+im .rpm liegt, prüft `werkzeuge/paketprobe.py`. Die Oberfläche prüft der Ablauf `updates_100`
 (`tests/oberflaeche/ablauf_bereiche/einstellungen.py`) gegen die Attrappe
 `tests/oberflaeche/attrappe/61-updates.js`.
 

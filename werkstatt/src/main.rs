@@ -31,9 +31,9 @@
 //!
 //! Die Hülle meldet sich beim Kern an ([`Fenster`], `publisher::huelle::Huelle`): Hat der Kern
 //! unter Windows das geprüfte Installationsprogramm gestartet, beendet er Publisher darüber, wie
-//! beim Schließen des Fensters. Für Sicherungen zeigt sie den Dialog des Systems zum Wählen eines
-//! Ordners oder einer Datei und „Speichern unter“ (rfd, über dem Hauptfenster); der Kern bekommt
-//! nur den gewählten Pfad. Unter Windows legt sie den Wiederherstellungsschlüssel über den Kern ohne
+//! beim Schließen des Fensters; unter Linux startet danach die neue Fassung. Für Sicherungen zeigt
+//! sie den Dialog des Systems zum Wählen eines Ordners oder einer Datei und „Speichern unter“ (rfd,
+//! über dem Hauptfenster); der Kern bekommt nur den gewählten Pfad. Unter Windows legt sie den Wiederherstellungsschlüssel über den Kern ohne
 //! Verlauf in die Zwischenablage (`Huelle::geheim_kopieren`, `publisher::system`); ihr Hauptfenster
 //! besitzt sie dabei, und beim Beenden räumt sie sie auf. `unsafe`-Code hat die Hülle keinen.
 //!
@@ -194,9 +194,20 @@ fn zeigen(f: impl FnOnce() -> Option<PathBuf> + Send + 'static) -> Wahl {
     Box::pin(async move { tauri::async_runtime::spawn_blocking(f).await.ok().flatten() })
 }
 
+/// Nach dem Beenden das installierte Programm starten ([`Huelle::neu_starten`])?
+#[cfg(target_os = "linux")]
+static NEU_STARTEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 impl Huelle for Fenster {
     fn beenden(&self) {
         tracing::info!("Werkstatt: beendet sich für ein Update");
+        self.0.exit(0);
+    }
+
+    #[cfg(target_os = "linux")]
+    fn neu_starten(&self) {
+        tracing::info!("Werkstatt: startet mit der neuen Fassung neu");
+        NEU_STARTEN.store(true, std::sync::atomic::Ordering::SeqCst);
         self.0.exit(0);
     }
 
@@ -344,6 +355,11 @@ enum Wer {
 const PROTOKOLL_VORGABE: &str = if cfg!(debug_assertions) { "info" } else { "warn" };
 
 fn main() {
+    // Der Aufruf mit Rechten des Systems, der ein Update installiert: ohne Fenster, ohne Werkstatt.
+    #[cfg(target_os = "linux")]
+    if std::env::args_os().nth(1).is_some_and(|a| a == publisher::updates::linux::AUFRUF) {
+        std::process::exit(publisher::updates::linux::einspielen());
+    }
     // Zuerst, solange es nur diesen einen Thread gibt: Danach liest die Protokollierung, und Tauri
     // startet Threads, die die Umgebung lesen könnten, während sie sich ändert.
     fremde_steuerung_entfernen();
@@ -431,6 +447,13 @@ fn main() {
             }
             if let Some(w) = app.try_state::<Kern>().and_then(|k| k.werkstatt.clone()) {
                 tauri::async_runtime::block_on(w.schliessen());
+            }
+            // Erst jetzt ist die Sperre der Werkstatt frei für die neue Fassung.
+            #[cfg(target_os = "linux")]
+            if NEU_STARTEN.load(std::sync::atomic::Ordering::SeqCst) {
+                if let Err(f) = std::process::Command::new(publisher::updates::linux::PROGRAMM).stdin(std::process::Stdio::null()).spawn() {
+                    tracing::error!("Die neue Fassung startete nicht: {f}");
+                }
             }
         }
         // macOS: Ein Klick auf das Symbol im Dock holt das versteckte Fenster zurück.
@@ -948,11 +971,15 @@ mod tests {
         assert!(!anklopfen(&d, &[d.join("Brief.docx")], Duration::from_millis(300)));
         assert_eq!(uebergabe::abholen(&d), Vec::<PathBuf>::new(), "was niemand holt, geht nicht später auf");
         assert!(!datei.exists());
-        // Ein laufendes Publisher entfernt die Datei: true.
+        // Ein laufendes Publisher entfernt die Datei: true. Unter Windows hält manchmal ein anderes
+        // Programm (Virenschutz) eine neue Datei kurz fest; die Wache versucht es deshalb so lange, wie
+        // der zweite Start wartet.
+        let frist = Duration::from_secs(15);
         let wache = {
             let datei = datei.clone();
             std::thread::spawn(move || {
-                for _ in 0..50 {
+                let ende = std::time::Instant::now() + frist;
+                while std::time::Instant::now() < ende {
                     if std::fs::remove_file(&datei).is_ok() {
                         return true;
                     }
@@ -961,7 +988,7 @@ mod tests {
                 false
             })
         };
-        assert!(anklopfen(&d, &[d.join("Brief.docx")], Duration::from_secs(3)));
+        assert!(anklopfen(&d, &[d.join("Brief.docx")], frist));
         assert!(wache.join().unwrap());
         assert_eq!(uebergabe::abholen(&d), [d.join("Brief.docx")], "das Dokument liegt bereit, sobald es antwortet");
         let _ = std::fs::remove_dir_all(&d);

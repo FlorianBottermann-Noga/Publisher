@@ -5,7 +5,7 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
-## Nächste Fassung
+## 1.3.0
 
 - Publisher legt beim Einschalten der Website keine Seiten mehr von selbst an. Es fragt, welche du willst: Startseite, Blog, Über mich, Kontakt, Impressum, Datenschutzerklärung und Nutzungsbedingungen. Du kannst auch ohne Seiten beginnen; Website › Seiten und die Übersicht zeigen das dann.
 - Impressum, Datenschutzerklärung und Nutzungsbedingungen enthalten zuerst nur den Hinweis, was du noch redaktionell einfügen musst. Online gehen sie erst, wenn du veröffentlichst.
@@ -16,7 +16,9 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Linux: Publisher lässt sich als Standardprogramm für Word-Dokumente wählen. Klicke in der Dateiverwaltung mit der rechten Maustaste auf die Datei, dann auf „Öffnen mit …“ und „Publisher“. Das Dokument öffnet sich im Editor.
 - Nach dem Öffnen fragt Publisher, ob auch das Original in die Bibliothek soll. Die Datei selbst bleibt unverändert. Öffnest du dieselbe Datei noch einmal, kommt der Text, den es dazu schon gibt.
 - Bilder aus Word-Dokumenten, die bisher manchmal fehlten, kommen jetzt mit.
-- Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate und die Frage nach dem Original.
+- Updates mit einem Klick: Gibt es eine neue Fassung, steht unten in der Seitenleiste „Update … installieren“. Publisher lädt, prüft und installiert sie dann gleich. Unter Linux fragt das System nach deinem Passwort, und Publisher startet von selbst neu; der Befehl für das Terminal ist nicht mehr nötig. Unter macOS führt der Klick zur Anleitung.
+- Die Werkzeugleiste im Editor räumte sich manchmal leer, wenn ein Menü offen war. Das ist behoben.
+- Nutzungsbedingungen und Datenschutzhinweise (Stand 2. 1. 2027) nennen die neuen Formate, die Frage nach dem Original und das Installieren der Updates. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
 
 ## 1.2.0
 

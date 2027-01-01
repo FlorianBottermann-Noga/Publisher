@@ -25,7 +25,7 @@ curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/ma
 Fehlt `curl`, wie auf einem frischen Ubuntu, installiere es zuerst mit `sudo apt install curl`.
 
 Der Befehl prüft Signatur und Prüfsumme des Pakets, bevor er etwas installiert. Danach sucht Publisher von
-selbst nach Updates und bietet sie an; auch derselbe Befehl aktualisiert es.
+selbst nach Updates und installiert sie mit einem Klick; auch derselbe Befehl aktualisiert es.
 
 **macOS** oder ohne Befehl: das Paket aus den
 [Releases](https://github.com/FlorianBottermann-Noga/Publisher/releases/latest) laden und der
@@ -151,7 +151,8 @@ your own computer, print or export to Word and PDF, and, if you like, publish yo
 via SFTP. No account, no cloud, no AI, no tracking. The interface speaks English, German, French and
 Spanish; the documentation is in German.
 
-Once a day Publisher asks GitHub for a new version; you can turn this off. It only accepts signed updates.
+Once a day Publisher asks GitHub for a new version; you can turn this off. It only accepts signed
+updates and installs them with one click.
 
 Install with one command:
 

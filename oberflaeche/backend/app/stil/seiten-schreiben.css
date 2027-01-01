@@ -462,6 +462,9 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
 .ta-lgruppe { flex: none; display: flex; align-items: center; gap: 2px; }
 .ta-lrechts { margin-left: auto; }
 .ta-leiste [hidden] { display: none !important; }
+/* Ein offenes Menü steht im Baum der Leiste, bevor es in die oberste Ebene kommt. „absolute“ zählte es in
+ * scrollWidth mit, und leisteAnpassen (text.js) räumte die ganze Leiste nach „Mehr“. */
+.ta-leiste .pb-menue { position: fixed; }
 .ta-bk { appearance: none; flex: none; min-width: var(--ta-ziel, 36px); height: var(--ta-ziel, 36px); padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--pub-text); font: inherit; font-size: var(--pub-text-sm); display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .ta-bk > i { flex: none; font-size: 20px; }
 .ta-bk > .ta-bk-pfeil { font-size: 14px; margin-left: -4px; color: var(--pub-text-muted); }

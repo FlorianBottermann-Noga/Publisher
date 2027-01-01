@@ -138,11 +138,13 @@ button.pb-nav-chevron:hover { background: var(--pub-border); color: var(--pub-te
 .pb-nav-fuss > [data-an="1"] { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-semibold); }
 .pb-nav-fuss > [data-an="1"] > i { color: var(--pub-selected-text); }
 
-/* Eine neue Fassung von Publisher liegt bereit: ein Eintrag über dem Fuß, in den Farben der Auswahl. */
+/* Eine neue Fassung von Publisher liegt bereit: ein Knopf über dem Fuß, in den Farben der Auswahl. */
 .pb-nav-angebot { flex: none; display: flex; flex-direction: column; padding: 0 var(--pub-leiste-rand) var(--pub-space-2); }
 .pb-nav-angebot > .pb-nav-eintrag, .pb-nav-angebot > .pb-nav-eintrag:hover { background: var(--pub-selected-bg); color: var(--pub-selected-text); font-weight: var(--pub-weight-medium); }
 .pb-nav-angebot > .pb-nav-eintrag:hover { text-decoration: underline; }
 .pb-nav-angebot > .pb-nav-eintrag > i { color: var(--pub-selected-text); }
+.pb-nav-angebot > .pb-nav-eintrag[aria-busy="true"] { cursor: default; text-decoration: none; }
+.pb-nav-angebot > .pb-nav-eintrag > .sym-circle-notch { animation: piSpin 1s linear infinite; }
 .pb-nav[data-zu="1"] .pb-nav-angebot { align-items: center; }
 .pb-nav[data-zu="1"] .pb-nav-angebot > .pb-nav-eintrag { flex: none; justify-content: center; width: var(--pub-leiste-zeile); padding: 0; }
 .pb-nav[data-zu="1"] .pb-nav-angebot .pb-nav-text { display: none; }
@@ -591,6 +593,8 @@ kbd { font-family: var(--font-ui); font-size: 11.5px; font-weight: 500; line-hei
 .pb-menue-trenner { height: 1px; background: var(--pub-border); margin: 4px 0; }
 .pb-schwebe { position: absolute; z-index: 31; width: 300px; display: flex; flex-direction: column; gap: 6px; padding: 12px; box-sizing: border-box; border-radius: var(--radius-lg); background: var(--pub-surface); box-shadow: var(--pub-shadow-menu); border: 1px solid var(--pub-border); animation: piPop var(--pub-duration-fast) var(--pub-ease); }
 .pb-modal-schleier { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; background: var(--pub-scrim); animation: piFade var(--pub-duration-fast) var(--pub-ease); }
+/* Ein Fenster ohne Knopf und Feld hat selbst den Fokus (B.fenster); der Rahmen darum sagte nichts. */
+.pb-modal:focus { outline: none; }
 .pb-modal { width: min(600px, 100%); max-height: min(720px, 100%); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; text-align: left; border-radius: var(--pub-radius-dialog); background: var(--pub-surface); box-shadow: var(--pub-shadow-dialog); border: 1px solid var(--pub-border); animation: piPop var(--pub-duration-fast) var(--pub-ease); --color-shell: var(--pub-canvas); }
 .pb-modal-leiste { flex: none; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 8px 10px 8px 24px; box-sizing: border-box; background: var(--pub-surface); border-bottom: 1px solid var(--pub-border); }
 .pb-modal-leiste > .pb-label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: var(--pub-text-lg); color: var(--pub-text); }
