@@ -19,6 +19,8 @@ irm https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/inst
 curl -fsSL https://raw.githubusercontent.com/FlorianBottermann-Noga/Publisher/main/installieren.sh | sh
 ```
 
+Fehlt `curl`, wie auf einem frischen Ubuntu, installiere es zuerst mit `sudo apt install curl`.
+
 Derselbe Befehl **aktualisiert** Publisher später. Beende es vorher, auch im Infobereich. Deine Texte und
 Websites bleiben.
 
