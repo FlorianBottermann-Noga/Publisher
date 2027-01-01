@@ -23,6 +23,35 @@ als_root() {
   if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi
 }
 
+# Hält gerade eine andere Installation die Sperre von apt? Die Meldung steht in der Sprache des Systems,
+# der Pfad der Sperre darin ist überall derselbe.
+apt_belegt() {
+  case "$(als_root apt-get check 2>&1)" in
+    */var/lib/dpkg/lock*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Übergibt der Paketverwaltung ein Paket, mit Namen oder als Datei. Auf einem neuen Rechner läuft oft noch
+# das erste Systemupdate; dann wartet der Befehl, statt abzubrechen.
+einspielen() {
+  if [ "$art" = rpm ]; then
+    als_root dnf install -y "$1" # dnf wartet von selbst
+    return
+  fi
+  # Erst das Passwort, damit sudo sichtbar fragt; danach still nachsehen.
+  als_root true || return 1
+  if apt_belegt; then
+    echo "Linux installiert gerade noch etwas anderes, oft ein Systemupdate. Publisher wartet, bis das fertig ist, höchstens 10 Minuten …"
+    als_root apt-get -qq -o DPkg::Lock::Timeout=600 check 2>/dev/null || ! apt_belegt ||
+      abbruch "Linux installiert noch immer etwas anderes. Warte, bis es fertig ist, oder starte den Rechner neu. Führe dann denselben Befehl noch einmal aus."
+  fi
+  # Frische Paketlisten für das, was Publisher vom System braucht; eine fremde Quelle, die gerade nicht
+  # antwortet, hält das nicht auf.
+  als_root apt-get update -q >/dev/null 2>&1 || true
+  als_root apt-get -o DPkg::Lock::Timeout=600 install -y "$1"
+}
+
 laden() {
   curl -fsSL --proto "$PROTOKOLL" --proto-redir "$PROTOKOLL" --retry 2 -o "$ordner/$1" "$QUELLE/$1"
 }
@@ -42,7 +71,7 @@ installieren() {
   echo "Publisher ist kostenlos und Open Source (GPL 3)."
   if ! command -v openssl >/dev/null 2>&1; then
     echo "OpenSSL prüft gleich die Signatur und wird dafür installiert …"
-    if [ "$art" = deb ]; then als_root apt-get install -y openssl; else als_root dnf install -y openssl; fi
+    einspielen openssl || abbruch "OpenSSL ließ sich nicht installieren; der Grund steht darüber."
   fi
   case "$(openssl version)" in
     "OpenSSL "[3-9].*) ;;
@@ -76,14 +105,7 @@ installieren() {
     abbruch "Die Prüfsumme des Pakets stimmt nicht. Versuche es noch einmal."
 
   echo "Signatur und Prüfsumme stimmen. Installiere (dafür fragt Linux nach deinem Passwort) …"
-  if [ "$art" = deb ]; then
-    # Frische Paketlisten für das, was Publisher vom System braucht; eine fremde Quelle, die gerade
-    # nicht antwortet, hält das nicht auf.
-    als_root apt-get update -q >/dev/null 2>&1 || true
-    als_root apt-get install -y "$ordner/$datei" || abbruch "Die Paketverwaltung hat abgebrochen; der Grund steht darüber."
-  else
-    als_root dnf install -y "$ordner/$datei" || abbruch "Die Paketverwaltung hat abgebrochen; der Grund steht darüber."
-  fi
+  einspielen "$ordner/$datei" || abbruch "Die Paketverwaltung hat abgebrochen; der Grund steht darüber."
   printf '\nFertig. Publisher steht im Programmmenü. Lief es schon, starte es neu.\n'
   echo "Zum Aktualisieren führst du denselben Befehl später noch einmal aus."
 }

@@ -9,6 +9,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
 - Publisher ist jetzt Open Source und steht unter der GNU General Public License, Version 3. Jeder darf es kostenlos nutzen, ändern und weitergeben, auch beruflich. Für deine Texte und deine Website gilt die GPL nicht.
 - Nutzungsbedingungen und Datenschutzhinweise (Stand 31. 12. 2026) nennen die neue Lizenz. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
+- Unter Linux kommt die Bibliothek zbus in einer neuen Fassung mit, weil sie eine Sicherheitslücke behebt (RUSTSEC-2026-0752). Publisher war davon nicht betroffen.
 
 ## 1.1.0
 
