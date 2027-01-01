@@ -425,6 +425,11 @@ async def schliessen_140(b, basis):
     assert alte == "Weg damit. " + vorher[1][0], alte
     await expect(p.locator("[data-blatt] .ta-p").first).to_have_text(vorher[1][0])
     await expect(knopf).to_have_text("Gespeichert")
+    # Läuft Publisher im Hintergrund weiter, steht der Text noch da: Lesen und Anklicken ändert nichts.
+    for zeile in range(await p.locator("[data-blatt] .ta-zeile").count()):
+        await p.locator("[data-blatt] .ta-zeile").nth(zeile).locator(".ta-ed").first.click()
+        await p.keyboard.press("End")
+    await huelle(False)
 
     # Strg+S entscheidet, Rückgängig bis zum gespeicherten Stand ist keine Änderung.
     await setzen(p, 0, 3)

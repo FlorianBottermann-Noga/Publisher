@@ -336,6 +336,7 @@
   function bloeckeBehalten(d, neu) {
     var da = new Map(d.bloecke.map(function (b) { return [b.id, b]; }));
     return neu.map(function (b) {
+      if (!b.daten) b.daten = {}; // Der Kern lässt leere Angaben weg; hier hat jeder Block welche.
       var alt = da.get(b.id);
       if (!alt) return b;
       da.delete(b.id);
@@ -384,7 +385,16 @@
     ["titel", "kategorien", "beschreibung"].forEach(function (k) { if (JSON.stringify(jetzt[k]) !== JSON.stringify(vorher[k])) b[k] = jetzt[k]; });
     d.basis = JSON.stringify(b); offenPruefen(d);
   }
-  function offenPruefen(d) { d.offen = JSON.stringify(fassung(d)) !== d.basis; }
+  function offenPruefen(d) { d.offen = gleichform(fassung(d)) !== gleichform(JSON.parse(d.basis)); }
+  /** Zwei Fassungen sagen dasselbe, auch wenn ihre Angaben anders gereiht sind oder eine leere Angabe fehlt. */
+  function gleichform(x) {
+    return JSON.stringify(x, function (_, w) {
+      if (!w || typeof w !== "object" || Array.isArray(w)) return w;
+      var o = {};
+      Object.keys(w).sort().forEach(function (k) { var v = w[k]; if (v != null && !(typeof v === "object" && !Object.keys(v).length)) o[k] = v; });
+      return o;
+    });
+  }
   /** „Speichern“ (Knopf, Strg+S): Der Stand von jetzt gilt. */
   function behalten(d) {
     if (d.konflikt) { d.konfliktZu = false; P.planen(); return Promise.reject({ code: "konflikt" }); }
