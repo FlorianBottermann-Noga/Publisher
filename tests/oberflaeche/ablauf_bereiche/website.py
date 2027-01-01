@@ -2842,7 +2842,7 @@ async def paket_100(b, basis):
         await expect(p.locator('[data-k="vf"]')).not_to_contain_text(re.compile("ZIP|Paket"))
         await webspace()
         await expect(abschnitt.locator("h2")).to_have_text("Als Paket herunterladen")
-        await expect(abschnitt).to_contain_text("etwa Cloudflare Pages")
+        await expect(abschnitt).to_contain_text("etwa Netlify")
         await expect(abschnitt).to_contain_text("Das Kontaktformular funktioniert dort nicht.")
         await expect(paket).to_have_attribute("href", "/api/website/paket")
         await expect(paket).to_have_attribute("download", re.compile(r"^.*$"))

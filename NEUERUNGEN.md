@@ -8,7 +8,9 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 ## Nächste Fassung
 
 - Publisher ist jetzt Open Source und steht unter der GNU General Public License, Version 3. Jeder darf es kostenlos nutzen, ändern und weitergeben, auch beruflich. Für deine Texte und deine Website gilt die GPL nicht.
-- Nutzungsbedingungen und Datenschutzhinweise (Stand 31. 12. 2026) nennen die neue Lizenz. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
+- Neu: Cloudflare Pages statt eines Webspace. Unter Website › Webspace wählst du, wohin deine Website geht, und gibst Konto-ID, Projekt und ein API-Token ein. Danach überträgt „Veröffentlichen“ jede Änderung von selbst, wie bisher schon auf einen Webspace mit SFTP.
+- Bei Cloudflare Pages gibt es kein Kontaktformular, kein Passwort für die ganze Website, keine Notfallsicherung und keinen Abgleich. Einzelne Beiträge und Seiten lassen sich auch dort mit einem Passwort verschlüsseln.
+- Nutzungsbedingungen und Datenschutzhinweise (Stand 1. 1. 2027) nennen die neue Lizenz und Cloudflare Pages. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
 - Unter Linux kommt die Bibliothek zbus in einer neuen Fassung mit, weil sie eine Sicherheitslücke behebt (RUSTSEC-2026-0752). Publisher war davon nicht betroffen.
 
 ## 1.1.0

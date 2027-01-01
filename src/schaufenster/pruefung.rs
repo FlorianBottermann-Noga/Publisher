@@ -69,6 +69,12 @@ pub fn testnetz_setzen(z: &Status, n: Testnetz) { testnetze().lock().unwrap_or_e
 #[doc(hidden)]
 pub fn testnetz_fuer_alle(n: Testnetz) { testnetze().lock().unwrap_or_else(|e| e.into_inner()).insert(PathBuf::new(), n); }
 
+/// Das Testnetz dieser Website, sonst das für alle; im ausgelieferten Programm immer `None`.
+pub(super) fn testnetz(z: &Status) -> Option<Testnetz> {
+    let n = testnetze().lock().unwrap_or_else(|e| e.into_inner());
+    n.get(&z.konfig.datenbank()).or_else(|| n.get(&PathBuf::new())).cloned()
+}
+
 /// Was eine Anfrage ergab.
 #[derive(Clone, Debug)]
 pub enum Abruf {
@@ -174,8 +180,9 @@ pub(crate) fn rustls_einrichten() {
     static EINMAL: std::sync::Once = std::sync::Once::new();
     EINMAL.call_once(|| {
         // ring wie bei SSH: ohne C-Werkzeuge im Bau. Ihm fehlt der hybride Schlüsseltausch nach
-        // ML-KEM; die Prüfung liest aber nur, was ohnehin öffentlich ist, und schickt kein
-        // Geheimnis.
+        // ML-KEM. Die Prüfung liest nur, was ohnehin öffentlich ist; ein Geheimnis (das
+        // API-Token) schickt nur `cloudflare`, und das lässt sich jederzeit widerrufen
+        // (docs/SICHERHEIT.md › 13).
         #[allow(deprecated)]
         let anbieter = rustls::crypto::ring::default_provider();
         let _ = anbieter.install_default();
@@ -205,10 +212,7 @@ impl Netz {
         if host.is_empty() || !host.chars().all(|c| c.is_ascii_alphanumeric() || ".-".contains(c)) {
             return Err(Fehler::konflikt("Die Adresse der Website ist ungültig. Trage sie unter Website › Angaben ein, etwa beispiel.example.org."));
         }
-        let test = {
-            let n = testnetze().lock().unwrap_or_else(|e| e.into_inner());
-            n.get(&z.konfig.datenbank()).or_else(|| n.get(&PathBuf::new())).cloned()
-        };
+        let test = testnetz(z);
         let jetzt = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
         let chrome = chrome_fassung(jetzt);
         let mut b = reqwest::Client::builder()

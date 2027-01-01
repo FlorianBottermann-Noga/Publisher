@@ -223,6 +223,27 @@ Danach überträgt **Veröffentlichen** die Website. Nach jeder Übertragung pr�
 über ihre Adresse (HTTPS, Sicherheitsköpfe, gesperrte Dateien) und zeigt das Ergebnis in einfachen
 Sätzen. Was dabei geschützt wird, steht in [SICHERHEIT.md](SICHERHEIT.md).
 
+### Cloudflare Pages statt eines Webspace
+
+Hast du keinen Webspace, aber ein Konto bei Cloudflare, wählst du unter **Website › Webspace** oben
+„Cloudflare Pages“.
+
+1. **Konto-ID.** Sie steht bei Cloudflare unter „Workers und Pages“ als „Account ID“. Du kannst auch die
+   Adresse der Seite aus dem Browser einfügen.
+2. **Projekt.** Der Name eines Projekts bei Cloudflare Pages, etwa `meine-website`. Gibt es ihn noch
+   nicht, legt Publisher das Projekt auf Wunsch an. Zeigt es schon eine andere Website, fragt Publisher,
+   bevor es sie ersetzt.
+3. **API-Token.** Lege es bei Cloudflare unter „Mein Profil › API-Token“ an („Benutzerdefiniertes
+   Token“), mit nur einem Recht: Konto, Cloudflare Pages, Bearbeiten, und nur für dein Konto. Cloudflare
+   zeigt es einmal. Publisher merkt es sich im Schlüsselbund.
+
+Danach überträgt **Veröffentlichen** auch hier jede Änderung von selbst. Ohne eigene Domain steht die
+Website unter `<projekt>.pages.dev`. Deine Domain trägst du bei Cloudflare im Projekt unter
+„Benutzerdefinierte Domänen“ ein und in Publisher unter **Website › Angaben**.
+
+Kontaktformular, Passwort für die ganze Website, Notfallsicherung und Abgleich gibt es dort nicht. Der
+Vergleich steht in [HOSTER.md](HOSTER.md).
+
 ## Das Kontaktformular
 
 Ein Kontaktformular fügst du als Abschnitt in eine Seite ein. Mit der Website kommt dann das Skript

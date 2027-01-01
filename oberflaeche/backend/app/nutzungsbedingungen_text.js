@@ -5,10 +5,10 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Stand 30. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom
+ * Fassung 1 (Stand 1. 1. 2027). Von SlowAutomatics freigegeben ist der Stand vom
  * 24. 12. 2026; seither sind PDF und Schrift (Abschnitte 2 und 3), der Bezug über GitHub (1 und 3), die
  * Updates von GitHub (2, 9 und 11), der Gerichtsstand (16) und
- * die wählbaren Schriften der Website (3 und 4) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
+ * die wählbaren Schriften der Website (3 und 4) und Cloudflare Pages (1, 2, 5, 6, 8, 9, 12 und 14) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
@@ -32,7 +32,7 @@
  *  6     src/schaufenster/webspace.rs (Einrichten, Schlüssel eintragen, Quarantäne, .well-known, Trennen), verbindung.rs
  *        (Host-Schlüssel, Kennung mit Fassung), pruefung.rs (Probedatei, Web-Ordner finden, Selbstprüfung; meldet sich wie ein Browser, W5), abgleich.rs
  *        (Zeiten, „Automatisch reparieren“), hochladen.rs (löscht nur Eigenes); src/werkstatt.rs und src/system.rs
- *        (werkstatt_website_ansehen, im_browser_oeffnen).
+ *        (werkstatt_website_ansehen, im_browser_oeffnen); cloudflare.rs (Cloudflare Pages statt eines Webspace).
  *  7     briefkasten/briefkasten.php (Felder, Grenzen, Bremse, Rechenaufgabe, Benachrichtigung, PHP 8.1),
  *        src/schaufenster/briefkasten.rs, probe.rs, abholen.rs (30 Minuten, Quarantäne), briefe.rs,
  *        src/db.rs (secure_delete), src/website/kontaktformular/formular.rs und texte.rs (ohne JavaScript),
@@ -58,7 +58,7 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2026-12-31",
+    stand: "2027-01-01",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
@@ -72,7 +72,7 @@
       { id: "leistungen", titel: "2 Was Publisher ist", inhalt: [
         "Publisher ist ein Programm für Windows, macOS und Linux. Damit schreibst du Texte und gestaltest Websites auf deinem Rechner.",
         "Das Fenster nutzt die Web-Engine deines Systems. Publisher öffnet keinen Port, über den andere Rechner es erreichen.",
-        "Was du veröffentlichst, baut Publisher zu einer statischen Website. Diese lädt es über SFTP auf deinen Webspace.",
+        "Was du veröffentlichst, baut Publisher zu einer statischen Website. Diese lädt es über SFTP auf deinen Webspace oder, wenn du das wählst, zu Cloudflare Pages.",
         "Den Webspace mietest du selbst bei einem Hoster deiner Wahl. SlowAutomatics ist kein Hoster und betreibt keinen Server für deine Websites.",
         "Für Publisher brauchst du kein Konto und keine Anmeldung bei SlowAutomatics.",
         "Publisher bringt dafür mit:",
@@ -144,6 +144,9 @@
         "Es wirkt nur, wenn der Webserver die .htaccess beachtet. Die Selbstprüfung zeigt rot, wenn nicht.",
         "Ohne dieses Passwort erlaubt robots.txt Suchmaschinen das Durchsuchen deiner Website.",
         "Was du zurückziehst, entfernt Publisher beim nächsten Übertragen vom Webspace.",
+        "Zu Cloudflare Pages gehen dieselben Dateien, nur ohne .htaccess und briefkasten.php.",
+        "Cloudflare behält jede Veröffentlichung unter einer eigenen Adresse. Publisher löscht dort nach jedem gelungenen Übertragen seine früheren Veröffentlichungen.",
+        "Was schon vorher im Projekt stand, löscht Publisher nicht.",
         "Was einmal öffentlich war, können andere kopiert haben. Suchmaschinen und Archive behalten Kopien oft auch danach."
       ] },
       { id: "webspace", titel: "6 Dein Webspace", inhalt: [
@@ -173,8 +176,13 @@
         "Diese Abrufe sieht dein Hoster. Publisher nennt sich dabei mit seiner Fassung.",
         "„Webspace trennen“ lässt Publisher den Zugang vergessen und entfernt Passwort und SSH-Schlüssel aus dem Schlüsselbund.",
         "Was auf dem Webspace liegt, bleibt dort, auch der eingetragene Schlüssel. Er öffnet den Webspace weiter, auch aus älteren Sicherungen, bis du seine Zeile „slowautomatics-publisher“ in .ssh/authorized_keys löschst.",
-        "„Website ansehen“ öffnet deine Website im Browser deines Systems, sobald sie unter der geprüften Adresse über HTTPS online ist.",
-        "Für Betrieb, Sicherheit und Erreichbarkeit des Webspace ist dein Hoster zuständig.",
+        "Statt eines Webspace kannst du unter Website › Webspace Cloudflare Pages wählen. Dafür schließt du selbst einen Vertrag mit Cloudflare.",
+        "Publisher braucht dann Konto-ID, Projekt und ein API-Token. Das Token liegt im Schlüsselbund des Systems.",
+        "Gib dem Token nur das Recht, Cloudflare Pages zu bearbeiten. Wer es hat, kann alle Projekte dort in deinem Konto verändern.",
+        "Kontaktformular, Passwort für die ganze Website, Notfallsicherung, Selbstprüfung und Abgleich gibt es mit Cloudflare Pages nicht.",
+        "„Cloudflare trennen“ lässt Publisher die Angaben vergessen und entfernt das Token aus dem Schlüsselbund. Website und Token bei Cloudflare bleiben, bis du sie dort löschst.",
+        "„Website ansehen“ öffnet deine Website im Browser deines Systems, sobald sie über HTTPS online ist.",
+        "Für Betrieb, Sicherheit und Erreichbarkeit ist dein Hoster zuständig, bei Cloudflare Pages Cloudflare.",
         "Die Regeln in .htaccess wirken nur auf Servern, die sie beachten, etwa Apache und LiteSpeed.",
         "SlowAutomatics sagt nicht zu, dass Publisher mit jedem Hoster funktioniert."
       ] },
@@ -227,6 +235,7 @@
           "SFTP zu deinem Webspace: beim Einrichten und Übertragen, beim Abholen der Briefe, beim Abgleich und für die Notfallsicherung",
           "HTTPS zur Adresse deiner Website: beim Prüfen der Adresse, bei Selbstprüfung und Abgleich und für die Probe des Briefkastens",
           "HTTP zur selben Adresse, wenn HTTPS fehlt, und um die Weiterleitung auf HTTPS zu prüfen",
+          "HTTPS zu Cloudflare (api.cloudflare.com), nur wenn du Cloudflare Pages gewählt hast: beim Verbinden und Übertragen",
           "HTTPS zu GitHub, um Updates zu suchen und auf deinen Klick zu laden, oder zu deiner eigenen Quelle",
           "Einbettungen von YouTube, Vimeo, Spotify oder Bandcamp in der Vorschau, erst nach deinem Klick"
         ] },
@@ -279,7 +288,7 @@
         "Unter Einstellungen › Du und Publisher kannst du eine Website entfernen. Ihr Ordner wandert dann in den Ordner „entfernt“; gelöscht wird nichts.",
         "Schlüsselbund und Webspace bleiben dabei unberührt.",
         "Beim Deinstallieren löscht Publisher keine Website.",
-        "Willst du alles löschen, lösche den Ordner von Publisher, einen eigenen Ordner für deine Daten und im Schlüsselbund die Einträge „SlowAutomatics Publisher“. Deinen Webspace leerst du selbst, auch die Zeile „slowautomatics-publisher“ in .ssh/authorized_keys."
+        "Willst du alles löschen, lösche den Ordner von Publisher, einen eigenen Ordner für deine Daten und im Schlüsselbund die Einträge „SlowAutomatics Publisher“. Deinen Webspace leerst du selbst, auch die Zeile „slowautomatics-publisher“ in .ssh/authorized_keys. Bei Cloudflare löschst du Projekt und API-Token."
       ] },
       { id: "grenzen", titel: "13 Grenzen des Schutzes", inhalt: [
         "Publisher schützt deine Websites, so gut es kann. Vollständige Sicherheit gibt es nicht.",
@@ -294,7 +303,7 @@
         "Beim ersten geplanten Beitrag und beim ersten Kontaktformular fragt Publisher einmal danach."
       ] },
       { id: "haftung", titel: "14 Gewährleistung und Haftung", inhalt: [
-        "Ob deine Website erreichbar ist, hängt von deinem Hoster ab, nicht von SlowAutomatics.",
+        "Ob deine Website erreichbar ist, hängt von deinem Hoster oder Cloudflare ab, nicht von SlowAutomatics.",
         "Für Mängel gelten die gesetzlichen Regeln für eine unentgeltliche Überlassung: SlowAutomatics haftet für einen Mangel nur, wenn es ihn arglistig verschwiegen hat.",
         "SlowAutomatics haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit.",
         "Das gilt auch bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz.",

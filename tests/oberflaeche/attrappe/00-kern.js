@@ -205,7 +205,7 @@
   var W = null;
   function werkstattLeer(sprache) { return { format: 1, sprache: sprache || "de", zuletzt: null, websites: [], schluessel: null, schluesselSeit: null }; }
   // Wie STAND_RECHTSTEXTE im Kern: das spätere `stand` der Nutzungsbedingungen und Datenschutzhinweise.
-  var STAND_RECHTSTEXTE = "2026-12-31";
+  var STAND_RECHTSTEXTE = "2027-01-01";
   function werkstattBeispiel(sprache) {
     return { format: 1, sprache: sprache || "de", anrede: "du", zuletzt: BEISPIEL, websites: [BEISPIEL], schluessel: FINGERABDRUCK, schluesselSeit: "2026-11-27T09:12:00.000Z",
       zustimmung: { fassung: STAND_RECHTSTEXTE, zeit: "2026-11-27T09:11:00.000Z" } };

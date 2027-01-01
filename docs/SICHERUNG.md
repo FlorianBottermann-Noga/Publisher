@@ -116,6 +116,7 @@ Base64. Welche Einträge hineinkommen, bestimmt die Datenbank, nicht der Schlüs
 | `briefkasten-<nummer>` | Briefkastenschlüssel, die noch nicht entfernt sind (entschlüsseln die Nachrichten) |
 | `ssh-schluessel` | Anmeldung am Webspace |
 | `sftp-passwort` | das gemerkte Passwort für SFTP, wenn die Anmeldung so geht |
+| `cloudflare-token` | das API-Token, wenn die Website zu Cloudflare Pages geht |
 | `inhalt-<kennung>` | Schlüssel eines verschlüsselten Beitrags oder einer verschlüsselten Seite |
 
 Der Wiederherstellungsschlüssel steht nie darin (er liegt nie im Schlüsselbund), der Schlüssel zum
@@ -128,12 +129,13 @@ Sicherung schon am Schlüssel zum Signieren.
 Schlüsselbund. Einträge der Website, die sie nicht enthält, entfernt Publisher, soweit es sie als
 eigene erkennt (die festen Namen, `briefkasten-<nummer>` und `inhalt-<kennung>`, die die Datenbank
 vorher oder die zurückgespielte kennt): etwa einen neueren Briefkastenschlüssel. Fehlte ein Eintrag
-schon beim Sichern (`schluessel_fehlen`), bleibt er, wie er ist; nie aber ein SSH-Schlüssel oder
-Passwort für SFTP, das die Sicherung nicht nennt, denn es gehört womöglich zu einem anderen Host.
+schon beim Sichern (`schluessel_fehlen`), bleibt er, wie er ist; nie aber ein SSH-Schlüssel, ein
+Passwort für SFTP oder ein API-Token für Cloudflare, das die Sicherung nicht nennt, denn es gehört
+womöglich zu einem anderen Host oder Konto.
 Danach fehlen vielleicht Schlüssel zum Veröffentlichen, bis du sie neu einrichtest.
 
 Wer eine Sicherung und den Wiederherstellungsschlüssel hat, hat damit auch den Zugang zum Webspace
-und kann die Briefe lesen. Bewahre den Schlüssel so sorgfältig auf wie den Zugang zum Webspace.
+oder zu Cloudflare Pages und kann die Briefe lesen. Bewahre den Schlüssel so sorgfältig auf wie den Zugang zum Webspace.
 
 ## Wo die Sicherungen liegen
 
@@ -201,7 +203,8 @@ Eckdaten), im gewählten Ordner wie im Ordner der Website.
 
 Sicherungen auf dem Rechner gehen mit ihm verloren, wenn kein Ordner auf einem anderen Datenträger
 gewählt ist, und ein Einbruch oder Brand nimmt oft beides. Deshalb legt Publisher eine Sicherung
-auch auf den Webspace, den es ohnehin beschreibt.
+auch auf den Webspace, den es ohnehin beschreibt. Geht die Website zu Cloudflare Pages, gibt es keine:
+Jeder Ort dort ist öffentlich.
 
 **Wann.** Nach einer gelungenen Übertragung (nach Selbstprüfung und Abgleich), wenn die letzte
 gelungene Notfallsicherung mindestens 24 Stunden alt ist, und auf Knopfdruck (Website › Webspace ›

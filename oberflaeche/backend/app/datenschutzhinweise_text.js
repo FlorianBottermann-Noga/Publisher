@@ -5,9 +5,9 @@
  * Die Seite „datenschutzhinweise“ (seiten/nutzungsbedingungen.js) und das Fenster der Einrichtung
  * (seiten/werkstatt.js) zeichnen daraus Kopf, Inhaltsverzeichnis und Abschnitte.
  *
- * Fassung 1 (Stand 30. 12. 2026). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
+ * Fassung 1 (Stand 1. 1. 2027). Von SlowAutomatics freigegeben ist der Stand vom 24. 12. 2026;
  * seither sind der Bezug über GitHub, die Suche nach Updates bei GitHub und die Schriften der Website
- * (2 und 7) nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
+ * (2 und 7) und Cloudflare Pages (5 bis 8) nachgeführt. Der Text liegt nur auf Deutsch vor. In der Einrichtung bestätigt man,
  * ihn gelesen zu haben (eine Information, keine Einwilligung); `stand` zählt für STAND_RECHTSTEXTE in
  * src/werkstatt.rs: Das spätere Datum beider Texte gilt, und der Test stand_der_rechtstexte prüft es.
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
@@ -25,7 +25,7 @@
  *        neben der Datenbank), src/dokumente.rs (Word öffnen und speichern nur über den Dialog des Systems).
  *  5     dazu src/befehle.rs und src/betrieb.rs (ohne Website-Funktion keine Verbindung für die Website).
  *  5     wie Abschnitt 9 der Nutzungsbedingungen; „Website ansehen“: src/werkstatt.rs, src/system.rs.
- *  6     src/schaufenster/notfall.rs, src/schaufenster/hochladen.rs; 8 (Webspace selbst leeren): webspace.rs (Schlüssel
+ *  6     src/schaufenster/notfall.rs, src/schaufenster/hochladen.rs, cloudflare.rs; 8 (Webspace selbst leeren): webspace.rs (Schlüssel
  *        eintragen, Trennen lässt alles liegen).
  *  7     wie Abschnitte 4 und 7 der Nutzungsbedingungen; Schriften: src/website/schriften.rs.
  * Ändert sich eine dieser Stellen, wird der Text mit ihr nachgeführt (AGENTS.md › Nutzungsbedingungen mitführen). */
@@ -33,7 +33,7 @@
   "use strict";
   P.datenschutzhinweiseText = {
     fassung: "Fassung 1",
-    stand: "2026-12-31",
+    stand: "2027-01-01",
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
         "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",
@@ -83,11 +83,12 @@
         { liste: [
           "SFTP zu deinem Webspace, wenn du ihn einrichtest, veröffentlichst, Briefe abholst oder abgleichst und für die Notfallsicherung",
           "HTTPS und HTTP zur Adresse deiner Website, um den Web-Ordner zu finden und um Website und Briefkasten zu prüfen",
+          "HTTPS zu Cloudflare (api.cloudflare.com), nur wenn du Cloudflare Pages statt eines Webspace gewählt hast: beim Verbinden und Übertragen",
           "HTTPS zu GitHub für Updates: kurz nach dem Start, danach täglich, beim Klick auf „Jetzt prüfen“ und beim Laden eines Updates",
           "Einbettungen von YouTube, Vimeo, Spotify oder Bandcamp in der Vorschau, erst nach deinem Klick"
         ] },
         "„Website ansehen“ öffnet deine Website im Browser deines Systems. Diese Verbindung baut der Browser auf, nach seinen eigenen Einstellungen.",
-        "Die Gegenstelle sieht dabei deine IP-Adresse und den Zeitpunkt. Für deinen Hoster, GitHub und die Anbieter von Einbettungen gelten deren eigene Datenschutzhinweise.",
+        "Die Gegenstelle sieht dabei deine IP-Adresse und den Zeitpunkt. Für deinen Hoster, Cloudflare, GitHub und die Anbieter von Einbettungen gelten deren eigene Datenschutzhinweise.",
         "GitHub gehört zu Microsoft und verarbeitet Daten auch in den USA. Bei der Suche nach Updates sieht GitHub zusätzlich die Fassung von Publisher, mehr sendet Publisher nicht.",
         "Publisher fragt GitHub erst, wenn du den Nutzungsbedingungen zugestimmt hast. Der Zweck ist, dass du neue Fassungen und behobene Sicherheitslücken nicht verpasst.",
         "Die Suche schaltest du unter Einstellungen › Updates aus. Dann fragt Publisher nur noch, wenn du auf „Jetzt prüfen“ klickst.",
@@ -99,12 +100,16 @@
         "Was du veröffentlichst, überträgt Publisher auf deinen Webspace. Den Vertrag mit dem Hoster schließt du selbst.",
         "Die Notfallsicherung liegt verschlüsselt im Ordner publisher/ auf deinem Webspace. Lesen kann sie nur, wer deinen Wiederherstellungsschlüssel hat.",
         "Weder dein Hoster noch SlowAutomatics kann sie ohne diesen Schlüssel öffnen.",
-        "Was dein Hoster protokolliert, etwa Zugriffe auf deine Website, bestimmt dein Hoster."
+        "Was dein Hoster protokolliert, etwa Zugriffe auf deine Website, bestimmt dein Hoster.",
+        "Wählst du Cloudflare Pages, überträgt Publisher die veröffentlichte Website dorthin, dazu Konto-ID, Projekt und API-Token zur Anmeldung und die Fassung von Publisher.",
+        "Cloudflare hat seinen Sitz in den USA und liefert deine Website aus Rechenzentren in vielen Ländern aus. Den Vertrag, auch zur Auftragsverarbeitung, schließt du selbst.",
+        "Seine früheren Veröffentlichungen löscht Publisher dort nach jedem gelungenen Übertragen."
       ] },
       { id: "besucher", titel: "7 Besucher deiner Websites", inhalt: [
         "Gegenüber den Besuchern deiner Websites bist du verantwortlich. Sie informierst du in deiner eigenen Datenschutzerklärung.",
         "Websites aus Publisher binden ab Werk keine fremden Quellen ein. Einbettungen laden erst nach einem Klick des Besuchers.",
-        "Auch die Schriften liegen auf deinem Webspace. Der Browser der Besucher sendet dafür keine IP-Adresse an Google oder andere Anbieter.",
+        "Auch die Schriften liegen auf deinem Webspace oder bei Cloudflare Pages. Der Browser der Besucher sendet dafür keine IP-Adresse an Google oder andere Anbieter.",
+        "Bei Cloudflare Pages sieht Cloudflare die Aufrufe deiner Besucher samt IP-Adresse. Nenne Cloudflare dann in deiner Datenschutzerklärung.",
         "Das Kontaktformular verschlüsselt jeden Brief sofort auf deinem Webspace. Publisher holt ihn ab und löscht ihn dort.",
         "Danach liegt der Brief unverschlüsselt in der Datenbank deiner Website, bis du ihn löschst.",
         "Was genau ein Brief enthält, steht in Abschnitt 7 der Nutzungsbedingungen."
@@ -112,7 +117,7 @@
       { id: "rechte", titel: "8 Deine Rechte", inhalt: [
         "Die Daten in Publisher liegen nur bei dir. Du siehst, änderst und löschst sie selbst, ohne Anfrage bei SlowAutomatics.",
         "Alles löschen: den Ordner von Publisher, einen eigenen Ordner für deine Daten und im Schlüsselbund die Einträge „SlowAutomatics Publisher“.",
-        "Auf deinem Webspace löschst du selbst: die Website, den Ordner publisher/ und in .ssh/authorized_keys die Zeile „slowautomatics-publisher“.",
+        "Auf deinem Webspace löschst du selbst: die Website, den Ordner publisher/ und in .ssh/authorized_keys die Zeile „slowautomatics-publisher“. Bei Cloudflare löschst du Projekt und API-Token.",
         "Schreibst du SlowAutomatics eine E-Mail, etwa mit einer Frage, verwendet es Adresse und Nachricht nur für die Antwort.",
         "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sonst lit. f. SlowAutomatics löscht die E-Mail, wenn die Sache erledigt ist und keine Aufbewahrungspflicht besteht.",
         "Dafür hast du die Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch nach Art. 15 bis 21 DSGVO.",

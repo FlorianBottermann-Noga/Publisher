@@ -158,8 +158,8 @@ auf die Frische ankommt relativ („heute, 05:00“), in Sätzen ausführlich (�
 
 - `src/`: Rust-Kern (Bibliothek `publisher`). `src/befehle.rs` ist der eine Weg für Fachbefehle
   (`POST /api/befehl`), `src/web.rs` der Router. Bereiche: `inhalte`, `medien`, `website` (Entwurf,
-  Stand, Darstellung), `statik` (Stand zu Dateien), `schaufenster` (SFTP, Webspace prüfen, Abgleich,
-  Quarantäne), `briefkasten` (Schlüssel, Abholen), `betrieb` (Sicherungen, Notfallsicherung,
+  Stand, Darstellung), `statik` (Stand zu Dateien), `schaufenster` (SFTP oder Cloudflare Pages, Webspace
+  prüfen, Abgleich, Quarantäne), `briefkasten` (Schlüssel, Abholen), `betrieb` (Sicherungen, Notfallsicherung,
   Protokoll), `schluesselbund`.
 - `werkstatt/`: das Tauri-Programm. Es reicht die Anfragen des Fensters über ein eigenes Protokoll an
   den Router weiter.

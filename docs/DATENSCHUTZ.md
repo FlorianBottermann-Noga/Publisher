@@ -33,8 +33,9 @@ unter „Geprüft“.
 | Briefe: Name, E-Mail-Adresse, Betreff, Nachricht, Einwilligung, Seite, Sprache, Empfangszeit | `werkstatt.sqlite` | Lesen und Antworten | bis du sie im Briefkasten löschst; keine Frist |
 | Protokoll: Zeit, Befehl, Ergebnis, Kennung des Objekts, nie Inhalte | `werkstatt.sqlite` | Nachvollziehen, was geschah | 400 Tage |
 | Zugang zum Webspace: Rechnername, Port, Benutzername, Pfade, Host-Schlüssel | `werkstatt.sqlite` | Veröffentlichen, Abholen, Abgleich | bis „Webspace trennen“ |
+| Zugang zu Cloudflare Pages, wenn du es statt eines Webspace nimmst: Konto-ID, Projekt, Adressen, Kennungen der eigenen Veröffentlichungen | `werkstatt.sqlite` | Veröffentlichen | bis „Cloudflare trennen“ |
 | Adresse für die Benachrichtigung (deine E-Mail-Adresse) | `werkstatt.sqlite` | Hinweis auf neue Briefe | bis du das Feld leerst |
-| Passwörter und Schlüssel (SFTP, SSH, Briefkasten, verschlüsselte Beiträge, Quelle der Updates) | Schlüsselbund des Systems | Anmelden, Entschlüsseln, Signieren | solange Publisher sie braucht |
+| Passwörter und Schlüssel (SFTP, SSH, API-Token für Cloudflare, Briefkasten, verschlüsselte Beiträge, Quelle der Updates) | Schlüsselbund des Systems | Anmelden, Entschlüsseln, Signieren | solange Publisher sie braucht |
 | `werkstatt.json`: dein Name (freiwillig), Anrede, Sprache, Zustimmung zu den Rechtstexten (Stand und Zeit), Ordner für die Daten (wenn gewählt), Ordner für Sicherungen, ob Publisher von selbst nach Updates sucht, eine eigene Quelle der Updates mit Benutzername, öffentlicher Empfänger der Sicherungen | Ordner der Werkstatt | Einstellungen für alle Websites, Begrüßung, Nachweis der Zustimmung | bis du sie änderst; die Zustimmung, bis du einem neueren Stand zustimmst |
 | Sicherungen: Datenbank, Dateien und Schlüssel der Website, verschlüsselt | `sicherungen/` oder dein Ordner für Sicherungen | Wiederherstellen | Vorgabe: die zehn neuesten, dazu je Monat eine für zwölf Monate |
 | Entfernte Websites mit allem darin | `entfernt/` im Ordner der Werkstatt | Rückgängig machen | bis du den Ordner selbst löschst |
@@ -184,12 +185,18 @@ Host-Schlüssel, die Pfade von Web-Ordner und `publisher/`, die Adresse der Webs
 Prüfungen gelangen (`migrationen/0003_webspace.sql`, Tabelle `webspace`). Kein Passwort. „Webspace
 trennen“ löscht diese Zeile.
 
+Nimmst du statt dessen Cloudflare Pages, stehen dort Konto-ID, Projekt, seine Adresse und Domains, die
+Kennungen der Veröffentlichungen, die Publisher angelegt hat, und wann die Website zuletzt online ging
+(`migrationen/0020_cloudflare.sql`, Tabelle `cloudflare`). Kein Token. „Cloudflare trennen“ löscht
+diese Zeile und das Token im Schlüsselbund; bei Cloudflare bleiben Website und Token, bis du sie dort
+löschst.
+
 #### Schlüsselbund
 
 Geheimnisse liegen nur im Schlüsselbund des Systems (Anmeldeinformationsverwaltung unter Windows,
 Schlüsselbund unter macOS, Secret Service unter Linux), Dienst „SlowAutomatics Publisher“, Konto
 `<uuid>/<name>` (`src/schluesselbund.rs`): `ssh-schluessel`, `sftp-passwort` (wenn du die Anmeldung
-mit Passwort gewählt hast), `briefkasten-<nummer>` (öffnen die Briefe), `standschluessel` (signiert
+mit Passwort gewählt hast), `cloudflare-token` (wenn die Website zu Cloudflare Pages geht), `briefkasten-<nummer>` (öffnen die Briefe), `standschluessel` (signiert
 `stand.json`), `inhalt-<kennung>` (Salz und abgeleiteter Schlüssel eines verschlüsselten Beitrags,
 nie das Passwort, `src/statik/verschluesselung.rs`), `updates-passwort` und `protokoll-anker`
 (Nummer und Prüfwert des zuletzt geprüften Protokolleintrags, keine Inhalte, `src/protokoll.rs`).
@@ -409,6 +416,7 @@ und zwar diese:
 | Wohin | Wann | Was |
 |---|---|---|
 | dein Webspace über SFTP (`src/schaufenster/verbindung.rs`) | beim Einrichten, Veröffentlichen, Abholen (alle 30 Minuten), Abgleich (nach dem Start, dann alle sechs Stunden), bei Notfallsicherung, Wiederherstellen vom Webspace und Quarantäne | Anmeldung mit SSH-Schlüssel oder Passwort; hinauf die Dateien der Website und Notfallsicherungen, herunter die Briefe. Kennung `SSH-2.0-SlowAutomaticsPublisher_<fassung>` |
+| Cloudflare über HTTPS (`src/schaufenster/cloudflare.rs`), nur wenn du Cloudflare Pages statt eines Webspace verbunden hast | beim Verbinden und Veröffentlichen, auch wenn ein geplanter Beitrag erscheint | nur `api.cloudflare.com`: dein API-Token, Konto-ID und Projekt; hinauf die Dateien der Website, herunter Adressen und Stand des Projekts. Kennung `SlowAutomaticsPublisher/<fassung>` |
 | deine Website über HTTPS (`src/schaufenster/pruefung.rs`) | beim Prüfen der Adresse, nach jedem Veröffentlichen (Selbstprüfung), beim Abgleich, auf Knopfdruck | Abrufe wie ein Besucher: Startseite, Probedateien, Seiten, Bilder, `/.htaccess`, `/wp-login.php`, `/?author=1` und ähnliche. Sie meldet sich wie ein gewöhnlicher Browser (Chrome unter Windows), damit ein übernommener Server ihr keinen sauberen Stand vorspielen kann (docs/SICHERHEIT.md › 6.4). Der Abgleich sendet die Adresse der Website als Referrer |
 | `briefkasten.php` auf deiner Website (`src/schaufenster/probe.rs`) | nach einem Veröffentlichen, das `briefkasten.php` ändert, und auf Knopfdruck | eine Probe-Nachricht mit festen Werten (Name „Werkstatt“, Adresse `probe@publisher.invalid`) |
 | GitHub für Updates über HTTPS (`src/updates.rs`), oder statt dessen deine eigene Quelle | nach deiner Zustimmung zu den Rechtstexten: 30 Sekunden nach dem Start, dann täglich (ohne Netz stündlich ein Versuch), abschaltbar unter Einstellungen › Updates; dazu auf Knopfdruck; das Paket nur auf Knopfdruck | Abruf von `werkstatt.json.sig`, `werkstatt.json` und dem Paket bei `github.com` und seinen Download-Servern `release-assets.githubusercontent.com` und `objects.githubusercontent.com`; an eine eigene Quelle dazu Benutzer und Passwort, wenn du sie eingetragen hast. Kennung `SlowAutomaticsPublisher/<fassung> (Updates)`, keine Kennung von dir oder deinem Rechner |
@@ -423,6 +431,9 @@ ihre Inhaltsrichtlinie erlaubt nur eigene Quellen (`CSP_OBERFLAECHE` in `src/web
 
 - **Dein Hoster** speichert die Website, die verschlüsselten Briefe und Notfallsicherungen, die
   Dateien der Bremse und seine eigenen Zugriffsprotokolle. Er versendet die Benachrichtigung.
+- **Cloudflare** (Cloudflare, Inc., USA), nur wenn du Cloudflare Pages statt eines Webspace verbindest:
+  Es ist dann dein Hoster, speichert die Website und sieht die Zugriffe deiner Besucher (IP-Adresse,
+  Zeit, aufgerufene Adresse, Browser). Briefe und Notfallsicherungen gibt es dort nicht.
 - **Die Anbieter der Einbettungen** (Bandcamp, Spotify, Vimeo, Google für YouTube) erhalten Daten
   erst, wenn ein Besucher auf „Inhalt von … laden“ klickt.
 - **Der Mailanbieter** deiner Benachrichtigungsadresse erhält eine E-Mail ohne Inhalt eines Briefs.
@@ -435,7 +446,8 @@ ihre Inhaltsrichtlinie erlaubt nur eigene Quellen (`CSP_OBERFLAECHE` in `src/web
 - **Dein Betriebssystem** hält die Schlüssel im Schlüsselbund und stellt die Webansicht, in der die
   Oberfläche läuft. Was es selbst ins Netz sendet, regelt Publisher nicht.
 
-Keine Werbung, keine Statistikdienste, keine fremden Schriften, kein Captcha-Dienst, kein CDN.
+Keine Werbung, keine Statistikdienste, keine fremden Schriften, kein Captcha-Dienst, kein CDN, außer du
+wählst mit Cloudflare Pages selbst eines als Hoster.
 
 ## Auskunft und Löschung
 

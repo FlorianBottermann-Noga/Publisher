@@ -21,6 +21,9 @@
  * Wörter (AGENTS.md › Handlungen): Der Betreiber veröffentlicht; Publisher überträgt dabei die Website auf
  * den Webspace. „Erneut übertragen“ schickt denselben Stand noch einmal, ohne etwas zu veröffentlichen.
  *
+ * Statt eines Webspace kann die Website zu Cloudflare Pages gehen (website_cloudflare.js, P.cloudflare): Ist
+ * keines verbunden, steht oben die Wahl des Ziels; ist Cloudflare verbunden, zeigt die Seite dessen Karte.
+ *
  * website.js ruft P.webspace.ansicht(s) für /admin/website/webspace auf, P.webspace.pruefung() für die
  * Prüfungen der Übersicht (die Meldung der Statuskarte) und P.webspace.hinweis() für das Fenster
  * „Veröffentlichen“ (ohne Webspace: „Noch nicht online“); nach dem Veröffentlichen P.webspace.auffrischen(),
@@ -34,7 +37,7 @@
  *  webspace_lesen → {eingerichtet, host, port, benutzer, hostSchluessel, gezeigt ({art, fingerabdruck}),
  *    anmeldung, angemeldet, sshSchluessel, passwortGemerkt, webOrdner, publisherOrdner, publisherLage,
  *    adresse, adresseGeprueft, https, briefkastenBereit, dateien, fortschritt, letzteUebertragung,
- *    letztePruefung, letzterAbgleich, notfall}; notfall = {moeglich, code, grund, originale, laeuft, letzte,
+ *    letztePruefung, letzterAbgleich, notfall, cloudflare}; notfall = {moeglich, code, grund, originale, laeuft, letzte,
  *    letzterLauf}, ein Lauf = {nummer, zeit, anlass, stand, datei, groesse, sha256, meldung}
  *  website_grunddaten_setzen {adresse} → {adresse, …} (nur wenn sie in Schritt 1 noch fehlte)
  *  webspace_verbinden {host, port, benutzer, neu?} → {hostSchluessel, bekannt, anmeldungZurueckgesetzt}; 424 host_schluessel_anders
@@ -388,7 +391,7 @@
   function gleichUebertragen() {
     Promise.all([Verbindung.befehl("webspace_lesen", {}), Verbindung.befehl("website_veroeffentlichung", {})]).then(function (r) {
       var a = r[1] && r[1].ausgabe;
-      if (!r[0] || !r[0].eingerichtet || !a || !a.ordner || a.veraltet || a.fehler || a.nichtHochladbar) return;
+      if (!r[0] || !hatZiel(r[0]) || !a || !a.ordner || a.veraltet || a.fehler || a.nichtHochladbar) return;
       return Verbindung.befehl("webspace_hochladen", {}).then(function () { auffrischen(); P.planen(); });
     }).then(null, function () { auffrischen(); P.planen(); });
   }
@@ -628,6 +631,8 @@
   }
 
   // ------------------------------------------------------------ Schritte
+  /** Kann Publisher die Website irgendwohin übertragen (Webspace oder Cloudflare Pages)? */
+  function hatZiel(w) { return !!w.eingerichtet || !!w.cloudflare; }
   function fertig(w) { return !!w.eingerichtet && !!w.https && !!w.adresseGeprueft; }
   function schritte(w, s) {
     var liste = [
@@ -695,7 +700,7 @@
 
   // ------------------------------------------------------------ Übertragung
   function fehlerVon(code) {
-    var k = "wsp.f_" + code, x = t(k);
+    var k = /^cloudflare_/.test(code) ? "wcf.f_" + code : "wsp.f_" + code, x = t(k);
     return x === k ? t("wsp.f_sonst", { c: code }) : x;
   }
   function uebertragen() {
@@ -853,6 +858,7 @@
         schrittBefehl("quarantaene", "quarantaene_loeschen", { name: name }).then(function () { quarantaeneDaten(true); B.toast(t("wsp.geloescht")); }, still);
       } });
     }
+    if (W.frage === "cloudflare") return P.cloudflare.trennenDialog(fuerCloudflare(wert(), null), zu);
     if (W.frage === "trennen") {
       return B.rueckfrage({ k: "wsp-trennen-frage", kJa: "wsp-trennen-ja", gefahr: true, icon: "plugs", titel: t("wsp.trennenFrage"), text: t("wsp.trennenText"), knopf: t("wsp.trennen"), onSchliessen: zu, onJa: function () {
         W.frage = null; W.form = null; W.ordner = null; W.offen = {}; W.ergebnis = null; W.suche = null; W.waehlen = false;
@@ -863,17 +869,25 @@
   }
 
   // ------------------------------------------------------------ Seite
+  /** Was website_cloudflare.js von hier braucht. */
+  function fuerCloudflare(w, s) {
+    return { w: w, s: s, laeuft: W.laeuft, fehler: W.fehler, schrittBefehl: schrittBefehl, knopf: knopf, fortschritt: fortschrittZeile, uebertragen: uebertragen, gleich: gleichUebertragen, fehlerVon: fehlerVon,
+      vergessen: function () { W.fehler = null; }, frage: function (x) { W.frage = x; P.planen(); } };
+  }
   /** Website › Webspace: {inhalt, dialog} für website.js. Bis die Website über HTTPS online
-   *  ist, der Assistent; danach die Statuskarte und die Einzelheiten. */
+   *  ist, die Wahl des Ziels und der Assistent; danach die Statuskarte und die Einzelheiten. */
   function ansicht(s) {
     var e = daten(), w = wert();
     beobachten(w);
     return {
       dialog: frageDialog(),
       inhalt: B.jeNach(e, t("nav.wsWebspace"), function (w) {
+        var c = fuerCloudflare(w, s);
         return h("div", { class: "wsp", "data-eingerichtet": w.eingerichtet ? "1" : null },
-          fertig(w) ? [statuskarte(w), P.veroeff.paket(), einzelheiten(w, s)]
-            : [h("section", { class: "wsp-einrichtung", "aria-labelledby": "wsp-einrichtung-titel" },
+          w.cloudflare ? P.cloudflare.karte(c)
+            : fertig(w) ? [statuskarte(w), P.veroeff.paket(), einzelheiten(w, s)]
+            : [w.eingerichtet ? null : P.cloudflare.wahl(c),
+              !w.eingerichtet && P.cloudflare.gewaehlt() === "cloudflare" ? P.cloudflare.einrichtung(c) : h("section", { class: "wsp-einrichtung", "aria-labelledby": "wsp-einrichtung-titel" },
               h("h2", { class: "web-h2", id: "wsp-einrichtung-titel" }, t("wsp.einrichtung")),
               h("p", { class: "web-p" }, t("wsp.einleitung")), schritte(w, s), w.host ? trennenKnopf() : null), P.veroeff.paket()]);
       }, { skelett: 4, k: "wsp-skelett" })
@@ -885,6 +899,10 @@
     var w = wert(), ziel = ["website", "webspace"], m;
     if (!w) { daten(); return null; }
     beobachten(w);
+    if (w.cloudflare) {
+      m = w.fortschritt ? null : P.cloudflare.meldung(fuerCloudflare(w, P.zustand.website));
+      return { id: "webspace", ok: !m, text: w.fortschritt ? t("wsp.ueLaeuft") : m ? m.titel : t("wsp.stOnline", { a: w.cloudflare.oeffentlich }), ziel: ziel };
+    }
     if (!fertig(w)) return { id: "webspace", ok: false, text: t("wsp.uePruefung"), ziel: ziel, linkText: t("wsp.einrichten") };
     if (uebertragungLaeuft(w)) return { id: "webspace", ok: true, text: t("wsp.ueLaeuft"), ziel: ziel };
     m = meldung(w);
@@ -903,7 +921,7 @@
     var w = wert();
     if (!w) { daten(); return null; }
     beobachten(w);
-    if (!w.eingerichtet) return B.hinweis({ icon: "hard-drives", k: "web-nicht-online", titel: t("wsp.nichtOnline"), text: t("wsp.nichtOnlineText"),
+    if (!hatZiel(w)) return B.hinweis({ icon: "hard-drives", k: "web-nicht-online", titel: t("wsp.nichtOnline"), text: t("wsp.nichtOnlineText"),
       link: { text: t("wsp.nichtOnlineLink"), onClick: zumWebspace, k: "web-zum-webspace" } });
     if (w.fortschritt) return h("div", { class: "wsp" }, fortschrittZeile(w.fortschritt));
     var u = w.letzteUebertragung;
@@ -999,12 +1017,12 @@
     hinweis: hinweis,
     auffrischen: auffrischen,
     /** Ist die Website über HTTPS online (der Assistent ist fertig)? */
-    online: function () { var w = wert(); return !!(w && fertig(w)); },
-    /** Ist ein Webspace eingerichtet? null, solange der Stand noch lädt. */
-    verbunden: function () { var w = wert(); return w ? !!w.eingerichtet : null; },
+    online: function () { var w = wert(); return !!(w && (w.cloudflare ? w.cloudflare.online : fertig(w))); },
+    /** Hat die Website ein Ziel (Webspace oder Cloudflare Pages)? null, solange der Stand noch lädt. */
+    verbunden: function () { var w = wert(); return w ? hatZiel(w) : null; },
     /** Überträgt Publisher gerade? (Knopf „Veröffentlichen“; beobachtet, solange es läuft.) */
     laeuft: function () { var w = wert(); if (w) beobachten(w); return !!(w && w.fortschritt); },
     /** Beim Betreten der Seite: frisch lesen, Ordnerliste und Fehler vergessen. */
-    betreten: function () { W.ordner = null; W.fehler = null; W.ergebnis = null; W.suche = null; W.waehlen = false; abgleichVergessen(); auffrischen(); }
+    betreten: function () { W.ordner = null; W.fehler = null; W.ergebnis = null; W.suche = null; W.waehlen = false; P.cloudflare.betreten(); abgleichVergessen(); auffrischen(); }
   };
 })();

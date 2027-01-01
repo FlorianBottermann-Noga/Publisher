@@ -877,6 +877,7 @@ pub fn schluessel_name_gueltig(n: &str) -> bool {
         || n == crate::protokoll::ANKER
         || n == crate::schaufenster::webspace::SSH_SCHLUESSEL
         || n == crate::schaufenster::webspace::SFTP_PASSWORT
+        || n == crate::schaufenster::cloudflare::TOKEN
         || n.strip_prefix("briefkasten-").is_some_and(nummer)
         || n.strip_prefix("inhalt-").is_some_and(hex32)
 }
@@ -885,9 +886,10 @@ pub fn schluessel_name_gueltig(n: &str) -> bool {
 /// geben). Eine ältere Datenbank (vor einer Migration) kennt manche Tabellen noch nicht; was sich
 /// nicht lesen lässt, gibt es dort nicht.
 async fn schluessel_namen(db: &Pool) -> (BTreeSet<String>, BTreeSet<String>) {
+    use crate::schaufenster::cloudflare::TOKEN as CLOUDFLARE;
     use crate::schaufenster::webspace::{SFTP_PASSWORT, SSH_SCHLUESSEL};
     let mut erwartet = BTreeSet::new();
-    let mut moeglich: BTreeSet<String> = [crate::statik::STANDSCHLUESSEL, crate::protokoll::ANKER, SSH_SCHLUESSEL, SFTP_PASSWORT].iter().map(|n| n.to_string()).collect();
+    let mut moeglich: BTreeSet<String> = [crate::statik::STANDSCHLUESSEL, crate::protokoll::ANKER, SSH_SCHLUESSEL, SFTP_PASSWORT, CLOUDFLARE].iter().map(|n| n.to_string()).collect();
     if crate::db::einstellung(db, crate::statik::EINSTELLUNG_SCHLUESSEL).await.ok().flatten().is_some() {
         erwartet.insert(crate::statik::STANDSCHLUESSEL.to_string());
     }
@@ -903,6 +905,8 @@ async fn schluessel_namen(db: &Pool) -> (BTreeSet<String>, BTreeSet<String>) {
         }
         _ => {}
     }
+    let cloudflare: Option<i64> = sqlx::query_scalar("SELECT id FROM cloudflare WHERE id = 1").fetch_optional(db).await.ok().flatten();
+    if cloudflare.is_some() { erwartet.insert(CLOUDFLARE.to_string()); }
     // Texte und, ab Etappe 2c, Seiten (sie sind Texte).
     let ids: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM texte WHERE website_schutz = 'schluessel'").fetch_all(db).await.unwrap_or_default();
     erwartet.extend(ids.into_iter().map(crate::statik::verschluesselung::name));
@@ -1669,15 +1673,16 @@ pub async fn eigene_schluessel(db: &Pool) -> BTreeSet<String> {
 /// Werkstatt als ihre erkennt (`kandidaten`: was die Datenbank vorher und die aus der Sicherung
 /// kennen), die die Sicherung aber nicht enthält. Es gelten nur die Schlüssel der Sicherung. Fehlte
 /// ein Eintrag schon beim Sichern im Schlüsselbund (`schluessel_fehlen`), bleibt er, wie er ist;
-/// nie aber der Zugang zum Webspace: Ein SSH-Schlüssel oder Passwort, das die Sicherung nicht
-/// nennt, gehört womöglich zu einem anderen Host.
+/// nie aber der Zugang zum Webspace oder zu Cloudflare: Ein SSH-Schlüssel, Passwort oder Token, das
+/// die Sicherung nicht nennt, gehört womöglich zu einem anderen Host oder Konto.
 pub fn ueberzaehlig(kandidaten: &BTreeSet<String>, e: &Entpackt) -> Vec<String> {
+    use crate::schaufenster::cloudflare::TOKEN as CLOUDFLARE;
     use crate::schaufenster::webspace::{SFTP_PASSWORT, SSH_SCHLUESSEL};
     let in_sicherung: BTreeSet<&str> = e.schluessel.iter().map(|k| k.name.as_str()).collect();
     kandidaten
         .iter()
         .filter(|n| schluessel_name_gueltig(n) && !in_sicherung.contains(n.as_str()))
-        .filter(|n| [SSH_SCHLUESSEL, SFTP_PASSWORT].contains(&n.as_str()) || !e.manifest.schluessel_fehlen.contains(n))
+        .filter(|n| [SSH_SCHLUESSEL, SFTP_PASSWORT, CLOUDFLARE].contains(&n.as_str()) || !e.manifest.schluessel_fehlen.contains(n))
         .cloned()
         .collect()
 }

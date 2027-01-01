@@ -121,9 +121,10 @@ pub async fn koerper_lesen(koerper: axum::body::Body, grenze: usize) -> Option<z
 ///
 /// Die Liste ist die Antwort an die Oberfläche, nicht der Schutz: Bauen, Hochladen und jede
 /// Verbindung prüfen die Website-Funktion selbst (`statik::nachziehen`,
-/// `hochladen::hochladen_gesperrt`, `webspace::zugang`, `pruefung::Netz::neu`).
+/// `hochladen::hochladen_gesperrt`, `webspace::zugang`, `pruefung::Netz::neu`, `cloudflare::Netz::neu`).
 pub fn braucht_website(name: &str) -> bool {
     name.starts_with("webspace_")
+        || name.starts_with("cloudflare_")
         || name.starts_with("quarantaene_")
         || matches!(
             name,

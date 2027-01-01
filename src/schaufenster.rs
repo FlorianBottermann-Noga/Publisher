@@ -5,6 +5,7 @@
 //!   Wurzel (Web-Ordner oder `publisher/`) und einen geprüften relativen Pfad; die Werkstatt folgt
 //!   auf dem Server keiner Verknüpfung.
 //! - [`webspace`]: Einrichtung Schritt für Schritt und Verbinden mit dem gemerkten Zugang.
+//! - [`cloudflare`]: Cloudflare Pages statt eines Webspace; eine Website hat nur eines von beiden.
 //! - [`hochladen`]: Unterschied zwischen Ausgabe und Webspace, Übertragung in der Reihenfolge der
 //!   Sicherheit, Fortsetzen nach einem Abbruch.
 //! - [`pruefung`]: Prüfung der Adresse (Probedatei über HTTPS) und Selbstprüfung der Website.
@@ -24,6 +25,7 @@ pub mod abgleich;
 pub mod abholen;
 pub mod briefe;
 pub mod briefkasten;
+pub mod cloudflare;
 pub mod hochladen;
 pub mod notfall;
 pub mod probe;
@@ -49,6 +51,8 @@ pub const BEFEHLE: &[Vertrag] = &[
     schreiben("webspace_ordner_setzen"),
     schreiben("webspace_ordner_finden"),
     schreiben("webspace_trennen"),
+    schreiben("cloudflare_verbinden"),
+    schreiben("cloudflare_trennen"),
     schreiben("webspace_hochladen"),
     schreiben("webspace_adresse_pruefen"),
     schreiben("webspace_pruefen"),
@@ -80,6 +84,8 @@ pub async fn ausfuehren(k: &Kontext, name: &str, a: &Value) -> Option<Ergebnis<V
         "webspace_ordner_setzen" => webspace::ordner_setzen(k, a).await,
         "webspace_ordner_finden" => pruefung::ordner_finden(k).await,
         "webspace_trennen" => webspace::trennen(k).await,
+        "cloudflare_verbinden" => cloudflare::verbinden(k, a).await,
+        "cloudflare_trennen" => cloudflare::trennen(k).await,
         "webspace_hochladen" => hochladen_befehl(k, a).await,
         "webspace_adresse_pruefen" => pruefung::adresse_pruefen(k).await,
         "webspace_pruefen" => pruefung::pruefen_befehl(k).await,
@@ -135,13 +141,19 @@ pub async fn nachholen(z: &Status) -> Ergebnis<bool> {
     Ok(true)
 }
 
-/// Nach dem Veröffentlichen (docs/UMBAU.md › 12.3, „Hochladen“): Ist ein Webspace eingerichtet und
+/// Hat die Website ein Ziel, auf das die Werkstatt übertragen kann (ein eingerichteter Webspace oder
+/// Cloudflare Pages)?
+pub async fn ziel_da(z: &Status) -> Ergebnis<bool> {
+    Ok(webspace::zeile(z).await?.is_some_and(|w| w.eingerichtet()) || cloudflare::zeile(z).await?.is_some())
+}
+
+/// Nach dem Veröffentlichen (docs/UMBAU.md › 12.3, „Hochladen“): Hat die Website ein Ziel ([`ziel_da`]) und ist
 /// die neue Ausgabe hochladbar, geht sie gleich hinaus. `None`: nichts hochzuladen (auch bei
 /// ausgeschalteter Website-Funktion). Mit `warten` der Bericht, sonst `{gestartet, fortschritt}`
 /// wie `webspace_hochladen`.
 pub async fn nach_veroeffentlichen(z: &Status, warten: bool) -> Ergebnis<Option<Value>> {
     if !z.website_an() { return Ok(None); }
-    if !webspace::zeile(z).await?.is_some_and(|w| w.eingerichtet()) { return Ok(None); }
+    if !ziel_da(z).await? { return Ok(None); }
     let lage = crate::statik::lage(z).await?;
     if lage.ordner.is_none() || lage.fehler.is_some() || lage.veraltet || lage.nicht_hochladbar.is_some() { return Ok(None); }
     if warten { return Ok(Some(crate::befehle::wert(hochladen::hochladen(z).await?)?)); }
