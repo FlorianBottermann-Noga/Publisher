@@ -873,7 +873,8 @@
         B.toastKnoten()),
       rechts,
       // Fenster der Werkstatt (neue Website, Entfernen, neuer Schlüssel; seiten/werkstatt.js).
-      P.werkstatt ? P.werkstatt.ueber(z) : null,
+      // Darunter, wenn keines offen ist: die Frage nach dem Öffnen eines Dokuments (dokumente.js).
+      (P.werkstatt ? P.werkstatt.ueber(z) : null) || P.dokumente.fenster(),
       // „Kategorien verwalten“ (seiten/taxonomie.js): dasselbe Fenster von jeder Seite aus.
       P.kategorienFenster(),
       // Das Fenster „Veröffentlichen“ (website.js).
@@ -903,6 +904,7 @@
       }
       B.daten("webVeroeff", "website_veroeffentlichung");
       P.start(app, bau, { basis: "/admin/", start: "website" });
+      P.dokumente.starten(w);
     });
   });
 })();

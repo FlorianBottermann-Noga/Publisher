@@ -640,6 +640,13 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   liest sie selbst in Stücken von der Platte (`werkstatt_bibliothek_hinzufuegen`,
   `ablage::annehmen_von_platte`); ein Original geht über „Speichern unter“ hinaus
   (`werkstatt_bibliothek_speichern`). Die Pfade nennt nur der Dialog, nie die Oberfläche.
+- **Dokumente öffnen:** Den Pfad nennt der Dialog oder das System beim Start („Öffnen mit“,
+  docs/ARCHITEKTUR.md). Die Oberfläche sieht nur den Dateinamen und eine Nummer, mit der das Original in
+  die Bibliothek kann; einen Pfad nimmt kein Befehl entgegen. Wer Publisher mit einem Pfad startet, braucht
+  dafür schon das Benutzerkonto und erreicht nur, dass ein Text in der Schreibwerkstatt entsteht; ins Netz
+  geht davon nichts von selbst. Gelesen wird nur eine gewöhnliche Datei bis 100 MB, im Kern, ohne Makros,
+  ohne Nachladen von Bildern oder Vorlagen und ohne fremdes Programm. Die Leser begrenzen Tiefe, Zeilen und
+  ausgepackte Größe; eine beschädigte Datei ergibt eine Meldung (`tests/dokumente.rs`).
 - **Vorschau getrennt:** Die Vorschau der Website läuft in einer eigenen Herkunft ohne Zugang zur
   Schnittstelle (`http://vorschau.localhost/` unter Windows, sonst `vorschau://localhost/`;
   `src/herkunft.rs`). Ihr Router kennt nur GET und HEAD, weder `/api` noch `/admin`. Jede Antwort

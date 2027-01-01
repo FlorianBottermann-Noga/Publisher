@@ -283,7 +283,7 @@
       datenordner: daten, datenordnerVorgabe: WURZEL, datenordnerErreichbar: w.datenordnerErreichbar !== false,
       datenordnerWaehlbar: !w.schluessel && !w.websites.length,
       sicherungsordner: w.sicherungsordner || null, sicherungsordnerErreichbar: !w.sicherungsordner || w.sicherungsordnerErreichbar !== false, dialog: !!w.dialog, ablageOhneVerlauf: !!w.ablageOhneVerlauf,
-      hintergrund: !!w.hintergrund, hintergrundGefragt: !!w.hintergrundGefragt, infobereich: !!w.infobereich, websiteFunktion: !w.websiteAus,
+      hintergrund: !!w.hintergrund, hintergrundGefragt: !!w.hintergrundGefragt, infobereich: !!w.infobereich, dokumenteWartend: (w.dokumente || []).length, websiteFunktion: !w.websiteAus,
       // Die Herkunft der Vorschau; in der Attrappe dieselbe wie die Oberfläche (der Prüfserver hat
       // eine eigene, siehe werkzeuge/browserablauf.sh).
       vorschau: "" };

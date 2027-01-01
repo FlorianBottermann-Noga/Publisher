@@ -150,6 +150,13 @@ Publisher steht danach im Programmmenü, oder du startest es mit `publisher`. F�
 Infobereich (Weiterlaufen im Hintergrund) bringt das .deb `libayatana-appindicator3` gleich mit, das
 .rpm empfiehlt `libayatana-appindicator-gtk3`; fehlt es, beendet Schließen das Programm. Die Websites liegen in `~/.local/share/publisher/`.
 
+**Word-Dokumente mit Publisher öffnen:** Klicke in der Dateiverwaltung mit der rechten Maustaste auf eine
+Word-Datei, wähle **Öffnen mit …** und dann **Publisher**. Soll Publisher diese Dateien immer öffnen, schalte
+im selben Fenster **Immer für diesen Dateityp verwenden** ein. Das geht je Dateityp: `.docx`, `.doc`, `.odt`
+und `.rtf`. Das Dokument wird ein Text im Editor; danach fragt Publisher, ob das Original auch in die
+Bibliothek soll. Die Datei selbst bleibt, wie sie ist. Als Word-Datei speicherst du den Text über
+**Exportieren › Als Word speichern …**.
+
 ## Der erste Start
 
 Die **Sprache von Publisher** wählst du oben rechts im Menü, auf jedem Schritt. Die Einrichtung

@@ -90,7 +90,7 @@ zeroize = "1"
 # Web-Ordners liest HTML mit dem Tokenizer von html5ever, so wie ein Browser.
 ed25519-dalek = "2"
 html5ever = "0.40"
-# Word-Dokumente (.docx) lesen: XML Ereignis für Ereignis, ohne DOM (`src/dokumente/docx_lesen.rs`).
+# Dokumente (.docx, .odt) lesen: XML Ereignis für Ereignis, ohne DOM (`src/dokumente/docx_lesen.rs`, `odt_lesen.rs`).
 quick-xml = "0.42"
 # Word 97 bis 2003 (.doc) und RTF lesen (`src/dokumente/doc_lesen.rs`, `rtf_lesen.rs`): die Hülle der
 # alten Word-Datei und die Zeichentabellen der Codeseiten. Beide bringt der Bau ohnehin mit (Tauri, axum).

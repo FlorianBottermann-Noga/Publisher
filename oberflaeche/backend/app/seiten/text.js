@@ -202,56 +202,40 @@
 
   P.texte("band", {
     de: {
-      band: "Werkzeugleiste", oeffnen: "Word-Dokument öffnen …",
+      band: "Werkzeugleiste", oeffnen: "Dokument öffnen …",
       alsWord: "Als Word speichern …", alsPdf: "Als PDF speichern …", drucken: "Drucken …", pdfDialog: "Wähle im Druckdialog „Als PDF speichern“.", seitenzahlen: "Seitenzahlen",
       unterstrichen: "Unterstrichen", durchgestrichen: "Durchgestrichen", nummerierung: "Nummerierung", links: "Linksbündig", zentriert: "Zentriert", blocksatz: "Blocksatz",
       standard: "Standard", ue: "Überschrift {n}", umbruch: "Seitenumbruch",
       gEinrichten: "Seite einrichten", format: "Format", ausrichtung: "Ausrichtung", hoch: "Hochformat", quer: "Querformat", raender: "Seitenränder", rNormal: "Normal", rSchmal: "Schmal", rBreit: "Breit",
       lesen: "Lesemodus", lesenAus: "Lesemodus beenden", kleiner: "Schrift kleiner", groesser: "Schrift größer", seitenfarbe: "Seitenfarbe", fWeiss: "Weiß", fSepia: "Sepia", fDunkel: "Dunkel", leseDauer: "{w} Wörter · etwa {n} Min. Lesezeit", web: "Weblayout", druck: "Drucklayout",
-      gespeichertAls: "Gespeichert: {x}", geoeffnet: "„{x}“ ist als neuer Text geöffnet.", nurProgramm: "Das geht im Programmfenster von Publisher.",
-      hTitel: "Nicht alles kam mit", hIntro: "Der Text ist angelegt. Aus dem Word-Dokument fehlt:",
-      hGrafiken: "{n} Grafiken (etwa Diagramme, Formen oder Bilder in anderen Formaten). Texte zeigen PNG, JPEG, GIF und WebP.",
-      hKeinBild: "„{x}“ ist kein Bild, das ein Text zeigen kann. Die Datei liegt in der Bibliothek.", hBildFehler: "„{x}“: {grund}",
-      hTabelle: "Eine Tabelle war zu groß für einen Text.", hKopfFuss: "Kopf- und Fußzeilen."
+      gespeichertAls: "Gespeichert: {x}", nurProgramm: "Das geht im Programmfenster von Publisher."
     },
     en: {
-      band: "Toolbar", oeffnen: "Open Word document …",
+      band: "Toolbar", oeffnen: "Open document …",
       alsWord: "Save as Word …", alsPdf: "Save as PDF …", drucken: "Print …", pdfDialog: "Choose “Save as PDF” in the print dialog.", seitenzahlen: "Page numbers",
       unterstrichen: "Underline", durchgestrichen: "Strikethrough", nummerierung: "Numbering", links: "Align left", zentriert: "Centre", blocksatz: "Justify",
       standard: "Normal", ue: "Heading {n}", umbruch: "Page break",
       gEinrichten: "Page setup", format: "Size", ausrichtung: "Orientation", hoch: "Portrait", quer: "Landscape", raender: "Margins", rNormal: "Normal", rSchmal: "Narrow", rBreit: "Wide",
       lesen: "Read mode", lesenAus: "Leave read mode", kleiner: "Smaller text", groesser: "Larger text", seitenfarbe: "Page colour", fWeiss: "White", fSepia: "Sepia", fDunkel: "Dark", leseDauer: "{w} words · about {n} min read", web: "Web layout", druck: "Print layout",
-      gespeichertAls: "Saved: {x}", geoeffnet: "“{x}” is open as a new text.", nurProgramm: "This works in the Publisher program window.",
-      hTitel: "Not everything came along", hIntro: "The text has been created. Missing from the Word document:",
-      hGrafiken: "{n} graphics (such as charts, shapes or images in other formats). Texts show PNG, JPEG, GIF and WebP.",
-      hKeinBild: "“{x}” is not an image a text can show. The file is in the library.", hBildFehler: "“{x}”: {grund}",
-      hTabelle: "A table was too large for a text.", hKopfFuss: "Headers and footers."
+      gespeichertAls: "Saved: {x}", nurProgramm: "This works in the Publisher program window."
     },
     fr: {
-      band: "Barre d’outils", oeffnen: "Ouvrir un document Word …",
+      band: "Barre d’outils", oeffnen: "Ouvrir un document …",
       alsWord: "Enregistrer au format Word …", alsPdf: "Enregistrer au format PDF …", drucken: "Imprimer …", pdfDialog: "Choisis « Enregistrer au format PDF » dans la boîte de dialogue d’impression.", seitenzahlen: "Numéros de page",
       unterstrichen: "Souligné", durchgestrichen: "Barré", nummerierung: "Numérotation", links: "Aligner à gauche", zentriert: "Centrer", blocksatz: "Justifier",
       standard: "Normal", ue: "Titre {n}", umbruch: "Saut de page",
       gEinrichten: "Mise en page", format: "Taille", ausrichtung: "Orientation", hoch: "Portrait", quer: "Paysage", raender: "Marges", rNormal: "Normales", rSchmal: "Étroites", rBreit: "Larges",
       lesen: "Mode lecture", lesenAus: "Quitter le mode lecture", kleiner: "Texte plus petit", groesser: "Texte plus grand", seitenfarbe: "Couleur de page", fWeiss: "Blanc", fSepia: "Sépia", fDunkel: "Sombre", leseDauer: "{w} mots · environ {n} min de lecture", web: "Web", druck: "Page",
-      gespeichertAls: "Enregistré : {x}", geoeffnet: "« {x} » est ouvert comme nouveau texte.", nurProgramm: "Cela fonctionne dans la fenêtre du programme Publisher.",
-      hTitel: "Tout n’a pas été repris", hIntro: "Le texte est créé. Il manque du document Word :",
-      hGrafiken: "{n} graphiques (diagrammes, formes ou images d’autres formats). Les textes affichent PNG, JPEG, GIF et WebP.",
-      hKeinBild: "« {x} » n’est pas une image qu’un texte peut afficher. Le fichier est dans la bibliothèque.", hBildFehler: "« {x} » : {grund}",
-      hTabelle: "Un tableau était trop grand pour un texte.", hKopfFuss: "Les en-têtes et pieds de page."
+      gespeichertAls: "Enregistré : {x}", nurProgramm: "Cela fonctionne dans la fenêtre du programme Publisher."
     },
     es: {
-      band: "Barra de herramientas", oeffnen: "Abrir documento de Word …",
+      band: "Barra de herramientas", oeffnen: "Abrir documento …",
       alsWord: "Guardar como Word …", alsPdf: "Guardar como PDF …", drucken: "Imprimir …", pdfDialog: "Elige «Guardar como PDF» en el cuadro de diálogo de impresión.", seitenzahlen: "Números de página",
       unterstrichen: "Subrayado", durchgestrichen: "Tachado", nummerierung: "Numeración", links: "Alinear a la izquierda", zentriert: "Centrar", blocksatz: "Justificar",
       standard: "Normal", ue: "Título {n}", umbruch: "Salto de página",
       gEinrichten: "Configurar página", format: "Tamaño", ausrichtung: "Orientación", hoch: "Vertical", quer: "Horizontal", raender: "Márgenes", rNormal: "Normal", rSchmal: "Estrecho", rBreit: "Ancho",
       lesen: "Modo de lectura", lesenAus: "Salir del modo de lectura", kleiner: "Texto más pequeño", groesser: "Texto más grande", seitenfarbe: "Color de página", fWeiss: "Blanco", fSepia: "Sepia", fDunkel: "Oscuro", leseDauer: "{w} palabras · unos {n} min de lectura", web: "Diseño web", druck: "Diseño de impresión",
-      gespeichertAls: "Guardado: {x}", geoeffnet: "«{x}» está abierto como texto nuevo.", nurProgramm: "Esto funciona en la ventana del programa Publisher.",
-      hTitel: "No todo se transfirió", hIntro: "El texto está creado. Falta del documento de Word:",
-      hGrafiken: "{n} gráficos (como diagramas, formas o imágenes en otros formatos). Los textos muestran PNG, JPEG, GIF y WebP.",
-      hKeinBild: "«{x}» no es una imagen que un texto pueda mostrar. El archivo está en la biblioteca.", hBildFehler: "«{x}»: {grund}",
-      hTabelle: "Una tabla era demasiado grande para un texto.", hKopfFuss: "Encabezados y pies de página."
+      gespeichertAls: "Guardado: {x}", nurProgramm: "Esto funciona en la ventana del programa Publisher."
     }
   });
   /* Die Werkzeugleiste (ab 1.0.0 statt des Menübands), die ruhige Zeile unter dem Titel und die Karten der
@@ -1707,7 +1691,7 @@
         { k: "text-band-pdf", ic: "file-pdf", text: t("band.alsPdf"), fenster: true, tun: function () { pdfSpeichern(d); } },
         { k: "text-band-drucken", ic: "printer", text: t("band.drucken"), taste: "Mod+P", fenster: true, tun: function () { drucken(d); } }],
       seite: { k: "text-band-seite", ic: "file", text: t("band.gEinrichten") + " …", popup: "dialog", fenster: true, tun: function () { P.setze({ offen: "tseite" }); } },
-      oeffnen: { k: "text-band-oeffnen", ic: "folder-open", text: t("band.oeffnen"), fenster: true, tun: docxOeffnen },
+      oeffnen: { k: "text-band-oeffnen", ic: "folder-open", text: t("band.oeffnen"), fenster: true, tun: dokumentOeffnen },
       versionen: { k: "text-band-versionen", ic: "clock-counter-clockwise", text: t("wl.versionen"), popup: "dialog", fenster: true, tun: function () { P.setze({ offen: "tverlauf" }); } },
       lesen: { k: "text-band-lesen", ic: "book-open-text", text: t("band.lesen"), fenster: true, tun: function () { lesemodus(true); } },
       vollbild: { k: "text-vollbild", ic: s.fokus ? "corners-in" : "corners-out", text: t(s.fokus ? "textSeite.vollbildAus" : "text.vollbild"), taste: s.fokus ? "Esc" : null, fenster: true, tun: function () { vollbildSetzen(!s.fokus); } }
@@ -2131,31 +2115,8 @@
       if (r && r.gespeichert) B.toast(t("band.gespeichertAls", { x: String(r.gespeichert).split(/[\\/]/).pop() }));
     }, nurProgramm);
   }
-  /** „Word-Dokument öffnen“: Es wird ein neuer Text; was nicht mitkam, sagt ein Fenster. */
-  var docxHinweise = null;
-  function docxOeffnen() {
-    Verbindung.werkstatt("werkstatt_text_docx_oeffnen", {}).then(function (r) {
-      if (!r || !r.id) return;
-      B.neuLaden("texte");
-      P.navigiere("text", r.id);
-      B.toast(t("band.geoeffnet", { x: r.titel || t("text.titelLos") }));
-      if (r.hinweise && r.hinweise.length) { docxHinweise = r.hinweise; setTimeout(function () { P.setze({ offen: "tdocx" }); }, 0); }
-    }, nurProgramm);
-  }
-  function hinweisText(x) {
-    if (x.code === "grafiken") return t("band.hGrafiken", { n: x.anzahl });
-    if (x.code === "kein_bild") return t("band.hKeinBild", { x: x.name });
-    if (x.code === "bild_fehler") return t("band.hBildFehler", { x: x.name, grund: x.text || "" });
-    if (x.code === "tabelle_zu_gross") return t("band.hTabelle");
-    if (x.code === "kopf_fuss") return t("band.hKopfFuss");
-    return String(x.code || x);
-  }
-  function hinweisFenster() {
-    var l = docxHinweise || [];
-    return B.dialog({ titel: t("band.hTitel"), icon: "info", breite: "560px", k: "text-docx-hinweise",
-      onSchliessen: function () { docxHinweise = null; P.setze({ offen: null }); },
-      inhalt: [h("p", { class: "ta-satz" }, t("band.hIntro")), h("ul", { class: "ta-docx-hinweise" }, l.map(function (x) { return h("li", null, hinweisText(x)); }))] });
-  }
+  /** „Dokument öffnen“: Es wird ein neuer Text (dokumente.js). */
+  function dokumentOeffnen() { P.dokumente.waehlen().then(null, nurProgramm); }
   /** Ansicht: Weblayout (Fließtext) oder Drucklayout (Seiten); auf dem Handy immer Fließtext. */
   function ansichtSetzen(d, a) { d.ansicht = a; d.zoom = null; P.editor.merken("ansicht", a); P.planen(); }
   function seitenAnsicht(d) {
@@ -2419,7 +2380,6 @@
       var o = z.offen, modal = null;
       if (o === "tverlauf") modal = verlaufFenster(d);
       else if (o && String(o).indexOf("tversion:") === 0) modal = versionFenster(d, +String(o).slice(9));
-      else if (o === "tdocx" && docxHinweise) modal = hinweisFenster();
       else if (o === "tseite" && !ohneDruck(d)) modal = seiteFenster(d);
       else if (o === GALERIE) modal = galerieFenster(d);
 

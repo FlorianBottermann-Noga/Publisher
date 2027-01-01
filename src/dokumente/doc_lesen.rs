@@ -589,7 +589,7 @@ fn beschreibung(kopf: u16, inhalt: &[u8]) -> Option<String> {
         if art & 0x8000 == 0 { continue; }
         if art & 0x3FFF == 0x0381 {
             let t = stueck(inhalt, ort, wert)?;
-            return Some(String::from_utf16_lossy(&t.chunks_exact(2).map(|z| u16::from_le_bytes([z[0], z[1]])).take_while(|z| *z != 0).collect::<Vec<_>>()));
+            return Some(String::from_utf16_lossy(&t.as_chunks().0.iter().map(|z| u16::from_le_bytes(*z)).take_while(|z| *z != 0).collect::<Vec<_>>()));
         }
         ort = ort.checked_add(wert)?;
     }

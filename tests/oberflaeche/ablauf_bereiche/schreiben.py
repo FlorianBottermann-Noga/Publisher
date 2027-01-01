@@ -2016,8 +2016,7 @@ async def word_100(b, basis):
     den Tastenkürzeln von Word, „Seite einrichten“ unter „Mehr“ (A4 quer und die Ränder ändern Papier und
     Satzspiegel, der Schalter „Seitenzahlen“ bleibt), kein Lineal und keine Doppelseite mehr, Wortzahl in
     der Statusleiste; „Exportieren“ als Word mit den Seitenangaben samt Seitenzahlen und als PDF mit den
-    Maßen des Blatts (den Druckbogen selbst prüft der Bereich „druck“) und „Word-Dokument öffnen“ als neuer
-    Text mit dem Fenster „Nicht alles kam mit“. Ohne Dialog des Systems sagt eine Meldung, dass es im
+    Maßen des Blatts (den Druckbogen selbst prüft der Bereich „druck“). Ohne Dialog des Systems sagt eine Meldung, dass es im
     Programmfenster geht."""
     fehler = []
     k = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="de-DE")
@@ -2141,19 +2140,104 @@ async def word_100(b, basis):
     assert w["format"] == "docx" and w["seite"] == {"format": "a4", "ausrichtung": "quer", "raender": "schmal", "seitenzahlen": True}, w
     schritt("Exportieren: PDF mit den Maßen des Blatts (aus dem Druckbogen), Word mit Format, Ausrichtung, Rändern und Seitenzahlen (an und aus, auch mit F12); ohne Dialog des Systems eine Meldung")
 
-    await p.evaluate("""() => window.__PUBLISHER_ATTRAPPE__.werkstattAendern(w => { w.dialogWahl = { docx: { titel: 'Brief an Kim', bloecke: [
-      { art: 'ueberschrift', text: 'Liebe Kim', daten: { ebene: 1 } }, { art: 'absatz', text: 'Herzliche Grüße von Alex Beispiel' }],
-      hinweise: [{ code: 'kopf_fuss' }, { code: 'grafiken', anzahl: 2 }] } }; })""")
+    assert not fehler, fehler[:3]
+    await k.close()
+
+
+async def dokumente_oeffnen_130(b, basis):
+    """Dokumente öffnen (ab 1.3.0; app/dokumente.js): „Dokument öffnen …“ unter „Mehr“ und Dokumente, die
+    das System übergibt („Öffnen mit“, Doppelklick). Jedes wird ein Text im Editor; dann fragt ein Fenster,
+    ob das Original auch in die Bibliothek soll, und nennt darin, was nicht mitkam. „Nein“ und Esc nehmen
+    nichts auf, dieselbe Datei öffnet ihren Text ohne neue Frage, und was nicht aufging, steht mit Grund da."""
+    fehler = []
+    k = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="de-DE")
+    p = await k.new_page()
+    p.on("pageerror", lambda e: fehler.append("Skriptfehler: " + str(e)))
+    await p.goto(adresse(basis) + "?neu")
+    await p.goto(adresse(basis, "schreibwerkstatt", "texte", "t-stadtklima"))
+    await expect(p.locator(".ta-blatt")).to_be_visible()
+    await bereit(p)
+    frage = p.get_by_role("dialog", name="Auch in die Bibliothek aufnehmen?")
+    toast = p.locator(".pb-toast")
+    aufgenommen = "() => window.__PUBLISHER_ATTRAPPE__.werkstattLesen().aufgenommen || null"
+
+    async def vorbereiten(feld, wert):
+        await p.evaluate("([f, v]) => window.__PUBLISHER_ATTRAPPE__.werkstattAendern(w => { w.dialog = true; if (f === 'dialog') w.dialogWahl = { dokument: v }; else w.dokumente = v; })", [feld, wert])
+
+    async def melden():
+        # So meldet die Hülle, dass ein zweiter Start Dokumente übergeben hat.
+        await p.evaluate("() => window.dispatchEvent(new Event('publisher-dokumente'))")
+
+    brief = {"name": "Brief an Kim.docx", "titel": "Brief an Kim", "hinweise": [{"code": "kopf_fuss"}, {"code": "grafiken", "anzahl": 2}], "bloecke": [
+        {"art": "ueberschrift", "text": "Liebe Kim", "daten": {"ebene": 1}}, {"art": "absatz", "text": "Herzliche Grüße von Alex Beispiel"}]}
     await werkzeug(p, "text-band-oeffnen")
-    fenster = p.get_by_role("dialog", name="Nicht alles kam mit")
-    await expect(fenster).to_be_visible()
-    await expect(fenster).to_contain_text("Kopf- und Fußzeilen.")
-    await expect(fenster).to_contain_text("2 Grafiken")
+    await expect(toast).to_contain_text("Das geht im Programmfenster von Publisher.")
+    await vorbereiten("dialog", brief)
+    await werkzeug(p, "text-band-oeffnen")
+    await expect(frage).to_be_visible()
+    await expect(frage).to_contain_text("„Brief an Kim.docx“ ist jetzt ein Text in Publisher. Die Datei selbst bleibt unverändert.")
+    await expect(frage.locator("li")).to_have_text(["Kopf- und Fußzeilen.", re.compile("^2 Grafiken")])
+    await expect(frage.get_by_role("button", name="Ja, aufnehmen")).to_be_focused()
+    # Hinter der Frage steht der Text schon im Editor.
     await krumen_sind(p, "Alle Texte", titel="Brief an Kim")
     await expect(p.locator("[data-blatt] .ta-h1").first).to_have_text("Liebe Kim")
+    await p.screenshot(path=fotopfad("dokument-frage.png"))
+    await frage.get_by_role("button", name="Ja, aufnehmen").click()
+    await expect(frage).to_have_count(0)
+    await expect(toast).to_contain_text("Das Original liegt in der Bibliothek.")
+    assert await p.evaluate(aufgenommen) == ["Brief an Kim.docx"]
+    schritt("Dokument öffnen: ein neuer Text im Editor, dann die Frage nach der Bibliothek mit dem, was nicht mitkam; „Ja, aufnehmen“ nimmt das Original auf")
+
+    # Vom System übergeben: von jeder Seite aus, auch wenn sie gerade erst lädt.
+    notiz = {"name": "Notiz.odt", "titel": "Notiz", "bloecke": [{"art": "absatz", "text": "Nur eine Zeile."}]}
+    await p.goto(adresse(basis, "bibliothek"))
+    await expect(p.locator("h1.pb-seitentitel")).to_contain_text("Bibliothek")
+    await vorbereiten("aussen", [notiz])
+    await melden()
+    await expect(frage).to_contain_text("„Notiz.odt“ ist jetzt ein Text in Publisher.")
+    await expect(frage.locator("li")).to_have_count(0)
+    await krumen_sind(p, "Alle Texte", titel="Notiz")
     await p.keyboard.press("Escape")
-    await expect(fenster).to_have_count(0)
-    schritt("Word-Dokument öffnen: ein neuer Text mit Titel und Bausteinen, was nicht mitkam, sagt ein Fenster")
+    await expect(frage).to_have_count(0)
+    await vorbereiten("aussen", [brief])
+    await p.goto(adresse(basis))
+    await expect(toast).to_contain_text("„Brief an Kim.docx“ war schon geöffnet. Hier ist dein Text dazu.")
+    await krumen_sind(p, "Alle Texte", titel="Brief an Kim")
+    await expect(p.get_by_role("dialog")).to_have_count(0)
+    schritt("Vom System übergeben: beim Start und im laufenden Publisher; eine bekannte Datei öffnet ihren Text ohne neue Frage, Esc nimmt nichts auf")
+
+    grund = "Das Dokument ließ sich nicht lesen. Gibt es die Datei noch, und darfst du sie öffnen?"
+    kaputt = [{"name": n, "fehler": grund} for n in ("Fort.docx", "Alt.doc")]
+    await vorbereiten("aussen", kaputt[:1])
+    await melden()
+    await expect(toast).to_have_attribute("role", "alert")
+    await expect(toast).to_contain_text("„Fort.docx“: Das Dokument ließ sich nicht lesen.")
+    await vorbereiten("aussen", kaputt)
+    await melden()
+    nicht = p.get_by_role("dialog", name="Nicht geöffnet")
+    await expect(nicht.locator("li")).to_have_text([re.compile("^„Fort.docx“: Das Dokument"), re.compile("^„Alt.doc“: Das Dokument")])
+    await expect(nicht.get_by_role("button")).to_have_count(1)
+    await p.keyboard.press("Escape")
+    await expect(nicht).to_have_count(0)
+    drei = [dict(brief, name="Eins.docx", titel="Eins"), dict(notiz, name="Zwei.rtf", titel="Zwei"), kaputt[0]]
+    await vorbereiten("aussen", drei[:1])
+    await melden()
+    await expect(frage).to_contain_text("„Eins.docx“ ist jetzt ein Text in Publisher.")
+    await expect(frage.locator("li").first).to_have_text("Kopf- und Fußzeilen.")
+    await vorbereiten("aussen", drei[1:])
+    await melden()
+    await expect(frage).to_contain_text("2 Dokumente stehen jetzt unter „Alle Texte“.")
+    await expect(frage.locator("li")).to_have_text(["„Eins.docx“: Kopf- und Fußzeilen.", re.compile("^„Eins.docx“: 2 Grafiken"), re.compile("^„Fort.docx“: Das Dokument")])
+    await krumen_sind(p, "Alle Texte", titel="Zwei")
+    await p.evaluate("() => P.setze({ anrede: 'sie' })")
+    await expect(frage).to_contain_text("Möchten Sie die Originale auch in die Bibliothek legen?")
+    await frage.get_by_role("button", name="Ja, aufnehmen").click()
+    await expect(toast).to_contain_text("2 Originale liegen in der Bibliothek.")
+    assert await p.evaluate(aufgenommen) == ["Eins.docx", "Zwei.rtf"]
+    await p.goto(adresse(basis, "schreibwerkstatt", "texte"))
+    for titel in ("Eins", "Zwei", "Notiz"):
+        await expect(p.get_by_role("link", name=titel, exact=True).first).to_be_visible()
+    schritt("Mehrere, auch nacheinander bei offener Frage: eine Frage für alle, was fehlt oder nicht aufging, mit dem Dateinamen")
     assert not fehler, fehler[:3]
     await k.close()
 
@@ -2474,4 +2558,4 @@ async def einfuegen_100(b, basis):
     await k.close()
 
 
-TEILE = [texte_kopf_032, editor_handy_032, einordnung_und_medienfilter, einordnung_beim_speichern, website_uebersicht_050, schreiben_050, textkacheln_051, papierkorb_0190, werkzeugleiste_100, ruhiger_start_100, einfuegen_100, word_100, lesemodus_100]
+TEILE = [texte_kopf_032, editor_handy_032, einordnung_und_medienfilter, einordnung_beim_speichern, website_uebersicht_050, schreiben_050, textkacheln_051, papierkorb_0190, werkzeugleiste_100, ruhiger_start_100, einfuegen_100, word_100, dokumente_oeffnen_130, lesemodus_100]

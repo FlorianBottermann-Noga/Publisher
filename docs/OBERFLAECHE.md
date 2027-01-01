@@ -23,7 +23,7 @@ gemeinsam/      symbole.js, kern.js (P), verbindung.js, bausteine.js (B), auswah
                 die Website, katalog.json; werkzeuge/schriften-holen.py), phosphor/ (nur die Lizenz
                 für die Netzwerk-Symbole der Website), bilder/symbol.svg
 backend/        index.html (Stile und Skripte in fester Reihenfolge, Marke <!--ATTRAPPE-->)
-backend/app/    Register, Rahmen und gemeinsame Teile (navigation.js, rahmen.js, ansichten.js, suche.js,
+backend/app/    Register, Rahmen und gemeinsame Teile (navigation.js, rahmen.js, dokumente.js, ansichten.js, suche.js,
                 medienfilter.js, bloecke.js, textstatus.js, beitragsschutz.js, editor_*.js,
                 bibliothek_ordner.js, die Rechtstexte, anrede_sie.js); seiten/ (eine Datei je Seite
                 oder Teil einer Seite); stil/ (seiten-schreiben, -listen, -website,
@@ -537,7 +537,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   (`text-vorschau`, nur für Seiten und Beiträge), „Exportieren“ (`text-band-export`: Als Word speichern
   `text-band-docx`, Als PDF speichern `text-band-pdf`, Drucken `text-band-drucken`) und „Mehr“
   (`text-band-mehr`): Unterstrichen, Durchgestrichen, Fußnote, Seitenumbruch, Trennlinie, Infokasten, zwei
-  Spalten, Seite einrichten (`text-band-seite`), Word-Dokument öffnen (`text-band-oeffnen`), Versionen
+  Spalten, Seite einrichten (`text-band-seite`), Dokument öffnen (`text-band-oeffnen`; danach die Frage nach der
+  Bibliothek, `dok-frage`, `backend/app/dokumente.js`), Versionen
   (`text-band-versionen`, von dort „Gesamten Verlauf anzeigen“), Lesemodus, Vollbild. In den Menüs steht
   rechts das Tastenkürzel (`P.kuerzel`, auf dem Mac mit ⌘; auf dem Handy keines).
 - **Die Leiste rollt nie** (`leisteAnpassen`, ein `ResizeObserver`): Wird es eng, fallen zuerst die Wörter

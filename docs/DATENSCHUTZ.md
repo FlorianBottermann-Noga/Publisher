@@ -178,6 +178,15 @@ mit Kennung und Titel (`oberflaeche/backend/app/rahmen.js`). Dieser Speicher lie
 Rechner und geht nirgends hin. Entfernst du eine Website, vergisst die Oberfläche, was sie für diese
 Website gemerkt hat (`P.vergessen`).
 
+#### Geöffnete Dokumente
+
+Öffnest du ein Dokument (Word, LibreOffice, RTF), liest Publisher es auf deinem Rechner. Text und Bilder
+kommen in die Website, das Original nur, wenn du der Frage danach zustimmst. Damit Publisher dasselbe
+Dokument wiedererkennt, merkt es sich je Website eine Prüfsumme aus Name und Inhalt mit der Kennung des
+Texts, höchstens 500 (Einstellung `dokumente.geoeffnet` in `werkstatt.sqlite`, `src/dokumente/oeffnen.rs`).
+Den Pfad speichert es nicht. Öffnet unter Linux ein zweiter Start ein Dokument, steht sein Pfad für
+Sekundenbruchteile in einer Datei im Ordner der Werkstatt, bis das laufende Publisher sie liest und löscht.
+
 #### Zugang zum Webspace
 
 Website › Webspace speichert in `werkstatt.sqlite` Rechnername, Port, Benutzername, den bestätigten

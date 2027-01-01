@@ -12,6 +12,11 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Nutzungsbedingungen für deine Website: Unter Website › Angaben wählst du dafür eine Seite; der Link steht im Fuß.
 - Website › Seiten: Am Ende jeder Zeile steht das Menü „⋯“ mit „Umbenennen“, „Zur Startseite machen“ und „In den Papierkorb“. Auch die Startseite lässt sich jetzt löschen, nach einer Rückfrage.
 - Wartungsmodus: Ein Schalter unter Website › Angaben zeigt statt der Website einen Hinweis, auf Wunsch mit deinem eigenen Satz. Er wirkt sofort. Impressum, Datenschutzerklärung und Nutzungsbedingungen bleiben erreichbar.
+- Publisher öffnet jetzt auch ältere Word-Dokumente (.doc ab Word 97), Dokumente von LibreOffice (.odt) und .rtf. „Dokument öffnen …“ steht im Editor unter „Mehr“ (⋯).
+- Linux: Publisher lässt sich als Standardprogramm für Word-Dokumente wählen. Klicke in der Dateiverwaltung mit der rechten Maustaste auf die Datei, dann auf „Öffnen mit …“ und „Publisher“. Das Dokument öffnet sich im Editor.
+- Nach dem Öffnen fragt Publisher, ob auch das Original in die Bibliothek soll. Die Datei selbst bleibt unverändert. Öffnest du dieselbe Datei noch einmal, kommt der Text, den es dazu schon gibt.
+- Bilder aus Word-Dokumenten, die bisher manchmal fehlten, kommen jetzt mit.
+- Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate und die Frage nach dem Original.
 
 ## 1.2.0
 

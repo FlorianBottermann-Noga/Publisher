@@ -247,11 +247,18 @@ Website kennen keine Seite: Ein Text mit dem Ort „Seite der Website“ hat dar
 Seitenumbruch noch „Seite einrichten“; exportieren lässt er sich.
 
 **Word** setzt der Kern selbst (`src/dokumente/`), mit den Formatvorlagen von Word, und nur im
-Programmfenster über den Dialog des Systems (`werkstatt_text_speichern_als`,
-`werkstatt_text_docx_oeffnen`, docs/BEFEHLE.md). Ein geöffnetes Word-Dokument wird ein neuer Text;
-seine Bilder kommen in die Bibliothek, was nicht mitkommt, nennt `hinweise` als Kennungen, die
-Oberfläche sagt es in ihrer Sprache. Das Zip liest der Kern selbst mit Grenzen gegen Zip-Bomben
-(64 MiB je Teil, 256 MiB zusammen). Das PDF kommt nicht mehr aus dem Kern (unten, „Drucken und PDF“).
+Programmfenster über den Dialog des Systems (`werkstatt_text_speichern_als`, docs/BEFEHLE.md). Das PDF kommt nicht mehr aus dem Kern (unten, „Drucken und PDF“).
+
+**Dokumente öffnen** (ab 1.3.0 `.doc`, `.odt` und `.rtf` neben `.docx`): über „Dokument öffnen …“ unter
+„Mehr“ (`werkstatt_dokument_oeffnen`) oder vom System übergeben (`werkstatt_dokument_von_aussen`,
+docs/ARCHITEKTUR.md). Jedes wird ein neuer Text im Editor, seine Bilder kommen in die Bibliothek; was nicht
+mitkommt, nennt `hinweise` als Kennungen, und die Oberfläche sagt es in ihrer Sprache. Danach fragt ein
+Fenster, ob auch das Original in die Bibliothek soll (`werkstatt_dokument_in_bibliothek`). Kennt Publisher
+die Datei schon, öffnet es den vorhandenen Text. Die Leser stehen in `src/dokumente/`, je Format einer
+(`docx_lesen`, `doc_lesen`, `odt_lesen`, `rtf_lesen`), und füllen denselben `Aufbau` (`aufbau.rs`): Dasselbe
+Dokument ergibt in jedem Format denselben Text (`tests/dokumente.rs`). Das Zip liest der Kern selbst mit
+Grenzen gegen Zip-Bomben (64 MiB je Teil, 256 MiB zusammen); eine beschädigte Datei ergibt eine Meldung.
+Gespeichert wird weiter nur als `.docx`, und nie über die geöffnete Datei.
 
 Das Word-Dokument folgt dem Satzspiegel des Drucklayouts (unten): dieselbe Schrift (eingebettet, nur
 die benutzten Schnitte), Schriftgrade, feste Zeilenhöhen, Abstände, Einzüge und Farben, Papier, Ränder

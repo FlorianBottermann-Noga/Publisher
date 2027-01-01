@@ -20,7 +20,8 @@
  *        app/seiten/website.js merkt dort, ob Website › Aussehen offen war),
  *        src/website/angaben.rs (Pflichtangaben in der Tabelle website, Migration 0012),
  *        src/website/rahmen.rs (E-Mail und Telefon im Fuß nur mit kontaktZeigen), src/medien/ablage.rs (Dateien
- *        neben der Datenbank), src/dokumente.rs (Word öffnen und speichern nur über den Dialog des Systems).
+ *        neben der Datenbank), src/dokumente.rs (Word speichern nur über den Dialog des Systems),
+ *        src/dokumente/oeffnen.rs (Dokumente aus dem Dialog oder vom System übergeben; Original nur auf Wunsch; Prüfsummen).
  *  5     dazu src/befehle.rs und src/betrieb.rs (ohne Website-Funktion keine Verbindung für die Website).
  *  5     wie Abschnitt 9 der Nutzungsbedingungen; „Website ansehen“: src/werkstatt.rs, src/system.rs.
  *  6     src/schaufenster/notfall.rs, src/schaufenster/hochladen.rs, cloudflare.rs; 8 (Webspace selbst leeren): webspace.rs (Schlüssel
@@ -66,7 +67,7 @@
       ] },
       { id: "inhalte", titel: "4 Deine Inhalte auf deinem Rechner", inhalt: [
         "Texte, Einstellungen deiner Websites und Briefe liegen in der Datenbank der jeweiligen Website, Dateien der Bibliothek daneben, in deinem Ordner für die Daten.",
-        "Ein Word-Dokument, das du öffnest, liest Publisher auf deinem Rechner; seine Bilder legt es in die Bibliothek. Als Word-Dokument oder PDF speichert es nur dorthin, wo du es wählst.",
+        "Ein Dokument, das du öffnest, liest Publisher auf deinem Rechner. Text und Bilder übernimmt es, das Original nur, wenn du der Frage danach zustimmst. Damit es dasselbe Dokument wiedererkennt, merkt es sich eine Prüfsumme. Als Word-Dokument oder PDF speichert es nur dorthin, wo du es wählst.",
         "Dort liegen auch deine Pflichtangaben aus Website › Angaben: Name, Anschrift, E-Mail und, wenn du es angibst, Telefon.",
         "Ins Netz gehen sie nur über Seiten, die du veröffentlichst, etwa ein Impressum aus der Vorlage.",
         "E-Mail und Telefon zeigt der Fuß deiner Website nur, wenn du es unter Website › Aussehen › Fuß einschaltest.",

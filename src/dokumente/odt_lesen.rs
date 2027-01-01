@@ -244,7 +244,7 @@ impl Leser<'_> {
 
     fn beginnen(&mut self, s: &BytesStart, stapel: &mut [Offen]) -> Ergebnis<Offen> {
         Ok(match lokal(s.name().as_ref()) {
-            b"annotation" | b"tracked-changes" | b"note-citation" | b"binary-data" | b"forms" | b"object" => {
+            b"annotation" | b"ruby-text" | b"tracked-changes" | b"note-citation" | b"binary-data" | b"forms" | b"object" => {
                 if let (b"object", Some(Offen::Rahmen(r))) = (lokal(s.name().as_ref()), stapel.last_mut()) { r.grafik = true; }
                 Offen::Weg
             }
@@ -449,4 +449,24 @@ pub fn lesen(archiv: &Archiv) -> Ergebnis<Gelesen> {
     l.inhalt(&xml)?;
     if let Some(m) = archiv.text("meta.xml") { l.aus.titel_vorschlagen(&element_text(&m, b"title")?); }
     l.aus.fertig()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn texte(rumpf: &str) -> Vec<String> {
+        let xml = format!(r#"<office:document-content xmlns:office="o" xmlns:text="t"><office:body><office:text>{rumpf}</office:text></office:body></office:document-content>"#);
+        let mut s = super::super::zip::Schreiber::neu();
+        for (name, inhalt) in [("mimetype", MIMETYPE), ("content.xml", &xml)] { s.datei(name, inhalt.as_bytes()).unwrap(); }
+        super::super::lesen(&s.ende().unwrap()).unwrap().bloecke.into_iter().map(|b| b.text).collect()
+    }
+
+    /// Gelöschtes, Kommentare und die Lesehilfe über Schriftzeichen gehören nicht zum Text.
+    #[test]
+    fn was_nicht_zum_text_gehoert() {
+        assert_eq!(texte("<text:tracked-changes><text:p>gelöscht</text:p></text:tracked-changes><text:p>Ein<office:annotation><text:p>Kommentar</text:p></office:annotation> Satz</text:p>"), ["Ein Satz"]);
+        assert_eq!(texte("<text:p><text:ruby><text:ruby-base>東京</text:ruby-base><text:ruby-text>とうきょう</text:ruby-text></text:ruby></text:p>"), ["東京"]);
+        assert_eq!(texte(r#"<text:p>drei<text:s text:c="3"/>Leerzeichen,<text:tab/>ein<text:line-break/>Umbruch</text:p>"#).len(), 1);
+    }
 }
