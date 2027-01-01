@@ -29,8 +29,11 @@
     neu.forEach(function(x){var alt=aus.find(function(y){return y.art===x.art&&y.wert===x.wert&&y.bis>=x.von;});if(alt)alt.bis=Math.max(alt.bis,x.bis);else aus.push(Object.assign({},x));});
     schreiben(b,feld,aus);
   }
-  function aendern(d,key,vor,nach) {
+  /** Die Formate folgen einer Eingabe. `marke` ist die Schreibmarke danach: Sie sagt, welches von zwei gleichen
+   *  Zeichen nebeneinander dazukam oder ging. */
+  function aendern(d,key,vor,nach,marke) {
     var z=bezug(d,key); if(!z)return;
+    var hinter=d.inlineNotenDavor&&d.inlineNotenDavor.key===key?d.inlineNotenDavor.werte:[];d.inlineNotenDavor=null;
     var weg=d.inlineNotenWeg;
     if(weg&&weg.key===key){schreiben(z.b,z.feld,liste(z.b,z.feld).filter(function(x){return weg.werte.indexOf(JSON.stringify(x))<0;}));d.inlineNotenWeg=null;}
     if(vor===nach)return;
@@ -39,10 +42,20 @@
     while(ende<vor.length-a&&ende<nach.length-a&&vor[vor.length-1-ende]===nach[nach.length-1-ende])ende++;
     if(a>0 && /[\uD800-\uDBFF]/.test(vor[a-1]) && /[\uDC00-\uDFFF]/.test(vor[a]||""))a--;
     var altBis=vor.length-ende,neuBis=nach.length-ende,delta=neuBis-altBis;
+    if(marke!=null){
+      var von0=delta>0?marke-delta:marke,bis0=von0+Math.max(0,-delta);
+      if(von0>=0&&(a===altBis||neuBis===a)&&vor.slice(0,von0)===nach.slice(0,von0)&&vor.slice(bis0)===nach.slice(Math.max(von0,marke))){a=von0;altBis=bis0;neuBis=altBis+delta;}
+    }
+    var rein=a===altBis;
     var neu=liste(z.b,z.feld).map(function(x){
+      var steht=x.art==="fussnote"&&hinter.indexOf(JSON.stringify(x))>=0;
+      // Eine Fußnote bleibt an ihrem Wort: Was hinter ihr geschrieben wird, steht hinter ihr.
+      if(x.von===x.bis){var p=x.von<a||x.von===a&&(!rein||steht)?x.von:x.von>=altBis?x.von+delta:a;return Object.assign({},x,{von:p,bis:p});}
       var von=x.von>=altBis?x.von+delta:Math.min(x.von,a),bis=x.bis<a?x.bis:x.bis>=altBis?x.bis+delta:neuBis;
-      // Einfügen innerhalb eines Formats übernimmt es; am rechten Ende gilt es weiter.
-      if(a===altBis&&x.von===a)von=a;
+      // Wie in Word: Neuer Text nimmt das Format des Zeichens davor an, am Anfang des Absatzes das des Zeichens
+      // danach. Ein Link endet an seinem Ende.
+      if(rein&&x.von===a)von=a===0&&x.art!=="link"?0:x.von+delta;
+      if(rein&&x.bis===a&&(x.art==="link"||steht))bis=x.bis;
       return Object.assign({},x,{von:Math.max(0,von),bis:Math.min(nach.length,bis)});
     }).filter(function(x){return x.bis>x.von || x.art==="fussnote";});
     schreiben(z.b,z.feld,neu);
@@ -83,9 +96,8 @@
     return JSON.stringify(aus);
   }
   function zeichnen(el,d,key,text) {
-    var z=bezug(d,key), l=z?liste(z.b,z.feld):[], signatur=JSON.stringify([text,l,z?noten(z.b):[]]);
-    if(el._inlineStand===signatur&&el.textContent===text)return;
-    if(laeufeImFeld(el)===laeufeImModell(z&&z.b,text,l)){el._inlineStand=signatur;return;}
+    var z=bezug(d,key), l=z?liste(z.b,z.feld):[];
+    if(laeufeImFeld(el)===laeufeImModell(z&&z.b,text,l))return;
     var sel=document.activeElement===el&&el._inlineOptionen&&el._inlineOptionen.lesen(el);
     el.replaceChildren.apply(el,teile(text,l).map(function(s){
       var n=document.createTextNode(s.text);
@@ -98,7 +110,7 @@
         var nr=String(noten(z.b).indexOf(x)+1);
         return h("span",{class:"ta-inline-fussnote",contenteditable:"false",title:x.wert,"data-notiz":nr,"data-notiz-wert":JSON.stringify(x),"aria-label":t("text.fussnote")+" "+nr+": "+x.wert});
       }));
-    }).flat());el._inlineStand=signatur;if(sel)el._inlineOptionen.setzen(el,sel.a,sel.e,sel.notiz);
+    }).flat());if(sel)el._inlineOptionen.setzen(el,sel.a,sel.e,sel.notiz);
   }
   function markePunkt(el,ort){if(!ort)return null;var n=Array.from(el.querySelectorAll("[data-notiz-wert]")).find(function(n){return n.getAttribute("data-notiz-wert")===ort.wert;});return n?[n.parentNode,Array.prototype.indexOf.call(n.parentNode.childNodes,n)+(ort.nach?1:0)]:null;}
   function markeOrt(el,r,pos){
@@ -107,7 +119,12 @@
     el.querySelectorAll("[data-notiz-wert]").forEach(function(n){var x=JSON.parse(n.getAttribute("data-notiz-wert"));if(x.bis!==pos)return;var vor=document.createRange();vor.setStartBefore(n);vor.collapse(true);aus={wert:n.getAttribute("data-notiz-wert"),nach:r.compareBoundaryPoints(Range.START_TO_START,vor)>0};});return aus;
   }
   function vorEingabe(el){
-    var s=window.getSelection();if(!s||!s.rangeCount||s.isCollapsed)return;
+    var s=window.getSelection();if(!s||!s.rangeCount)return;
+    if(s.isCollapsed){
+      // Die Fußnoten, hinter denen die Schreibmarke steht (aendern): An derselben Stelle im Text steht sie auch davor.
+      var r=s.getRangeAt(0),davor=Array.from(el.querySelectorAll("[data-notiz-wert]")).filter(function(n){return r.comparePoint(n,0)<0;});
+      el._d.inlineNotenDavor=davor.length?{key:el._key,werte:davor.map(function(n){return n.getAttribute("data-notiz-wert");})}:null;return;
+    }
     var werte=Array.from(el.querySelectorAll("[data-notiz-wert]")).filter(function(n){return s.containsNode(n,true);}).map(function(n){return n.getAttribute("data-notiz-wert");});
     if(werte.length)el._d.inlineNotenWeg={key:el._key,werte:werte};
   }
@@ -142,7 +159,7 @@
     });}
     zeichnen(el,d,key,o.text||"");
   }
-  function aktiv(d,art) { var s=d.inlineAuswahl,z=s&&bezug(d,s.key);if(!z)return false;var v=d.inlineVormerk;if(v&&v.key===s.key&&art in v.werte)return v.werte[art];return liste(z.b,z.feld).some(function(x){return x.art===art&&x.von<=s.a&&x.bis>=s.e;}); }
+  function aktiv(d,art) { var s=d.inlineAuswahl,z=s&&bezug(d,s.key);if(!z)return false;var v=d.inlineVormerk;if(v&&v.key===s.key&&art in v.werte)return v.werte[art];return liste(z.b,z.feld).some(function(x){return x.art===art&&(s.a===s.e&&s.a?x.von<s.a:x.von<=s.a)&&x.bis>=s.e;}); }
   function setzen(d,art,sichern,geaendert,fokus) {
     // selectionchange kommt asynchron; schnelle Tastenkürzel lesen die wirkliche Auswahl.
     if(document.activeElement&&document.activeElement._d===d)auswahlMerken(document.activeElement);

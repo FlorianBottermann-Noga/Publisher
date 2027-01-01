@@ -11,6 +11,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Über Absätze hinweg markieren: Zieh mit der Maus oder halte Umschalt und klicke. Löschen, Überschreiben, Fett, Kursiv, Ausrichtung und Formatvorlage gelten dann für alles Markierte; Strg+A markiert den ganzen Text.
 - Kopieren, Ausschneiden und Einfügen über mehrere Absätze. Was du aus Word, LibreOffice oder dem Browser einfügst, behält Überschriften, Listen, Tabellen, Fett, Kursiv und Links. Strg+Umschalt+V fügt nur den Text ein.
 - Die Pfeiltasten führen von Absatz zu Absatz, in Tabellen und bis zum Titel, ohne dass die Schreibmarke zur Seite springt. Strg+Pos1 und Strg+Ende führen an den Anfang und das Ende des Texts. Ein Klick neben den Text setzt die Schreibmarke an die nächste Stelle.
+- Eine Fußnote bleibt an ihrem Wort, wenn du dahinter weiterschreibst. Ein Link endet an seinem Ende, und vor einem fetten Wort schreibst du in normaler Schrift, wie in Word.
 - Vor dem Schließen fragt Publisher jetzt „Änderungen speichern?“, wenn du einen Text geändert und noch nicht gespeichert hast: „Speichern“, „Nicht speichern“ oder „Abbrechen“. Ebenso vor einem Update und beim Wechsel der Website.
 - Unten rechts im Editor steht dafür „Speichern“, bis du es anklickst oder Strg+S drückst. Publisher sichert weiter nebenher, damit ein Absturz nichts kostet.
 

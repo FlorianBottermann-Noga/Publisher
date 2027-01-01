@@ -258,7 +258,8 @@ offen. Bevor die Arbeit endet (Fenster schließen, „Publisher beenden“, Upda
 `app/schliessen.js` einmal für alle offenen Texte: „Speichern“ macht den Stand zur Basis; „Nicht speichern“
 legt die Basis als neue Version ab, die verworfene Fassung bleibt unter „Versionen“, und ein neuer Text, den
 noch niemand gespeichert hat, kommt in den Papierkorb; „Abbrechen“ und Esc führen zurück an die
-Schreibmarke. Misslingt das Speichern, bleibt Publisher offen und nennt den Grund. Kam der Text aus einem
+Schreibmarke. Misslingt das Speichern, bleibt Publisher offen und nennt den Grund; antwortet es
+nicht, kommt die Frage nach 3 s trotzdem. Kam der Text aus einem
 Dokument, steht dabei, dass die Datei selbst bleibt, wie sie ist.
 
 **Tempo** (ab 1.4.0). Eine Taste ändert nur ihr Feld: Der Browser zeigt den Buchstaben selbst, der Editor
@@ -268,6 +269,15 @@ andere (Wortzahl, Gliederung, Titel oben) zeichnet die Seite 350 ms nach der let
 wenn ihr Block, seine Nummer oder ihre Umgebung sich geändert hat, und `P.halten` gleicht das Blatt an, statt
 es auszutauschen. Die Regeln für CSS, die WebKit sonst bei jeder Taste den ganzen Text neu berechnen ließen,
 stehen in docs/OBERFLAECHE.md › Darstellungskern.
+
+Weil nicht mehr jede Taste alles zeichnet, gilt: Wer ein Feld außerhalb des Zeichnens ändert, meldet es
+(`zeileAnders`, auch über `nachEingabe` und `feldAngleichen`). Sonst hielte `zeileHolen` die Zeile für
+unverändert, und nach Strg+Z stünde der alte Text da. Der Teil `gleich_140` vergleicht Blatt und Text nach
+gewürfelten Tasten, Zeichen für Zeichen mit Formaten und Fußnoten.
+
+**Formate beim Tippen** (ab 1.4.0, `P.inline.aendern`) folgen Word: Neuer Text nimmt das Format des Zeichens
+davor an, am Anfang des Absatzes das des Zeichens danach. Ein Link endet an seinem Ende. Eine Fußnote bleibt
+an ihrem Wort; nur was vor ihr geschrieben wird, schiebt sie weiter.
 
 **Markieren und Bewegen** (ab 1.4.0, `app/editor_bereich.js`). Jeder Absatz ist ein eigenes Schreibfeld;
 eine Markierung über mehrere führt der Editor selbst (`P.bereich`: Anfang und Ende als Block und Stelle) und

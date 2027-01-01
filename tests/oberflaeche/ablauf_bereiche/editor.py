@@ -3,6 +3,7 @@
 Jeder Teil in TEILE läuft in einem eigenen Browserkontext mit den Beispieldaten der Attrappe (`?neu`)
 und lässt sich einzeln starten: `python3 tests/oberflaeche/ablauf.py --nur <teil>`.
 """
+import random
 from playwright.async_api import expect
 from .gemeinsam import adresse, bereit, schritt
 
@@ -99,6 +100,21 @@ async def tippen_140(b, basis):
     await p.keyboard.press("Control+z")
     await p.wait_for_timeout(100)
     assert await p.evaluate("() => window.__zeilen.filter(z => z.isConnected).length") >= 299, "Rückgängig baut alles neu"
+    # Strg+Z vor der ersten Pause: Der Text lautet wieder wie beim letzten Zeichnen, und so steht er auch da.
+    feld = p.locator("[data-blatt] .ta-p").nth(6)
+    vorher = await feld.text_content()
+    for taste, erwartet in (("!", vorher + "!"), ("Backspace", vorher[:-1]), ("Delete", vorher[1:])):
+        await feld.click()
+        await feld.evaluate("(f, vorn) => { const r = document.createRange(); r.selectNodeContents(f); r.collapse(vorn); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }", taste == "Delete")
+        await p.wait_for_timeout(700)
+        await p.keyboard.press(taste)
+        assert await feld.text_content() == erwartet, taste
+        await p.keyboard.press("Control+z")
+        await expect(feld).to_have_text(vorher, timeout=300)
+        await p.keyboard.press("Control+y")
+        await expect(feld).to_have_text(erwartet, timeout=300)
+        await p.keyboard.press("Control+z")
+        await expect(feld).to_have_text(vorher, timeout=300)
     assert not fehler, fehler
     schritt("Tippen und Löschen in 300 Absätzen: Eine Taste ändert nur ihr Feld, die Zeilen bleiben stehen, Formate auch; Speicherstand und Rückgängig folgen sofort, alles andere in der Pause; Enter und Rücktaste am Rand wirken ohne Warten")
 
@@ -461,10 +477,20 @@ async def schliessen_140(b, basis):
     await expect(p.locator('[data-k="schluss-nein"]')).to_have_text("Ohne Speichern schließen")
     await p.locator('[data-k="schluss-nein"]').click()
     await p.wait_for_function("() => window.__PUBLISHER_ATTRAPPE__.werkstattLesen().schliessen.includes('ja')")
-    await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.befehl('text_speichern', window.__alt)")
+    # Antwortet das Speichern gar nicht, kommt die Frage trotzdem, und das Fenster lässt sich schließen.
+    await p.evaluate("() => { const A = window.__PUBLISHER_ATTRAPPE__; A.befehl('text_speichern', window.__alt); A.testVerzoegern('text_speichern', 600000); }")
+    await p.locator("[data-blatt] .ta-p").first.click()
+    await p.keyboard.type("?")
+    await huelle(True)
+    await p.locator('[data-k="schluss-ja"]').click()
+    await expect(p.locator('[data-k="schluss-fehler"]')).to_contain_text("Das Speichern antwortet nicht.")
+    await p.locator('[data-k="schluss-nein"]').click()
+    await expect(p.locator('[data-k="schluss-nein"]')).to_have_text("Ohne Speichern schließen")
+    await p.locator('[data-k="schluss-nein"]').click()
+    await p.wait_for_function("() => window.__PUBLISHER_ATTRAPPE__.werkstattLesen().schliessen.includes('ja')")
     await k.close()
     assert not [f for f in fehler if "Festplatte" not in f], fehler
-    schritt("Misslingt das Speichern, bleibt Publisher offen und nennt den Grund; schließen lässt es sich trotzdem")
+    schritt("Misslingt das Speichern oder antwortet es nicht, bleibt Publisher offen und nennt den Grund; schließen lässt es sich trotzdem")
 
     # In jeder Sprache und am Handy passt das Fenster.
     k, p = await _seite(b, basis, fehler, 390, 800)
@@ -482,4 +508,110 @@ async def schliessen_140(b, basis):
     schritt("Die Frage passt in vier Sprachen auf 390 px")
 
 
-TEILE = [tippen_140, bereich_140, ablage_140, schliessen_140]
+# Steht im Blatt, was im Text steht? Jedes Zeichen mit seinen Formaten (F, K, U, D, L) und jede Fußnote (#) an
+# ihrem Platz; leer heißt ja.
+GLEICH_JS = """() => {
+  const d = window.__dok || (window.__dok = document.querySelector('[data-blatt] .ta-ed')._d), zeilen = [...document.querySelectorAll('[data-blatt] .ta-zeile')];
+  if (zeilen.length !== d.bloecke.length) return zeilen.length + ' Zeilen statt ' + d.bloecke.length;
+  for (let i = 0; i < zeilen.length; i++) {
+    const b = d.bloecke[i], f = zeilen[i].querySelector('.ta-ed'), l = ((b.daten || {}).formate || {}).t || [], ist = [], soll = [];
+    if (f._key !== b.id + ':t') return 'Reihenfolge in Zeile ' + i;
+    (function geh(k, fo) { for (const n of k.childNodes) {
+      if (n.nodeType === 3) for (const z of n.data.split('')) ist.push(z + [...fo].sort().join(''));
+      else if (n.dataset.notizWert) ist.push('#' + JSON.parse(n.dataset.notizWert).wert);
+      else geh(n, fo.concat({ STRONG: 'F', EM: 'K', U: 'U', S: 'D', SPAN: 'L' }[n.tagName] || '?')); } })(f, []);
+    for (let n = 0; n <= b.text.length; n++) {
+      l.filter(x => x.art === 'fussnote' && x.bis === n).forEach(x => soll.push('#' + x.wert));
+      if (n < b.text.length) soll.push(b.text[n] + l.filter(x => x.art !== 'fussnote' && x.von <= n && x.bis > n).map(x => ({ fett: 'F', kursiv: 'K', unterstrichen: 'U', durchgestrichen: 'D', link: 'L' }[x.art])).sort().join(''));
+    }
+    if (JSON.stringify(ist) !== JSON.stringify(soll)) return b.art + ' in Zeile ' + i + ': steht ' + ist.join(' ') + ', soll ' + soll.join(' ');
+  }
+  return ''; }"""
+
+
+async def gleich_140(b, basis):
+    """Was dasteht, ist, was gespeichert wird (ab 1.4.0): Der Editor zeichnet nach einer Taste nur noch, was sich
+    änderte. Dieser Teil vergleicht Blatt und Text nach jeder Taste, erst gezielt, dann mit gewürfelten."""
+    fehler = []
+    k, p = await _seite(b, basis, fehler)
+
+    async def gleich(spur):
+        # Was eine Taste nicht selbst zeichnet (Strg+Z), zeichnet das nächste Bild.
+        if await p.evaluate(GLEICH_JS):
+            await p.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            m = await p.evaluate(GLEICH_JS)
+            assert not m, (spur, m)
+
+    async def formate(zeile):
+        return sorted((x["art"], x["von"], x["bis"]) for x in await p.evaluate("i => ((window.__dok.bloecke[i].daten || {}).formate || {}).t || []", zeile))
+
+    await _text(p, basis, [absatz("Ein fetter Schluss", [{"art": "fett", "von": 4, "bis": 18}]), absatz("Wort mit Note", [{"art": "fussnote", "von": 13, "bis": 13, "wert": "Quelle"}]),
+                           absatz("Siehe hier", [{"art": "link", "von": 6, "bis": 10, "wert": "https://example.org/"}])])
+    # Enter hinter fettem Text: Er bleibt fett stehen, auch nach dem nächsten Zeichnen.
+    await setzen(p, 0, 18)
+    await p.keyboard.press("Enter")
+    await gleich("Enter hinter Fett")
+    await p.wait_for_timeout(600)
+    await gleich("Enter hinter Fett, nach der Pause")
+    assert await formate(0) == [("fett", 4, 18)]
+    await p.keyboard.press("Backspace")
+    # Vor einem fetten Wort schreibt man schlicht, dahinter fett weiter.
+    await setzen(p, 0, 4)
+    await p.keyboard.type("so ")
+    await gleich("vor Fett")
+    assert await formate(0) == [("fett", 7, 21)]
+    # Hinter einer Fußnote bleibt sie an ihrem Wort; davor rückt sie mit.
+    await p.locator("[data-blatt] .ta-p").nth(1).evaluate("f => { f.focus(); const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }")
+    await p.keyboard.type(" und mehr")
+    await gleich("hinter der Fußnote")
+    assert await formate(1) == [("fussnote", 13, 13)]
+    await p.locator("[data-blatt] .ta-p").nth(1).evaluate("f => { const r = document.createRange(); r.setStartBefore(f.querySelector('[data-notiz]')); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }")
+    await p.keyboard.type("n")
+    await gleich("vor der Fußnote")
+    assert await formate(1) == [("fussnote", 14, 14)]
+    # Ein Link endet an seinem Ende.
+    await setzen(p, 2, 10)
+    await p.keyboard.type(" nach")
+    await gleich("hinter dem Link")
+    assert await formate(2) == [("link", 6, 10)]
+    schritt("Fett bleibt nach Enter stehen, Fußnoten bleiben an ihrem Wort, ein Link endet an seinem Ende")
+
+    # Gewürfelt, mit festem Anfang: Jeder Lauf drückt dieselben Tasten.
+    tasten = [("text", 26), ("Backspace", 16), ("Delete", 7), ("Enter", 7), ("Control+z", 9), ("Control+y", 4), ("ArrowLeft", 5), ("ArrowRight", 5), ("ArrowUp", 5), ("ArrowDown", 5), ("Home", 2), ("End", 2),
+              ("Shift+ArrowLeft", 4), ("Shift+ArrowRight", 4), ("Shift+ArrowDown", 5), ("Shift+ArrowUp", 4), ("Control+Shift+ArrowLeft", 2), ("Control+Backspace", 3), ("Control+Delete", 2),
+              ("Control+b", 3), ("Control+i", 2), ("Control+Home", 1), ("Control+End", 1), ("Shift+Enter", 1), ("pause", 1)]
+    for druck in (False, True):
+        wuerfel = random.Random(140 + druck)
+        await p.evaluate("() => { delete window.__dok; }")
+        await _text(p, basis, [{"art": "ueberschrift", "text": "Kapitel", "daten": {"ebene": 1}},
+                               absatz("Ein fetter und ein kursiver Text mit Note.", [{"art": "fett", "von": 4, "bis": 10}, {"art": "kursiv", "von": 19, "bis": 27}, {"art": "fussnote", "von": 41, "bis": 41, "wert": "Quelle"}]),
+                               absatz(""), {"art": "liste", "text": "Erster Punkt"}, {"art": "liste", "text": "Zweiter Punkt"}, absatz("Schluss mit 😀 und etwas mehr Text.")])
+        if druck:
+            await p.locator('[data-k="text-ansicht-einzeln"]').click()
+            await expect(p.locator("[data-papier]")).to_be_visible()
+        await setzen(p, 1, 20)
+        spur = []
+        for _ in range(350):
+            taste = wuerfel.choices([x[0] for x in tasten], [x[1] for x in tasten])[0]
+            spur = (spur + [taste])[-12:]
+            if taste == "text":
+                await p.keyboard.type(wuerfel.choice(["x", "ab ", "Wort ", "ß", ". "]))
+            elif taste == "pause":
+                await p.wait_for_timeout(450)
+            else:
+                await p.keyboard.press(taste)
+            await gleich(spur)
+        # Alles zurück und wieder vor: Es steht dasselbe da wie vorher.
+        ende = await p.evaluate("() => JSON.stringify(window.__dok.bloecke.map(b => [b.art, b.text]))")
+        zurueck = await p.evaluate("() => window.__dok.rueck.length")
+        for taste in ("Control+z", "Control+y"):
+            for _ in range(zurueck):
+                await p.keyboard.press(taste)
+                await gleich(taste)
+        assert await p.evaluate("() => JSON.stringify(window.__dok.bloecke.map(b => [b.art, b.text]))") == ende, "Wiederholen führt nicht zurück"
+    await k.close()
+    assert not fehler, fehler
+    schritt("350 gewürfelte Tasten je Ansicht: Nach jeder steht im Blatt genau, was im Text steht, auch beim Zurücknehmen und Wiederholen")
+
+
+TEILE = [tippen_140, gleich_140, bereich_140, ablage_140, schliessen_140]

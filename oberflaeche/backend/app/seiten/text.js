@@ -418,9 +418,10 @@
   /* Für die Frage vor dem Schließen (app/schliessen.js). */
   P.texteOffen = {
     /** Sichert nebenher, was noch aussteht, und nennt dann die Texte mit offenen Änderungen. Einen Text, den es
-     *  nicht mehr gibt (gelöscht, im Papierkorb), betrifft die Frage nicht. */
-    liste: function () {
-      return Promise.all(Object.keys(dok).map(function (id) { return P.textSichern(id).then(function () { return null; }, function (f) { return { id: id, fehler: f }; }); })).then(function (l) {
+     *  nicht mehr gibt (gelöscht, im Papierkorb), betrifft die Frage nicht. Was nach `frist` ms noch nicht
+     *  gesichert ist, gilt als offen: Die Frage kommt auch, wenn das Speichern hängt. */
+    liste: function (frist) {
+      return Promise.all(Object.keys(dok).map(function (id) { return Promise.race([P.textSichern(id), new Promise(function (_, nein) { setTimeout(function () { nein({ code: "haengt" }); }, frist); })]).then(function () { return null; }, function (f) { return { id: id, fehler: f }; }); })).then(function (l) {
         var fehler = {}; l.forEach(function (x) { if (x) fehler[x.id] = x.fehler; });
         return Object.keys(dok).map(function (id) { return dok[id]; }).filter(function (d) {
           if (d.status !== "ok" || (fehler[d.id] && fehler[d.id].code === "nicht_gefunden")) return false;
@@ -650,9 +651,9 @@
       n.setAttribute("contenteditable", "plaintext-only");
       if (n.contentEditable !== "plaintext-only") n.setAttribute("contenteditable", "true");
       n.setAttribute("role", "textbox"); n.setAttribute("spellcheck", "false");
-      function eingabe() { if (n.textContent === "" && n.firstChild) n.textContent = ""; P.inline.aendern(n._d,n._key,n._o.text || "",n.textContent); n._o.onText(n.textContent); n._o.text=n.textContent; P.inline.zeichnen(n,n._d,n._key,n.textContent); }
+      function eingabe() { if (n.textContent === "" && n.firstChild) n.textContent = ""; var wo = auswahlLesen(n); P.inline.aendern(n._d,n._key,n._o.text || "",n.textContent,wo && wo.a === wo.e ? wo.a : null); n._o.onText(n.textContent); n._o.text=n.textContent; P.inline.zeichnen(n,n._d,n._key,n.textContent); }
       n.addEventListener("input", function (e) { if (e.isComposing) return; eingabe(); });
-      n.addEventListener("compositionstart", function () { n._inKomposition = true; if (n._o.vorher) n._o.vorher(); });
+      n.addEventListener("compositionstart", function () { n._inKomposition = true; if (n._o.vorher) n._o.vorher(); P.inline.vorEingabe(n); });
       n.addEventListener("compositionend", function () { n._inKomposition = false; eingabe(); P.planen(); });
       n.addEventListener("beforeinput", function (e) {
         if (e.isComposing) return;
@@ -688,11 +689,15 @@
   }
 
   /** Nach einer Eingabe: Modell und Feld stehen schon. Im Drucklayout zählen die Seiten mit dem nächsten Bild,
-   *  und das Blatt folgt der Schreibmarke; alles andere kommt mit der nächsten Pause (spaeterZeichnen). */
-  function nachEingabe(d) {
-    geaendert(d);
+   *  und das Blatt folgt der Schreibmarke; alles andere kommt mit der nächsten Pause (spaeterZeichnen). Das Feld
+   *  zeigt jetzt, was der Browser hineinschrieb, nicht mehr, was zuletzt gezeichnet wurde (zeileAnders). */
+  function nachEingabe(d, id) {
+    zeileAnders(d, id); geaendert(d);
     if (!fliessend(d)) druckFolgen(d);
   }
+  /** Das Feld einer Zeile hat sich außerhalb des Zeichnens geändert: Das nächste Zeichnen frischt sie auch dann
+   *  auf, wenn ihr Block wieder lautet wie beim letzten Mal (Strg+Z gleich nach der ersten Taste). */
+  function zeileAnders(d, id) { var x = id && d.zeilen && d.zeilen.get(id); if (x) x.stand = null; }
   var folgenPlan = 0;
   function druckFolgen(d) {
     cancelAnimationFrame(folgenPlan);
@@ -731,7 +736,8 @@
     if (b.art === "spalten" && ende) return b.id + ":r";
     return b.id + ":t";
   }
-  function domText(key, text) { var n = reg[key]; if (n && n.textContent !== text) n.textContent = text; }
+  /** Ein Feld sofort auf seinen neuen Text bringen, mit Formaten und Fußnoten; das Modell steht schon. */
+  function feldAngleichen(key, text) { var n = reg[key]; if (!n) return; P.inline.zeichnen(n, n._d, key, text); n._o.text = text; zeileAnders(n._d, key.slice(0, key.indexOf(":"))); }
   /** Fokus sofort setzen, wenn der Knoten schon im Dokument steht: sonst
    *  landen schnell getippte Zeichen bis zum nächsten Zeichnen im alten Feld. */
   function fokussieren(d, blockId, key, pos, spaeter) {
@@ -780,7 +786,7 @@
     P.bereich.beenden();
     var i = index(d, ersetzt || d.fokusBlock), b = d.bloecke[i], eins = d.bloecke.length === 1;
     // Der getippte Suchtext („/tab“) gehört nicht zum Text: Rückgängig führt zur leeren Zeile zurück.
-    if (b && ersetzt) { b.text = ""; domText(b.id + ":t", ""); }
+    if (b && ersetzt) { b.text = ""; feldAngleichen(b.id + ":t", ""); }
     sichern(d);
     if (leererAbsatz(b)) d.bloecke.splice.apply(d.bloecke, [i, 1].concat(neu));
     else if (eins && leererAbsatz(d.bloecke[0])) d.bloecke = neu;
@@ -966,7 +972,7 @@
     // Die neue Zeile steht sofort an ihrem Platz; das nächste Zeichnen übernimmt sie, wie sie ist.
     var akt = document.activeElement, zeileAlt = akt && akt.closest ? akt.closest(".ta-zeile") : null;
     if (zeileAlt) {
-      if (akt._key === b.id + ":t" || akt._key === b.id + ":r") akt.textContent = vor;
+      if (akt._key === b.id + ":t" || akt._key === b.id + ":r") feldAngleichen(akt._key, vor);
       var wo = index(d, n.id);
       zeileAlt.after(zeileHolen(d, n, wo, nummern(d)[wo], zeilenLage(d)));
     }
@@ -987,7 +993,7 @@
     var v = d.bloecke[i - 1];
     if (v.art === "umbruch") { sichern(d); d.bloecke.splice(i - 1, 1); geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return true; }
     if (TEXTARTIG[v.art]) {
-      sichern(d); var pos = v.text.length; P.inline.verbinden(v,b,pos); v.text += b.text; d.bloecke.splice(i, 1); geaendert(d); domText(v.id + ":t", v.text); fokussieren(d, v.id, v.id + ":t", pos); return true;
+      sichern(d); var pos = v.text.length; P.inline.verbinden(v,b,pos); v.text += b.text; d.bloecke.splice(i, 1); geaendert(d); feldAngleichen(v.id + ":t", v.text); fokussieren(d, v.id, v.id + ":t", pos); return true;
     }
     if (!b.text && ersteTaste(v, true)) { sichern(d); d.bloecke.splice(i, 1); geaendert(d); var vk = ersteTaste(v, true); if (vk) fokussieren(d, v.id, vk, -1); else nachBlock(d, v); return true; }
     return false;
@@ -996,7 +1002,7 @@
     var i = index(d, b.id), n = d.bloecke[i + 1];
     if (!TEXTARTIG[b.art] || !n || !TEXTARTIG[n.art]) return false;
     if (n.art === "zitat" && (n.daten || {}).von) return false;
-    sichern(d); var pos = b.text.length; P.inline.verbinden(b,n,pos); b.text += n.text; d.bloecke.splice(i + 1, 1); geaendert(d); domText(b.id + ":t", b.text); fokussieren(d, b.id, b.id + ":t", pos); return true;
+    sichern(d); var pos = b.text.length; P.inline.verbinden(b,n,pos); b.text += n.text; d.bloecke.splice(i + 1, 1); geaendert(d); feldAngleichen(b.id + ":t", b.text); fokussieren(d, b.id, b.id + ":t", pos); return true;
   }
   function springen(d, b, richtung) {
     var i = index(d, b.id) + richtung;
@@ -1041,7 +1047,7 @@
       if (kuerzel(d, e)) return;
       if (P.bereich.imFeld(d, b, e, el, art)) return;
       if (b && mod && k === "Enter") { e.preventDefault(); nachBlock(d, b); return; }
-      if ((k === "Delete" || k === "Backspace") && !mod && P.inline.loeschen(el,k,function(){sichern(d);},function(){geaendert(d);P.planen();})) { e.preventDefault(); return; }
+      if ((k === "Delete" || k === "Backspace") && !mod && P.inline.loeschen(el,k,function(){sichern(d);},function(){zeileAnders(d, b && b.id);geaendert(d);P.planen();})) { e.preventDefault(); return; }
       var s = auswahlLesen(el) || { a: 0, e: 0 }, len = el.textContent.length;
       if (k === "Enter" && e.shiftKey && !el._o.einzeilig) { e.preventDefault(); document.execCommand("insertText", false, "\n"); return; }
       if (art.tab && k === "Tab") { if (art.tab(e.shiftKey) !== false) e.preventDefault(); return; }
