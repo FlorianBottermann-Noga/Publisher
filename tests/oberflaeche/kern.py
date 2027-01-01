@@ -235,8 +235,8 @@ async def einrichtung(b, basis, ordner):
     await expect(p).to_have_url(basis + "/admin/schreibwerkstatt/texte")
     await expect(p.locator('[data-k="tx-leer"]')).to_contain_text("Willkommen, Alex Beispiel")
     # Ab 1.0.0 beginnt sie leer und ohne Website (werkstatt.json websiteAus); darunter bietet eine Karte
-    # die Website an. Der Schalter legt die ersten Seiten an, ein Fenster erklärt sie, danach stehen sie in
-    # der Liste (ab Etappe 2c Texte; für die Begrüßung zählen sie nicht).
+    # die Website an. Der Schalter fragt ab 1.3.0 nach den ersten Seiten; angelegt werden nur die gewählten,
+    # hier ohne die drei Rechtsseiten (ab Etappe 2c Texte; für die Begrüßung zählen sie nicht).
     await expect(p.locator(".tx-zeile")).to_have_count(0)
     await expect(p.locator('nav.pb-nav [data-k="nav-website"]')).to_have_count(0)
     s = await werkstatt_stand(p)
@@ -245,11 +245,14 @@ async def einrichtung(b, basis, ordner):
     await expect(angebot).to_contain_text("Publisher kann aus deinen Texten auch eine eigene Website machen.")
     await b.foto("schreibwerkstatt-leer")
     await angebot.locator('[data-k="tx-website-schalter"]').click()
-    neu = p.locator('[data-k="wk-website-neu"]')
-    await expect(neu.locator('[data-k="wk-website-neu-seiten"] li')).to_have_text(["Startseite", "Blog", "Über mich", "Kontakt"])
-    await expect(p.locator('[data-k="wk-website-neu-ok"]')).to_be_focused()
+    neu = p.locator('[data-k="wk-seiten-frage"]')
+    await expect(neu.locator("input:checked")).to_have_count(7)
+    await expect(p.locator('[data-k="wk-seiten-anlegen"]')).to_be_focused()
+    await expect(p.locator(".tx-zeile")).to_have_count(0)
+    for s in ("impressum", "datenschutz", "nutzungsbedingungen"):
+        await p.locator('[data-k="wk-seite-%s"]' % s).uncheck()
     await b.foto("website-eingeschaltet")
-    await p.keyboard.press("Enter")
+    await p.locator('[data-k="wk-seiten-anlegen"]').click()
     await expect(neu).to_have_count(0)
     await expect(p.locator(".tx-zeile")).to_have_count(4)
     await expect(angebot).to_have_count(0)

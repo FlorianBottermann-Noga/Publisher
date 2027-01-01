@@ -105,25 +105,25 @@
       spStatus: "Status", spWoerter: "Wörter", status_nicht: "Nicht veröffentlicht", status_website: "Auf der Website", status_geplant: "Geplant · {zeit}",
       sortieren: "Sortieren", sortNach: "Nach {s} sortieren", aufsteigend: "aufsteigend", absteigend: "absteigend",
       leerTitel: "Noch keine Texte", willkommen: "Willkommen, {n}", leerText: "Mit „Neuer Text“ legst du deinen ersten an.", keinTrefferTitel: "Kein Text passt",
-      webTitel: "Website", webText: "Publisher kann aus deinen Texten auch eine eigene Website machen. Schaltest du sie ein, legt Publisher die ersten Seiten für dich an.", webSchalter: "Website einschalten" },
+      webTitel: "Website", webText: "Publisher kann aus deinen Texten auch eine eigene Website machen. Beim Einschalten wählst du, mit welchen Seiten sie beginnt.", webSchalter: "Website einschalten" },
     en: { art_alle: "All", art_texte: "Texts", art_seiten: "Pages", art_beitraege: "Posts", ist_seiten: "Page", ist_beitraege: "Post",
       katChip: "Category", katEine: "Category: {name}", katMehrere: "Category · {n}", katAlle: "All categories", angaben: "Details",
       spStatus: "Status", spWoerter: "Words", status_nicht: "Not published", status_website: "On the website", status_geplant: "Planned · {zeit}",
       sortieren: "Sort", sortNach: "Sort by {s}", aufsteigend: "ascending", absteigend: "descending",
       leerTitel: "No texts yet", willkommen: "Welcome, {n}", leerText: "Use “New text” to create your first one.", keinTrefferTitel: "No text matches",
-      webTitel: "Website", webText: "Publisher can also turn your texts into a website of your own. Switch it on and Publisher creates the first pages for you.", webSchalter: "Switch website on" },
+      webTitel: "Website", webText: "Publisher can also turn your texts into a website of your own. When you switch it on, you choose which pages it starts with.", webSchalter: "Switch website on" },
     fr: { art_alle: "Tous", art_texte: "Textes", art_seiten: "Pages", art_beitraege: "Articles", ist_seiten: "Page", ist_beitraege: "Article",
       katChip: "Catégorie", katEine: "Catégorie : {name}", katMehrere: "Catégorie · {n}", katAlle: "Toutes les catégories", angaben: "Informations",
       spStatus: "État", spWoerter: "Mots", status_nicht: "Non publié", status_website: "Sur le site", status_geplant: "Planifié · {zeit}",
       sortieren: "Trier", sortNach: "Trier par {s}", aufsteigend: "croissant", absteigend: "décroissant",
       leerTitel: "Pas encore de textes", willkommen: "Bienvenue, {n}", leerText: "Crée le premier avec « Nouveau texte ».", keinTrefferTitel: "Aucun texte ne correspond",
-      webTitel: "Site web", webText: "Publisher peut aussi faire de tes textes un site web à toi. Active-le et Publisher crée les premières pages pour toi.", webSchalter: "Activer le site web" },
+      webTitel: "Site web", webText: "Publisher peut aussi faire de tes textes un site web à toi. En l’activant, tu choisis avec quelles pages il commence.", webSchalter: "Activer le site web" },
     es: { art_alle: "Todos", art_texte: "Textos", art_seiten: "Páginas", art_beitraege: "Entradas", ist_seiten: "Página", ist_beitraege: "Entrada",
       katChip: "Categoría", katEine: "Categoría: {name}", katMehrere: "Categoría · {n}", katAlle: "Todas las categorías", angaben: "Datos",
       spStatus: "Estado", spWoerter: "Palabras", status_nicht: "No publicado", status_website: "En el sitio", status_geplant: "Planificado · {zeit}",
       sortieren: "Ordenar", sortNach: "Ordenar por {s}", aufsteigend: "ascendente", absteigend: "descendente",
       leerTitel: "Aún no hay textos", willkommen: "Te damos la bienvenida, {n}", leerText: "Crea el primero con «Nuevo texto».", keinTrefferTitel: "Ningún texto coincide",
-      webTitel: "Sitio web", webText: "Publisher también puede convertir tus textos en un sitio web propio. Actívalo y Publisher crea las primeras páginas por ti.", webSchalter: "Activar el sitio web" }
+      webTitel: "Sitio web", webText: "Publisher también puede convertir tus textos en un sitio web propio. Al activarlo, eliges con qué páginas empieza.", webSchalter: "Activar el sitio web" }
   });
 
 
@@ -746,7 +746,7 @@
 
   /** Solange die Website-Funktion aus ist (ab 1.0.0 die Vorgabe einer neuen Einrichtung): eine ruhige Karte
    *  unter der Liste, die die Website anbietet, mit dem Schalter zum Einschalten (P.werkstatt.websiteSetzen;
-   *  danach erklärt ein Fenster die ersten Seiten). Die Textliste zeigt die Seiten der Website erst dann. */
+   *  danach fragt ein Fenster nach den ersten Seiten). Die Textliste zeigt die Seiten der Website erst dann. */
   function websiteAngebot() {
     if (P.websiteAn() || !P.werkstatt || !P.werkstatt.websiteSetzen) return null;
     return h("section", { class: "tx-website-angebot", "data-k": "tx-website-angebot", "aria-labelledby": "tx-website-angebot-titel" },

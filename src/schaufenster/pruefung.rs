@@ -279,7 +279,9 @@ impl Netz {
     /// Zwischenspeicher (`Cache-Control: no-cache`), und bildet die Prüfsumme des Körpers, ohne ihn
     /// zu halten; gepackt Ausgeliefertes entpackt sie dabei. Gelesen werden höchstens `hoechstens`
     /// + 1 Bytes; die Frist wächst mit der Größe (für den Abgleich).
-    pub async fn auslieferung(&self, pfad: &str, hoechstens: u64) -> Auslieferung {
+    ///
+    /// `auch_503`: Im Wartungsmodus kommt der Hinweis mit diesem Status.
+    pub async fn auslieferung(&self, pfad: &str, hoechstens: u64, auch_503: bool) -> Auslieferung {
         let frist = FRIST + Duration::from_secs(hoechstens / (256 * 1024));
         let anfrage = self
             .wie_ein_browser(self.client.get(self.url(true, pfad)), true, art_der_anfrage(pfad), true)
@@ -292,7 +294,7 @@ impl Netz {
             Err(e) => return Auslieferung::Keine(zertifikat_fehler(&e).unwrap_or_else(|| e.to_string())),
         };
         let status = r.status().as_u16();
-        if status != 200 { return Auslieferung::Status(status); }
+        if status != 200 && !(auch_503 && status == 503) { return Auslieferung::Status(status); }
         let mut e = match Entpacker::neu(&r, Pruefsumme::neu(hoechstens)) {
             Ok(e) => e,
             Err(t) => return Auslieferung::Keine(t),
@@ -700,6 +702,9 @@ pub async fn selbstpruefung(z: &Status) -> Ergebnis<Pruefung> {
     let index = tokio::fs::read(lokal.join("web/index.html")).await?;
     let htaccess = tokio::fs::read_to_string(lokal.join("web/.htaccess")).await.unwrap_or_default();
     let passwort = lokal.join("publisher/.htpasswd").is_file();
+    // Im Wartungsmodus antworten die Startseite und alles, was gerade fehlt, mit 503 und dem Hinweis
+    // (`statik::htaccess::wartung`); ohne `mod_rewrite` mit 200.
+    let wartung = htaccess.contains(statik::htaccess::WARTUNG);
     let w = webspace::zeile(z).await?.ok_or_else(|| Fehler::konflikt("Für diese Website ist kein Webspace eingerichtet."))?;
     let https_gemerkt = w.https.is_some() && w.adresse.as_deref() == Some(adresse.as_str());
     let netz = Netz::neu(z, &adresse)?;
@@ -714,6 +719,10 @@ pub async fn selbstpruefung(z: &Status) -> Ergebnis<Pruefung> {
         }
         Abruf::Antwort { status: 200, .. } if passwort => {
             punkte.push(punkt("startseite", Stufe::Rot, "Die Website antwortet ohne Passwort, obwohl sie eines verlangt: Der Webspace beachtet .htaccess nicht. Frage beim Hoster nach „AllowOverride“, oder nimm das Passwort heraus."));
+            true
+        }
+        Abruf::Antwort { status: 200 | 503, koerper, .. } if wartung && *koerper == index => {
+            punkte.push(punkt("startseite", Stufe::Gruen, "Die Website antwortet über HTTPS und zeigt den Hinweis des Wartungsmodus."));
             true
         }
         Abruf::Antwort { status: 200, koerper, .. } if *koerper == index => {
@@ -794,7 +803,7 @@ pub async fn selbstpruefung(z: &Status) -> Ergebnis<Pruefung> {
     let mut antworten = Vec::new();
     for pfad in ["/wp-login.php", "/xmlrpc.php", "/wp-json/"] {
         let a = netz.holen(schema, pfad).await;
-        if !verweigert(&a) { antworten.push(format!("{pfad} ({})", a.status().map_or("keine Antwort".into(), |s| s.to_string()))); }
+        if !verweigert(&a) && !(wartung && a.status() == Some(503)) { antworten.push(format!("{pfad} ({})", a.status().map_or("keine Antwort".into(), |s| s.to_string()))); }
     }
     punkte.push(if antworten.is_empty() {
         punkt("wordpress", Stufe::Gruen, "Adressen von WordPress antworten nicht.")
@@ -804,6 +813,7 @@ pub async fn selbstpruefung(z: &Status) -> Ergebnis<Pruefung> {
     let autor = netz.holen(schema, "/?author=1").await;
     punkte.push(match &autor {
         a if passwort && a.status() == Some(401) => punkt("autor", Stufe::Gruen, "/?author=1 verlangt das Passwort wie jede Seite."),
+        Abruf::Antwort { status: 503, koerper, .. } if wartung && *koerper == index => punkt("autor", Stufe::Gruen, "/?author=1 zeigt den Hinweis des Wartungsmodus."),
         Abruf::Antwort { status: 200, koerper, .. } if *koerper == index => punkt("autor", Stufe::Gruen, "/?author=1 zeigt unverändert die Startseite."),
         a => punkt("autor", Stufe::Gelb, format!("/?author=1 antwortet anders als die Startseite ({}). Eine statische Website hat keine Autorenseiten.", a.status().map_or("keine Antwort".into(), |s| s.to_string()))),
     });
@@ -890,7 +900,7 @@ mod tests {
 
     #[test]
     fn koepfe_aus_htaccess() {
-        let h = crate::statik::htaccess::text(&[], &crate::statik::Webspace { briefkasten: true, ..Default::default() }, true);
+        let h = crate::statik::htaccess::text(&[], &crate::statik::Webspace { briefkasten: true, ..Default::default() }, true, None);
         let k = koepfe_aus(&h);
         let namen: Vec<&str> = k.iter().map(|(n, _)| n.as_str()).collect();
         assert!(namen.contains(&"Content-Security-Policy") && namen.contains(&"Strict-Transport-Security") && namen.contains(&"X-Frame-Options"), "{namen:?}");

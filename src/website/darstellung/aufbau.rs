@@ -30,16 +30,17 @@ use uuid::Uuid;
 pub struct AufbauWoerter {
     pub impressum: &'static str,
     pub datenschutz: &'static str,
+    pub nutzungsbedingungen: &'static str,
     pub rechtliches: &'static str,
     pub sozial: &'static str,
     pub startseite: &'static str,
 }
 
 pub fn woerter(sprache: &str) -> &'static AufbauWoerter {
-    const DE: AufbauWoerter = AufbauWoerter { impressum: "Impressum", datenschutz: "Datenschutzerklärung", rechtliches: "Rechtliches", sozial: "Soziale Medien", startseite: "Startseite" };
-    const EN: AufbauWoerter = AufbauWoerter { impressum: "Legal notice", datenschutz: "Privacy policy", rechtliches: "Legal", sozial: "Social media", startseite: "Home" };
-    const FR: AufbauWoerter = AufbauWoerter { impressum: "Mentions légales", datenschutz: "Politique de confidentialité", rechtliches: "Informations légales", sozial: "Réseaux sociaux", startseite: "Accueil" };
-    const ES: AufbauWoerter = AufbauWoerter { impressum: "Aviso legal", datenschutz: "Política de privacidad", rechtliches: "Información legal", sozial: "Redes sociales", startseite: "Inicio" };
+    const DE: AufbauWoerter = AufbauWoerter { impressum: "Impressum", datenschutz: "Datenschutzerklärung", nutzungsbedingungen: "Nutzungsbedingungen", rechtliches: "Rechtliches", sozial: "Soziale Medien", startseite: "Startseite" };
+    const EN: AufbauWoerter = AufbauWoerter { impressum: "Legal notice", datenschutz: "Privacy policy", nutzungsbedingungen: "Terms of use", rechtliches: "Legal", sozial: "Social media", startseite: "Home" };
+    const FR: AufbauWoerter = AufbauWoerter { impressum: "Mentions légales", datenschutz: "Politique de confidentialité", nutzungsbedingungen: "Conditions d’utilisation", rechtliches: "Informations légales", sozial: "Réseaux sociaux", startseite: "Accueil" };
+    const ES: AufbauWoerter = AufbauWoerter { impressum: "Aviso legal", datenschutz: "Política de privacidad", nutzungsbedingungen: "Condiciones de uso", rechtliches: "Información legal", sozial: "Redes sociales", startseite: "Inicio" };
     match sprache {
         "en" => &EN,
         "fr" => &FR,
@@ -150,12 +151,12 @@ fn rechtslink(u: &Umgebung, x: &Option<Rechtslink>) -> Option<(String, bool)> {
     }
 }
 
-/// Impressum und Datenschutzerklärung: (Beschriftung, Adresse, extern), nur, was der Stand
-/// enthält.
+/// Impressum, Datenschutzerklärung und Nutzungsbedingungen: (Beschriftung, Adresse, extern), nur, was
+/// der Stand enthält.
 pub fn rechtslinks(u: &Umgebung) -> Vec<(&'static str, String, bool)> {
     let w = woerter(&u.sprache);
     let r = &u.stand.rahmen;
-    [(w.impressum, &r.impressum), (w.datenschutz, &r.datenschutz)].into_iter().filter_map(|(n, x)| rechtslink(u, x).map(|(a, e)| (n, a, e))).collect()
+    [(w.impressum, &r.impressum), (w.datenschutz, &r.datenschutz), (w.nutzungsbedingungen, &r.nutzungsbedingungen)].into_iter().filter_map(|(n, x)| rechtslink(u, x).map(|(a, e)| (n, a, e))).collect()
 }
 
 /// Die Datenschutzerklärung aus Website › Angaben: (Adresse, extern), wenn der Stand sie enthält.

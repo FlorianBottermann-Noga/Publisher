@@ -97,9 +97,31 @@ pub fn koepfe(rahmen: &[&str]) -> String {
     h
 }
 
+/// Die erste Zeile der Regeln für den Wartungsmodus; an ihr erkennt die Selbstprüfung ihn.
+pub const WARTUNG: &str = "# Wartungsmodus: 503 für alles außer den Rechtsseiten und ihren Dateien.";
+
+/// Die Regeln des Wartungsmodus (`website::wartung`): 503 mit dem Hinweis aus `index.html`. So
+/// behalten Suchmaschinen die Seiten, die gerade fehlen.
+/// Ausgenommen sind die Rechtsseiten (`offen`, ohne Schrägstrich am Anfang), Theme, Bilder, Favicon,
+/// `robots.txt`, der Briefkasten, die Probedateien der Werkstatt und alles Versteckte, das seine
+/// eigene Regel hat. `REDIRECT_STATUS`: Die Seite zu einem Fehler liefert Apache über eine innere
+/// Weiterleitung aus. Sie darf weder den Hinweis (503) noch einmal abweisen noch aus dem 404 einer
+/// verborgenen Datei einen 503 machen. Ohne `mod_rewrite` antworten die
+/// Startseite mit 200 und alles andere mit 404, beide mit dem Hinweis.
+fn wartung(offen: &[String]) -> String {
+    let sicher = |s: &&String| s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-' || b == b'_');
+    let mut frei: Vec<String> = offen.iter().filter(sicher).map(|s| format!("{s}(/|$)")).collect();
+    frei.extend(["theme/", "medien/", "favicon\\.png$", "robots\\.txt$", "briefkasten\\.php$", "publisher-probe-[0-9a-f]{16}\\.txt$"].map(str::to_string));
+    format!(
+        "{WARTUNG}\nErrorDocument 503 /index.html\n<IfModule mod_rewrite.c>\n  RewriteEngine On\n  RewriteCond %{{ENV:REDIRECT_STATUS}} !^[45]\n  RewriteCond %{{REQUEST_URI}} !/\\.\n  RewriteCond %{{REQUEST_URI}} !^/({})\n  RewriteRule ^ - [R=503,L]\n</IfModule>\n\n",
+        frei.join("|")
+    )
+}
+
 /// Der Inhalt von `.htaccess`. `rahmen`: Ursprünge aller eingebetteten Anbieter der Website;
-/// `offen`: ohne Passwort für die ganze Website.
-pub fn text(rahmen: &[&str], w: &Webspace, offen: bool) -> String {
+/// `offen`: ohne Passwort für die ganze Website; `in_wartung`: im Wartungsmodus die Adressen, die
+/// erreichbar bleiben.
+pub fn text(rahmen: &[&str], w: &Webspace, offen: bool, in_wartung: Option<&[String]>) -> String {
     let mut h = String::new();
     h.push_str("# SlowAutomatics Publisher: Regeln für Apache und LiteSpeed (docs/SICHERHEIT.md 6.2, 6.3).\n");
     h.push_str("# Entsteht mit jedem Bau neu; was hier von Hand geändert wird, geht verloren.\n\n");
@@ -125,6 +147,7 @@ pub fn text(rahmen: &[&str], w: &Webspace, offen: bool) -> String {
     // HTTPS immer. Hinter einem Zwischenserver, der TLS beendet, ist %{HTTPS} aus; dann sagt
     // X-Forwarded-Proto, wie der Besucher kam (sonst leitete die Regel endlos um).
     h.push_str("<IfModule mod_rewrite.c>\n  RewriteEngine On\n  RewriteCond %{HTTPS} !=on\n  RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]\n  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n</IfModule>\n\n");
+    if let Some(adressen) = in_wartung { h.push_str(&wartung(adressen)); }
     if !rahmen.is_empty() { h.push_str(EINBETTUNG); }
     h.push_str("<IfModule mod_headers.c>\n");
     let _ = writeln!(h, "  Header always set Content-Security-Policy \"{}\"", richtlinie::csp(rahmen, true, Fuer::Webspace));
@@ -143,25 +166,25 @@ mod tests {
 
     #[test]
     fn regeln_aus_sicherheit_6_2() {
-        let h = text(&["https://www.youtube-nocookie.com"], &Webspace::default(), true);
+        let h = text(&["https://www.youtube-nocookie.com"], &Webspace::default(), true, None);
         assert!(h.contains("Options -Indexes -ExecCGI"));
         assert!(h.contains("ErrorDocument 404 /404.html"));
         assert!(h.contains("(?i)\\.(php[0-9]?|phtml|phar"), "{h}");
         assert!(!h.contains("briefkasten"), "ohne Briefkasten ist jedes Skript verweigert");
-        let b = text(&[], &Webspace { briefkasten: true, ..Webspace::default() }, true);
+        let b = text(&[], &Webspace { briefkasten: true, ..Webspace::default() }, true, None);
         assert!(b.contains("<Files \"briefkasten.php\">\n  Require all granted\n</Files>\n") && b.contains("RewriteRule ^.+/briefkasten\\.php$ - [F,NC]"), "{b}");
         assert!(b.find("<Files \"briefkasten.php\">").unwrap() > b.find("Require all denied\n</FilesMatch>").unwrap(), "nach der Sperre aller Skripte");
         assert!(h.contains("RedirectMatch 404"));
         assert!(h.contains("frame-src https://www.youtube-nocookie.com; upgrade-insecure-requests\""), "{h}");
         assert!(h.contains("frame-ancestors 'none'") && h.contains("X-Frame-Options \"DENY\""));
         // HTTPS immer erzwungen, auch mit Passwort für die ganze Website.
-        for mit in [h.clone(), text(&[], &Webspace::default(), false)] {
+        for mit in [h.clone(), text(&[], &Webspace::default(), false, None)] {
             assert!(mit.contains("Strict-Transport-Security \"max-age=31536000\"") && mit.contains("upgrade-insecure-requests") && mit.contains("R=301"));
             assert!(mit.contains("RewriteCond %{HTTP:X-Forwarded-Proto} !=https [NC]\n  RewriteRule ^ https://"), "{mit}");
         }
         assert!(!h.contains("<If "), "LiteSpeed kennt <If> nur teilweise");
         assert!(h.contains("einbettung/[A-Za-z0-9_-]{1,64}(?:/(?:index\\.html)?)?$ /$1 [R=303,L]") && h.contains("!^([^@/]+)@@https?://\\1/ [NC]"), "{h}");
-        assert!(!text(&[], &Webspace::default(), true).contains("einbettung"), "ohne Einbettungen keine Regel");
+        assert!(!text(&[], &Webspace::default(), true, None).contains("einbettung"), "ohne Einbettungen keine Regel");
         assert!(!h.contains("\nRequire all denied\n") && !h.contains("AuthType"), "offen: ohne Anmeldung");
     }
 
@@ -189,20 +212,32 @@ mod tests {
 
     #[test]
     fn passwort_fuer_die_ganze_website() {
-        let zu = text(&[], &Webspace::default(), false);
+        let zu = text(&[], &Webspace::default(), false, None);
         assert!(zu.contains("\nRequire all denied\n") && !zu.contains("AuthType"), "ohne bekannten Ort von .htpasswd bleibt alles zu: {zu}");
         let w = Webspace { htpasswd: Some("/home/kunde/publisher/.htpasswd".into()), ..Webspace::default() };
-        let mit = text(&[], &w, false);
+        let mit = text(&[], &w, false, None);
         assert!(mit.contains("AuthType Basic\nAuthName \"Geschützte Website\"\nAuthUserFile \"/home/kunde/publisher/.htpasswd\"\nRequire valid-user\n"), "{mit}");
         assert!(!mit.contains("\nRequire all denied\n"));
         assert!(mit.contains("<FilesMatch \"^publisher-probe-[0-9a-f]{16}\\.txt$\">\n  Require all granted\n</FilesMatch>"), "{mit}");
-        assert!(!text(&[], &w, true).contains("publisher-probe"), "offen braucht es keine Ausnahme");
-        let b = text(&[], &Webspace { briefkasten: true, ..w.clone() }, false);
+        assert!(!text(&[], &w, true, None).contains("publisher-probe"), "offen braucht es keine Ausnahme");
+        let b = text(&[], &Webspace { briefkasten: true, ..w.clone() }, false, None);
         assert!(b.find("<Files \"briefkasten.php\">").unwrap() > b.find("Require valid-user").unwrap(), "der Briefkasten auch ohne Anmeldung: {b}");
         for schlecht in ["relativ/.htpasswd", "/a\"b", "/a/../b", "/a\nRequire all granted", "/a\\b"] {
             let w = Webspace { htpasswd: Some(schlecht.into()), ..Webspace::default() };
-            let t = text(&[], &w, false);
+            let t = text(&[], &w, false, None);
             assert!(t.contains("\nRequire all denied\n") && !t.contains("AuthUserFile"), "{schlecht:?}");
         }
+    }
+
+    #[test]
+    fn wartungsmodus_laesst_nur_die_rechtsseiten() {
+        let h = text(&[], &Webspace { briefkasten: true, ..Webspace::default() }, true, Some(&["impressum".into(), "datenschutz".into(), "a b\"".into()]));
+        assert!(h.contains(WARTUNG) && h.contains("ErrorDocument 503 /index.html"), "{h}");
+        let regel = h.lines().find(|z| z.contains("REQUEST_URI} !^/(")).unwrap();
+        for frei in ["impressum(/|$)", "datenschutz(/|$)", "theme/", "medien/", "robots\\.txt$", "briefkasten\\.php$", "publisher-probe-"] { assert!(regel.contains(frei), "{frei}: {regel}"); }
+        assert!(!regel.contains('"'), "nur Adressen aus erlaubten Zeichen: {regel}");
+        let https = h.find("R=301").unwrap();
+        assert!(https < h.find("R=503").unwrap(), "erst HTTPS, dann der Hinweis");
+        assert!(!text(&[], &Webspace::default(), true, None).contains("503"), "sonst keine Regel");
     }
 }

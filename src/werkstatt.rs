@@ -389,6 +389,10 @@ pub struct NeueWebsite {
     /// Ohne Angabe das Standard-Theme.
     #[serde(default)]
     pub theme: Option<String>,
+    /// `false`: ohne Seiten beginnen; die Oberfläche fragt danach (ab 1.3.0). Ohne Angabe bekommt die
+    /// Website ihre ersten Seiten sofort.
+    #[serde(default)]
+    pub seiten: Option<bool>,
 }
 
 /// Schritt 1 der Einrichtung (`werkstatt_grundeinrichtung`; dieselben Angaben nimmt
@@ -677,15 +681,6 @@ impl Werkstatt {
                 z.db.close().await;
                 return Err(f);
             }
-            // Die ersten Seiten kommen nicht nur mit dem Schalter (website_funktion_setzen): Eine
-            // Website, die bei eingeschalteter Funktion in Betrieb geht und noch nie welche bekam
-            // (aus einer Sicherung von vor dem Einschalten, später geöffnet), bliebe sonst ohne
-            // Startseite. Ein Fehler hier hält das Öffnen nicht auf.
-            if !e.website_aus {
-                if let Err(f) = website::standardseiten(&z).await {
-                    tracing::warn!("Werkstatt: erste Seiten der Website {kennung} nicht angelegt: {}", f.text);
-                }
-            }
             Ok(z)
         }
         .await;
@@ -784,7 +779,7 @@ impl Werkstatt {
         crate::rechte::ordner_neu(&ordner)?;
         let ergebnis = async {
             let z = Zustand::oeffnen(self.konfig(&kennung)).await?;
-            match grundlegen(&z, name, &sprache, neu.adresse.as_deref(), theme, &empf, !e.website_aus).await {
+            match grundlegen(&z, name, &sprache, neu.adresse.as_deref(), theme, &empf, !e.website_aus && neu.seiten != Some(false)).await {
                 Ok(()) => Ok(z),
                 Err(f) => {
                     z.db.close().await;
@@ -1182,10 +1177,10 @@ impl Werkstatt {
     /// ausschalten (`werkstatt.json`). Aus: Die Oberfläche blendet Website, Briefkasten,
     /// Veröffentlichen und Webspace aus, alles, was ins Netz geht, ruht
     /// (`Zustand::website_noetig`), und die Textliste zeigt die Seiten der Website nicht. Daten
-    /// bleiben unverändert. Gilt sofort. Ein: Eine Website ohne Seiten bekommt ihre ersten
-    /// ([`website::standardseiten`]); geliefert werden die Titel der angelegten Seiten der geöffneten
-    /// Website, sonst eine leere Liste.
-    pub async fn website_funktion_setzen(&self, an: bool) -> Ergebnis<Vec<String>> {
+    /// bleiben unverändert. Gilt sofort. Seiten legt das Einschalten nie von selbst an (bis 1.2.0 tat
+    /// es das): Geliefert wird, ob die geöffnete Website noch nach ihren ersten Seiten gefragt werden
+    /// soll ([`website::standardseiten_offen`]); anlegen lässt sie `website_standardseiten_anlegen`.
+    pub async fn website_funktion_setzen(&self, an: bool) -> Ergebnis<bool> {
         let mut e = self.einstellungen.lock().await;
         if e.website_aus == an {
             let mut neu = e.clone();
@@ -1194,29 +1189,11 @@ impl Werkstatt {
             *e = neu;
         }
         drop(e);
-        let offen = self.geoeffnet();
-        let mut angelegt = Vec::new();
-        let mut fehler = None;
-        for o in self.alle() {
-            o.z.website_setzen(an);
-            if !an {
-                continue;
-            }
-            match website::standardseiten(&o.z).await {
-                Ok(titel) if offen.as_deref() == Some(o.kennung.as_str()) => angelegt = titel,
-                Ok(_) => {}
-                Err(f) => {
-                    tracing::warn!("Werkstatt: erste Seiten der Website {} nicht angelegt: {}", o.kennung, f.text);
-                    if offen.as_deref() == Some(o.kennung.as_str()) {
-                        fehler = Some(f);
-                    }
-                }
-            }
-        }
+        for o in self.alle() { o.z.website_setzen(an); }
         tracing::info!("Werkstatt: Website-Funktion {}", if an { "an" } else { "aus" });
-        match fehler {
-            Some(f) => Err(f),
-            None => Ok(angelegt),
+        match self.website().filter(|_| an) {
+            Some(z) => website::standardseiten_offen(&mut *z.db.acquire().await?).await,
+            None => Ok(false),
         }
     }
 
@@ -2189,7 +2166,7 @@ fn erste_website(sprache: &str, name: Option<&str>) -> NeueWebsite {
         "es" => "Mi sitio web",
         _ => "Meine Website",
     };
-    NeueWebsite { name: name.unwrap_or(allgemein).into(), adresse: None, sprache: Some(sprache.into()), theme: None }
+    NeueWebsite { name: name.unwrap_or(allgemein).into(), adresse: None, sprache: Some(sprache.into()), theme: None, seiten: None }
 }
 
 /// Die ersten Schritte einer neuen Website: feste Kennung, Grunddaten und erste Seiten, Theme,
@@ -2307,9 +2284,9 @@ pub async fn ausfuehren(w: &Werkstatt, mut b: Befehl) -> Ergebnis<Value> {
         }
         "werkstatt_website_funktion_setzen" => {
             let an: bool = arg(a, "an")?;
-            let seiten = w.website_funktion_setzen(an).await?;
+            let fragen = w.website_funktion_setzen(an).await?;
             let mut stand = w.stand().await?;
-            stand["standardseiten"] = json!(seiten);
+            stand["standardseitenOffen"] = json!(fragen);
             Ok(stand)
         }
         "werkstatt_schluessel_erneuern" => w.schluessel_erneuern().await,
@@ -2318,7 +2295,7 @@ pub async fn ausfuehren(w: &Werkstatt, mut b: Befehl) -> Ergebnis<Value> {
             w.schluessel_kopieren(schluessel).await
         }
         "werkstatt_website_anlegen" => {
-            let neu: NeueWebsite = serde_json::from_value(a.clone()).map_err(|_| Fehler::ungueltig("Die Angaben zur Website haben nicht die erwartete Form ({name, adresse?, sprache?, theme?})."))?;
+            let neu: NeueWebsite = serde_json::from_value(a.clone()).map_err(|_| Fehler::ungueltig("Die Angaben zur Website haben nicht die erwartete Form ({name, adresse?, sprache?, theme?, seiten?})."))?;
             w.website_anlegen(&neu).await?;
             w.stand().await
         }
@@ -3174,8 +3151,8 @@ mod tests {
     }
 
     /// Ab 1.0.0 beginnt Publisher als Schreibwerkstatt: Die stille erste Website hat die
-    /// Website-Funktion aus und keine Seiten. Erst das Einschalten legt die ersten Seiten an (einmal,
-    /// in der Sprache der Website, mit Veröffentlichung 1); ausgeschaltet fehlen sie in der Textliste
+    /// Website-Funktion aus und keine Seiten. Das Einschalten fragt nur nach den ersten Seiten; auf
+    /// Wunsch entstehen sie (in der Sprache der Website, mit Veröffentlichung 1); ausgeschaltet fehlen sie in der Textliste
     /// und bei den zuletzt bearbeiteten. Wer eine Website ausdrücklich anlegt, behält sie an.
     #[tokio::test]
     async fn schreibwerkstatt_zuerst_website_auf_wunsch() {
@@ -3192,29 +3169,30 @@ mod tests {
         assert!(crate::inhalte::texte::liste(&z).await.unwrap().is_empty());
 
         let s = ok(&w, "werkstatt_website_funktion_setzen", json!({ "an": true })).await;
-        assert_eq!(s["websiteFunktion"], true, "{s}");
-        let titel = s["standardseiten"].as_array().cloned().unwrap_or_default();
-        assert!(titel.len() == 4 && titel[0] == "Home" && titel.contains(&json!("About me")), "in der Sprache der Website: {s}");
+        assert_eq!((s["websiteFunktion"].as_bool(), s["standardseitenOffen"].as_bool()), (Some(true), Some(true)), "{s}");
+        assert_eq!(zahl("SELECT COUNT(*) FROM texte").await, 0, "das Einschalten legt nichts an, es fragt nur");
+        let titel = website::standardseiten_anlegen(&z, &website::ERSTE_SEITEN).await.unwrap();
+        assert!(titel.len() == 4 && titel[0] == "Home" && titel.contains(&"About me".to_string()), "in der Sprache der Website: {titel:?}");
         assert_eq!((zahl("SELECT COUNT(*) FROM texte WHERE ort = 'seite'").await, zahl("SELECT COUNT(*) FROM veroeffentlichungen").await), (4, 1));
         assert_eq!(crate::inhalte::texte::liste(&z).await.unwrap().len(), 4);
         let mein = crate::inhalte::texte::anlegen(&z, crate::inhalte::texte::Textaenderung::aus(&json!({ "titel": "Notizen" })).unwrap()).await.unwrap().kopf.id;
 
         // Aus: Die Seiten gehören zur Website und verschwinden aus der Schreibwerkstatt.
         let s = ok(&w, "werkstatt_website_funktion_setzen", json!({ "an": false })).await;
-        assert_eq!((s["websiteFunktion"].as_bool(), s["standardseiten"].clone()), (Some(false), json!([])), "{s}");
+        assert_eq!((s["websiteFunktion"].as_bool(), s["standardseitenOffen"].as_bool()), (Some(false), Some(false)), "{s}");
         let liste = crate::inhalte::texte::liste(&z).await.unwrap();
         assert_eq!(liste.iter().map(|t| t.id).collect::<Vec<_>>(), vec![mein], "nur der eigene Text");
         let zuletzt = crate::inhalte::texte::zuletzt(&z, 20, &[]).await.unwrap();
         assert_eq!(zuletzt.len(), 1, "{zuletzt:?}");
 
-        // Wieder an: Die Seiten sind zurück, nichts doppelt. Gelöschte Seiten kommen nicht wieder.
+        // Wieder an: Die Seiten sind zurück, nichts doppelt. Gefragt wird nur einmal.
         let s = ok(&w, "werkstatt_website_funktion_setzen", json!({ "an": true })).await;
-        assert_eq!(s["standardseiten"], json!([]), "{s}");
+        assert_eq!(s["standardseitenOffen"], false, "{s}");
         assert_eq!(crate::inhalte::texte::liste(&z).await.unwrap().len(), 5);
         sqlx::query("DELETE FROM texte WHERE ort = 'seite'").execute(&z.db).await.unwrap();
         ok(&w, "werkstatt_website_funktion_setzen", json!({ "an": false })).await;
         let s = ok(&w, "werkstatt_website_funktion_setzen", json!({ "an": true })).await;
-        assert_eq!((s["standardseiten"].clone(), zahl("SELECT COUNT(*) FROM texte WHERE ort = 'seite'").await), (json!([]), 0), "{s}");
+        assert_eq!((s["standardseitenOffen"].as_bool(), zahl("SELECT COUNT(*) FROM texte WHERE ort = 'seite'").await), (Some(false), 0), "{s}");
         w.schliessen().await;
 
         // Eine ausdrücklich angelegte Website bleibt an und hat ihre Seiten sofort.

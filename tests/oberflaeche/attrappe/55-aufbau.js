@@ -55,7 +55,7 @@
   /** Seiten, die nie im Menü stehen: Impressum und Datenschutzerklärung (die Startseite ohnehin). */
   function rechtsseiten(z) {
     var r = aufbau(z).rahmen || {};
-    return [r.impressum, r.datenschutz].filter(function (x) { return x && x.seite; }).map(function (x) { return x.seite; });
+    return [r.impressum, r.datenschutz, r.nutzungsbedingungen].filter(function (x) { return x && x.seite; }).map(function (x) { return x.seite; });
   }
   /** Wie Menue::eintraege: was `reihenfolge` nennt vorn, dann die übrigen Seiten und die Suche; steht
    *  die Suche zuletzt, bleibt sie am Ende. */
@@ -96,16 +96,16 @@
   // ------------------------------------------------------------ Kopf und Fuß
   function rechtUi(z, x) {
     if (!x) return null;
-    if (x.seite) { var s = seite(z, x.seite); return { seite: x.seite, url: null, zustand: !s ? "geloescht" : s.schutz.aktiv ? "geschuetzt" : "ok", titel: s ? s.titel : null }; }
+    if (x.seite) { var s = seite(z, x.seite); return { seite: x.seite, url: null, zustand: !s ? "geloescht" : s.schutz.aktiv ? "geschuetzt" : (s.bloecke || []).some(function (b) { return b.art === "absatz" && /^Diese Angaben sind noch redaktionell einzufügen/.test(b.text || ""); }) ? "platzhalter" : "ok", titel: s ? s.titel : null }; }
     return { seite: null, url: x.url, zustand: urlOk(x.url) ? "ok" : "ungueltig", titel: null };
   }
   function pflicht(z) {
     var r = aufbau(z).rahmen || {};
-    return ["impressum", "datenschutz"].map(function (a) { var x = rechtUi(z, r[a]); return { art: a, zustand: x ? x.zustand : "fehlt" }; }).filter(function (x) { return x.zustand !== "ok"; });
+    return ["impressum", "datenschutz", "nutzungsbedingungen"].filter(function (a) { return a !== "nutzungsbedingungen" || r[a]; }).map(function (a) { var x = rechtUi(z, r[a]); return { art: a, zustand: x ? x.zustand : "fehlt" }; }).filter(function (x) { return x.zustand !== "ok"; });
   }
   function rahmenUi(z) {
     var r = aufbau(z).rahmen || {};
-    return { logo: r.logo || null, impressum: rechtUi(z, r.impressum), datenschutz: rechtUi(z, r.datenschutz), sozial: r.sozial || [], plattformen: PLATTFORMEN, kontaktZeigen: !!r.kontaktZeigen };
+    return { logo: r.logo || null, impressum: rechtUi(z, r.impressum), datenschutz: rechtUi(z, r.datenschutz), nutzungsbedingungen: rechtUi(z, r.nutzungsbedingungen), sozial: r.sozial || [], plattformen: PLATTFORMEN, kontaktZeigen: !!r.kontaktZeigen };
   }
   function aufbauUi(z) { return { menue: menueUi(z), rahmen: rahmenUi(z), pflicht: pflicht(z) }; }
   function rechtLesen(v) {
@@ -116,9 +116,9 @@
     return null;
   }
   A.befehl("website_rahmen_setzen", function (a, z) {
-    nurFelder(a, ["impressum", "datenschutz", "sozial", "kontaktZeigen"], "Kopf und Fuß");
+    nurFelder(a, ["impressum", "datenschutz", "nutzungsbedingungen", "sozial", "kontaktZeigen"], "Kopf und Fuß");
     var r = klon(aufbau(z).rahmen || {});
-    ["impressum", "datenschutz"].forEach(function (n) {
+    ["impressum", "datenschutz", "nutzungsbedingungen"].forEach(function (n) {
       if (!(n in a)) return;
       r[n] = rechtLesen(a[n]);
       if (r[n] && r[n].seite && !seite(z, r[n].seite)) throw fehler("nicht_gefunden", "Diese Seite gibt es nicht (mehr).");
@@ -167,7 +167,7 @@
   /** Was die nächste Veröffentlichung zeigte (in der Form der Oberfläche): nur, was erscheint. */
   function projektion(z) {
     var u = aufbauUi(z), r = u.rahmen, ang = z.website.angaben || {};
-    ["impressum", "datenschutz"].forEach(function (a) { if (r[a] && r[a].zustand !== "ok") r[a] = null; });
+    ["impressum", "datenschutz", "nutzungsbedingungen"].forEach(function (a) { if (r[a] && r[a].zustand !== "ok" && r[a].zustand !== "platzhalter") r[a] = null; });
     r.kontaktdaten = r.kontaktZeigen && ang.email ? { email: ang.email, telefon: ang.telefon || null } : null;
     delete r.kontaktZeigen; delete r.plattformen;
     return { menue: u.menue.filter(function (e) { return e.zeigen && e.zustand === "ok"; }), rahmen: r, pflicht: [] };

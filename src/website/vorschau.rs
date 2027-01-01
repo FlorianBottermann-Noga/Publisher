@@ -367,7 +367,7 @@ async fn vorbereiten(z: &Status) -> Ergebnis<Entwurf> {
     let (kennung, design, stil, geschuetzt) = (sicht.website.theme.clone(), sicht.website.design.clone(), ausgabe::website_stil(&sicht), crate::statik::hat_geschuetzte(&stand));
     let t = tokio::task::spawn_blocking(move || theme::dateien(&themes, &schriften, &kennung, &design, &stil, geschuetzt, annahme)).await.map_err(|f| Fehler::intern(format!("Theme-Dateien: {f}")))??;
     // `offen` zählt nur für `robots.txt`, die der Entwurf nicht zeigt.
-    let werte = Werte { favicon: favicon.is_some(), publisher_hinweis, offen: false, kontakt: annahme };
+    let werte = Werte { favicon: favicon.is_some(), publisher_hinweis, offen: false, kontakt: annahme, wartung: None };
     Ok(Entwurf { stand, theme: t.dateien, statisch: Statisch { dateien: t.adressen, https: false }, werte })
 }
 

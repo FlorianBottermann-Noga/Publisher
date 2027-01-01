@@ -195,12 +195,14 @@ Website-Fassung, Schutz, Verlauf, Papierkorb). Dazu kommt:
   frei unter den Seiten und nicht reserviert (etwa `/blog`, `/admin`, `/beitraege`), sonst 422 mit
   `details.feld = "adresse"`. Die Adresse gilt im Entwurf sofort und online mit der nächsten
   Veröffentlichung.
-- **Startseite:** Genau eine Seite ist die Startseite (`startseite`, Adresse `/`).
+- **Startseite:** Höchstens eine Seite ist die Startseite (`startseite`, Adresse `/`). Die erste Seite einer
+  Website ohne Startseite wird es von selbst (ab 1.3.0); Veröffentlichen braucht eine (409 `keine_startseite`).
   `text_website_setzen {startseite: true}` macht eine Seite dazu; die bisherige erscheint wieder unter
   ihrer eigenen Adresse. Die Startseite verlässt die Seiten nicht, lässt sich nicht abwählen und nicht
-  löschen (409 mit `details.grund = "startseite"`).
-- **Menü** (ab Etappe 4b): Jede Seite außer Startseite, Impressum und Datenschutzerklärung steht von
-  selbst im Kopfmenü, eine neue hinter den anderen (vor einer Suche, die zuletzt steht); verlässt sie
+  löschen (409 mit `details.grund = "startseite"`), außer ausdrücklich mit `text_loeschen {auchStartseite: true}`
+  (Website › Seiten, nach einer Rückfrage).
+- **Menü** (ab Etappe 4b): Jede Seite außer Startseite, Impressum, Datenschutzerklärung und
+  Nutzungsbedingungen steht von selbst im Kopfmenü, eine neue hinter den anderen (vor einer Suche, die zuletzt steht); verlässt sie
   die Seiten, fällt sie heraus. Reihenfolge und Ausgeblendetes stellt Website › Aussehen ein
   (`website_menue_setzen {reihenfolge, aus}`).
 - **Blöcke:** Seiten haben die Blöcke der Texte, dazu Aufmacher, Aufruf, „Neueste Beiträge“

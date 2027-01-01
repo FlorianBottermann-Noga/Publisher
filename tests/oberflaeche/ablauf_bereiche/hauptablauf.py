@@ -277,8 +277,8 @@ async def hauptablauf(b, basis):
     await p.goto(basis + "/admin/website/einstellungen/zugriff")
     await expect(p.locator('[data-k="web-zugriff"]')).to_be_visible()
     await expect(p.locator('[data-k="web-zugriff"] [role="radio"]')).to_have_count(2)
-    # Den Wartungsmodus gibt es nicht mehr.
-    await expect(p.get_by_role("switch", name=re.compile("Wartungsmodus"))).to_have_count(0)
+    # Der Wartungsmodus (ab 1.3.0) ist ohne Zutun aus; er ersetzt den Zugriff nicht, er steht darunter.
+    await expect(p.get_by_role("switch", name=re.compile("Wartungsmodus"))).to_have_attribute("aria-checked", "false")
     # Der frühere Weg (Website › Einstellungen › Favicon) führt zu Website › Aussehen › Kopf und Menü.
     await p.goto(basis + "/admin/website/einstellungen/favicon")
     await expect(p).to_have_url(basis + "/admin/website/aussehen/kopf")

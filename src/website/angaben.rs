@@ -97,33 +97,119 @@ pub(super) async fn setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     Ok(x.json())
 }
 
-/// `website_rechtsseite_anlegen {art: "impressum"|"datenschutz"}` → `{id, titel, slug}`: legt die
-/// Seite aus der Vorlage in der Sprache der Website an, mit den Angaben gefüllt, und macht sie zum
-/// Impressum oder zur Datenschutzerklärung der Website. Ohne Name, Anschrift und E-Mail 422
-/// `ungueltig` mit `details {feld: "angaben", fehlend}`.
+/// `website_rechtsseite_anlegen {art: "impressum"|"datenschutz"|"nutzungsbedingungen"}` → `{id, titel,
+/// slug}`: legt die Seite aus der Vorlage in der Sprache der Website an, mit den Angaben gefüllt, und
+/// macht sie zum Impressum oder zur Datenschutzerklärung der Website. Ohne Name, Anschrift und E-Mail
+/// 422 `ungueltig` mit `details {feld: "angaben", fehlend}`. Steht dort schon eine Seite mit
+/// Platzhalter ([`platzhalter`]), füllt die Vorlage diese. Nutzungsbedingungen hängen ganz von der
+/// Website ab: Für sie gibt es nur die Seite mit Platzhalter, auch ohne Angaben.
 pub(super) async fn rechtsseite_anlegen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     let art: String = arg(a, "art")?;
-    if art != "impressum" && art != "datenschutz" { return Err(feldfehler("Unbekannte Art der Seite.", "art")); }
+    if !RECHTSSEITEN.contains(&art.as_str()) { return Err(feldfehler("Unbekannte Art der Seite.", "art")); }
     let mut tx = crate::db::schreiben(&k.z.db).await?;
     let x = laden(&mut tx).await?;
     let fehlend = x.fehlend();
-    if !fehlend.is_empty() {
+    if art != "nutzungsbedingungen" && !fehlend.is_empty() {
         return Err(Fehler::ungueltig("Bitte trag zuerst Name, Anschrift und E-Mail in die Pflichtangaben ein.").mit_details(json!({ "feld": "angaben", "fehlend": fehlend })));
     }
     let sprache: String = sqlx::query_scalar("SELECT sprache FROM website WHERE id = 1").fetch_one(&mut *tx).await?;
-    let v = if art == "impressum" { impressum(&sprache, &x) } else { datenschutz(&sprache, &x) };
-    let id = crate::inhalte::texte::seite_anlegen(&mut tx, v.titel, v.beschreibung, v.bloecke, v.slug, false).await?;
-    sqlx::query("UPDATE website SET rahmen = json_set(rahmen, '$.' || $1, json_object('seite', $2)), geaendert = (SELECT jetzt FROM uhr) WHERE id = 1")
-        .bind(&art)
-        .bind(id.to_string())
-        .execute(&mut *tx)
-        .await?;
+    let v = match art.as_str() {
+        "impressum" => impressum(&sprache, &x),
+        "datenschutz" => datenschutz(&sprache, &x),
+        _ => mit_platzhalter(&sprache, &art),
+    };
+    let r = super::rahmen::laden(&mut tx).await?;
+    let bisher = match art.as_str() { "impressum" => &r.impressum, "datenschutz" => &r.datenschutz, _ => &r.nutzungsbedingungen }.as_ref().and_then(|x| x.seite);
+    let offen = super::aufbau::seiten(&mut tx).await?.into_iter().find(|s| Some(s.id) == bisher && s.platzhalter);
+    let id = match offen {
+        Some(s) => {
+            crate::inhalte::texte::inhalt_ersetzen(&mut tx, s.id, v.beschreibung, v.bloecke).await?;
+            s.id
+        }
+        None => {
+            let id = crate::inhalte::texte::seite_anlegen(&mut tx, v.titel, v.beschreibung, v.bloecke, v.slug, false).await?;
+            festlegen(&mut tx, &art, id).await?;
+            id
+        }
+    };
     let slug: String = sqlx::query_scalar("SELECT slug FROM texte WHERE id = $1").bind(id).fetch_one(&mut *tx).await?;
     tx.commit().await?;
     Ok(json!({ "id": id, "titel": v.titel, "slug": format!("/{slug}") }))
 }
 
+/// Macht die Seite `id` zum Impressum, zur Datenschutzerklärung oder zu den Nutzungsbedingungen der
+/// Website.
+async fn festlegen(c: &mut SqliteConnection, art: &str, id: uuid::Uuid) -> Ergebnis<()> {
+    sqlx::query("UPDATE website SET rahmen = json_set(rahmen, '$.' || $1, json_object('seite', $2)), geaendert = (SELECT jetzt FROM uhr) WHERE id = 1")
+        .bind(art)
+        .bind(id.to_string())
+        .execute(&mut *c)
+        .await?;
+    Ok(())
+}
+
+/// Die Rechtsseite `art` mit Platzhalter (mit den ersten Seiten der Website,
+/// `website::standardseiten_anlegen`), nur als Entwurf: Auf die Website kommt sie erst, wenn jemand
+/// veröffentlicht. Liefert ihren Titel.
+pub(super) async fn platzhalter_anlegen(tx: &mut crate::db::Tx<'_>, sprache: &str, art: &str) -> Ergebnis<String> {
+    let v = mit_platzhalter(sprache, art);
+    let id = crate::inhalte::texte::seite_entwerfen(tx, v.titel, v.beschreibung, v.bloecke, v.slug).await?;
+    festlegen(tx, art, id).await?;
+    Ok(v.titel.to_string())
+}
+
 // ------------------------------------------------------------ Vorlagen
+
+/// Die Seiten mit rechtlichen Angaben, wie Kopf und Fuß sie nennen.
+pub const RECHTSSEITEN: [&str; 3] = ["impressum", "datenschutz", "nutzungsbedingungen"];
+
+/// Der Satz einer Seite, deren Angaben noch fehlen, je Sprache: Impressum, Datenschutzerklärung,
+/// Nutzungsbedingungen. Solange er dort steht, gilt die Seite als unfertig (`aufbau::SeiteKurz`).
+const PLATZHALTER: [(&str, [&str; 3]); 4] = [
+    ("de", [
+        "Diese Angaben sind noch redaktionell einzufügen, passend zu dieser Website: Name und Anschrift des Anbieters, E-Mail-Adresse und weitere Pflichtangaben.",
+        "Diese Angaben sind noch redaktionell einzufügen, passend zu dieser Website: wer verantwortlich ist, welche Daten die Website verarbeitet, wofür und wie lange, und welche Rechte Besucher haben.",
+        "Diese Angaben sind noch redaktionell einzufügen, passend zu dieser Website: was für die Nutzung der Inhalte, das Urheberrecht, Links und die Haftung gilt.",
+    ]),
+    ("en", [
+        "This information still has to be added by the editors, specific to this website: the provider’s name and postal address, email address and other legal details.",
+        "This information still has to be added by the editors, specific to this website: who is responsible, which data the website processes, why and for how long, and which rights visitors have.",
+        "This information still has to be added by the editors, specific to this website: what applies to the use of its content, copyright, links and liability.",
+    ]),
+    ("fr", [
+        "Ces informations restent à compléter par la rédaction, selon ce site : nom et adresse postale de l’éditeur, adresse e-mail et autres mentions obligatoires.",
+        "Ces informations restent à compléter par la rédaction, selon ce site : qui est responsable, quelles données le site traite, pourquoi et pendant combien de temps, et quels sont les droits des visiteurs.",
+        "Ces informations restent à compléter par la rédaction, selon ce site : ce qui s’applique à l’utilisation des contenus, aux droits d’auteur, aux liens et à la responsabilité.",
+    ]),
+    ("es", [
+        "La redacción aún debe completar estos datos, según este sitio web: nombre y dirección postal del titular, correo electrónico y otros datos obligatorios.",
+        "La redacción aún debe completar estos datos, según este sitio web: quién es responsable, qué datos trata el sitio, para qué y durante cuánto tiempo, y qué derechos tienen los visitantes.",
+        "La redacción aún debe completar estos datos, según este sitio web: qué se aplica al uso de los contenidos, a los derechos de autor, a los enlaces y a la responsabilidad.",
+    ]),
+];
+
+/// Alle Sätze, die eine unfertige Rechtsseite kennzeichnen.
+pub(super) fn platzhalter() -> Vec<&'static str> { PLATZHALTER.iter().flat_map(|(_, s)| s.iter().copied()).collect() }
+
+/// Eine Rechtsseite, in der nur steht, was noch einzufügen ist.
+fn mit_platzhalter(sprache: &str, art: &str) -> Rechtsseite {
+    let saetze = PLATZHALTER.iter().find(|(l, _)| *l == sprache).unwrap_or(&PLATZHALTER[0]).1;
+    let leer = Angaben::default();
+    let (v, satz) = match art {
+        "impressum" => (impressum(sprache, &leer), saetze[0]),
+        "datenschutz" => (datenschutz(sprache, &leer), saetze[1]),
+        _ => {
+            let (titel, slug, beschreibung) = match sprache {
+                "en" => ("Terms of use", "terms-of-use", "What applies to using this website."),
+                "fr" => ("Conditions d’utilisation", "conditions-utilisation", "Ce qui s’applique à l’utilisation de ce site."),
+                "es" => ("Condiciones de uso", "condiciones-de-uso", "Qué se aplica al uso de este sitio web."),
+                _ => ("Nutzungsbedingungen", "nutzungsbedingungen", "Was für die Nutzung dieser Website gilt."),
+            };
+            (Rechtsseite { titel, slug, beschreibung, bloecke: Value::Null }, saetze[2])
+        }
+    };
+    Rechtsseite { bloecke: json!([p("platzhalter", satz)]), ..v }
+}
 
 struct Rechtsseite {
     titel: &'static str,
@@ -236,6 +322,22 @@ mod tests {
 
     fn beispiel() -> Angaben {
         Angaben { name: "Alex Beispiel".into(), anschrift: "Beispielweg 1\n12345 Beispielstadt".into(), email: "alex@example.org".into(), telefon: String::new() }
+    }
+
+    /// Die Seiten mit Platzhalter haben in jeder Sprache einen eigenen Satz und gültige Adressen.
+    #[test]
+    fn platzhalter_in_allen_sprachen() {
+        let alle = platzhalter();
+        assert_eq!(alle.iter().collect::<std::collections::BTreeSet<_>>().len(), 12);
+        for l in crate::website::stand::SPRACHEN {
+            for art in RECHTSSEITEN {
+                let v = mit_platzhalter(l, art);
+                assert_eq!(crate::website::seitenadresse_pruefen(v.slug).unwrap(), v.slug, "{l} {art}");
+                assert!(!v.titel.is_empty() && !v.beschreibung.is_empty());
+                let text = v.bloecke[0]["text"].as_str().unwrap();
+                assert!(v.bloecke.as_array().unwrap().len() == 1 && alle.contains(&text), "{l} {art}: {text}");
+            }
+        }
     }
 
     /// Jede Rechtsseite besteht die Prüfung der Texte, in jeder Sprache, hat eine gültige Adresse

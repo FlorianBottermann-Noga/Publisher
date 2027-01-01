@@ -518,7 +518,9 @@
     /** Felder von website_lesen (Name, Favicon, Angaben …). */
     website: function (felder) { eintragen("website", felder, function () { websiteDaten("website", {}, true); }); darueber(site()); },
     /** Felder von website_veroeffentlichung (Zugriff …). */
-    veroeff: function (felder) { eintragen("webVeroeff", felder, veroeffAuffrischen); }
+    veroeff: function (felder) { eintragen("webVeroeff", felder, veroeffAuffrischen); },
+    /** Liest den Entwurf im Hintergrund neu; die Seite bleibt stehen. */
+    neu: function () { websiteDaten("website", {}, true); }
   };
   /* Einstellungen der ganzen Website (Theme, Farben, Blog, Design): sofort anzeigen, dann speichern. Was noch
    * unterwegs ist (`UNTERWEGS`), liegt über jedem gelesenen Stand; scheitert es, gilt wieder, was vorher

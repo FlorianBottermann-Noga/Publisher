@@ -55,6 +55,7 @@ pub mod themes;
 mod umzug;
 mod vorlagen;
 pub mod vorschau;
+pub mod wartung;
 mod wiederherstellen;
 
 pub use aufraeumen::{aufraeumen, Aufgeraeumt};
@@ -87,6 +88,8 @@ pub const BEFEHLE: &[Vertrag] = &[
     // Ab Etappe 4a: die Pflichtangaben und Impressum und Datenschutzerklärung aus der Vorlage.
     schreiben("website_angaben_setzen"),
     schreiben("website_rechtsseite_anlegen"),
+    // Die ersten Seiten einer Website ohne Seiten, nur auf Wunsch (ab 1.3.0).
+    schreiben("website_standardseiten_anlegen"),
     schreiben("website_theme_setzen"),
     schreiben("website_farben_setzen"),
     // Eigenes Design über dem Theme (Schrift, Ecken, Knöpfe, Abstand, Breite, Kopf), wirkt mit der
@@ -124,6 +127,7 @@ pub async fn ausfuehren(k: &Kontext, name: &str, a: &Value) -> Option<Ergebnis<V
         "website_grunddaten_setzen" => grunddaten_setzen(k, a).await,
         "website_angaben_setzen" => angaben::setzen(k, a).await,
         "website_rechtsseite_anlegen" => angaben::rechtsseite_anlegen(k, a).await,
+        "website_standardseiten_anlegen" => standardseiten_befehl(k, a).await,
         "website_theme_setzen" => theme_setzen(k, a).await,
         "website_farben_setzen" => farben_setzen(k, a).await,
         "website_design_setzen" => design_setzen(k, a).await,
@@ -347,6 +351,9 @@ async fn website_lesen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     v["zugriffPasswort"] = json!(e.zugriff_hash.is_some());
     v["zugriffName"] = json!(e.zugriff_name);
     v["publisherHinweis"] = json!(e.publisher_hinweis);
+    let wartung = optionen_lesen(&mut c).await?;
+    for f in ["wartung", "wartungText"] { v[f] = wartung[f].clone(); }
+    v["standardseitenOffen"] = json!(standardseiten_offen(&mut c).await?);
     v["favicon"] = favicon::zustand(&k.z.db).await?;
     v["angaben"] = angaben::laden(&mut c).await?.json();
     v["veroeffentlicht"] = json!(kopf.map(|l| l.1));
@@ -366,7 +373,7 @@ async fn website_lesen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
             // Die veröffentlichte Fassung zeigt Gestaltung und Seiten des festen Stands.
             Some((_, _, st)) => {
                 let mut w = grund_json(&st.website);
-                for f in ["zugriff", "zugriffPasswort", "zugriffName", "publisherHinweis", "favicon", "angaben", "veroeffentlicht", "nummer", "themes", "vorschau", "vorschauWebsite"] { w[f] = v[f].clone(); }
+                for f in ["zugriff", "zugriffPasswort", "zugriffName", "publisherHinweis", "wartung", "wartungText", "standardseitenOffen", "favicon", "angaben", "veroeffentlicht", "nummer", "themes", "vorschau", "vorschauWebsite"] { w[f] = v[f].clone(); }
                 w["seiten"] = Value::Array(st.seiten.iter().map(Seite::fuer_oberflaeche).collect());
                 w["texte"] = json!(st.texte.iter().map(|t| t.id).collect::<Vec<_>>());
                 w["aufbau"] = aufbau::oberflaeche_stand(st);
@@ -505,6 +512,7 @@ async fn veroeffentlichung_stand(k: &Kontext) -> Ergebnis<Value> {
     let (seiten, texte) = inhalte_laden(z, crate::inhalte::Fassung::Website).await?;
     let mut c = z.db.acquire().await?;
     let e = einstellungen_laden(&mut c).await?;
+    let wartung = optionen_lesen(&mut c).await?["wartung"].clone();
     let letzte = letzter_stand(z).await?;
     let mut aenderungen = stand::aenderungen(letzte.as_ref().map(|l| l.2.as_ref()), &e.grund, &seiten, &texte);
     // Kopfmenü und Kopf und Fuß, wie die nächste Veröffentlichung sie enthielte.
@@ -540,6 +548,7 @@ async fn veroeffentlichung_stand(k: &Kontext) -> Ergebnis<Value> {
         "zugriff": e.zugriff,
         "zugriffPasswort": e.zugriff_hash.is_some(),
         "zugriffName": e.zugriff_name,
+        "wartung": wartung,
         "aenderungen": aenderungen,
         "texte": wartende_texte(z).await?,
         "pflicht": pflicht,
@@ -753,6 +762,10 @@ async fn vorab_pruefen(z: &Status, zurueckhalten: &[Uuid]) -> Ergebnis<()> {
         seiten.extend(s.into_iter().filter(|s| zurueckhalten.contains(&s.id)));
         texte.extend(t.into_iter().filter(|t| zurueckhalten.contains(&t.id)));
     }
+    // Ohne Startseite stünde unter der Adresse der Website nichts.
+    if !seiten.iter().any(Seite::ist_start) {
+        return Err(Fehler::neu(axum::http::StatusCode::CONFLICT, "keine_startseite", "Die Website hat noch keine Startseite. Lege unter Website › Seiten eine an, oder mache dort eine Seite zur Startseite."));
+    }
     crate::statik::schutz_pruefen(z, &seiten, &texte).await
 }
 
@@ -848,28 +861,40 @@ async fn zugriff_setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     veroeffentlichung_stand(k).await
 }
 
-/// `website_optionen_setzen {publisherHinweis?}`: Optionen der Website, die sofort wirken.
+async fn optionen_lesen(c: &mut SqliteConnection) -> Ergebnis<Value> {
+    let (hinweis, an, text): (bool, bool, String) = sqlx::query_as("SELECT publisher_hinweis, wartung, wartung_text FROM website WHERE id = 1").fetch_one(&mut *c).await?;
+    Ok(json!({ "publisherHinweis": hinweis, "wartung": an, "wartungText": text }))
+}
+
+/// `website_optionen_setzen {publisherHinweis?, wartung?, wartungText?}` → alle drei: Optionen der
+/// Website, die sofort wirken. `wartung` schaltet den Wartungsmodus ([`wartung`]), `wartungText` ist
+/// der eigene Satz dazu (leer: der vorgegebene).
 async fn optionen_setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     let hinweis: Option<bool> = arg_opt(a, "publisherHinweis")?;
+    let an: Option<bool> = arg_opt(a, "wartung")?;
+    let text = arg_opt::<String>(a, "wartungText")?.map(|t| wartung::text_pruefen(&t)).transpose()?;
     let mut tx = db::schreiben(&k.z.db).await?;
     if let Some(h) = hinweis {
         sqlx::query("UPDATE website SET publisher_hinweis = $1, geaendert = (SELECT jetzt FROM uhr) WHERE id = 1").bind(h).execute(&mut *tx).await?;
     }
-    let hinweis: bool = sqlx::query_scalar("SELECT publisher_hinweis FROM website WHERE id = 1").fetch_one(&mut *tx).await?;
+    if an.is_some() || text.is_some() {
+        sqlx::query("UPDATE website SET wartung = COALESCE($1, wartung), wartung_text = COALESCE($2, wartung_text), geaendert = (SELECT jetzt FROM uhr) WHERE id = 1").bind(an).bind(text).execute(&mut *tx).await?;
+    }
+    let neu = optionen_lesen(&mut tx).await?;
     tx.commit().await?;
     crate::schaufenster::nachziehen(&k.z).await;
-    Ok(json!({ "publisherHinweis": hinweis }))
+    Ok(neu)
 }
 
 // ------------------------------------------------------------ Einrichtung
 
 /// Für eine neue Website: Grunddaten setzen mit dem Standard-Theme „Sentimental“ im Farbschema
 /// „klar“ (ab 0.14.0; vorher „Blatt“ und „papier“). Mit `seiten` auch die ersten Seiten
-/// ([`standardseiten`]: Startseite, Blog, Über mich, Kontakt; ab Etappe 2c als Texte mit Ort
+/// (Startseite, Blog, Über mich, Kontakt; ab Etappe 2c als Texte mit Ort
 /// `seite`, gleich in der Website-Fassung) und danach Veröffentlichung 1, damit die Website sofort
 /// mit einer freundlichen ersten Seite erreichbar ist. Ohne `seiten` (ab 1.0.0 bei der Einrichtung:
-/// Publisher beginnt als Schreibwerkstatt mit ausgeschalteter Website) kommen beide erst mit dem
-/// Einschalten der Website-Funktion.
+/// Publisher beginnt als Schreibwerkstatt mit ausgeschalteter Website) kommen beide erst auf Wunsch
+/// ([`standardseiten_anlegen`]).
 pub async fn grundeinstellungen(z: &Status, name: &str, sprache: &str, adresse: Option<&str>, beschreibung: Option<&str>, seiten: bool) -> Ergebnis<()> {
     let name = crate::inhalte::eingabe::text_bereinigen(name);
     let name = name.trim();
@@ -916,7 +941,7 @@ pub async fn grundeinstellungen(z: &Status, name: &str, sprache: &str, adresse: 
         sqlx::query("DELETE FROM texte WHERE ort = 'seite'").execute(&mut *tx).await?;
     }
     if vorhanden == 0 || vorhanden == unberuehrt {
-        seiten_anlegen(&mut tx, sprache, name, &beschreibung).await?;
+        seiten_anlegen(&mut tx, sprache, name, &beschreibung, &ERSTE_SEITEN).await?;
     }
     tx.commit().await?;
     db::einstellung_setzen(&z.db, EINSTELLUNG_STANDARDSEITEN, &json!(true)).await?;
@@ -924,16 +949,25 @@ pub async fn grundeinstellungen(z: &Status, name: &str, sprache: &str, adresse: 
     Ok(())
 }
 
-/// Die Website hat ihre ersten Seiten bekommen (bei der Einrichtung oder mit dem Einschalten der
-/// Website-Funktion, [`standardseiten`]); danach legt Publisher sie nie wieder von selbst an.
+/// Die Frage nach den ersten Seiten ist beantwortet (bei der Einrichtung oder danach mit ja oder nein,
+/// [`standardseiten_anlegen`]); Publisher stellt sie nicht noch einmal. Der Name stammt aus der Zeit,
+/// als es sie mit dem Einschalten der Website-Funktion von selbst anlegte (bis 1.2.0).
 pub const EINSTELLUNG_STANDARDSEITEN: &str = "website.standardseiten";
 
-/// Die ersten Seiten aus den Vorlagen der Einrichtung; die Blogseite wird zur Blogseite, das
-/// Kopfmenü zeigt die Seiten von selbst (ein neuer Versuch setzt es mit zurück). Liefert die Titel.
-async fn seiten_anlegen(tx: &mut db::Tx<'_>, sprache: &str, name: &str, beschreibung: &str) -> Ergebnis<Vec<String>> {
+/// Die ersten Seiten einer Website, wie `vorlagen::einrichtung` sie nennt.
+pub const ERSTE_SEITEN: [&str; 4] = ["startseite", "blog", "ueber", "kontakt"];
+
+/// Die ersten Seiten aus den Vorlagen der Einrichtung, soweit `auswahl` sie nennt; die Blogseite wird
+/// zur Blogseite, das Kopfmenü zeigt die Seiten von selbst (ein neuer Versuch setzt es mit zurück).
+/// Liefert die Titel.
+async fn seiten_anlegen(tx: &mut db::Tx<'_>, sprache: &str, name: &str, beschreibung: &str, auswahl: &[&str]) -> Ergebnis<Vec<String>> {
     let mut blog_id = None;
     let mut titel = Vec::new();
-    for v in vorlagen::einrichtung(sprache, name, beschreibung) {
+    for mut v in vorlagen::einrichtung(sprache, name, beschreibung).into_iter().filter(|v| auswahl.contains(&v.kennung)) {
+        // Ohne Blog führte der Knopf der Startseite ins Leere.
+        if v.kennung == "startseite" && !auswahl.contains(&"blog") {
+            if let Some(d) = v.bloecke[0]["daten"].as_object_mut() { d.retain(|f, _| f != "cta" && f != "link"); }
+        }
         let id = crate::inhalte::texte::seite_anlegen(tx, v.titel, v.beschreibung, v.bloecke, &v.slug, v.kennung == "startseite").await?;
         if v.kennung == "blog" { blog_id = Some(id); }
         titel.push(v.titel.to_string());
@@ -942,36 +976,48 @@ async fn seiten_anlegen(tx: &mut db::Tx<'_>, sprache: &str, name: &str, beschrei
     Ok(titel)
 }
 
-/// Mit dem Einschalten der Website-Funktion (ab 1.0.0 beginnt Publisher ohne Website): die ersten
-/// Seiten (Startseite, Blog, Über mich, Kontakt in der Sprache der Website), wenn die Website noch
-/// nie welche bekam. Liefert ihre Titel; leer, wenn sie schon Seiten hat (auch im Papierkorb) oder
-/// früher welche bekam ([`EINSTELLUNG_STANDARDSEITEN`]: gelöschte Seiten kommen nicht wieder).
-/// Gab es noch keine Veröffentlichung, entsteht danach Veröffentlichung 1 wie früher bei der
-/// Einrichtung; eine Website, die schon veröffentlicht hat, bekommt die Seiten nur als Entwurf.
-pub async fn standardseiten(z: &Status) -> Ergebnis<Vec<String>> {
-    if db::einstellung(&z.db, EINSTELLUNG_STANDARDSEITEN).await?.is_some() {
-        return Ok(Vec::new());
+/// Steht die Frage nach den ersten Seiten noch aus? Ja, solange die Website nie Seiten hatte (auch
+/// keine im Papierkorb) und niemand sie beantwortet hat.
+pub(crate) async fn standardseiten_offen(c: &mut SqliteConnection) -> Ergebnis<bool> {
+    Ok(sqlx::query_scalar("SELECT NOT EXISTS (SELECT 1 FROM einstellungen WHERE schluessel = $1) AND NOT EXISTS (SELECT 1 FROM texte WHERE ort = 'seite')").bind(EINSTELLUNG_STANDARDSEITEN).fetch_one(&mut *c).await?)
+}
+
+/// Die ersten Seiten einer Website, nur auf Wunsch (ab 1.3.0; bis dahin kamen sie mit dem Einschalten
+/// der Website-Funktion von selbst). `auswahl`: Kennungen aus [`ERSTE_SEITEN`] und
+/// `angaben::RECHTSSEITEN`; leer heißt „Nein, ohne Seiten beginnen“. Liefert die Titel der
+/// angelegten. Nur für eine Website, die gerade keine Seite hat (409 `konflikt`).
+///
+/// Die Rechtsseiten tragen einen Platzhalter (was noch einzufügen ist) und entstehen nur als Entwurf:
+/// Auf die Website kommen sie erst, wenn jemand veröffentlicht. Die übrigen gehen mit Veröffentlichung 1
+/// hinaus, wenn es noch keine gibt und eine Startseite dabei ist, wie bei einer neu angelegten Website.
+pub async fn standardseiten_anlegen(z: &Status, auswahl: &[&str]) -> Ergebnis<Vec<String>> {
+    if auswahl.iter().any(|x| !ERSTE_SEITEN.contains(x) && !angaben::RECHTSSEITEN.contains(x)) {
+        return Err(Fehler::ungueltig("Unbekannte Seite.").mit_details(json!({ "feld": "seiten" })));
     }
     let mut tx = db::schreiben(&z.db).await?;
-    let vorhanden: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM texte WHERE ort = 'seite'").fetch_one(&mut *tx).await?;
-    let titel = if vorhanden == 0 {
+    let vorhanden: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM texte WHERE ort = 'seite' AND geloescht_am IS NULL)").fetch_one(&mut *tx).await?;
+    let mut titel = Vec::new();
+    if !auswahl.is_empty() {
+        if vorhanden { return Err(Fehler::konflikt("Die Website hat schon Seiten. Lege weitere unter Website › Seiten an.").mit_details(json!({ "grund": "seiten" }))); }
         let (name, sprache, beschreibung): (Option<String>, Option<String>, Option<String>) =
             sqlx::query_as("SELECT name, sprache, beschreibung FROM website WHERE id = 1").fetch_one(&mut *tx).await?;
         let sprache = sprache.filter(|s| stand::SPRACHEN.contains(&s.as_str())).unwrap_or_else(|| "de".into());
-        seiten_anlegen(&mut tx, &sprache, name.as_deref().unwrap_or(""), beschreibung.as_deref().unwrap_or("")).await?
-    } else {
-        Vec::new()
-    };
+        titel = seiten_anlegen(&mut tx, &sprache, name.as_deref().unwrap_or(""), beschreibung.as_deref().unwrap_or(""), auswahl).await?;
+        for art in angaben::RECHTSSEITEN.into_iter().filter(|a| auswahl.contains(a)) { titel.push(angaben::platzhalter_anlegen(&mut tx, &sprache, art).await?); }
+    }
     let veroeffentlicht: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM veroeffentlichungen)").fetch_one(&mut *tx).await?;
     tx.commit().await?;
     db::einstellung_setzen(&z.db, EINSTELLUNG_STANDARDSEITEN, &json!(true)).await?;
-    if !titel.is_empty() {
-        if !veroeffentlicht {
-            veroeffentlichung_erstellen(z).await?;
-        }
-        tracing::info!("Website: erste Seiten angelegt ({})", titel.join(", "));
-    }
+    if auswahl.contains(&"startseite") && !veroeffentlicht { veroeffentlichung_erstellen(z).await?; }
+    if !titel.is_empty() { tracing::info!("Website: erste Seiten angelegt ({})", titel.join(", ")); }
     Ok(titel)
+}
+
+/// `website_standardseiten_anlegen {seiten: [kennung]}` → `{titel}`: siehe [`standardseiten_anlegen`].
+async fn standardseiten_befehl(k: &Kontext, a: &Value) -> Ergebnis<Value> {
+    let seiten: Vec<String> = arg(a, "seiten")?;
+    let titel = standardseiten_anlegen(&k.z, &seiten.iter().map(String::as_str).collect::<Vec<_>>()).await?;
+    Ok(json!({ "titel": titel }))
 }
 
 #[cfg(test)]

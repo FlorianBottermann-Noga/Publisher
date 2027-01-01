@@ -59,7 +59,7 @@
       tunTitel: "Zu tun", lageOk: "Alles in Ordnung.", lageOkText: "Die Website ist auf dem neuesten Stand, und nichts wartet.", lage1: "1 Punkt ist offen.", lageN: "{n} Punkte sind offen.",
       tun_aenderungen1: "1 Änderung ist noch nicht veröffentlicht", tun_aenderungen: "{n} Änderungen sind noch nicht veröffentlicht", tun_aenderungenText: "Die Website zeigt sie erst nach dem Veröffentlichen.", veroeffentlichen: "Veröffentlichen",
       tun_briefe1: "1 ungelesener Brief", tun_briefe: "{n} ungelesene Briefe", tun_briefeText: "Aus dem Kontaktformular der Website.", lesen: "Lesen",
-      tun_pflicht: "Pflichtangaben fehlen",
+      tun_pflicht: "Pflichtangaben fehlen", tun_wartung: "Die Website ist im Wartungsmodus", tun_wartungText: "Besucher sehen nur einen Hinweis.", tun_start: "Die Website hat noch keine Startseite", tun_startText: "Ohne sie lässt sich die Website nicht veröffentlichen.", tun_seiten: "Die Website hat noch keine Seiten", tun_seitenText: "Lege die erste an, sie wird die Startseite.", seitenLink: "Seiten ansehen",
       tun_sEinrichten: "Die Sicherung ist nicht eingerichtet", tun_sEinrichtenText: "Ohne Wiederherstellungsschlüssel entsteht keine Sicherung.", einrichten: "Einrichten",
       tun_sFehler: "Die letzte Sicherung ist fehlgeschlagen", tun_sFehlerText: "Versucht am {z}.",
       tun_sOrdner: "Der Ordner für Sicherungen ist nicht erreichbar", tun_sOrdnerText: "Etwa ein Laufwerk, das gerade nicht angeschlossen ist.",
@@ -87,7 +87,7 @@
       tunTitel: "To do", lageOk: "All good.", lageOkText: "The website is up to date, and nothing is waiting.", lage1: "1 point is open.", lageN: "{n} points are open.",
       tun_aenderungen1: "1 change is not published yet", tun_aenderungen: "{n} changes are not published yet", tun_aenderungenText: "The website only shows them after publishing.", veroeffentlichen: "Publish",
       tun_briefe1: "1 unread letter", tun_briefe: "{n} unread letters", tun_briefeText: "From the website’s contact form.", lesen: "Read",
-      tun_pflicht: "Legal details are missing",
+      tun_pflicht: "Legal details are missing", tun_wartung: "The website is in maintenance mode", tun_wartungText: "Visitors only see a note.", tun_start: "The website has no home page yet", tun_startText: "Without one, the website cannot be published.", tun_seiten: "The website has no pages yet", tun_seitenText: "Create the first one; it becomes the home page.", seitenLink: "View pages",
       tun_sEinrichten: "Backup is not set up", tun_sEinrichtenText: "Without a recovery key, no backup is made.", einrichten: "Set up",
       tun_sFehler: "The last backup failed", tun_sFehlerText: "Attempted on {z}.",
       tun_sOrdner: "The backup folder cannot be reached", tun_sOrdnerText: "For example, a drive that is not connected right now.",
@@ -115,7 +115,7 @@
       tunTitel: "À faire", lageOk: "Tout est en ordre.", lageOkText: "Le site est à jour, et rien n’attend.", lage1: "1 point est ouvert.", lageN: "{n} points sont ouverts.",
       tun_aenderungen1: "1 modification n’est pas encore publiée", tun_aenderungen: "{n} modifications ne sont pas encore publiées", tun_aenderungenText: "Le site ne les affiche qu’après la publication.", veroeffentlichen: "Publier",
       tun_briefe1: "1 lettre non lue", tun_briefe: "{n} lettres non lues", tun_briefeText: "Depuis le formulaire de contact du site.", lesen: "Lire",
-      tun_pflicht: "Il manque des mentions obligatoires",
+      tun_pflicht: "Il manque des mentions obligatoires", tun_wartung: "Le site est en mode maintenance", tun_wartungText: "Les visiteurs ne voient qu’une note.", tun_start: "Le site n’a pas encore de page d’accueil", tun_startText: "Sans elle, le site ne peut pas être publié.", tun_seiten: "Le site n’a pas encore de pages", tun_seitenText: "Crée la première, elle devient la page d’accueil.", seitenLink: "Voir les pages",
       tun_sEinrichten: "La sauvegarde n’est pas configurée", tun_sEinrichtenText: "Sans clé de récupération, aucune sauvegarde n’est créée.", einrichten: "Configurer",
       tun_sFehler: "La dernière sauvegarde a échoué", tun_sFehlerText: "Tentée le {z}.",
       tun_sOrdner: "Le dossier des sauvegardes est inaccessible", tun_sOrdnerText: "Par exemple un disque qui n’est pas branché en ce moment.",
@@ -143,7 +143,7 @@
       tunTitel: "Pendiente", lageOk: "Todo en orden.", lageOkText: "El sitio web está al día y no hay nada pendiente.", lage1: "Hay 1 punto abierto.", lageN: "Hay {n} puntos abiertos.",
       tun_aenderungen1: "1 cambio aún no está publicado", tun_aenderungen: "{n} cambios aún no están publicados", tun_aenderungenText: "El sitio web solo los muestra después de publicar.", veroeffentlichen: "Publicar",
       tun_briefe1: "1 carta sin leer", tun_briefe: "{n} cartas sin leer", tun_briefeText: "Del formulario de contacto del sitio web.", lesen: "Leer",
-      tun_pflicht: "Faltan datos legales obligatorios",
+      tun_pflicht: "Faltan datos legales obligatorios", tun_wartung: "El sitio está en modo de mantenimiento", tun_wartungText: "Los visitantes solo ven una nota.", tun_start: "El sitio aún no tiene página de inicio", tun_startText: "Sin ella, el sitio no se puede publicar.", tun_seiten: "El sitio aún no tiene páginas", tun_seitenText: "Crea la primera; será la página de inicio.", seitenLink: "Ver páginas",
       tun_sEinrichten: "La copia de seguridad no está configurada", tun_sEinrichtenText: "Sin clave de recuperación no se crea ninguna copia.", einrichten: "Configurar",
       tun_sFehler: "La última copia de seguridad falló", tun_sFehlerText: "Intentada el {z}.",
       tun_sOrdner: "No se puede acceder a la carpeta de copias", tun_sOrdnerText: "Por ejemplo, una unidad que ahora no está conectada.",
@@ -203,7 +203,11 @@
    *  Änderungen stehen dann in den drei Schritten. */
   function aufgaben(v, g, erst) {
     var l = [];
-    var pflicht = v.pflicht || [];
+    var pflicht = v.pflicht || [], seiten = g.s && g.s.seiten;
+    if (v.wartung) l.push({ id: "wartung", icon: "wrench", titel: t("wsu.tun_wartung"), text: t("wsu.tun_wartungText"),
+      aktion: { text: t("wsu.ansehen"), ziel: ["website", "angaben"], fokus: "wan-wartung" } });
+    if (seiten && !seiten.some(function (x) { return x.startseite || x.slug === "/"; })) l.push({ id: "start", icon: "house", titel: t(seiten.length ? "wsu.tun_start" : "wsu.tun_seiten"), text: t(seiten.length ? "wsu.tun_startText" : "wsu.tun_seitenText"),
+      aktion: { text: t("wsu.seitenLink"), ziel: ["website", "seiten"] } });
     if (!erst && pflicht.length) l.push({ id: "pflicht", icon: "scales", titel: t("wsu.tun_pflicht"),
       text: pflicht.map(function (x) { return t("webn.p_" + x.zustand, { a: t("webn.w_" + x.art) }); }).join(" "),
       aktion: { text: t("wsu.festlegen"), ziel: ["website", "angaben"], fokus: "wan-recht" } });

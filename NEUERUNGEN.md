@@ -5,6 +5,14 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## Nächste Fassung
+
+- Publisher legt beim Einschalten der Website keine Seiten mehr von selbst an. Es fragt, welche du willst: Startseite, Blog, Über mich, Kontakt, Impressum, Datenschutzerklärung und Nutzungsbedingungen. Du kannst auch ohne Seiten beginnen; Website › Seiten und die Übersicht zeigen das dann.
+- Impressum, Datenschutzerklärung und Nutzungsbedingungen enthalten zuerst nur den Hinweis, was du noch redaktionell einfügen musst. Online gehen sie erst, wenn du veröffentlichst.
+- Nutzungsbedingungen für deine Website: Unter Website › Angaben wählst du dafür eine Seite; der Link steht im Fuß.
+- Website › Seiten: Am Ende jeder Zeile steht das Menü „⋯“ mit „Umbenennen“, „Zur Startseite machen“ und „In den Papierkorb“. Auch die Startseite lässt sich jetzt löschen, nach einer Rückfrage.
+- Wartungsmodus: Ein Schalter unter Website › Angaben zeigt statt der Website einen Hinweis, auf Wunsch mit deinem eigenen Satz. Er wirkt sofort. Impressum, Datenschutzerklärung und Nutzungsbedingungen bleiben erreichbar.
+
 ## 1.2.0
 
 - Publisher ist jetzt Open Source und steht unter der GNU General Public License, Version 3. Jeder darf es kostenlos nutzen, ändern und weitergeben, auch beruflich. Für deine Texte und deine Website gilt die GPL nicht.

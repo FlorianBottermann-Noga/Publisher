@@ -21,21 +21,25 @@ pub struct SeiteKurz {
     pub startseite: bool,
     pub veroeffentlicht: bool,
     pub geschuetzt: bool,
+    /// Eine Rechtsseite, in der noch der Platzhalter steht (`angaben::platzhalter`).
+    pub platzhalter: bool,
 }
 
 /// Die Seiten des Entwurfs in der Reihenfolge von `website::seiten_laden` (Startseite zuerst).
 pub async fn seiten(c: &mut SqliteConnection) -> Ergebnis<Vec<SeiteKurz>> {
     Ok(sqlx::query_as(
-        "SELECT id, titel, startseite, veroeffentlicht, website_schutz IS NOT NULL AS geschuetzt FROM texte \
+        "SELECT id, titel, startseite, veroeffentlicht, website_schutz IS NOT NULL AS geschuetzt, \
+         EXISTS (SELECT 1 FROM json_each(texte.bloecke) b WHERE json_extract(b.value, '$.text') IN (SELECT value FROM json_each($1))) AS platzhalter FROM texte \
          WHERE ort = 'seite' AND geloescht_am IS NULL ORDER BY startseite DESC, erstellt, rowid",
     )
+    .bind(crate::db::liste(&super::angaben::platzhalter()))
     .fetch_all(&mut *c)
     .await?)
 }
 
-/// Seiten, die nie im Menü stehen: die Startseite, Impressum und Datenschutzerklärung.
+/// Seiten, die nie im Menü stehen: die Startseite, Impressum, Datenschutzerklärung und Nutzungsbedingungen.
 fn ohne(r: &Rahmen, start: impl Iterator<Item = Uuid>) -> Vec<Uuid> {
-    start.chain([&r.impressum, &r.datenschutz].into_iter().filter_map(|x| x.as_ref().and_then(|x| x.seite))).collect()
+    start.chain([&r.impressum, &r.datenschutz, &r.nutzungsbedingungen].into_iter().filter_map(|x| x.as_ref().and_then(|x| x.seite))).collect()
 }
 
 /// Was eine Veröffentlichung mit den Seiten `seiten` von Menü und Kopf und Fuß enthält.

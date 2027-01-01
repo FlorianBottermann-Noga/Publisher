@@ -88,7 +88,7 @@ fn text(titel: &str, slug: &str, kategorie: &str, tag: &str, am: &str) -> Value 
 
 /// Ohne Konten gibt es keine Rechte mehr: Lesen, Gestalten, Veröffentlichen und die Einstellungen
 /// der Website (Grunddaten, Zugriff) gehen alle aus der eigenen Oberfläche (`X-Publisher-Api`),
-/// ohne den Kopf nichts davon. Die Wartung gibt es nicht mehr.
+/// ohne den Kopf nichts davon.
 #[tokio::test]
 async fn nur_aus_der_eigenen_oberflaeche() {
     let (s, mut b) = eingerichtet().await;
@@ -106,7 +106,7 @@ async fn nur_aus_der_eigenen_oberflaeche() {
     assert_eq!((w["theme"].as_str(), w["nummer"].as_i64(), w["zugriff"].as_str()), (Some("sentimental"), Some(1), Some("oeffentlich")), "nichts geändert: {w}");
     assert_eq!((w["name"].as_str(), w["sprache"].as_str()), (Some("Alex Beispiel"), Some("de")));
     assert!(w.get("seiten").is_some() && w.get("favicon").is_some(), "{w}");
-    assert!(w.get("wartung").is_none() && w.get("wartungTexte").is_none(), "keine Wartung mehr: {w}");
+    assert_eq!((w["wartung"].as_bool(), w["wartungText"].as_str()), (Some(false), Some("")), "{w}");
 
     s.ok(&mut b, "website_veroeffentlichung", json!({})).await;
     s.seite_anlegen(&mut b, json!({ "titel": "Erlaubt" })).await;
@@ -981,7 +981,7 @@ async fn hinweis_publisher_im_fuss_wirkt_sofort() {
     assert!(h.contains("<span>Publisher by SlowAutomatics</span>"));
     assert_eq!(s.ok(&mut b, "website_lesen", json!({})).await["publisherHinweis"], true);
     // Ohne neue Veröffentlichung abgeschaltet und wieder an.
-    assert_eq!(s.ok(&mut b, "website_optionen_setzen", json!({ "publisherHinweis": false })).await, json!({ "publisherHinweis": false }));
+    assert_eq!(s.ok(&mut b, "website_optionen_setzen", json!({ "publisherHinweis": false })).await, json!({ "publisherHinweis": false, "wartung": false, "wartungText": "" }));
     assert!(!s.website("/").await.text.contains("publisher-hinweis"));
     assert!(!s.website("/gibt-es-nicht").await.text.contains("publisher-hinweis"));
     assert_eq!(s.ok(&mut b, "website_lesen", json!({})).await["publisherHinweis"], false);
@@ -989,7 +989,7 @@ async fn hinweis_publisher_im_fuss_wirkt_sofort() {
     assert_eq!(s.ok(&mut b, "website_veroeffentlichung", json!({})).await["aenderungen"], json!([]), "keine unveröffentlichte Änderung");
     s.ok(&mut b, "website_optionen_setzen", json!({ "publisherHinweis": true })).await;
     assert!(s.website("/").await.text.contains("publisher-hinweis"));
-    assert_eq!(s.ok(&mut b, "website_optionen_setzen", json!({})).await, json!({ "publisherHinweis": true }));
+    assert_eq!(s.ok(&mut b, "website_optionen_setzen", json!({})).await, json!({ "publisherHinweis": true, "wartung": false, "wartungText": "" }));
     assert_eq!(s.befehl(&mut b, "website_optionen_setzen", json!({ "publisherHinweis": "ja" })).await.status, StatusCode::UNPROCESSABLE_ENTITY);
     assert_eq!(
         gemeinsam::protokoll(&s, "website_optionen_setzen").await,

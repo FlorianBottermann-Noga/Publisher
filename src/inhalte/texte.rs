@@ -966,6 +966,50 @@ pub async fn seite_anlegen(tx: &mut Tx<'_>, titel: &str, beschreibung: &str, blo
     Ok(id)
 }
 
+/// Legt eine Seite der Website nur als Entwurf an: Auf die Website kommt sie mit der nächsten
+/// Veröffentlichung, wie eine Seite, die jemand von Hand anlegt. Sonst wie [`seite_anlegen`].
+pub async fn seite_entwerfen(tx: &mut Tx<'_>, titel: &str, beschreibung: &str, bloecke: Value, adresse: &str) -> Ergebnis<Uuid> {
+    let s = Stand {
+        titel: titel_pruefen(titel)?,
+        beschreibung: beschreibung_pruefen(beschreibung)?,
+        kategorien: Vec::new(),
+        angaben: Vec::new(),
+        bloecke: bloecke_pruefen(serde_json::from_value(bloecke)?)?,
+    };
+    let id = Uuid::new_v4();
+    ablegen(tx, id, &s, 1, true, false).await?;
+    let slug = adresse_vergeben(tx, adresse, Some(id), true).await?;
+    sqlx::query("UPDATE texte SET ort = 'seite', slug = $2 WHERE id = $1").bind(id).bind(slug).execute(&mut **tx).await?;
+    Ok(id)
+}
+
+/// Ersetzt Kurzbeschreibung und Inhalt eines Texts, als neue Revision über der jetzigen.
+pub async fn inhalt_ersetzen(tx: &mut Tx<'_>, id: Uuid, beschreibung: &str, bloecke: Value) -> Ergebnis<()> {
+    let alt = sperren(tx, id).await?.ok_or_else(nicht_gefunden)?;
+    let a = Textaenderung { beschreibung: Some(beschreibung.to_string()), bloecke: Some(serde_json::from_value(bloecke)?), ..Default::default() };
+    speichern_in(tx, id, alt.kopf.revision, &a).await?;
+    Ok(())
+}
+
+/// Hat die Website eine Startseite (außerhalb des Papierkorbs)?
+async fn startseite_da(c: &mut SqliteConnection) -> Ergebnis<bool> {
+    Ok(sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM texte WHERE startseite AND geloescht_am IS NULL)").fetch_one(&mut *c).await?)
+}
+
+/// Eine Seite, die aus dem Papierkorb kommt, wird Startseite, wenn sie die einzige Seite der Website
+/// ist. Gibt es andere, entscheidet die Person.
+pub(super) async fn startseite_zurueck(tx: &mut Tx<'_>, id: Uuid) -> Ergebnis<()> {
+    if startseite_da(tx).await? { return Ok(()); }
+    sqlx::query(
+        "UPDATE texte SET startseite = 1 WHERE id = $1 AND ort = 'seite' AND geloescht_am IS NULL \
+         AND NOT EXISTS (SELECT 1 FROM texte a WHERE a.ort = 'seite' AND a.geloescht_am IS NULL AND a.id <> $1)",
+    )
+    .bind(id)
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
 /// Speichert mit erwarteter Revision. Ein Stand, der dem gespeicherten gleicht, erzeugt keine
 /// neue Revision und keinen Konflikt: So bleibt die Wiederholung eines Speicherns, dessen
 /// Bestätigung verloren ging, folgenlos, und das automatische Speichern füllt die Versionsliste
@@ -1042,14 +1086,18 @@ pub async fn duplizieren(z: &Status, id: Uuid) -> Ergebnis<Text> {
 }
 
 /// Legt einen Text in den Papierkorb und liefert, wann er endgültig gelöscht wird. Ein schon
-/// gelöschter Text ist kein Fehler (ein zweites Fenster war schneller).
-pub async fn loeschen(z: &Status, id: Uuid) -> Ergebnis<Option<Zeitpunkt>> {
+/// gelöschter Text ist kein Fehler (ein zweites Fenster war schneller). Die Startseite geht nur mit
+/// `auch_startseite` (Website › Seiten fragt vorher): Danach hat die Website keine, und Veröffentlichen
+/// verlangt erst eine neue (`website::veroeffentlichen`).
+pub async fn loeschen(z: &Status, id: Uuid, auch_startseite: bool) -> Ergebnis<Option<Zeitpunkt>> {
     let mut tx = crate::db::schreiben(&z.db).await?;
     let Some(alt) = sperren(&mut tx, id).await? else {
         return Ok(None);
     };
     if alt.kopf.startseite {
-        return Err(startseite_bleibt());
+        if !auch_startseite { return Err(startseite_bleibt()); }
+        // Im Papierkorb ist sie keine Startseite mehr: Es gibt höchstens eine, auch dort.
+        sqlx::query("UPDATE texte SET startseite = 0 WHERE id = $1").bind(id).execute(&mut *tx).await?;
     }
     let bis = super::papierkorb::hineinlegen(&mut tx, id).await?;
     tx.commit().await?;
@@ -1130,7 +1178,7 @@ impl Erscheinen {
 }
 
 fn startseite_bleibt() -> Fehler {
-    Fehler::konflikt("Das ist die Startseite der Website. Mache zuerst eine andere Seite zur Startseite.").mit_details(json!({ "grund": "startseite" }))
+    Fehler::konflikt("Das ist die Startseite der Website. Mache zuerst eine andere Seite zur Startseite, oder lösche sie unter Website › Seiten.").mit_details(json!({ "grund": "startseite" }))
 }
 
 fn erscheinen_fehler(text: &str) -> Fehler { Fehler::ungueltig(text).mit_details(json!({ "feld": "erscheintAm" })) }
@@ -1373,7 +1421,9 @@ async fn website_setzen_in(tx: &mut Tx<'_>, id: Uuid, w: Websitewunsch, jetzt: Z
         None if seite != (alt.kopf.ort == "seite") => adresse_vergeben(tx, &alt.kopf.slug, Some(id), seite).await?,
         None => alt.kopf.slug.clone(),
     };
-    let startseite = seite && w.startseite.unwrap_or(alt.kopf.startseite);
+    // Die erste Seite einer Website ohne Startseite wird von selbst die Startseite.
+    let wird_erste = seite && alt.kopf.ort != "seite" && w.startseite.is_none() && !startseite_da(tx).await?;
+    let startseite = seite && (wird_erste || w.startseite.unwrap_or(alt.kopf.startseite));
     if startseite && !alt.kopf.startseite {
         sqlx::query("UPDATE texte SET startseite = 0 WHERE startseite AND id <> $1").bind(id).execute(&mut **tx).await?;
     }

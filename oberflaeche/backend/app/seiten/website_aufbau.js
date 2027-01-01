@@ -16,7 +16,7 @@
  *             plattformen: [{kennung, name}], kontaktZeigen}
  *   Logo = {sha256, typ, breite, hoehe, adresse} (/api/website/logo/<sha256>; die Datei des Betreibers
  *          ohne Metadaten, typ: image/png|jpeg|webp|gif, nichts zugeschnitten oder verkleinert)
- *   Pflicht = {art: "impressum"|"datenschutz", zustand: "fehlt"|"geloescht"|"geschuetzt"|"ungueltig"}
+ *   Pflicht = {art: "impressum"|"datenschutz"|"nutzungsbedingungen", zustand: "fehlt"|"geloescht"|"geschuetzt"|"platzhalter"|"ungueltig"}
  *  website_menue_setzen {reihenfolge: [id], aus: [id]} → Aufbau
  *  website_rahmen_setzen {sozial?, kontaktZeigen?} → Aufbau (impressum?, datenschutz?: Website › Angaben)
  *  POST /api/website/logo (multipart: bild) → {rahmen: {logo}} · website_logo_entfernen → Aufbau
@@ -32,60 +32,60 @@
       logo: "Logo", logoText: "Erscheint statt des Namens oben auf jeder Seite, so groß wie die Datei (PNG, JPEG, WebP oder GIF bis 15 MB). Publisher übernimmt sie, wie sie ist, nur ohne Metadaten.", logoOhne: "Kein Logo. Die Website zeigt ihren Namen.",
       logoHoch: "Logo hochladen", logoErsetzen: "Anderes Bild", logoEntfernen: "Entfernen",
       laedtHoch: "Wird hochgeladen … {p} %", logoGesetzt: "Logo gespeichert.", logoWeg: "Logo entfernt.", logoVorschau: "Vorschau des Logos",
-      fussText: "Im Fuß jeder Seite stehen „© {jahr} {name}“ und die Links zu Impressum und Datenschutzerklärung aus Website › Angaben.",
+      fussText: "Im Fuß jeder Seite stehen „© {jahr} {name}“ und die Links zu den rechtlichen Seiten aus Website › Angaben.",
       kontakt: "E-Mail und Telefon im Fuß", kontaktText: "Aus Website › Angaben: {l}.", kontaktOhne: "Unter Website › Angaben fehlt noch die E-Mail-Adresse.", kontaktAn: "E-Mail und Telefon erscheinen im Fuß.", kontaktAus: "Keine Kontaktangaben im Fuß.",
       sozial: "Profile", sozialText: "Links zu Profilen in sozialen Medien, als eigene Symbole ohne Skripte und ohne Verbindung zur Plattform, bis jemand klickt. Nur Adressen mit https://.",
       plattform: "Plattform", urlFeld: "Adresse", sozialNeu: "Link hinzufügen", sozialLeer: "Noch keine Links.", sozialEntfernen: "Link entfernen",
       gespeichert: "Gespeichert. Wirkt mit der nächsten Veröffentlichung.",
       pflichtText: "Impressum und Datenschutzerklärung gehören auf jede Seite. Veröffentlichen geht trotzdem.", pflichtLink: "Jetzt festlegen",
-      p_fehlt: "{a}: nicht festgelegt.", p_geloescht: "{a}: Die gewählte Seite gibt es nicht mehr.", p_geschuetzt: "{a}: Die gewählte Seite ist verschlüsselt.", p_ungueltig: "{a}: Die Adresse ist ungültig.",
-      ae_menue: "Menü geändert", ae_rahmen: "Logo oder Fuß geändert", ae_favicon: "Favicon geändert", ae_recht: "Impressum oder Datenschutzerklärung geändert",
-      w_impressum: "Impressum", w_datenschutz: "Datenschutzerklärung"
+      p_fehlt: "{a}: nicht festgelegt.", p_geloescht: "{a}: Die gewählte Seite gibt es nicht mehr.", p_geschuetzt: "{a}: Die gewählte Seite ist verschlüsselt.", p_ungueltig: "{a}: Die Adresse ist ungültig.", p_platzhalter: "{a}: Deine Angaben fehlen noch.",
+      ae_menue: "Menü geändert", ae_rahmen: "Logo oder Fuß geändert", ae_favicon: "Favicon geändert", ae_recht: "Rechtliche Seiten geändert",
+      w_impressum: "Impressum", w_datenschutz: "Datenschutzerklärung", w_nutzungsbedingungen: "Nutzungsbedingungen"
     },
     en: {
       nachOben: "Move up",
       logo: "Logo", logoText: "Appears instead of the name at the top of every page, as large as the file (PNG, JPEG, WebP or GIF up to 15 MB). Publisher takes it as it is, only without metadata.", logoOhne: "No logo. The website shows its name.",
       logoHoch: "Upload logo", logoErsetzen: "Another image", logoEntfernen: "Remove",
       laedtHoch: "Uploading … {p} %", logoGesetzt: "Logo saved.", logoWeg: "Logo removed.", logoVorschau: "Preview of the logo",
-      fussText: "The footer of every page shows “© {jahr} {name}” and the links to the legal notice and privacy policy from Website › Details.",
+      fussText: "The footer of every page shows “© {jahr} {name}” and the links to the legal pages from Website › Details.",
       kontakt: "Email and phone in the footer", kontaktText: "From Website › Details: {l}.", kontaktOhne: "The email address is still missing under Website › Details.", kontaktAn: "Email and phone appear in the footer.", kontaktAus: "No contact details in the footer.",
       sozial: "Profiles", sozialText: "Links to social media profiles, as built-in icons without scripts and without contacting the platform until someone clicks. Only addresses with https://.",
       plattform: "Platform", urlFeld: "Address", sozialNeu: "Add link", sozialLeer: "No links yet.", sozialEntfernen: "Remove link",
       gespeichert: "Saved. Takes effect with the next publication.",
       pflichtText: "A legal notice and a privacy policy belong on every page. Publishing still works.", pflichtLink: "Set now",
-      p_fehlt: "{a}: not set.", p_geloescht: "{a}: the chosen page no longer exists.", p_geschuetzt: "{a}: the chosen page is encrypted.", p_ungueltig: "{a}: the address is invalid.",
-      ae_menue: "Menu changed", ae_rahmen: "Logo or footer changed", ae_favicon: "Favicon changed", ae_recht: "Legal notice or privacy policy changed",
-      w_impressum: "Legal notice", w_datenschutz: "Privacy policy"
+      p_fehlt: "{a}: not set.", p_geloescht: "{a}: the chosen page no longer exists.", p_geschuetzt: "{a}: the chosen page is encrypted.", p_ungueltig: "{a}: the address is invalid.", p_platzhalter: "{a}: your details are still missing.",
+      ae_menue: "Menu changed", ae_rahmen: "Logo or footer changed", ae_favicon: "Favicon changed", ae_recht: "Legal pages changed",
+      w_impressum: "Legal notice", w_datenschutz: "Privacy policy", w_nutzungsbedingungen: "Terms of use"
     },
     fr: {
       nachOben: "Monter",
       logo: "Logo", logoText: "Apparaît à la place du nom en haut de chaque page, à la taille du fichier (PNG, JPEG, WebP ou GIF jusqu’à 15 Mo). Publisher le reprend tel quel, seulement sans métadonnées.", logoOhne: "Pas de logo. Le site affiche son nom.",
       logoHoch: "Téléverser le logo", logoErsetzen: "Autre image", logoEntfernen: "Retirer",
       laedtHoch: "Téléversement … {p} %", logoGesetzt: "Logo enregistré.", logoWeg: "Logo retiré.", logoVorschau: "Aperçu du logo",
-      fussText: "Le pied de chaque page affiche « © {jahr} {name} » et les liens vers les mentions légales et la politique de confidentialité de Site web › Informations.",
+      fussText: "Le pied de chaque page affiche « © {jahr} {name} » et les liens vers les pages légales de Site web › Informations.",
       kontakt: "E-mail et téléphone dans le pied de page", kontaktText: "Depuis Site web › Informations : {l}.", kontaktOhne: "L’adresse e-mail manque encore sous Site web › Informations.", kontaktAn: "L’e-mail et le téléphone apparaissent dans le pied de page.", kontaktAus: "Pas de coordonnées dans le pied de page.",
       sozial: "Profils", sozialText: "Liens vers des profils sur les réseaux sociaux, en icônes intégrées, sans scripts et sans contacter la plateforme avant un clic. Uniquement des adresses en https://.",
       plattform: "Plateforme", urlFeld: "Adresse", sozialNeu: "Ajouter un lien", sozialLeer: "Pas encore de liens.", sozialEntfernen: "Retirer le lien",
       gespeichert: "Enregistré. Prend effet à la prochaine publication.",
       pflichtText: "Les mentions légales et la politique de confidentialité ont leur place sur chaque page. La publication reste possible.", pflichtLink: "Définir maintenant",
-      p_fehlt: "{a} : non défini.", p_geloescht: "{a} : la page choisie n’existe plus.", p_geschuetzt: "{a} : la page choisie est chiffrée.", p_ungueltig: "{a} : l’adresse n’est pas valide.",
-      ae_menue: "Menu modifié", ae_rahmen: "Logo ou pied de page modifié", ae_favicon: "Favicon modifié", ae_recht: "Mentions légales ou politique de confidentialité modifiées",
-      w_impressum: "Mentions légales", w_datenschutz: "Politique de confidentialité"
+      p_fehlt: "{a} : non défini.", p_geloescht: "{a} : la page choisie n’existe plus.", p_geschuetzt: "{a} : la page choisie est chiffrée.", p_ungueltig: "{a} : l’adresse n’est pas valide.", p_platzhalter: "{a} : tes informations manquent encore.",
+      ae_menue: "Menu modifié", ae_rahmen: "Logo ou pied de page modifié", ae_favicon: "Favicon modifié", ae_recht: "Pages légales modifiées",
+      w_impressum: "Mentions légales", w_datenschutz: "Politique de confidentialité", w_nutzungsbedingungen: "Conditions d’utilisation"
     },
     es: {
       nachOben: "Subir",
       logo: "Logotipo", logoText: "Aparece en lugar del nombre arriba en cada página, del tamaño del archivo (PNG, JPEG, WebP o GIF hasta 15 MB). Publisher lo toma tal cual, solo sin metadatos.", logoOhne: "Sin logotipo. El sitio muestra su nombre.",
       logoHoch: "Subir logotipo", logoErsetzen: "Otra imagen", logoEntfernen: "Quitar",
       laedtHoch: "Subiendo … {p} %", logoGesetzt: "Logotipo guardado.", logoWeg: "Logotipo quitado.", logoVorschau: "Vista previa del logotipo",
-      fussText: "El pie de cada página muestra «© {jahr} {name}» y los enlaces al aviso legal y a la política de privacidad de Sitio web › Datos.",
+      fussText: "El pie de cada página muestra «© {jahr} {name}» y los enlaces a las páginas legales de Sitio web › Datos.",
       kontakt: "Correo y teléfono en el pie", kontaktText: "De Sitio web › Datos: {l}.", kontaktOhne: "Aún falta la dirección de correo en Sitio web › Datos.", kontaktAn: "El correo y el teléfono aparecen en el pie.", kontaktAus: "Sin datos de contacto en el pie.",
       sozial: "Perfiles", sozialText: "Enlaces a perfiles en redes sociales, como iconos propios sin scripts y sin contactar con la plataforma hasta que alguien hace clic. Solo direcciones con https://.",
       plattform: "Plataforma", urlFeld: "Dirección", sozialNeu: "Añadir enlace", sozialLeer: "Aún no hay enlaces.", sozialEntfernen: "Quitar enlace",
       gespeichert: "Guardado. Surte efecto con la próxima publicación.",
       pflichtText: "El aviso legal y la política de privacidad deben estar en cada página. La publicación sigue siendo posible.", pflichtLink: "Definir ahora",
-      p_fehlt: "{a}: sin definir.", p_geloescht: "{a}: la página elegida ya no existe.", p_geschuetzt: "{a}: la página elegida está cifrada.", p_ungueltig: "{a}: la dirección no es válida.",
-      ae_menue: "Menú modificado", ae_rahmen: "Logotipo o pie modificado", ae_favicon: "Favicon modificado", ae_recht: "Aviso legal o política de privacidad modificados",
-      w_impressum: "Aviso legal", w_datenschutz: "Política de privacidad"
+      p_fehlt: "{a}: sin definir.", p_geloescht: "{a}: la página elegida ya no existe.", p_geschuetzt: "{a}: la página elegida está cifrada.", p_ungueltig: "{a}: la dirección no es válida.", p_platzhalter: "{a}: aún faltan tus datos.",
+      ae_menue: "Menú modificado", ae_rahmen: "Logotipo o pie modificado", ae_favicon: "Favicon modificado", ae_recht: "Páginas legales modificadas",
+      w_impressum: "Aviso legal", w_datenschutz: "Política de privacidad", w_nutzungsbedingungen: "Condiciones de uso"
     }
   });
 
