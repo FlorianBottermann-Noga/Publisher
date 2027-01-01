@@ -523,7 +523,7 @@ pub(in crate::website) fn html_kopf(u: &Umgebung, k: &Kopf, platz: usize) -> Htm
         let _ = writeln!(h, "<meta property=\"og:image\" content=\"{}\">", esc(&absolut(basis, b)));
     }
     h.push_str(&k.zusatz);
-    if !k.noindex {
+    if !k.noindex && !u.optionen.wartung {
         let _ = writeln!(h, "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"{}\" href=\"{}\">", esc(w.feed), esc(&u.adresse("/feed.xml")));
     }
     let datei = |name: &str| esc(&theme_adresse(u, name));
@@ -1738,6 +1738,26 @@ pub fn nicht_gefunden(u: &Umgebung) -> Dokument {
     rahmen(u, k, &main)
 }
 
+/// Der Hinweis im Wartungsmodus (`website::wartung`), für die Startseite und (`fehlerseite`) für jede
+/// Adresse, die gerade fehlt. `text` ist der eigene Satz, leer gilt der vorgegebene. Die Startseite ist
+/// nicht von Suchmaschinen ausgenommen: Ein Zwischenstand soll sie nicht aus dem Index werfen.
+pub fn wartung(u: &Umgebung, text: &str, fehlerseite: bool) -> Dokument {
+    let (titel, satz) = match u.sprache.as_str() {
+        "en" => ("Maintenance", "This website is being worked on and will be back soon."),
+        "fr" => ("Maintenance", "Ce site est en cours de maintenance et sera bientôt de retour."),
+        "es" => ("Mantenimiento", "Este sitio web está en mantenimiento y volverá pronto."),
+        _ => ("Wartungsarbeiten", "Diese Website wird gerade überarbeitet und ist bald wieder da."),
+    };
+    let satz = if text.trim().is_empty() { satz } else { text };
+    let main = format!("<section class=\"block hinweis\">\n<div class=\"lesespalte\">\n<h1 class=\"titel-gross\">{}</h1>\n{}</div>\n</section>\n", esc(titel), absaetze(satz, "lead"));
+    let name = u.stand.website.name.as_str();
+    let voll = if name.is_empty() { titel.to_string() } else { format!("{titel} · {name}") };
+    let mut k = Kopf::neu(voll, "", "/".into());
+    k.noindex = fehlerseite;
+    k.markieren = false;
+    rahmen(u, k, &main)
+}
+
 // ------------------------------------------------------------ Favicon, Hinweise
 
 /// Was die Darstellung neben dem Stand braucht (aus `ausgabe::Werte`, dazu die Leiste der
@@ -1748,6 +1768,8 @@ pub struct Optionen {
     pub favicon: bool,
     /// „Publisher by SlowAutomatics“ im Fuß.
     pub publisher_hinweis: bool,
+    /// Die Website ist in Wartung (`website::wartung`): Den Feed gibt es gerade nicht.
+    pub wartung: bool,
     /// Das Kontaktformular nimmt an: Nur in der statischen Website, wenn der Briefkasten auf dem
     /// Webspace eine Probe bestanden hat; sonst steht an seiner Stelle ein Hinweis.
     pub kontakt: bool,

@@ -23,6 +23,9 @@
 //! `stand.json`. Eine Verknüpfung nach außen legt der Webspace selbst an (`/probe-aussen/verknuepfen`,
 //! `start.sh`), weil die Werkstatt keine anlegen kann. Danach lässt sie Apache etwas in die
 //! Startseite schieben, ohne eine Datei zu ändern (`/probe-aussen/einschleusen`, `probe.conf`).
+//!
+//! Zuletzt der Wartungsmodus ([`wartung_ueben`], docs/SICHERHEIT.md › 6.7): 503 mit dem Hinweis, die
+//! Rechtsseiten erreichbar, Selbstprüfung und Abgleich ohne neuen Befund.
 
 use crate::gemeinsam::{eingerichtet, Browser, Testserver};
 use publisher::schaufenster::pruefung::{self, Abruf, Netz, Testnetz};
@@ -103,6 +106,7 @@ async fn einrichten_hochladen_und_selbstpruefung() {
             }
             assert_eq!(p["stufe"], "gelb", "{p:#}");
             abgleich_ueben(&s, &mut b, &ordner, angreifer).await;
+            wartung_ueben(&s, &mut b).await;
         }
         "ohne_htaccess" => {
             assert_eq!(p["stufe"], "rot", "{p:#}");
@@ -247,4 +251,51 @@ async fn abgleich_ueben(s: &Testserver, b: &mut Browser, ordner: &Path, angreife
     }
     assert_eq!(gruen["stufe"], "gruen", "ohne Einschleusen wieder grün: {gruen:#}");
     sftp.schliessen().await;
+}
+
+/// Der Wartungsmodus gegen Apache: Hinweis mit 503 unter jeder gesperrten Adresse, die Rechtsseite
+/// und ihre Dateien mit 200, was verborgen ist, bleibt verborgen; ausgeschaltet ist alles zurück.
+async fn wartung_ueben(s: &Testserver, b: &mut Browser) {
+    s.ok(b, "website_angaben_setzen", json!({ "name": "Alex Beispiel", "anschrift": "Beispielweg 1\n12345 Beispielstadt", "email": "alex@example.org" })).await;
+    s.ok(b, "website_rechtsseite_anlegen", json!({ "art": "impressum" })).await;
+    s.ok(b, "website_veroeffentlichen", json!({})).await;
+    s.ok(b, "website_optionen_setzen", json!({ "wartung": true, "wartungText": "Wir bauen um." })).await;
+    s.ok(b, "webspace_hochladen", json!({ "warten": true })).await;
+    let u = s.ok(b, "webspace_lesen", json!({})).await["letzteUebertragung"].clone();
+    assert!(u["fehler"].is_null(), "{u:#}");
+
+    let netz = Netz::neu(&s.z, "beispiel.example.org").unwrap();
+    let holen = async |pfad: &str| match netz.holen(true, pfad).await {
+        Abruf::Antwort { status, koerper, .. } => (status, String::from_utf8_lossy(&koerper).into_owned()),
+        a => panic!("{pfad}: {a:?}"),
+    };
+    for pfad in ["/", "/index.html", "/schreiben/", "/gibt-es-nicht", "/404.html", "/feed.xml", "/?author=1"] {
+        let (status, h) = holen(pfad).await;
+        assert!(status == 503 && h.contains("Wir bauen um."), "{pfad}: {status}\n{h}");
+    }
+    let (status, h) = holen("/impressum/").await;
+    assert!(status == 200 && h.contains("Beispielweg 1"), "/impressum/: {status}");
+    let theme = h.split("href=\"/theme/").nth(1).and_then(|r| r.split('"').next()).expect("ein Stil").to_string();
+    assert_eq!(holen(&format!("/theme/{theme}")).await.0, 200, "/theme/{theme}");
+    assert_eq!(holen("/robots.txt").await.0, 200);
+    assert_eq!(holen("/briefkasten.php").await.0, 405, "der Briefkasten bleibt");
+    for pfad in ["/.htaccess", "/.publisher/x", "/impressum/fehlt"] {
+        let (status, _) = holen(pfad).await;
+        assert!(matches!(status, 403 | 404), "{pfad}: {status}");
+    }
+
+    // Selbstprüfung und Abgleich kennen den Modus.
+    let p = s.ok(b, "webspace_pruefen", json!({})).await;
+    for (name, s) in stufen(&p) {
+        assert_eq!(s, if name == "briefkasten" { "gelb" } else { "gruen" }, "{name}: {p:#}");
+    }
+    let r = abgleichen(s, b).await;
+    assert_eq!(r["stufe"], "gruen", "{r:#}");
+
+    s.ok(b, "website_optionen_setzen", json!({ "wartung": false })).await;
+    s.ok(b, "webspace_hochladen", json!({ "warten": true })).await;
+    let (status, h) = holen("/").await;
+    assert!(status == 200 && !h.contains("Wir bauen um."), "wieder da: {status}");
+    assert_eq!(holen("/schreiben/").await.0, 200);
+    assert_eq!(abgleichen(s, b).await["stufe"], "gruen");
 }

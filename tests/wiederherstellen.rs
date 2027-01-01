@@ -586,14 +586,15 @@ async fn website_funktion_aus_und_an() {
     w.schliessen().await;
 }
 
-/// Die ersten Seiten kommen auch beim Öffnen: Eine Website, die bei eingeschalteter
-/// Website-Funktion in Betrieb geht und noch nie Seiten bekam (aus einer Sicherung von vor dem
-/// Einschalten, oder der Schalter sah sie nie), bekäme sie sonst erst mit dem nächsten Umschalten.
-/// Einmal angelegt, kommen sie nicht wieder.
+/// Publisher legt von selbst keine Seiten an (ab 1.3.0): weder beim Öffnen einer Website, die die
+/// Website-Funktion noch nie sah, noch beim nächsten Start. Sie nennt nur, dass die Frage aussteht
+/// (`standardseitenOffen`), bis sie beantwortet ist.
 #[tokio::test]
-async fn erste_seiten_auch_beim_oeffnen() {
-    async fn seiten(w: &Werkstatt) -> Vec<String> {
-        sqlx::query_scalar("SELECT slug FROM texte WHERE ort = 'seite' ORDER BY slug").fetch_all(&w.website().unwrap().db).await.unwrap()
+async fn beim_oeffnen_entstehen_keine_seiten() {
+    async fn lage(w: &Werkstatt) -> (bool, usize) {
+        let z = w.website().unwrap();
+        let v = publisher::befehle::ausfuehren(&publisher::befehle::Kontext::neu(z, None), &publisher::befehle::Befehl { name: "website_lesen".into(), argumente: json!({}) }).await.unwrap();
+        (v["standardseitenOffen"].as_bool().unwrap(), v["seiten"].as_array().unwrap().len())
     }
     let d = tempfile::tempdir().unwrap();
     let bund = Schluesselbund::im_arbeitsspeicher();
@@ -601,7 +602,6 @@ async fn erste_seiten_auch_beim_oeffnen() {
     let w = Werkstatt::aus_repository(&wurzel, bund.clone()).await.unwrap();
     ok(&w, "werkstatt_einrichten", json!({ "sprache": "de", "zustimmung": true })).await;
     assert_eq!(ok(&w, "werkstatt_stand", json!({})).await["websiteFunktion"], json!(false), "Publisher beginnt als Schreibwerkstatt");
-    assert!(seiten(&w).await.is_empty(), "ohne Website-Funktion keine Seiten");
     w.schliessen().await;
     drop(w);
 
@@ -614,18 +614,12 @@ async fn erste_seiten_auch_beim_oeffnen() {
 
     let w = Werkstatt::aus_repository(&wurzel, bund.clone()).await.unwrap();
     assert_eq!(ok(&w, "werkstatt_stand", json!({})).await["websiteFunktion"], json!(true));
-    let erste = seiten(&w).await;
-    assert_eq!(erste.len(), 4, "Startseite, Blog, Über mich, Kontakt: {erste:?}");
-    let start: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM texte WHERE ort = 'seite' AND startseite").fetch_one(&w.website().unwrap().db).await.unwrap();
-    assert_eq!(start, 1, "eine Startseite");
-    let veroeffentlicht: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM veroeffentlichungen").fetch_one(&w.website().unwrap().db).await.unwrap();
-    assert_eq!(veroeffentlicht, 1, "wie beim Einschalten entsteht Veröffentlichung 1");
-    // Eine gelöschte Seite kommt mit dem nächsten Öffnen nicht wieder.
-    sqlx::query("DELETE FROM texte WHERE ort = 'seite' AND NOT startseite").execute(&w.website().unwrap().db).await.unwrap();
+    assert_eq!(lage(&w).await, (true, 0), "gefragt wird, angelegt nichts");
+    publisher::website::standardseiten_anlegen(&w.website().unwrap(), &[]).await.unwrap();
     w.schliessen().await;
     drop(w);
     let w = Werkstatt::aus_repository(&wurzel, bund.clone()).await.unwrap();
-    assert_eq!(seiten(&w).await.len(), 1);
+    assert_eq!(lage(&w).await, (false, 0), "ein Nein gilt auch nach dem nächsten Start");
     w.schliessen().await;
 }
 

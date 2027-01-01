@@ -134,7 +134,7 @@
    Ziehen, rechts der Schalter „Im Menü“ und die Pfeile. Was nicht im Menü steht, ist gedämpft. */
 .wst { display: flex; flex-direction: column; gap: var(--pub-space-4); }
 .pb-tabelle:has(.wst-zeile) { table-layout: fixed; }
-.pb-tabelle:has(.wst-zeile) .pb-tabelle-aktionskopf { width: 96px; }
+.pb-tabelle:has(.wst-zeile) .pb-tabelle-aktionskopf { width: 148px; }
 .wst-zeile[data-seite] { cursor: pointer; }
 .pb-app .wst-zeile:hover { background: var(--pub-hover-bg); }
 .pb-tabelle .wst-zeile > :is(td, th) { padding-block: var(--pub-space-1); }
@@ -151,6 +151,9 @@
 .wst-schalter { display: inline-flex; align-items: center; gap: var(--pub-space-2); vertical-align: middle; }
 .wst-menue-name { display: none; }
 .wst-pfeile { display: inline-flex; justify-content: flex-end; }
+.wst-aktionen { display: inline-flex; align-items: center; justify-content: flex-end; }
+/* Die Suche ist keine Seite und hat kein Menü: Ihre Pfeile stehen trotzdem unter den anderen. */
+.wst-ohne-menue { flex: none; width: 44px; }
 /* Beim Ziehen folgt die Zeile dem Zeiger, die anderen rücken auseinander. */
 .wst-zeile[data-zieht] { position: relative; z-index: 1; background: var(--pub-surface); box-shadow: var(--pub-shadow-menu); }
 .wst-zeile[data-zieht], .wst-zeile[data-zieht] .wst-griff { cursor: grabbing; }
@@ -165,7 +168,7 @@ tbody:has(> .wst-zeile[data-zieht]) { user-select: none; }
   .wst-menue-name { display: inline; }
   .pb-tabelle .wst-zeile > [data-spalte="bearbeitet"] { display: none !important; }
   .pb-tabelle .wst-zeile > td::after { display: none !important; }
-  .pb-tabelle .wst-zeile > .pb-tabelle-aktion { grid-area: aktion; padding: 0 !important; }
+  .pb-tabelle .wst-zeile > .pb-tabelle-aktion { grid-area: aktion; justify-self: end; padding: 0 !important; }
 }
 @media (pointer: coarse) { .wst-griff { height: 44px; } }
 

@@ -386,7 +386,7 @@ async def website_aufbau(b, basis):
     await foto("aufbau-pflicht")
     await pflicht.locator('[data-k="web-pflicht-link"]').click()
     await expect(p).to_have_url(re.compile(r"/admin/website/angaben$"))
-    await expect(p.get_by_role("heading", name="Impressum und Datenschutzerklärung")).to_be_in_viewport()
+    await expect(p.get_by_role("heading", name="Rechtliche Seiten")).to_be_in_viewport()
     ohne_fehler("Aufbau: Pflicht")
     schritt("Aufbau: Pflicht-Hinweis zu Impressum und Datenschutzerklärung unter Veröffentlichen, Link zur Abhilfe")
 
@@ -401,9 +401,9 @@ async def website_aufbau(b, basis):
     await menue_ist("forschung", "lehre", "ueber", "kontakt", "impressum", "suche")
     await expect(liste.locator('[data-k="wst-zeile-impressum"]')).to_have_attribute("data-aus", "1")
     await expect(liste.locator('[data-k="wst-zeile-suche"]')).to_contain_text("Suche")
-    # Die Startseite steht zuoberst, ohne Schalter und ohne Pfeile: Sie ist immer da.
+    # Die Startseite steht zuoberst, ohne Schalter und ohne Pfeile, nur mit dem Menü „⋯“.
     await expect(liste.locator("tbody tr").first).to_have_attribute("data-k", "wst-zeile-start")
-    await expect(liste.locator('[data-k="wst-zeile-start"] button')).to_have_count(0)
+    await expect(liste.locator('[data-k="wst-zeile-start"] button')).to_have_count(1)
     lehre = p.locator('[data-k="wst-oeffnen-lehre"]')
     await lehre.focus()
     await p.keyboard.press("Alt+ArrowUp")
@@ -1224,7 +1224,7 @@ async def website_050(b, basis):
     # ------------------------------------------------ Website › Angaben: Website (Name, Adresse, Beschreibung, Sprache)
     await laden("website/angaben", "Angaben")
     await krumen_sind(p, "Website", titel="Angaben")
-    await spalte("Angaben", ["ws-form", "an-form", None, None, "ws-zugriff-karte"])
+    await spalte("Angaben", ["ws-form", "an-form", None, None, "ws-zugriff-karte", "wan-wartung-karte"])
     # Eine Website hat genau eine Sprache (E33): kein Hinweis auf weitere Sprachen (ws-zu-sprachen) und
     # keine Kurzbeschreibung je Sprache. Ab Etappe 4a steht die Sprache im selben Formular.
     await expect(p.locator('[data-k="ws-zu-sprachen"]')).to_have_count(0)
@@ -2082,6 +2082,10 @@ async def seiten_liste(b, basis):
     await p.keyboard.press("Escape")
     await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.testAendern(z => { z.texte = z.texte.filter(x => x.ort !== 'seite'); })")
     await p.reload()
+    # Eine Website, die nie gefragt wurde, fragt einmal je Sitzung nach den ersten Seiten; Esc verschiebt es.
+    await expect(p.locator('[data-k="wk-seiten-frage"]')).to_be_visible()
+    await p.keyboard.press("Escape")
+    await expect(p.locator('[data-k="wk-seiten-frage"]')).to_have_count(0)
     leer = p.locator('[data-k="wst-leer"]')
     await expect(leer).to_contain_text("Noch keine Seiten")
     await leer.locator('[data-k="wst-neu"]').click()
@@ -3051,6 +3055,154 @@ async def geplant_100(b, basis):
             "Chip und Status „Geplant“ mit Zeitpunkt, Hinweise, Zeitpunkt vorher und nachher ändern, Ablehnungen, Liste, Übersicht mit dem nächsten "
             "geplanten Beitrag, unter „Beiträge“ ohne Link auf die Website, Zurückziehen, vier Sprachen, 390/320 px")
 
+async def seiten_menue_130(b, basis):
+    """Website › Seiten (ab 1.3.0): das Menü „⋯“ am Ende jeder Zeile (Umbenennen, Zur Startseite machen, In den
+    Papierkorb mit Rückgängig, die Startseite nur nach Rückfrage), eine Website ohne Startseite und die Frage
+    nach den ersten Seiten: ohne Seiten beginnen, später aus dem Leerzustand anlegen, Rechtsseiten mit
+    Platzhalter; 390 px."""
+    k = await b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1, locale="de-DE")
+    p = await k.new_page()
+    fehler = []
+    p.on("pageerror", lambda e: fehler.append(str(e)))
+
+    def ohne_fehler(wo):
+        assert not fehler, "%s: %s" % (wo, fehler[:3])
+
+    await p.goto(adresse(basis, "website", "seiten") + "?neu")
+    zeile = lambda i: p.locator('[data-k="wst-zeile-%s"]' % i)
+    mehr = lambda i: p.locator('[data-k="wst-mehr-%s"]' % i)
+    await expect(zeile("start")).to_be_visible()
+    # Jede Seite hat das Menü, die Suche nicht; es ist das Letzte in der Zeile.
+    n = await p.locator(".wst-zeile[data-seite]").count()
+    await expect(p.locator('[data-k^="wst-mehr-"]')).to_have_count(n)
+    await expect(mehr("suche")).to_have_count(0)
+    rechts = await p.evaluate("""() => [...document.querySelectorAll('.wst-zeile[data-seite]')].map(z => {
+      const m = z.querySelector('[data-k^="wst-mehr-"]').getBoundingClientRect(), a = [...z.querySelectorAll('button')].map(x => x.getBoundingClientRect().right);
+      return [Math.round(m.right), Math.round(Math.max(...a))]; })""")
+    assert all(m == x for m, x in rechts) and len(set(m for m, _ in rechts)) == 1, rechts
+
+    # ------------------------------------------------ Umbenennen: nur der Titel, die Adresse bleibt
+    await mehr("lehre").click()
+    await p.screenshot(path=fotopfad("w-seiten-menue.png"))
+    await p.locator('[data-k="wst-umbenennen-lehre"]').click()
+    titel = p.locator('[data-k="wst-um-titel"]')
+    await expect(titel).to_be_focused()
+    await expect(titel).to_have_value("Lehre")
+    await expect(p.locator("#wst-um-hilfe")).to_contain_text("Die Adresse /lehre bleibt")
+    await titel.fill("  ")
+    await p.locator('[data-k="wst-um-ja"]').click()
+    await expect(p.locator("#wst-um-fehler")).to_have_text("Die Seite braucht einen Titel.")
+    await titel.fill("Seminare")
+    await titel.press("Enter")
+    await expect(zeile("lehre").locator(".tx-titel")).to_have_text("Seminare")
+    await expect(mehr("lehre")).to_be_focused()
+    t = next(x for x in (await zustand(p))["texte"] if x["id"] == "lehre")
+    assert (t["titel"], t["slug"]) == ("Seminare", "lehre"), t
+    ohne_fehler("Umbenennen")
+    schritt("Seiten: Menü „⋯“ am Ende jeder Zeile (nicht bei der Suche); Umbenennen ändert nur den Titel, die Adresse bleibt, ohne Titel der Fehler am Feld")
+
+    # ------------------------------------------------ In den Papierkorb, Rückgängig, die Startseite
+    await mehr("lehre").click()
+    await p.locator('[data-k="wst-loeschen-lehre"]').click()
+    await expect(zeile("lehre")).to_have_count(0)
+    await p.locator(".pb-toast").get_by_role("button", name="Rückgängig").click()
+    await expect(zeile("lehre")).to_be_visible()
+    await mehr("start").click()
+    await expect(p.locator('[data-k="wst-zur-start-start"]')).to_have_count(0)
+    await p.locator('[data-k="wst-loeschen-start"]').click()
+    frage = p.locator('[data-k="wst-start-frage"]')
+    await expect(frage).to_contain_text("Ohne Startseite lässt sich die Website nicht veröffentlichen")
+    await p.keyboard.press("Escape")
+    await expect(zeile("start")).to_be_visible()
+    await mehr("start").click()
+    await p.locator('[data-k="wst-loeschen-start"]').click()
+    await p.locator('[data-k="wst-start-ja"]').click()
+    await expect(zeile("start")).to_have_count(0)
+    await expect(p.locator('[data-k="wst-ohne-start"]')).to_contain_text("Die Website hat keine Startseite")
+    antwort = await p.evaluate("() => Verbindung.befehl('website_veroeffentlichen', {}).then(() => 'ok', f => f.code)")
+    assert antwort == "keine_startseite", antwort
+    await mehr("lehre").click()
+    await p.locator('[data-k="wst-zur-start-lehre"]').click()
+    await expect(p.locator('[data-k="wst-ohne-start"]')).to_have_count(0)
+    await expect(zeile("lehre").locator(".wst-fest")).to_have_text("Über Name oder Logo")
+    ohne_fehler("Papierkorb")
+    schritt("Seiten: In den Papierkorb mit „Rückgängig“; die Startseite nur nach Rückfrage, danach ein Hinweis und 409 beim Veröffentlichen, bis eine andere Seite Startseite ist")
+
+    # ------------------------------------------------ Ohne Seiten beginnen, später anlegen
+    await p.evaluate("() => window.__PUBLISHER_ATTRAPPE__.testAendern(z => { z.texte = z.texte.filter(x => x.ort !== 'seite'); z.papierkorb = []; z.website.aufbau.rahmen = {}; })")
+    await p.goto(adresse(basis, "website", "seiten"))  # ohne ?neu, das die Beispieldaten zurückbrächte
+    fenster = p.locator('[data-k="wk-seiten-frage"]')
+    await expect(fenster.locator("input")).to_have_count(7)
+    await p.screenshot(path=fotopfad("w-erste-seiten.png"))
+    await p.locator('[data-k="wk-seiten-ohne"]').click()
+    await expect(fenster).to_have_count(0)
+    leer = p.locator('[data-k="wst-leer"]')
+    await expect(leer).to_contain_text("Noch keine Seiten")
+    await p.reload()
+    await expect(leer).to_be_visible()
+    await expect(fenster).to_have_count(0)
+    await p.goto(adresse(basis))
+    await expect(p.locator('[data-k="wu-tun-start"]')).to_contain_text("Die Website hat noch keine Seiten")
+    await p.locator('[data-k="wu-tun-start-knopf"]').click()
+    await leer.locator('[data-k="wst-erste-seiten"]').click()
+    await expect(fenster).to_be_visible()
+    await p.locator('[data-k="wk-seite-blog"]').uncheck()
+    await p.locator('[data-k="wk-seiten-anlegen"]').click()
+    await expect(p.locator(".wst-zeile[data-seite]")).to_have_count(6)
+    await p.goto(adresse(basis, "website", "angaben"))
+    for art in ("impressum", "datenschutz", "nutzungsbedingungen"):
+        await expect(p.locator('[data-k="wan-recht-%s"]' % art)).to_have_attribute("data-zustand", "platzhalter")
+    await expect(p.locator('[data-k="wan-recht-hinweis-impressum"]')).to_have_text("Hier steht erst ein Hinweis. Füge deine Angaben ein.")
+    ohne_fehler("Erste Seiten")
+    schritt("Erste Seiten: gefragt statt angelegt, „Ohne Seiten beginnen“ gilt auch nach dem Neuladen, Übersicht und Leerzustand sagen es; später gewählte angelegt, Impressum, Datenschutzerklärung und Nutzungsbedingungen mit Platzhalter")
+
+    await p.set_viewport_size({"width": 390, "height": 844})
+    await p.goto(adresse(basis, "website", "seiten"))
+    await expect(p.locator(".wst-zeile").first).to_be_visible()
+    await ohne_waagrecht(p, 390, "Seiten mit Menü 390 px")
+    await p.screenshot(path=fotopfad("w-seiten-menue-390.png"))
+    ohne_fehler("Seiten 390 px")
+    await k.close()
+
+
+async def wartung_130(b, basis):
+    """Website › Angaben › Wartungsmodus (ab 1.3.0): der Schalter wirkt sofort, der eigene Satz speichert
+    sich selbst, die Übersicht nennt den Modus unter „Zu tun“; vier Sprachen, 390 px."""
+    k = await b.new_context(viewport={"width": 1280, "height": 900}, device_scale_factor=1, locale="de-DE")
+    p = await k.new_page()
+    fehler = []
+    p.on("pageerror", lambda e: fehler.append(str(e)))
+    await p.goto(adresse(basis, "website", "angaben") + "?neu")
+    an = p.locator('[data-k="wan-wartung-an"]')
+    await expect(an).to_have_attribute("aria-checked", "false")
+    await an.click()
+    await expect(an).to_have_attribute("aria-checked", "true")
+    await expect(p.locator(".pb-toast")).to_contain_text("Der Wartungsmodus ist an.")
+    satz = p.locator('[data-k="wwa-text"]')
+    await expect(satz).to_have_attribute("placeholder", "Diese Website wird gerade überarbeitet und ist bald wieder da.")
+    await satz.fill("Wir bauen um, bis 18 Uhr.")
+    await satz.blur()
+    await warte_auf(p, "z.website.wartung === true && z.website.wartungText === 'Wir bauen um, bis 18 Uhr.'")
+    await p.locator('[data-k="wan-wartung"]').scroll_into_view_if_needed()
+    await p.screenshot(path=fotopfad("w-wartung.png"))
+    await p.goto(adresse(basis))
+    tun = p.locator('[data-k="wu-tun-wartung"]')
+    await expect(tun).to_contain_text("Die Website ist im Wartungsmodus")
+    await p.locator('[data-k="wu-tun-wartung-knopf"]').click()
+    await expect(p.locator('[data-k="wan-wartung"] h2')).to_be_in_viewport()
+    for sprache, name in (("en", "Maintenance mode"), ("fr", "Mode maintenance"), ("es", "Modo de mantenimiento"), ("de", "Wartungsmodus")):
+        await p.evaluate("sprache => P.setze({sprache})", sprache)
+        await expect(p.locator('[data-k="wan-wartung"] h2')).to_have_text(name)
+    await p.set_viewport_size({"width": 390, "height": 844})
+    await ohne_waagrecht(p, 390, "Wartung 390 px")
+    await an.click()
+    await expect(an).to_have_attribute("aria-checked", "false")
+    await warte_auf(p, "z.website.wartung === false && z.website.wartungText !== ''")
+    assert not fehler, fehler[:3]
+    schritt("Wartungsmodus: Schalter wirkt sofort, eigener Satz bleibt beim Ausschalten, die Übersicht nennt ihn unter „Zu tun“ mit dem Weg dorthin; vier Sprachen, 390 px")
+    await k.close()
+
+
 TEILE = [website_aufbau, website_rahmenfolge, themes, beitragsschutz, veroeffentlichen_spaete_antwort_040, veroeffentlichen_wartet_0250, website_050, veroeffentlichung_051,
-         website_uebersicht_0250, erste_schritte_4c, website_leiste, seiten_liste, aussehen_reiter, angaben_selbst, zugriff_neu_geladen,
+         website_uebersicht_0250, erste_schritte_4c, website_leiste, seiten_liste, seiten_menue_130, wartung_130, aussehen_reiter, angaben_selbst, zugriff_neu_geladen,
          bibliothek_0250, bibliothek_fenster, geplant_100, paket_100]

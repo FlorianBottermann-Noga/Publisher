@@ -68,21 +68,31 @@
     l.forEach(function (t) { t.statusBereit = true; z.texte.push(t); });
     return l.map(function (t) { return t.titel; });
   }
-  /** Wie website::standardseiten (beim Einschalten der Website-Funktion): die ersten Seiten, wenn die Website
-   *  noch nie welche bekam; die Titel der angelegten, sonst leer. */
-  A.standardseiten = function (z) {
-    if (z.website.standardseiten) return [];
-    z.website.standardseiten = true;
-    if ((z.texte || []).some(function (t) { return t.ort === "seite"; }) || (z.papierkorb || []).some(function (p) { return p.text && p.text.ort === "seite"; })) return [];
-    var titel = ersteSeiten(z);
-    z.website.blog = { seiteId: "blog", layout: "liste" };
-    return titel;
+  /** Wie website::standardseiten_offen: nie Seiten, auch keine im Papierkorb, und niemand hat geantwortet. */
+  A.standardseitenOffen = function (z) {
+    return !z.website.standardseiten && !(z.texte || []).some(function (t) { return t.ort === "seite"; }) && !(z.papierkorb || []).some(function (p) { return p.text && p.text.ort === "seite"; });
   };
+  /** Wie website::standardseiten_anlegen: die gewählten Seiten (leer: „ohne Seiten beginnen“), die
+   *  Rechtsseiten mit Platzhalter und nur als Entwurf (56-angaben.js › A.rechtsseite). */
+  var ERSTE = { startseite: "start", blog: "blog", ueber: "ueber", kontakt: "kontakt" }, RECHT = ["impressum", "datenschutz", "nutzungsbedingungen"];
+  A.befehl("website_standardseiten_anlegen", function (a, z) {
+    if (!Array.isArray(a.seiten)) throw A.fehler("ungueltig", "Das Argument seiten fehlt.");
+    if (a.seiten.some(function (x) { return !ERSTE[x] && RECHT.indexOf(x) < 0; })) throw A.fehler("ungueltig", "Unbekannte Seite.", { feld: "seiten" });
+    if (a.seiten.length && z.texte.some(function (t) { return t.ort === "seite"; })) throw A.fehler("konflikt", "Die Website hat schon Seiten. Lege weitere unter Website › Seiten an.", { grund: "seiten" }, 409);
+    z.website.standardseiten = true;
+    var ids = a.seiten.map(function (x) { return ERSTE[x]; }), vorher = z.texte.length;
+    if (!a.seiten.length) return { titel: [] };
+    ersteSeiten(z);
+    z.texte = z.texte.filter(function (t, i) { return i < vorher || ids.indexOf(t.id) >= 0; });
+    z.website.blog = { seiteId: ids.indexOf("blog") >= 0 ? "blog" : null, layout: "liste" };
+    var titel = z.texte.slice(vorher).map(function (t) { return t.titel; });
+    return { titel: titel.concat(RECHT.filter(function (x) { return a.seiten.indexOf(x) >= 0; }).map(function (x) { return A.rechtsseite(z, x).titel; })) };
+  });
 
   A.saat("website", function (z) {
     if (z.frisch) {
       // Noch nichts veröffentlicht. Ab 1.0.0 beginnt eine neue Einrichtung ohne Website und ohne Seiten
-      // (z.ohneSeiten); die Seiten kommen mit dem Einschalten (A.standardseiten).
+      // (z.ohneSeiten); die Seiten kommen auf Wunsch (website_standardseiten_anlegen).
       var mit = !z.ohneSeiten;
       if (mit) ersteSeiten(z);
       return { name: "", adresse: "", theme: "sentimental", farben: { schema: "papier", eigene: { hintergrund: "#f3f2f2", text: "#201e1d", akzent: "#0088b0" } },
@@ -202,7 +212,7 @@
   /* Was sofort wirkt, in beiden Fassungen gleich (wie beim Server). */
   function sofort(w) {
     return { zugriff: w.zugriff === "passwort" ? "passwort" : "oeffentlich", zugriffPasswort: !!w.zugriffPasswort, zugriffName: w.zugriffName || "gast",
-      publisherHinweis: w.publisherHinweis !== false, favicon: faviconZustand(w) };
+      publisherHinweis: w.publisherHinweis !== false, wartung: !!w.wartung, wartungText: w.wartungText || "", favicon: faviconZustand(w) };
   }
   function nummer(w) { return w.veroeffentlicht.nummer || null; }
   A.befehl("website_lesen", function (a, z) {
@@ -211,7 +221,7 @@
       var st = w.veroeffentlicht.stand || leererStand();
       return Object.assign({ name: st.name, adresse: st.adresse, theme: st.theme, farben: st.farben, design: designVon(st), seiten: st.seiten, blog: st.blog, texte: Object.keys(st.texte || {}), veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), schriften: klon(SCHRIFTEN), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
     }
-    return Object.assign(oeffentlich(z, w), { veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), schriften: klon(SCHRIFTEN), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
+    return Object.assign(oeffentlich(z, w), { standardseitenOffen: A.standardseitenOffen(z), veroeffentlicht: w.veroeffentlicht.zuletzt, nummer: nummer(w), themes: themeListe(), schriften: klon(SCHRIFTEN), vorschau: "/_entwurf", vorschauWebsite: "" }, sofort(w));
   });
   A.befehl("website_theme_setzen", function (a, z) {
     var w = vorbereiten(z);
@@ -258,7 +268,7 @@
   }
   function stand2(z) {
     var w = vorbereiten(z), o = sofort(w);
-    return { zuletzt: w.veroeffentlicht.zuletzt, nummer: nummer(w), zugriff: o.zugriff, zugriffPasswort: o.zugriffPasswort, zugriffName: o.zugriffName, aenderungen: aenderungen(z), ausgabe: ausgabe(w, o, z),
+    return { zuletzt: w.veroeffentlicht.zuletzt, nummer: nummer(w), zugriff: o.zugriff, zugriffPasswort: o.zugriffPasswort, zugriffName: o.zugriffName, wartung: o.wartung, aenderungen: aenderungen(z), ausgabe: ausgabe(w, o, z),
       frueher: frueher(w).map(function (x) { return { nummer: x.nummer, erstellt: x.erstellt }; }) };
   }
   /** Die früheren Stände, neueste zuerst; die Beispielwebsite beginnt mit ihrer vorigen (Nummer 11). */
@@ -287,6 +297,7 @@
   A.befehl("website_veroeffentlichung", function (a, z) { return stand2(z); });
   A.befehl("website_veroeffentlichen", function (a, z) {
     var w = vorbereiten(z);
+    if (!z.texte.some(function (t) { return t.ort === "seite" && t.startseite; })) throw A.fehler("keine_startseite", "Die Website hat noch keine Startseite. Lege unter Website › Seiten eine an, oder mache dort eine Seite zur Startseite.", null, 409);
     delete w.bauFehler;
     ablegen(w);
     w.veroeffentlicht = { zuletzt: A.jetzt(), nummer: (w.veroeffentlicht.nummer || 0) + 1, stand: stand(z) };
@@ -330,7 +341,12 @@
   A.befehl("website_optionen_setzen", function (a, z) {
     var w = vorbereiten(z);
     if (a.publisherHinweis != null) { if (typeof a.publisherHinweis !== "boolean") throw A.fehler("ungueltig", "Das Argument publisherHinweis hat nicht die erwartete Form."); w.publisherHinweis = a.publisherHinweis; }
-    return { publisherHinweis: w.publisherHinweis !== false };
+    if (a.wartung != null) { if (typeof a.wartung !== "boolean") throw A.fehler("ungueltig", "Das Argument wartung hat nicht die erwartete Form."); w.wartung = a.wartung; }
+    if (a.wartungText != null) {
+      if (Array.from(String(a.wartungText)).length > 500) throw A.fehler("ungueltig", "Der Hinweis ist zu lang (höchstens 500 Zeichen).", { feld: "wartungText" });
+      w.wartungText = String(a.wartungText).trim();
+    }
+    return { publisherHinweis: w.publisherHinweis !== false, wartung: !!w.wartung, wartungText: w.wartungText || "" };
   });
 
   // ------------------------------------------------------------ Favicon

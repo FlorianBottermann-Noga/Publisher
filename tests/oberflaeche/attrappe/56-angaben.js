@@ -80,15 +80,33 @@
     return art === "impressum" ? [h2(v[2]), p(wer), h2(v[3]), p(kontakt), h2(v[4]), p(wer)]
       : [h2(v[2]), p(wer + "\n" + x.email), h2(v[3]), p(v[4])];
   }
+  /** Die Rechtsseite `art` mit Platzhalter, nur als Entwurf (angaben::platzhalter_anlegen). */
+  A.rechtsseite = function (z, art) {
+    var v = art === "nutzungsbedingungen" ? ["Nutzungsbedingungen", "nutzungsbedingungen"] : VORLAGE[art].de;
+    var t = A.befehlFn("text_anlegen")({ titel: v[0], bloecke: [{ art: "absatz", text: "Diese Angaben sind noch redaktionell einzufügen, passend zu dieser Website." }] }, z, A);
+    var start = z.texte.find(function (x) { return x.startseite; });
+    A.befehlFn("text_website_setzen")({ id: t.id, ort: "seite", adresse: v[1], startseite: start ? null : false }, z, A);
+    var r = {}; r[art] = { seite: t.id };
+    A.befehlFn("website_rahmen_setzen")(r, z, A);
+    return { id: t.id, titel: v[0], slug: "/" + v[1] };
+  };
   A.befehl("website_rechtsseite_anlegen", function (a, z) {
+    if (a.art === "nutzungsbedingungen") return A.rechtsseite(z, a.art);
     if (!VORLAGE[a.art]) throw feldFehler("Unbekannte Art: impressum oder datenschutz.", "art");
     var x = angaben(z), f = fehlend(x);
     if (f.length) throw A.fehler("ungueltig", "Bitte trag zuerst Name, Anschrift und E-Mail in die Pflichtangaben ein.", { feld: "angaben", fehlend: f });
     var v = VORLAGE[a.art][(z.website || {}).sprache || "de"] || VORLAGE[a.art].de;
+    // Steht dort eine Seite mit Platzhalter, füllt die Vorlage diese.
+    var offen = A.befehlFn("website_lesen")({}, z, A).aufbau.rahmen[a.art];
+    if (offen && offen.zustand === "platzhalter") {
+      var alt = z.texte.find(function (y) { return y.id === offen.seite; });
+      A.befehlFn("text_speichern")({ id: alt.id, revision: alt.revision, bloecke: bloecke(a.art, v, x) }, z, A);
+      return { id: alt.id, titel: v[0], slug: "/" + alt.slug };
+    }
     var t = A.befehlFn("text_anlegen")({ titel: v[0], bloecke: bloecke(a.art, v, x) }, z, A);
     var belegt = A.seiten(z).map(function (s) { return s.slug; }), slug = v[1], n = 2;
     while (belegt.indexOf("/" + slug) >= 0) slug = v[1] + "-" + n++;
-    A.befehlFn("text_website_setzen")({ id: t.id, ort: "seite", adresse: slug }, z, A);
+    A.befehlFn("text_website_setzen")({ id: t.id, ort: "seite", adresse: slug, startseite: z.texte.some(function (y) { return y.startseite; }) ? null : false }, z, A);
     var r = {}; r[a.art] = { seite: t.id };
     A.befehlFn("website_rahmen_setzen")(r, z, A);
     return { id: t.id, titel: v[0], slug: "/" + slug };

@@ -13,6 +13,11 @@
  * öffnet ihn im Editor. Der Titel steht vor dem Anlegen fest, weil aus ihm die Adresse der Seite entsteht.
  * Den Weg /admin/website/seiten/neu öffnet dasselbe Fenster (website.js, umleiten).
  *
+ * Das Menü „⋯“ am Ende jeder Zeile (ab 1.3.0): „Umbenennen“ ändert nur den Titel (text_umbenennen), die
+ * Adresse bleibt; „Zur Startseite machen“ (text_website_setzen {startseite: true}); „In den Papierkorb“
+ * (text_loeschen) mit „Rückgängig“ in der Meldung, nur die Startseite fragt vorher (auchStartseite). Ohne
+ * Seiten bietet der Leerzustand auch die ersten Seiten an (P.werkstatt.ersteSeiten, werkstatt.js).
+ *
  * website.js baut den Rahmen und ruft P.websiteSeiten.ansicht(s) → {anzahl, primaer, inhalt, dialog}. */
 (function () {
   "use strict";
@@ -25,7 +30,11 @@
       zeigen: "„{t}“ im Menü zeigen", hoch: "„{t}“ nach oben", runter: "„{t}“ nach unten", ziehen: "Zum Verschieben ziehen",
       verschoben: "„{t}“ steht jetzt an Position {n} von {m}.", gezeigt: "„{t}“ erscheint im Menü.", verborgen: "„{t}“ erscheint nicht im Menü.",
       neu: "Neue Seite", leerTitel: "Noch keine Seiten", leerText: "Eine Seite steht fest auf der Website und im Menü, etwa „Über mich“ oder „Kontakt“.",
-      titel: "Titel", titelText: "Aus dem Titel entsteht die Adresse der Seite.", titelFehlt: "Die Seite braucht einen Titel.", vorlage: "Vorlage", leer: "Leere Seite", anlegen: "Seite anlegen", legtAn: "Wird angelegt …"
+      titel: "Titel", titelText: "Aus dem Titel entsteht die Adresse der Seite.", titelFehlt: "Die Seite braucht einen Titel.", vorlage: "Vorlage", leer: "Leere Seite", anlegen: "Seite anlegen", legtAn: "Wird angelegt …",
+      mehr: "Mehr: {t}", umbenennen: "Umbenennen", zurStart: "Zur Startseite machen", startJetzt: "„{t}“ ist jetzt die Startseite.",
+      umText: "Der neue Titel erscheint mit der nächsten Veröffentlichung auf der Website. Die Adresse {a} bleibt, damit Links weiter funktionieren.", umFertig: "Seite umbenannt.",
+      startFrage: "Startseite in den Papierkorb legen?", startText: "„{t}“ ist die Startseite der Website. Ohne Startseite lässt sich die Website nicht veröffentlichen. Mache danach eine andere Seite zur Startseite oder lege eine neue an.",
+      ohneStart: "Die Website hat keine Startseite", ohneStartText: "Wähle im Menü „⋯“ einer Seite „Zur Startseite machen“, oder lege eine neue an. Erst dann lässt sich die Website veröffentlichen.", ersteStart: "Sie wird die Startseite der Website.", vorschlag: "Erste Seiten anlegen …"
     },
     en: {
       text: "The order here is the order in the website’s menu. A new page appears after the others by itself.", tabelle: "Pages of the website",
@@ -33,7 +42,11 @@
       zeigen: "Show “{t}” in the menu", hoch: "Move “{t}” up", runter: "Move “{t}” down", ziehen: "Drag to move",
       verschoben: "“{t}” is now at position {n} of {m}.", gezeigt: "“{t}” appears in the menu.", verborgen: "“{t}” does not appear in the menu.",
       neu: "New page", leerTitel: "No pages yet", leerText: "A page has a fixed place on the website and in the menu, such as “About me” or “Contact”.",
-      titel: "Title", titelText: "The page’s address is made from the title.", titelFehlt: "The page needs a title.", vorlage: "Template", leer: "Empty page", anlegen: "Create page", legtAn: "Creating …"
+      titel: "Title", titelText: "The page’s address is made from the title.", titelFehlt: "The page needs a title.", vorlage: "Template", leer: "Empty page", anlegen: "Create page", legtAn: "Creating …",
+      mehr: "More: {t}", umbenennen: "Rename", zurStart: "Make it the home page", startJetzt: "“{t}” is now the home page.",
+      umText: "The new title appears on the website with the next publication. The address {a} stays, so links keep working.", umFertig: "Page renamed.",
+      startFrage: "Move the home page to the bin?", startText: "“{t}” is the website’s home page. Without a home page, the website cannot be published. Afterwards, make another page the home page or create a new one.",
+      ohneStart: "The website has no home page", ohneStartText: "Choose “Make it the home page” in the “⋯” menu of a page, or create a new one. Only then can the website be published.", ersteStart: "It becomes the website’s home page.", vorschlag: "Create first pages …"
     },
     fr: {
       text: "L’ordre ici est celui du menu du site. Une nouvelle page se place d’elle-même après les autres.", tabelle: "Pages du site",
@@ -41,7 +54,11 @@
       zeigen: "Afficher « {t} » dans le menu", hoch: "Monter « {t} »", runter: "Descendre « {t} »", ziehen: "Glisser pour déplacer",
       verschoben: "« {t} » est maintenant en position {n} sur {m}.", gezeigt: "« {t} » apparaît dans le menu.", verborgen: "« {t} » n’apparaît pas dans le menu.",
       neu: "Nouvelle page", leerTitel: "Pas encore de pages", leerText: "Une page a sa place fixe sur le site et dans le menu, par exemple « À propos » ou « Contact ».",
-      titel: "Titre", titelText: "L’adresse de la page est formée à partir du titre.", titelFehlt: "La page a besoin d’un titre.", vorlage: "Modèle", leer: "Page vide", anlegen: "Créer la page", legtAn: "Création …"
+      titel: "Titre", titelText: "L’adresse de la page est formée à partir du titre.", titelFehlt: "La page a besoin d’un titre.", vorlage: "Modèle", leer: "Page vide", anlegen: "Créer la page", legtAn: "Création …",
+      mehr: "Plus : {t}", umbenennen: "Renommer", zurStart: "En faire la page d’accueil", startJetzt: "« {t} » est maintenant la page d’accueil.",
+      umText: "Le nouveau titre paraît sur le site à la prochaine publication. L’adresse {a} reste, pour que les liens continuent de fonctionner.", umFertig: "Page renommée.",
+      startFrage: "Mettre la page d’accueil à la corbeille ?", startText: "« {t} » est la page d’accueil du site. Sans page d’accueil, le site ne peut pas être publié. Choisis ensuite une autre page d’accueil ou crées-en une nouvelle.",
+      ohneStart: "Le site n’a pas de page d’accueil", ohneStartText: "Choisis « En faire la page d’accueil » dans le menu « ⋯ » d’une page, ou crées-en une nouvelle. Le site ne peut être publié qu’ensuite.", ersteStart: "Elle devient la page d’accueil du site.", vorschlag: "Créer les premières pages …"
     },
     es: {
       text: "El orden aquí es el del menú del sitio. Una página nueva se coloca sola detrás de las demás.", tabelle: "Páginas del sitio",
@@ -49,7 +66,11 @@
       zeigen: "Mostrar «{t}» en el menú", hoch: "Subir «{t}»", runter: "Bajar «{t}»", ziehen: "Arrastrar para mover",
       verschoben: "«{t}» está ahora en la posición {n} de {m}.", gezeigt: "«{t}» aparece en el menú.", verborgen: "«{t}» no aparece en el menú.",
       neu: "Página nueva", leerTitel: "Aún no hay páginas", leerText: "Una página tiene su sitio fijo en el sitio web y en el menú, por ejemplo «Sobre mí» o «Contacto».",
-      titel: "Título", titelText: "La dirección de la página se forma a partir del título.", titelFehlt: "La página necesita un título.", vorlage: "Plantilla", leer: "Página vacía", anlegen: "Crear página", legtAn: "Creando …"
+      titel: "Título", titelText: "La dirección de la página se forma a partir del título.", titelFehlt: "La página necesita un título.", vorlage: "Plantilla", leer: "Página vacía", anlegen: "Crear página", legtAn: "Creando …",
+      mehr: "Más: {t}", umbenennen: "Renombrar", zurStart: "Convertirla en página de inicio", startJetzt: "«{t}» es ahora la página de inicio.",
+      umText: "El nuevo título aparece en el sitio con la próxima publicación. La dirección {a} se mantiene para que los enlaces sigan funcionando.", umFertig: "Página renombrada.",
+      startFrage: "¿Mover la página de inicio a la papelera?", startText: "«{t}» es la página de inicio del sitio. Sin página de inicio, el sitio no se puede publicar. Después, convierte otra página en la de inicio o crea una nueva.",
+      ohneStart: "El sitio no tiene página de inicio", ohneStartText: "Elige «Convertirla en página de inicio» en el menú «⋯» de una página, o crea una nueva. Solo entonces se puede publicar el sitio.", ersteStart: "Será la página de inicio del sitio.", vorschlag: "Crear las primeras páginas …"
     }
   });
 
@@ -120,6 +141,71 @@
       h("span", { class: "pb-zelle" }, icon(z.id === SUCHE ? "magnifying-glass" : z.start ? "house" : "browsers", null, { class: "wst-symbol" }),
         h("span", { class: "pb-zelle-text" }, name, unter ? h("small", { class: "wst-unter" }, unter) : null)));
   }
+  /** Was auf die Änderung einer Seite folgt: Seiten, Texte und der Stand der Veröffentlichung laden neu. */
+  function nachAenderung() {
+    B.daten("texte", "texte_liste", {}, true); P.websiteStand.neu(); P.veroeff.auffrischen(); P.planen();
+  }
+  var U = null, F = null; // Umbenennen {id, titel, adresse, laeuft, fehler}; Rückfrage zur Startseite {id, titel}
+  function umbenennen(z) { U = { id: z.id, alt: z.titel, titel: z.titel, adresse: z.seite.slug, laeuft: false, fehler: null }; P.planen(); B.fokus("wst-um-titel"); }
+  function umZu() { if (U && U.laeuft) return; var id = U && U.id; U = null; P.planen(); if (id) B.fokus("wst-mehr-" + id); }
+  function umFertig() {
+    if (!U || U.laeuft) return;
+    var u = U, titel = u.titel.trim();
+    if (!titel) { u.fehler = t("wst.titelFehlt"); P.planen(); B.fokus("wst-um-titel"); return; }
+    if (titel === u.alt) { umZu(); return; }
+    u.laeuft = true; u.fehler = null; P.planen();
+    // Die Revision frisch holen: Im Editor kann inzwischen gespeichert worden sein.
+    Verbindung.befehl("text_lesen", { id: u.id }).then(function (x) { return Verbindung.befehl("text_umbenennen", { id: u.id, titel: titel, revision: x.revision }); }).then(function () {
+      U = null; nachAenderung(); B.toast(t("wst.umFertig")); B.fokus("wst-mehr-" + u.id);
+    }, function (f) { u.laeuft = false; u.fehler = B.fehlerText(f); P.planen(); B.fokus("wst-um-titel"); });
+  }
+  function umFenster() {
+    return B.fenster({ k: "wst-um-fenster", titel: t("wst.umbenennen"), icon: "pencil-simple-line", breite: "480px", onSchliessen: umZu,
+      inhalt: h("form", { class: "wst-neu", novalidate: true, autocomplete: "off", onSubmit: function (e) { e.preventDefault(); umFertig(); } },
+        h("div", { class: "wst-feld" },
+          h("label", { class: "wst-feld-name", for: "wst-um-titel" }, t("wst.titel")),
+          h("input", { class: "input", id: "wst-um-titel", "data-k": "wst-um-titel", type: "text", maxlength: "200", value: U.titel, "aria-invalid": U.fehler ? "true" : null, "aria-describedby": U.fehler ? "wst-um-fehler" : "wst-um-hilfe",
+            onInput: function (e) { U.titel = e.target.value; if (U.fehler) { U.fehler = null; P.planen(); } } }),
+          U.fehler ? h("p", { class: "wst-fehler", id: "wst-um-fehler", role: "alert" }, icon("warning-circle"), h("span", null, U.fehler)) : h("p", { class: "wst-hilfe", id: "wst-um-hilfe" }, t("wst.umText", { a: U.adresse }))),
+        h("button", { type: "submit", class: "pb-unsichtbar", tabindex: "-1", "aria-hidden": "true" }, t("wst.umbenennen"))),
+      fuss: B.aktionKnopf({ icon: U.laeuft ? "circle-notch" : "check", text: t("wst.umbenennen"), aus: U.laeuft, k: "wst-um-ja", onClick: umFertig }, "btn-primary") });
+  }
+  function zurStartseite(z) {
+    P.setze({ offen: null });
+    Verbindung.befehl("text_website_setzen", { id: z.id, startseite: true }).then(function () { nachAenderung(); B.toast(t("wst.startJetzt", { t: z.titel })); B.fokus("wst-mehr-" + z.id); }, B.fehlerToast);
+  }
+  /** In den Papierkorb (30 Tage), wie unter Alle Texte ohne Rückfrage und mit „Rückgängig“. */
+  function loeschen(id, titel, start) {
+    P.setze({ offen: null });
+    var alle = [].slice.call(document.querySelectorAll('[data-k^="wst-mehr-"]')), i = alle.findIndex(function (x) { return x.getAttribute("data-k") === "wst-mehr-" + id; }), nach = alle[i + 1] || alle[i - 1];
+    Verbindung.befehl("text_loeschen", start ? { id: id, auchStartseite: true } : { id: id }).then(function () {
+      nachAenderung(); B.neuLaden("texte-papierkorb");
+      B.fokus(nach ? nach.getAttribute("data-k") : "wst-neu");
+      B.toast(t("pk.gelegt", { titel: titel || t("r.ohneTitel") }), function () {
+        Verbindung.befehl("text_wiederherstellen", { id: id }).then(function () {
+          // War sie die Startseite und hat inzwischen keine andere ihren Platz, bekommt sie ihn zurück.
+          return start ? Verbindung.befehl("website_lesen", {}).then(function (w) {
+            return w.seiten.some(function (x) { return x.startseite; }) ? null : Verbindung.befehl("text_website_setzen", { id: id, startseite: true });
+          }) : null;
+        }).then(function () { nachAenderung(); B.neuLaden("texte-papierkorb"); }, B.fehlerToast);
+      });
+    }, B.fehlerToast);
+  }
+  function startFrage() {
+    var f = F;
+    return B.rueckfrage({ k: "wst-start-frage", kJa: "wst-start-ja", gefahr: true, icon: "house", titel: t("wst.startFrage"), text: t("wst.startText", { t: f.titel }), knopf: t("pk.menue"),
+      onSchliessen: function () { F = null; P.planen(); B.fokus("wst-mehr-" + f.id); }, onJa: function () { F = null; loeschen(f.id, f.titel, true); } });
+  }
+  /** Das Menü „⋯“ einer Seite. Die Suche ist keine Seite: Sie lässt sich nur verschieben und ausblenden. */
+  function zeilenMenue(z) {
+    if (!z.seite) return null;
+    return B.zeilenMenue({ id: "seite:" + z.id, k: "wst-mehr-" + z.id, name: t("wst.mehr", { t: z.titel }), eintraege: [
+      { icon: "pencil-simple-line", text: t("wst.umbenennen"), k: "wst-umbenennen-" + z.id, onClick: function () { P.setze({ offen: null }); umbenennen(z); } },
+      z.start || (z.seite.schutz && z.seite.schutz.aktiv) ? null : { icon: "house", text: t("wst.zurStart"), k: "wst-zur-start-" + z.id, onClick: function () { zurStartseite(z); } },
+      "-",
+      { icon: "trash", text: t("pk.menue"), k: "wst-loeschen-" + z.id, onClick: function () { if (z.start) { P.setze({ offen: null }); F = { id: z.id, titel: z.titel }; P.planen(); } else loeschen(z.id, z.titel, false); } }
+    ].filter(Boolean) });
+  }
   function zeile(z, liste, s) {
     var x = z.eintrag, i = x ? liste.indexOf(x) : -1, kopf = z.kopf;
     function schalten(an) {
@@ -128,7 +214,7 @@
     return { id: z.id, k: "wst-zeile-" + z.id,
       attr: { class: "wst-zeile", "data-eintrag": x ? z.id : null, "data-aus": x && !x.zeigen ? "1" : null, "data-seite": z.seite ? "1" : null,
         // Die ganze Zeile öffnet die Seite; was in ihr bedient wird, öffnet nichts.
-        onClick: z.seite ? function (e) { if (!e.target.closest("a, button, input, .wst-griff")) P.navigiere("text", z.id); } : null,
+        onClick: z.seite ? function (e) { if (!e.target.closest("a, button, input, .wst-griff, .wst-aktionen")) P.navigiere("text", z.id); } : null,
         onKeydown: x ? function (e) {
           if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
           e.preventDefault(); verschieben(s, liste, i, i + (e.key === "ArrowUp" ? -1 : 1));
@@ -140,9 +226,9 @@
         // Auf dem Handy fehlt der Spaltenkopf: „Im Menü“ steht dann am Schalter.
         menue: x ? h("span", { class: "wst-schalter" }, h("span", { class: "wst-menue-name", "aria-hidden": "true" }, t("wst.imMenue")), B.schalter(x.zeigen, schalten, t("wst.zeigen", { t: z.titel }), false, "wst-zeigen-" + z.id)) : h("span", { class: "wst-fest" }, z.fest || "")
       },
-      aktion: x && liste.length > 1 ? h("span", { class: "wst-pfeile" },
+      aktion: h("span", { class: "wst-aktionen", onClick: P.stopp }, x && liste.length > 1 ? h("span", { class: "wst-pfeile" },
         B.iknopf({ icon: "arrow-up", titel: t("wst.hoch", { t: z.titel }), aus: i === 0, k: "wst-hoch-" + z.id, onClick: function () { verschieben(s, liste, i, i - 1); } }),
-        B.iknopf({ icon: "arrow-down", titel: t("wst.runter", { t: z.titel }), aus: i === liste.length - 1, k: "wst-runter-" + z.id, onClick: function () { verschieben(s, liste, i, i + 1); } })) : h("span") };
+        B.iknopf({ icon: "arrow-down", titel: t("wst.runter", { t: z.titel }), aus: i === liste.length - 1, k: "wst-runter-" + z.id, onClick: function () { verschieben(s, liste, i, i + 1); } })) : null, zeilenMenue(z) || h("span", { class: "wst-ohne-menue", "aria-hidden": "true" })) };
   }
   /** Die Zeilen: Startseite, das Menü in seiner Reihenfolge, dann, was nie im Menü steht. */
   function zeilen(s) {
@@ -231,7 +317,7 @@
           h("label", { class: "wst-feld-name", for: "wst-neu-titel" }, t("wst.titel")),
           h("input", { class: "input", id: "wst-neu-titel", "data-k": "wst-neu-titel", type: "text", maxlength: "200", value: N.titel, "aria-invalid": N.fehler ? "true" : null, "aria-describedby": N.fehler ? "wst-neu-fehler" : "wst-neu-hilfe",
             onInput: function (e) { N.titel = e.target.value; if (N.fehler) { N.fehler = null; P.planen(); } } }),
-          N.fehler ? h("p", { class: "wst-fehler", id: "wst-neu-fehler", role: "alert" }, icon("warning-circle"), h("span", null, N.fehler)) : h("p", { class: "wst-hilfe", id: "wst-neu-hilfe" }, t("wst.titelText"))),
+          N.fehler ? h("p", { class: "wst-fehler", id: "wst-neu-fehler", role: "alert" }, icon("warning-circle"), h("span", null, N.fehler)) : h("p", { class: "wst-hilfe", id: "wst-neu-hilfe" }, t("wst.titelText") + (N.erste ? " " + t("wst.ersteStart") : ""))),
         h("fieldset", { class: "wst-feld wst-vorlagen-feld", disabled: N.laeuft || null },
           h("legend", { class: "wst-feld-name" }, t("wst.vorlage")),
           h("div", { class: "wst-vorlagen" }, VORLAGEN.map(function (k) {
@@ -245,17 +331,19 @@
       fuss: B.aktionKnopf({ icon: N.laeuft ? "circle-notch" : "plus", text: t(N.laeuft ? "wst.legtAn" : "wst.anlegen"), aus: N.laeuft, k: "wst-neu-ja", onClick: anlegen }, "btn-primary") });
   }
   // Ein anderer Weg schließt das Fenster; wird gerade angelegt, öffnet sich die Seite danach nicht mehr.
-  P.beiWegwechsel(function () { if (N) { N.weg = true; N = null; } });
+  P.beiWegwechsel(function () { if (N) { N.weg = true; N = null; } U = null; F = null; });
 
   // ------------------------------------------------------------ Seite
   function ansicht(s) {
-    var leer = !s.seiten.length;
+    var leer = !s.seiten.length, ohneStart = !leer && !s.seiten.some(function (x) { return x.startseite || x.slug === "/"; });
+    if (N) N.erste = leer || ohneStart;
     return {
       anzahl: s.seiten.length || null,
       primaer: leer ? null : { icon: "file-plus", text: t("wst.neu"), k: "wst-neu", onClick: oeffnen },
-      inhalt: [leer ? B.leer({ icon: "browsers", titel: t("wst.leerTitel"), text: t("wst.leerText"), k: "wst-leer", primaer: { icon: "file-plus", text: t("wst.neu"), k: "wst-neu", onClick: oeffnen } })
-        : h("div", { class: "wst" }, h("p", { class: "web-p" }, t("wst.text")), tabelle(s)), P.websiteAufbau.ansageRegion()],
-      dialog: neuFenster()
+      inhalt: [leer ? B.leer({ icon: "browsers", titel: t("wst.leerTitel"), text: t("wst.leerText"), k: "wst-leer", primaer: { icon: "file-plus", text: t("wst.neu"), k: "wst-neu", onClick: oeffnen },
+        sekundaer: { icon: "files", text: t("wst.vorschlag"), k: "wst-erste-seiten", onClick: function () { P.werkstatt.ersteSeiten("wst-erste-seiten"); } } })
+        : h("div", { class: "wst" }, ohneStart ? B.hinweis({ art: "warnung", icon: "house", k: "wst-ohne-start", titel: t("wst.ohneStart"), text: t("wst.ohneStartText") }) : null, h("p", { class: "web-p" }, t("wst.text")), tabelle(s)), P.websiteAufbau.ansageRegion()],
+      dialog: U ? umFenster() : F ? startFrage() : neuFenster()
     };
   }
   P.websiteSeiten = { ansicht: ansicht, neu: oeffnen };

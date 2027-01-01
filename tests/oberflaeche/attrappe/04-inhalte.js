@@ -153,7 +153,8 @@
     var t = (z.texte || []).find(function (x) { return x.id === a.id; });
     // Schon gelöscht ist kein Fehler (wie der Kern).
     if (!t) return { ok: true, geloescht: false, papierkorb: false, endgueltigAm: null };
-    if (t.startseite) throw A.startseiteBleibt();
+    if (t.startseite && !a.auchStartseite) throw A.startseiteBleibt();
+    t.startseite = false;
     z.texte = z.texte.filter(function (x) { return x.id !== t.id; });
     var e = { text: t, geloeschtAm: A.jetzt() };
     korb(z).unshift(e);
@@ -178,6 +179,7 @@
     }
     z.papierkorb = z.papierkorb.filter(function (x) { return x !== e; });
     z.texte.unshift(e.text);
+    if (e.text.ort === "seite" && !z.texte.some(function (x) { return x.ort === "seite" && x.id !== e.text.id; })) e.text.startseite = true;
     return { ok: true, wiederhergestellt: true, text: kopf(e.text) };
   });
   A.befehl("text_endgueltig_loeschen", function (a, z) {

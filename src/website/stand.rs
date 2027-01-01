@@ -353,6 +353,9 @@ pub struct Rahmen {
     pub impressum: Option<Rechtslink>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub datenschutz: Option<Rechtslink>,
+    /// Ab 1.3.0, freiwillig: Nutzungsbedingungen. Ältere Stände kennen sie nicht.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nutzungsbedingungen: Option<Rechtslink>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sozial: Vec<SozialLink>,
     /// Nur im Entwurf: E-Mail und Telefon aus Website › Angaben im Fuß zeigen.
@@ -394,7 +397,7 @@ pub fn aenderungen_aufbau(alt: Option<&Stand>, neu: &Aufbau) -> Vec<Value> {
     if kopf != neu.kopfmenue.as_slice() { aus.push(json!({ "art": "menue" })); }
     let mut felder = Vec::new();
     if r.logo != n.logo { felder.push("logo"); }
-    if r.impressum != n.impressum || r.datenschutz != n.datenschutz { felder.push("recht"); }
+    if r.impressum != n.impressum || r.datenschutz != n.datenschutz || r.nutzungsbedingungen != n.nutzungsbedingungen { felder.push("recht"); }
     if r.sozial != n.sozial { felder.push("sozial"); }
     if r.kontaktdaten != n.kontaktdaten { felder.push("kontakt"); }
     if !felder.is_empty() { aus.push(json!({ "art": "rahmen", "felder": felder })); }

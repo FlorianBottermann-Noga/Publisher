@@ -64,6 +64,9 @@ pub struct Werte {
     pub offen: bool,
     /// Das Kontaktformular nimmt an (Briefkasten auf dem Webspace bereit); sonst ein Hinweis.
     pub kontakt: bool,
+    /// Der Wartungsmodus mit seinem Satz (leer: der vorgegebene). Der Stand enthält dann nur die
+    /// Rechtsseiten (`website::wartung::anwenden`).
+    pub wartung: Option<String>,
 }
 
 /// Die öffentliche Sicht eines Stands für die statische Website: ohne Inhalte geschützter Beiträge (`Stand::ohne_geschuetzte_inhalte`) und geschützter Seiten. Was
@@ -174,7 +177,7 @@ struct Zeichner<'a> {
 
 impl<'a> Zeichner<'a> {
     fn neu(voll: &'a Stand, stand: &'a Stand, erstellt: Zeitpunkt, statisch: &'a Statisch, werte: &Werte) -> Zeichner<'a> {
-        let optionen = Optionen { favicon: werte.favicon, publisher_hinweis: werte.publisher_hinweis, kontakt: werte.kontakt, hinweis_leiste: None };
+        let optionen = Optionen { favicon: werte.favicon, publisher_hinweis: werte.publisher_hinweis, kontakt: werte.kontakt, hinweis_leiste: None, wartung: werte.wartung.is_some() };
         Zeichner { voll, stand, erstellt, basis: grundadresse(&stand.website.adresse), optionen, statisch }
     }
 
@@ -308,6 +311,17 @@ pub fn dokumente(stand: &Stand, erstellt: Zeitpunkt, statisch: &Statisch, werte:
     // Die Kategorien, die veröffentlichte Texte tragen.
     for slug in kategorien(&s) {
         z.mit_einbettungen(&Ziel::Kategorie(slug), &mut aus);
+    }
+
+    // In Wartung stehen Startseite und Fehlerseite für alles, was gerade fehlt: auch für Suche und Feed.
+    if let Some(text) = &werte.wartung {
+        for (pfad, fehlt) in [("index.html", false), ("404.html", true)] {
+            let adresse = if fehlt { "/404.html" } else { "/" };
+            let u = z.umgebung(Anfrage { pfad: adresse.into(), ..Anfrage::default() });
+            aus.push(datei(pfad.into(), darstellung::wartung(&u, text, fehlt)));
+        }
+        aus.push(Dokumentdatei { pfad: "robots.txt".into(), inhalt: darstellung::robots("", werte.offen), rahmen: Vec::new() });
+        return Ok(aus);
     }
 
     // Die Suche und ihr Index (E19), aus derselben öffentlichen Sicht, und die Fehlerseite.
@@ -458,7 +472,7 @@ mod tests {
                 }
                 if !annahme { dateien.remove("briefkasten.js"); }
                 let statisch = Statisch { dateien, https: true };
-                let werte = Werte { favicon: true, publisher_hinweis: true, offen: true, kontakt: annahme };
+                let werte = Werte { favicon: true, publisher_hinweis: true, offen: true, kontakt: annahme, wartung: None };
                 let alle = dokumente(&stand, erstellt, &statisch, &werte, &mut geheim).unwrap();
                 for d in &alle {
                     let adresse = adresse_zu(&d.pfad);

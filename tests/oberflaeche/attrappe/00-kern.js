@@ -336,8 +336,8 @@
   }
   /** Prüft die Angaben einer neuen Website wie Werkstatt::anlegen_intern und legt sie frisch an. */
   function websiteAnlegen(a, schluessel, ereignis) {
-    var bekannt = ["name", "adresse", "sprache", "theme"];
-    Object.keys(a || {}).forEach(function (k) { if (bekannt.indexOf(k) < 0) throw fehler("ungueltig", "Die Angaben zur Website haben nicht die erwartete Form ({name, adresse?, sprache?, theme?})."); });
+    var bekannt = ["name", "adresse", "sprache", "theme", "seiten"];
+    Object.keys(a || {}).forEach(function (k) { if (bekannt.indexOf(k) < 0) throw fehler("ungueltig", "Die Angaben zur Website haben nicht die erwartete Form ({name, adresse?, sprache?, theme?, seiten?})."); });
     var name = String(a.name == null ? "" : a.name).trim();
     if (!name) throw fehler("ungueltig", "Bitte gib der Website einen Namen.", { feld: "name" });
     if (name.length > 120) throw fehler("ungueltig", "Der Name ist zu lang (höchstens 120 Zeichen).", { feld: "name" });
@@ -346,7 +346,7 @@
     var adresse = String(a.adresse || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
     if (adresse.length > 253 || !/^[a-z0-9.:-]*$/.test(adresse)) throw fehler("ungueltig", "Bitte gib die Adresse als Domain an, z. B. beispiel.example.org.", { feld: "adresse" });
     var k = kennungAus(name, W.websites);
-    var z = saen({ fassung: FASSUNG, schema: 1, frisch: true, ohneSeiten: !!W.websiteAus, einstellungen: { sprache: sprache } });
+    var z = saen({ fassung: FASSUNG, schema: 1, frisch: true, ohneSeiten: !!W.websiteAus || a.seiten === false, einstellungen: { sprache: sprache } });
     Object.assign(z.website, { name: name, adresse: adresse, sprache: sprache, theme: theme });
     z.sicherung.eingerichtet = true; z.sicherung.schluessel = schluessel;
     if (A.protokollieren) A.protokollieren(z, "werkstatt", ereignis || "website_anlegen", null);
@@ -400,13 +400,11 @@
       W.hintergrund = a.an; W.hintergrundGefragt = true; werkstattSichern(); return werkstattStand();
     },
     // Wie src/werkstatt.rs › website_funktion_setzen: aus ist Publisher nur Schreibwerkstatt; das
-    // Einschalten legt einer Website ohne Seiten die ersten an (50-website.js › A.standardseiten).
+    // Einschalten sagt, ob nach den ersten Seiten zu fragen ist (50-website.js › A.standardseitenOffen).
     werkstatt_website_funktion_setzen: function (a) {
       if (!a || typeof a.an !== "boolean") throw fehler("ungueltig", "Das Argument an fehlt.");
       W.websiteAus = !a.an; werkstattSichern();
-      var seiten = [];
-      if (a.an && offeneWebsite() && A.standardseiten) { seiten = A.standardseiten(zustand()); sichern(); }
-      return Object.assign(werkstattStand(), { standardseiten: seiten });
+      return Object.assign(werkstattStand(), { standardseitenOffen: !!(a.an && offeneWebsite() && A.standardseitenOffen(zustand())) });
     },
     werkstatt_schluessel_erneuern: function () {
       if (!W.schluessel) throw fehler("nicht_eingerichtet", "Publisher ist noch nicht eingerichtet.");

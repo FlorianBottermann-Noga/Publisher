@@ -202,7 +202,7 @@ async fn befehl(k: &Kontext, name: &str, a: &Value) -> Ergebnis<Value> {
         "text_loeschen" => {
             // `geloescht`: Der Text ist aus dem Bestand verschwunden; `endgueltigAm`: bis wann er
             // im Papierkorb liegt.
-            let bis = texte::loeschen(z, text_id()?).await?;
+            let bis = texte::loeschen(z, text_id()?, crate::befehle::arg_opt(a, "auchStartseite")?.unwrap_or(false)).await?;
             crate::website::geplant::nach_aenderung(z).await;
             Ok(
                 json!({ "ok": true, "geloescht": bis.is_some(), "papierkorb": bis.is_some(), "endgueltigAm": bis }),
