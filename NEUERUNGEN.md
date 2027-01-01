@@ -5,7 +5,7 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
-## Nächste Fassung
+## 1.3.0
 
 - Publisher legt beim Einschalten der Website keine Seiten mehr von selbst an. Es fragt, welche du willst: Startseite, Blog, Über mich, Kontakt, Impressum, Datenschutzerklärung und Nutzungsbedingungen. Du kannst auch ohne Seiten beginnen; Website › Seiten und die Übersicht zeigen das dann.
 - Impressum, Datenschutzerklärung und Nutzungsbedingungen enthalten zuerst nur den Hinweis, was du noch redaktionell einfügen musst. Online gehen sie erst, wenn du veröffentlichst.
@@ -18,7 +18,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Bilder aus Word-Dokumenten, die bisher manchmal fehlten, kommen jetzt mit.
 - Updates mit einem Klick: Gibt es eine neue Fassung, steht unten in der Seitenleiste „Update … installieren“. Publisher lädt, prüft und installiert sie dann gleich. Unter Linux fragt das System nach deinem Passwort, und Publisher startet von selbst neu; der Befehl für das Terminal ist nicht mehr nötig. Unter macOS führt der Klick zur Anleitung.
 - Die Werkzeugleiste im Editor räumte sich manchmal leer, wenn ein Menü offen war. Das ist behoben.
-- Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate, die Frage nach dem Original und das Installieren der Updates.
+- Nutzungsbedingungen und Datenschutzhinweise (Stand 2. 1. 2027) nennen die neuen Formate, die Frage nach dem Original und das Installieren der Updates. Publisher fragt deshalb beim nächsten Start noch einmal nach deiner Zustimmung.
 
 ## 1.2.0
 

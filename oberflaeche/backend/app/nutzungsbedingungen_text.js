@@ -5,7 +5,7 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Stand 1. 1. 2027), von SlowAutomatics am 1. 1. 2027 freigegeben.
+ * Fassung 1 (Stand 2. 1. 2027). SlowAutomatics gibt den Text vor jeder Fassung frei (AGENTS.md).
  * Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
@@ -56,7 +56,7 @@
   "use strict";
   P.nutzungsbedingungenText = {
     fassung: "Fassung 1",
-    stand: "2027-01-01",
+    stand: "2027-01-02",
     abschnitte: [
       { id: "geltung", titel: "1 Geltung und Anbieter", inhalt: [
         "Diese Bedingungen gelten für das Programm SlowAutomatics Publisher, im Folgenden „Publisher“.",
