@@ -41,6 +41,9 @@ jeweils anderen.
 Am 30. Dezember 2026 kam zbus 6.11 wegen RUSTSEC-2026-0740: Eine einzelne Nachricht konnte die Verbindung
 zum D-Bus beenden oder viel Arbeitsspeicher belegen.
 
+Am 1. Januar 2027 kam zbus 6.12 wegen RUSTSEC-2026-0752: Ein Dienst am D-Bus konnte sich selbst blockieren.
+Publisher bietet dort keinen Dienst an, es fragt nur den Schlüsselbund; betroffen war es nicht.
+
 ## Dialog des Systems: rfd (1.0.0)
 
 Geprüft am 7. Dezember 2026. Den Dialog zum Wählen eines Ordners oder einer Sicherungsdatei

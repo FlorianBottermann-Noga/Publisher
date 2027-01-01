@@ -642,10 +642,10 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | xattr | 1.7.0 | MIT OR Apache-2.0 | macOS, Linux | https://github.com/Stebalien/xattr |
 | yoke | 0.8.4 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
-| zbus | 6.11.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus | 6.12.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
 | zbus-secret-service-keyring-store | 2.0.0 | MIT OR Apache-2.0 | Linux | https://github.com/open-source-cooperative/zbus-secret-service-keyring-store.git |
-| zbus_macros | 6.11.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
-| zbus_utils | 6.2.1 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | 6.12.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
+| zbus_utils | 6.3.0 | MIT | Linux | https://github.com/z-galaxy/zbus/ |
 | zcheapstr | 1.4.0 | MIT | Linux | https://github.com/z-galaxy/zcheapstr/ |
 | zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | alle | https://github.com/google/zerocopy |
 | zerofrom | 0.1.8 | Unicode-3.0 | alle | https://github.com/unicode-org/icu4x |
