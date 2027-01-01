@@ -42,6 +42,9 @@
 //! „Publisher beenden“ ([`infobereich`]). Ist „Im Hintergrund weiterlaufen“ eingestellt, versteckt
 //! Schließen das Hauptfenster nur: Abgleich, Sicherungen und geplante Beiträge laufen weiter
 //! (UMBAU 12.4, Schritt 6). Ohne Symbol schließt das Fenster wie gewohnt.
+//!
+//! Vor dem Schließen und vor „Publisher beenden“ fragt die Hülle die Oberfläche, ob es Änderungen
+//! gibt, die der Betreiber noch nicht gespeichert hat ([`vor_dem_ende`]).
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 // Schnittstellen von Windows ruft nur der Kern (`publisher::system`); die Hülle hat keinen
@@ -54,7 +57,7 @@ use publisher::dokumente::oeffnen as uebergabe;
 use publisher::fehler::Fehler;
 use publisher::herkunft::{self, PROTOKOLL_VORSCHAU, PROTOKOLL_WERKSTATT};
 use publisher::schluesselbund::Schluesselbund;
-use publisher::huelle::{Huelle, Wahl, Wahlen};
+use publisher::huelle::{Huelle, Schliessen, Wahl, Wahlen};
 use publisher::werkstatt::Werkstatt;
 use publisher::web::{ANTWORT_GRENZE, KOERPER_GRENZE};
 use std::path::{Path, PathBuf};
@@ -210,6 +213,8 @@ impl Huelle for Fenster {
         NEU_STARTEN.store(true, std::sync::atomic::Ordering::SeqCst);
         self.0.exit(0);
     }
+
+    fn schliessen_antwort(&self, antwort: Schliessen) { antwort_zum_ende(&self.0, antwort); }
 
     fn ordner_waehlen(&self) -> Wahl {
         let d = self.dialog();
@@ -369,7 +374,7 @@ fn main() {
     // „Öffnen mit“ und der Doppelklick auf ein Dokument nennen es im Aufruf.
     let dokumente = uebergabe::aus_aufruf(std::env::args_os().skip(1));
     let app = tauri::Builder::default()
-        .on_window_event(schliessen_oder_verstecken)
+        .on_window_event(schliessen_fragen)
         .register_asynchronous_uri_scheme_protocol(PROTOKOLL_WERKSTATT, |ctx, anfrage, antwort| {
             let app = ctx.app_handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -521,7 +526,7 @@ fn infobereich(app: &AppHandle, sprache: &str) -> Result<(), Box<dyn std::error:
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
             "oeffnen" => hervorholen(app),
-            "beenden" => app.exit(0),
+            "beenden" => vor_dem_ende(app, true),
             _ => {}
         })
         .on_tray_icon_event(|symbol, e| {
@@ -621,20 +626,107 @@ fn nach_vorn(f: &WebviewWindow) {
     let _ = f.set_focus();
 }
 
-/// Schließen des Hauptfensters: Läuft Publisher im Hintergrund weiter (Einstellung an und ein
-/// Symbol im Infobereich da), wird es nur versteckt. Sonst schließt es wie gewohnt.
-fn schliessen_oder_verstecken(fenster: &Window, ereignis: &WindowEvent) {
-    let WindowEvent::CloseRequested { api, .. } = ereignis else { return };
-    if fenster.label() != HAUPT {
-        return;
+/// Die Frage an die Oberfläche, ob Publisher schließen darf ([`vor_dem_ende`]).
+#[derive(Default)]
+struct Frage {
+    /// Jede Bitte zählt weiter: So weiß ihre Frist, ob sie noch zu ihr gehört.
+    nr: u64,
+    /// Die offene Frage: `true` will ganz beenden („Publisher beenden“ im Infobereich), `false` nur
+    /// das Fenster schließen.
+    offen: Option<bool>,
+    /// Die Oberfläche hat sich gemeldet; jetzt entscheidet der Betreiber, ohne Frist.
+    angekommen: bool,
+}
+
+impl Frage {
+    /// Merkt sich die Frage und nennt ihre Nummer. Steht schon eine, gilt sie neu: Wer erst das
+    /// Fenster schloss und dann „Publisher beenden“ wählt, will beenden.
+    fn stellen(&mut self, beenden: bool) -> u64 {
+        *self = Frage { nr: self.nr + 1, offen: Some(beenden || self.offen == Some(true)), angekommen: false };
+        self.nr
     }
-    let weiter = fenster.app_handle().try_state::<Kern>().and_then(|k| k.werkstatt.clone()).is_some_and(|w| w.im_hintergrund());
-    if weiter {
-        api.prevent_close();
-        if let Err(f) = fenster.hide() {
-            tracing::warn!("Fenster verstecken: {f}");
+
+    /// `Some(beenden)` heißt: jetzt schließen. Ohne offene Frage bewirkt eine Antwort nichts.
+    fn beantworten(&mut self, antwort: Schliessen) -> Option<bool> {
+        match antwort {
+            Schliessen::Angekommen | Schliessen::Fragt => { self.angekommen = true; None }
+            Schliessen::Ja => self.offen.take(),
+            Schliessen::Nein => { self.offen = None; None }
         }
-        tracing::info!("Werkstatt: läuft im Hintergrund weiter");
+    }
+
+    /// Die Frist der Frage `nr` ist um: Hat sich niemand gemeldet, schließt Publisher trotzdem.
+    fn abgelaufen(&mut self, nr: u64) -> Option<bool> {
+        if self.nr == nr && !self.angekommen { self.offen.take() } else { None }
+    }
+}
+
+static FRAGE: Mutex<Frage> = Mutex::new(Frage { nr: 0, offen: None, angekommen: false });
+
+fn frage() -> std::sync::MutexGuard<'static, Frage> { FRAGE.lock().unwrap_or_else(PoisonError::into_inner) }
+
+/// So lange darf die Oberfläche brauchen, um sich auf die Frage zu melden. Antwortet sie nicht
+/// (abgestürzt, hängt), schließt Publisher trotzdem; was sie zuletzt sicherte, bleibt.
+const FRIST_ZUM_ENDE: Duration = Duration::from_secs(5);
+
+/// Der Betreiber will das Fenster schließen oder Publisher beenden. Zuerst sieht die Oberfläche nach,
+/// ob es Änderungen gibt, die er noch nicht gespeichert hat, und fragt ihn dann; sie antwortet mit
+/// `werkstatt_schliessen`. Der Satz an sie ist fest wie in [`dokumente_melden`]. Steht noch keine
+/// Oberfläche, gibt es nichts zu fragen.
+fn vor_dem_ende(app: &AppHandle, beenden: bool) {
+    let offen = app.try_state::<Kern>().is_some_and(|k| k.werkstatt.is_some()) && OBERFLAECHE_LAEUFT.load(std::sync::atomic::Ordering::Relaxed);
+    let Some(f) = app.get_webview_window(HAUPT).filter(|_| offen) else { return enden(app, beenden) };
+    let nr = frage().stellen(beenden);
+    if let Err(f) = f.eval("window.dispatchEvent(new Event('publisher-schliessen'))") {
+        tracing::warn!("Vor dem Schließen fragen: {f}");
+    }
+    let h = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(FRIST_ZUM_ENDE);
+        let um = frage().abgelaufen(nr);
+        if let Some(beenden) = um {
+            tracing::warn!("Die Oberfläche antwortet nicht; Publisher schließt ohne Frage");
+            let g = h.clone();
+            let _ = h.run_on_main_thread(move || enden(&g, beenden));
+        }
+    });
+}
+
+/// Die Antwort der Oberfläche auf [`vor_dem_ende`].
+fn antwort_zum_ende(app: &AppHandle, antwort: Schliessen) {
+    let jetzt = frage().beantworten(antwort);
+    let h = app.clone();
+    let _ = app.run_on_main_thread(move || match jetzt {
+        Some(beenden) => enden(&h, beenden),
+        None if antwort == Schliessen::Fragt => hervorholen(&h),
+        None => {}
+    });
+}
+
+/// Schließt das Hauptfenster oder beendet Publisher, ohne noch einmal zu fragen. Läuft Publisher im
+/// Hintergrund weiter (Einstellung an und ein Symbol im Infobereich da), wird das Fenster nur
+/// versteckt.
+fn enden(app: &AppHandle, beenden: bool) {
+    if beenden {
+        return app.exit(0);
+    }
+    let Some(f) = app.get_webview_window(HAUPT) else { return };
+    let weiter = app.try_state::<Kern>().and_then(|k| k.werkstatt.clone()).is_some_and(|w| w.im_hintergrund());
+    let r = if weiter { f.hide() } else { f.destroy() };
+    match r {
+        Ok(()) if weiter => tracing::info!("Werkstatt: läuft im Hintergrund weiter"),
+        Ok(()) => {}
+        Err(f) => tracing::warn!("Fenster schließen: {f}"),
+    }
+}
+
+/// Der Betreiber schließt das Hauptfenster: erst fragen ([`vor_dem_ende`]). Die Vorschau schließt sofort.
+fn schliessen_fragen(fenster: &Window, ereignis: &WindowEvent) {
+    if let WindowEvent::CloseRequested { api, .. } = ereignis {
+        if fenster.label() == HAUPT {
+            api.prevent_close();
+            vor_dem_ende(fenster.app_handle(), false);
+        }
     }
 }
 
@@ -992,6 +1084,30 @@ mod tests {
         assert!(wache.join().unwrap());
         assert_eq!(uebergabe::abholen(&d), [d.join("Brief.docx")], "das Dokument liegt bereit, sobald es antwortet");
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Vor dem Schließen fragt die Hülle; geschlossen wird nach „Ja“ oder ohne jede Antwort, nie ungefragt.
+    #[test]
+    fn vor_dem_schliessen_wird_gefragt() {
+        let mut f = Frage::default();
+        assert_eq!(f.beantworten(Schliessen::Ja), None, "ohne Frage schließt die Oberfläche nichts");
+        let eins = f.stellen(false);
+        assert_eq!(f.beantworten(Schliessen::Angekommen), None);
+        assert_eq!(f.abgelaufen(eins), None, "angekommen: Der Betreiber hat alle Zeit");
+        assert_eq!(f.beantworten(Schliessen::Fragt), None);
+        assert_eq!(f.beantworten(Schliessen::Nein), None);
+        assert_eq!(f.beantworten(Schliessen::Ja), None, "nach „Abbrechen“ gilt kein altes Ja");
+
+        // Erst das Fenster, dann „Publisher beenden“: Beenden gilt, und eine alte Frist zählt nicht mehr.
+        let zwei = f.stellen(false);
+        let drei = f.stellen(true);
+        assert_eq!([f.abgelaufen(eins), f.abgelaufen(zwei)], [None, None]);
+        f.stellen(false);
+        assert_eq!(f.abgelaufen(drei), None);
+        assert_eq!(f.beantworten(Schliessen::Ja), Some(true));
+        let vier = f.stellen(false);
+        assert_eq!(f.abgelaufen(vier), Some(false), "niemand antwortet: schließen wie früher");
+        assert_eq!(f.beantworten(Schliessen::Ja), None);
     }
 
     #[test]

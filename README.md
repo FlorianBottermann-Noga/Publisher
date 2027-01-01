@@ -35,7 +35,7 @@ die Systeme deshalb fragen, steht dort.
 ## Was Publisher kann
 
 - **Schreiben:** ein Blatt, eine Werkzeugleiste, die Tastenkürzel von Word. Seitenansicht, Druck und PDF
-  zeigen dieselben Seiten.
+  zeigen dieselben Seiten. Vor dem Schließen fragt Publisher, ob es deine Änderungen speichern soll.
 - **Word:** `.docx`, `.doc`, `.odt` und `.rtf` öffnen, als `.docx` speichern. Unter Linux auf Wunsch als
   Standardprogramm für diese Dateien.
 - **Bibliothek:** Bilder, Dokumente und Filme an einem Ort.

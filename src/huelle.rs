@@ -29,6 +29,34 @@ pub type Wahlen = Pin<Box<dyn Future<Output = Option<Vec<PathBuf>>> + Send + 'st
 /// Das Ergebnis von [`Huelle::als_pdf`]: geschrieben, oder warum nicht (für das Protokoll).
 pub type Druck = Pin<Box<dyn Future<Output = Result<(), String>> + Send + 'static>>;
 
+/// Was die Oberfläche auf die Frage der Hülle antwortet, ob sie schließen darf
+/// (`werkstatt_schliessen`): Die Hülle schließt nie über Änderungen hinweg, die der Betreiber noch
+/// nicht behalten oder verworfen hat.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Schliessen {
+    /// Die Frage ist angekommen; die Oberfläche sieht nach.
+    Angekommen,
+    /// Die Oberfläche zeigt „Änderungen speichern?“: Das Fenster muss zu sehen sein.
+    Fragt,
+    /// Nichts ist offen, oder der Betreiber hat entschieden.
+    Ja,
+    /// Der Betreiber bleibt.
+    Nein,
+}
+
+impl Schliessen {
+    /// Die Antwort aus `{antwort}`; eine andere gibt es nicht.
+    pub fn aus(s: &str) -> Option<Schliessen> {
+        Some(match s {
+            "angekommen" => Schliessen::Angekommen,
+            "fragt" => Schliessen::Fragt,
+            "ja" => Schliessen::Ja,
+            "nein" => Schliessen::Nein,
+            _ => return None,
+        })
+    }
+}
+
 /// Was der Kern von der Hülle braucht.
 pub trait Huelle: Send + Sync {
     /// Beendet Publisher geordnet, wie beim Schließen des Fensters: Websites schließen, Sperre
@@ -38,6 +66,11 @@ pub trait Huelle: Send + Sync {
     /// Beendet Publisher wie [`Huelle::beenden`] und startet danach das installierte Programm, also die
     /// neue Fassung (Updates unter Linux). Vorgabe: nur beenden.
     fn neu_starten(&self) { self.beenden() }
+
+    /// Die Antwort der Oberfläche auf die Frage der Hülle, ob sie schließen darf
+    /// (`werkstatt_schliessen`). Ohne offene Frage bewirkt sie nichts: Die Oberfläche kann Publisher
+    /// damit nicht von sich aus beenden. Vorgabe: nichts.
+    fn schliessen_antwort(&self, _antwort: Schliessen) {}
 
     /// Zeigt den Dialog des Systems zum Wählen eines Ordners.
     fn ordner_waehlen(&self) -> Wahl;

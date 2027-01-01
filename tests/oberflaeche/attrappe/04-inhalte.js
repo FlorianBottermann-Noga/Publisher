@@ -38,7 +38,13 @@
       erstellt: t.erstellt, geaendert: t.geaendert, veroeffentlicht: !!t.veroeffentlicht, veroeffentlichtAm: t.veroeffentlichtAm || null,
       slug: t.slug || slug(t.titel), vorschaubild: t.vorschaubild || null };
   }
-  function voll(t) { return Object.assign(kopf(t), { bloecke: t.bloecke || [] }); }
+  /** Wie der Kern: Ein Block ohne Angaben kommt ohne `daten`. */
+  function voll(t) {
+    return Object.assign(kopf(t), { bloecke: (t.bloecke || []).map(function (b) {
+      if (!b.daten || Object.keys(b.daten).length) return b;
+      var ohne = Object.assign({}, b); delete ohne.daten; return ohne;
+    }) });
+  }
   function text(z, id) {
     var t = (z.texte || []).find(function (x) { return x.id === id; });
     if (!t) A.textFehlt(z, id);

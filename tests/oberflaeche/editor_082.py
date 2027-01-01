@@ -19,7 +19,7 @@ async def pruefen(b, basis):
 
     async def stand(tid):
         await p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
-        await expect(p.locator('[data-k="text-speichern"]')).to_contain_text('Gespeichert', timeout=20000)
+        await expect(p.locator('.ta-speicher-aktionen')).to_have_attribute('data-zustand', 'gespeichert', timeout=20000)
         return await befehl('text_lesen', {'id': tid})
 
     async def anlegen(name, taste=True):

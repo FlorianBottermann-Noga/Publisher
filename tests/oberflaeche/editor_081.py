@@ -18,7 +18,7 @@ async def pruefen(b, basis):
         """Wartet auf den gespeicherten Stand selbst: P.textSichern sendet ausstehende Änderungen sofort und erfüllt sich mit der Revision, die der Server angenommen hat. Die Anzeige „Gespeichert“ allein kann noch vom vorigen Speichern stehen."""
         await p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
         rev = await p.evaluate('id => P.textSichern(id)', tid)
-        await expect(p.locator('[data-k="text-speichern"]')).to_contain_text('Gespeichert', timeout=20000)
+        await expect(p.locator('.ta-speicher-aktionen')).to_have_attribute('data-zustand', 'gespeichert', timeout=20000)
         w = await befehl('text_lesen', {'id': tid})
         assert w['revision'] == rev, (rev, w['revision'])
         return w

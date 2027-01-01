@@ -539,7 +539,12 @@ async def websites_100(b, basis):
     menue = await wechsler_oeffnen(p)
     await expect(p.locator('[data-k="an-email-fehler"]')).to_be_visible()
     await menue.locator('[data-k="wk-wechsel-atelier-sommer"]').click()
-    await expect(p.locator(".pb-toast")).to_contain_text("Noch ist nicht alles gesichert")
+    # Ab 1.4.0 fragt Publisher vorher; „Speichern“ kann hier nicht gelingen, „Abbrechen“ lässt alles stehen.
+    await expect(p.locator('[data-k="schluss"]')).to_contain_text("„Angaben der Website“")
+    await p.locator('[data-k="schluss-ja"]').click()
+    await expect(p.locator('[data-k="schluss-fehler"]')).to_contain_text("Ein Feld unter Website › Angaben lässt sich so nicht speichern.")
+    await p.locator('[data-k="schluss-abbrechen"]').click()
+    await expect(p.locator('[data-k="schluss"]')).to_have_count(0)
     await expect(p).to_have_url(adresse(basis, "website", "angaben"))
     await expect(email).to_have_value("alex-at-example")
     assert (await stand(p))["offen"] == "alex-beispiel"
@@ -547,7 +552,7 @@ async def websites_100(b, basis):
     await email.press("Tab")
     await expect(p.locator('[data-k="wan-stand"]')).to_have_text("Gespeichert")
     ohne_fehler("Ungesichertes")
-    schritt("Angaben zur Website speichern sich selbst, der Wechsler nennt den neuen Namen; ein abgelehnter Wert im Feld hält den Wechsel mit einer Meldung auf")
+    schritt("Angaben zur Website speichern sich selbst, der Wechsler nennt den neuen Namen; ein abgelehnter Wert im Feld hält den Wechsel mit der Frage „Änderungen speichern?“ auf")
 
     # ------------------------------------------------ Einstellungen › Du und Publisher: Websites, Ordner, Entfernen
     menue = await wechsler_oeffnen(p)

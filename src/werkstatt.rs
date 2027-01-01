@@ -145,6 +145,7 @@ pub const BEFEHLE: &[Vertrag] = &[
     lesen("werkstatt_text_speichern_als"),
     lesen("werkstatt_text_pdf"),
     lesen("werkstatt_drucken"),
+    lesen("werkstatt_schliessen"),
     schreiben("werkstatt_dokument_oeffnen"),
     schreiben("werkstatt_dokument_von_aussen"),
     schreiben("werkstatt_dokument_in_bibliothek"),
@@ -2390,6 +2391,16 @@ pub async fn ausfuehren(w: &Werkstatt, mut b: Befehl) -> Ergebnis<Value> {
                 None => Ok(serde_json::json!({ "gedruckt": false })),
             }
         }
+        "werkstatt_schliessen" => {
+            // Die Antwort auf die Frage der Hülle, ob sie schließen darf; ohne Hülle gibt es keine Frage.
+            let antwort = arg::<String>(a, "antwort")?;
+            let antwort = crate::huelle::Schliessen::aus(&antwort).ok_or_else(|| Fehler::ungueltig("Diese Antwort gibt es nicht.").mit_details(serde_json::json!({ "feld": "antwort" })))?;
+            let h = w.huelle.read().unwrap_or_else(PoisonError::into_inner).clone();
+            if let Some(h) = h {
+                h.schliessen_antwort(antwort);
+            }
+            Ok(serde_json::json!({ "ok": true }))
+        }
         "werkstatt_dokument_oeffnen" => {
             // Ein Dokument als neuer Text; der Pfad kommt nur aus dem Dialog des Systems.
             let o = w.offen().ok_or_else(keine_website)?;
@@ -2691,6 +2702,32 @@ mod tests {
         ok(&w, "werkstatt_sprache_setzen", json!({ "sprache": "de" })).await;
         assert_eq!(*h.0.lock().unwrap(), ["fr", "de"]);
         assert_eq!(w.sprache().await, "de");
+        w.schliessen().await;
+    }
+
+    /// Die Antworten der Oberfläche auf „Darf ich schließen?“ gehen an die Hülle, andere gibt es nicht.
+    #[tokio::test]
+    async fn schliessen_fragt_die_oberflaeche() {
+        use crate::huelle::Schliessen;
+        struct Merken(Mutex<Vec<Schliessen>>);
+        impl Huelle for Merken {
+            fn beenden(&self) { panic!("beendet wird nur nach der Frage der Hülle") }
+            fn ordner_waehlen(&self) -> crate::huelle::Wahl { Box::pin(async { None }) }
+            fn datei_waehlen(&self, _: &[&str]) -> crate::huelle::Wahl { Box::pin(async { None }) }
+            fn schliessen_antwort(&self, a: Schliessen) { self.0.lock().unwrap().push(a); }
+        }
+        let d = tempfile::tempdir().unwrap();
+        let w = Werkstatt::aus_repository(d.path(), Schluesselbund::im_arbeitsspeicher()).await.unwrap();
+        assert_eq!(ok(&w, "werkstatt_schliessen", json!({ "antwort": "ja" })).await, json!({ "ok": true }), "ohne Hülle geschieht nichts");
+        let h = Arc::new(Merken(Mutex::new(Vec::new())));
+        w.huelle_setzen(h.clone());
+        for a in ["angekommen", "fragt", "nein", "ja"] {
+            ok(&w, "werkstatt_schliessen", json!({ "antwort": a })).await;
+        }
+        for falsch in [json!({ "antwort": "sofort" }), json!({ "antwort": "" }), json!({})] {
+            assert_eq!(befehl(&w, "werkstatt_schliessen", falsch.clone()).await.0, StatusCode::UNPROCESSABLE_ENTITY, "{falsch}");
+        }
+        assert_eq!(*h.0.lock().unwrap(), [Schliessen::Angekommen, Schliessen::Fragt, Schliessen::Nein, Schliessen::Ja]);
         w.schliessen().await;
     }
 

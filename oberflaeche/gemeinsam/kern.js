@@ -5,7 +5,9 @@
  * mit dem Design, dessen Vorlagen ebenfalls aus dem Zustand abgeleitet sind.
  * Was einen Neuaufbau nicht übersteht (der Editor, ein geöffnetes Eingabefeld
  * mitten im Tippen), bleibt über `P.bleibend` bzw. Fokus- und
- * Scroll-Wiederherstellung erhalten.
+ * Scroll-Wiederherstellung erhalten. Ein langer Inhalt (das Blatt des Editors)
+ * bleibt mit `P.halten` sogar im Dokument stehen: Ein Neuaufbau tauscht dann
+ * nur, was sich rundherum geändert hat.
  *
  * Seiten melden sich mit `P.seite(name, {...})` an, ihre Texte mit
  * `P.texte(bereich, {de, en, fr, es})`. Die Höflichkeitsform (Sie, vous, usted) liefert
@@ -57,6 +59,15 @@ window.P = (function () {
     return tag === "img" && (u.protocol === "data:" || u.protocol === "blob:");
   }
 
+  /* Hörer aus h() stehen in einer Tabelle am Element, angemeldet ist je Ereignis nur der Verteiler. So
+   * kann ein Element, das im Dokument bleibt (`halten`), die Hörer seines Nachfolgers übernehmen. */
+  function verteilen(e) { var f = this._pbHoerer && this._pbHoerer[e.type]; return f ? f.call(this, e) : undefined; }
+  function hoeren(el, typ, f) {
+    var l = el._pbHoerer || (el._pbHoerer = {});
+    if (!(typ in l)) el.addEventListener(typ, verteilen);
+    l[typ] = f;
+  }
+
   /** h("div", {class, style, onClick, ...}, kinder…). Kinder dürfen Listen,
    *  Texte, Zahlen, Knoten oder leer (null/false) sein. Ereignisse (on…) nur als Funktion,
    *  Adressen nur nach `adresseErlaubt`; HTML als Text setzt h() nie. */
@@ -72,7 +83,7 @@ window.P = (function () {
         else if (k === "value" && (tag === "input" || tag === "textarea" || tag === "select")) el.value = v;
         else if (k === "checked") el.checked = !!v;
         else if (/^on/i.test(k)) {
-          if (typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+          if (typeof v === "function") hoeren(el, k.slice(2).toLowerCase(), v);
           else console.error("P.h: " + k + " an <" + tag + "> ist keine Funktion");
         }
         else if (ADRESSEN[k.toLowerCase()] && !adresseErlaubt(tag, v)) console.error("P.h: " + k + " an <" + tag + "> verworfen (nicht erlaubte Adresse)");
@@ -372,9 +383,70 @@ window.P = (function () {
   var genutzt = {};
   /** Ein Knoten, der den Neuaufbau übersteht (z. B. der Editor). */
   function bleibend(schluessel, erzeugen) {
+    if (!bleibende[schluessel] && !erzeugen) return null;
     genutzt[schluessel] = true;
-    if (!bleibende[schluessel]) bleibende[schluessel] = erzeugen();
+    if (!bleibende[schluessel]) { bleibende[schluessel] = erzeugen(); bleibende[schluessel]._pbBleibt = true; }
     return bleibende[schluessel];
+  }
+
+  // ------------------------------------------------------------ Ein Behälter, der im Dokument bleibt
+  /* Ein Neuaufbau tauscht sonst alles aus. Bei einem langen Text hieße das: Die Engine setzt jeden Absatz neu,
+   * bei jedem Menü und jedem Absatzwechsel, und das Feld mit der Schreibmarke verliert für einen Augenblick
+   * den Fokus. P.halten(el, schluessel, kinder) meldet deshalb genau einen Behälter an, dessen Kinder die Seite
+   * selbst wiederverwendet (dieselben Knoten, solange sich an ihnen nichts ändert). Steht beim Zeichnen schon
+   * ein Behälter mit demselben Schlüssel an derselben Stelle, bleiben er und seine Vorfahren stehen: Sie
+   * übernehmen Attribute und Hörer der neuen Elemente, alles neben ihnen wird getauscht, und unter den
+   * Kindern bewegt sich nur, was wirklich dazukam, wegfiel oder umzog. Ein Nachbar ohne Hörer mit
+   * `data-bleibt-gleich` (die Seitenzahl am Blatt) bleibt stehen, solange er gleich aussieht: Käme er neu
+   * dazu, setzte WebKit daneben den ganzen Text noch einmal (bei 400 Absätzen rund 100 ms). */
+  var haltNeu = null, haltAlt = null;
+  function halten(el, schluessel, kinder) {
+    var l = [];
+    (function flach(x) { if (Array.isArray(x)) x.forEach(flach); else if (x instanceof Node) l.push(x); })(kinder);
+    haltNeu = { el: el, k: schluessel, kinder: l };
+    return el;
+  }
+  /** Von der obersten Ebene bis zum Element selbst. */
+  function kette(el, wurzelEl) { var l = []; for (var n = el; n && n !== wurzelEl; n = n.parentNode) l.unshift(n); return l; }
+  function angleichen(alt, neu) {
+    var i, a;
+    for (i = alt.attributes.length - 1; i >= 0; i--) { a = alt.attributes[i].name; if (!neu.hasAttribute(a)) alt.removeAttribute(a); }
+    for (i = 0; i < neu.attributes.length; i++) { a = neu.attributes[i]; if (alt.getAttribute(a.name) !== a.value) alt.setAttribute(a.name, a.value); }
+    var vorher = alt._pbHoerer || {}, jetzt = neu._pbHoerer || {}, typ;
+    for (typ in vorher) if (!jetzt[typ]) vorher[typ] = null;
+    for (typ in jetzt) hoeren(alt, typ, jetzt[typ]);
+  }
+  function kinderAngleichen(el, liste) {
+    var soll = new Set(liste), k = el.firstChild, n;
+    while (k) { n = k.nextSibling; if (!soll.has(k)) el.removeChild(k); k = n; }
+    k = el.firstChild;
+    liste.forEach(function (x) {
+      if (k && k !== x && k.nextSibling === x) { n = k; k = x; el.removeChild(n); }
+      if (k === x) k = k.nextSibling; else el.insertBefore(x, k);
+    });
+  }
+  /** Tauscht den Inhalt der Wurzel gegen `neu`; ein gehaltener Behälter bleibt dabei stehen, wo es geht. */
+  function tauschen(neu) {
+    var jetzt = haltNeu && neu.contains(haltNeu.el) ? haltNeu : null, vorher = haltAlt;
+    haltNeu = null; haltAlt = jetzt;
+    if (jetzt && vorher && vorher.k === jetzt.k && wurzel.childNodes.length === 1 && wurzel.contains(vorher.el)) {
+      var a = kette(vorher.el, wurzel), b = kette(jetzt.el, null);
+      if (a.length === b.length && a.every(function (x, i) { return x.tagName === b[i].tagName; })) {
+        a.forEach(function (alt, i) {
+          angleichen(alt, b[i]);
+          var bleibt = a[i + 1];
+          if (!bleibt) { kinderAngleichen(alt, jetzt.kinder); return; }
+          var stehen = [].slice.call(alt.children).filter(function (x) { return x !== bleibt && x.hasAttribute("data-bleibt-gleich"); });
+          kinderAngleichen(alt, [].slice.call(b[i].childNodes).map(function (x) {
+            return x === b[i + 1] ? bleibt : stehen.filter(function (y) { return y.isEqualNode(x); })[0] || x;
+          }));
+        });
+        haltAlt = { el: vorher.el, k: jetzt.k };
+        return;
+      }
+    }
+    if (jetzt) jetzt.kinder.forEach(function (x) { jetzt.el.appendChild(x); });
+    wurzel.replaceChildren(neu);
   }
 
   // ------------------------------------------------------------ Zeichnen
@@ -463,6 +535,20 @@ window.P = (function () {
     var text = el.getAttribute("aria-label") || el.getAttribute("title") || el.textContent || el.getAttribute("placeholder") || "";
     return fokusArt(el) + "|" + (el.getAttribute("href") || "") + "|" + text.replace(/\s+/g, " ").trim().slice(0, 80);
   }
+  /* „Der Fokus ist darin“ steht als Attribut (data-fokus-in) an der Zeile oder dem Baustein. „:focus-within“ vor
+   * einem Nachfahren ließe WebKit bei jedem Fokuswechsel den Stil des ganzen Dokuments neu rechnen: In einem
+   * langen Text hakte jeder Schritt von Absatz zu Absatz. */
+  var FOKUS_IN = ".ta-zeile, .ta-bildblock, .bs-eintrag, .bs-tafel, .bs-bild, .bs-knopf-platz, .bs-blase, .bl-bild, .bl-bild-flaeche, .wst-zeile", fokusIn = [];
+  function fokusInSetzen(ziel) {
+    var neu = [];
+    for (var x = ziel && ziel.closest ? ziel.closest(FOKUS_IN) : null; x; x = x.parentElement && x.parentElement.closest(FOKUS_IN)) neu.push(x);
+    fokusIn.forEach(function (x) { if (neu.indexOf(x) < 0) x.removeAttribute("data-fokus-in"); });
+    neu.forEach(function (x) { if (!x.hasAttribute("data-fokus-in")) x.setAttribute("data-fokus-in", "1"); });
+    fokusIn = neu;
+  }
+  document.addEventListener("focusin", function (e) { fokusInSetzen(e.target); }, true);
+  document.addEventListener("focusout", function (e) { fokusInSetzen(e.relatedTarget); }, true);
+
   function fokusPfad(aktiv) {
     var anker = aktiv.parentElement && aktiv.parentElement.closest("[data-k]");
     if (anker && !wurzel.contains(anker)) anker = null;
@@ -475,6 +561,7 @@ window.P = (function () {
     };
   }
   function fokusFinden(f) {
+    if (f.bleibt) return f.bleibt.isConnected && f.bleibt.matches(FOKUSBAR) ? f.bleibt : null;
     if (f.k) return wurzel.querySelector(auswahl("data-k", f.k));
     var bereich = f.anker ? wurzel.querySelector(auswahl("data-k", f.anker)) : wurzel;
     if (!bereich) return null;
@@ -494,20 +581,21 @@ window.P = (function () {
     // Fokus und Scrollstände merken (über data-k bzw. den Fokuspfad und data-scroll)
     var aktiv = document.activeElement, fokus = null;
     if (aktiv && aktiv !== document.body && aktiv !== wurzel && aktiv.dataset && wurzel.contains(aktiv)) {
-      fokus = aktiv.dataset.k ? { k: aktiv.dataset.k } : fokusPfad(aktiv);
+      // Ein bleibender Knoten ist nach dem Zeichnen derselbe: Er braucht keinen Pfad (der liefe über jeden Knopf der Seite).
+      fokus = aktiv.dataset.k ? { k: aktiv.dataset.k } : aktiv._pbBleibt ? { bleibt: aktiv } : fokusPfad(aktiv);
       fokus.a = aktiv.selectionStart; fokus.e = aktiv.selectionEnd;
     }
     var modalVorher = wurzel.querySelector(MODAL), imModal = !!(fokus && aktiv.closest(MODAL));
     if (!modalVorher) vorModal = fokus ? { f: fokus, weg: location.pathname } : null;
     var scroll = {};
-    wurzel.querySelectorAll("[data-scroll]").forEach(function (x) { scroll[x.dataset.scroll] = [x.scrollTop, x.scrollLeft]; });
-    genutzt = {};
+    wurzel.querySelectorAll("[data-scroll]").forEach(function (x) { scroll[x.dataset.scroll] = [x.scrollTop, x.scrollLeft, x]; });
+    genutzt = {}; haltNeu = null;
     var neu;
     try { neu = wurzelBau(zustand); }
     catch (f) { console.error(f); neu = h("pre", { style: "padding:24px;white-space:pre-wrap;color:var(--color-accent-2-700)" }, String(f && f.stack || f)); }
-    wurzel.replaceChildren(neu);
+    tauschen(neu);
     for (var k in bleibende) if (!genutzt[k]) delete bleibende[k];
-    wurzel.querySelectorAll("[data-scroll]").forEach(function (x) { var s = scroll[x.dataset.scroll]; if (s) { x.scrollTop = s[0]; x.scrollLeft = s[1]; } });
+    wurzel.querySelectorAll("[data-scroll]").forEach(function (x) { var s = scroll[x.dataset.scroll]; if (s && s[2] !== x) { x.scrollTop = s[0]; x.scrollLeft = s[1]; } });
     var spaetererFokus = null, modalJetzt = !!wurzel.querySelector(MODAL);
     var schliesst = modalVorher && (!fokus || imModal) && !modalJetzt && vorModal && vorModal.weg === location.pathname;
     var zurueck = schliesst && !rueckgabe ? fokusFinden(vorModal.f) : null;
@@ -540,7 +628,7 @@ window.P = (function () {
       if (auto && ak !== letzterAutofokus) { auto.focus(); letzterAutofokus = ak; }
       else if (fokus) {
         var z = fokusFinden(fokus);
-        if (z) { z.focus({ preventScroll: true }); try { if (fokus.a != null) z.setSelectionRange(fokus.a, fokus.e); } catch (e) {} }
+        if (z && z !== document.activeElement) { z.focus({ preventScroll: true }); try { if (fokus.a != null) z.setSelectionRange(fokus.a, fokus.e); } catch (e) {} }
         if (z && document.activeElement !== z) spaetererFokus = z;
       }
       if (!fokus || !fokus.k) { if (!auto && !rueckgabe) letzterAutofokus = null; }
@@ -640,7 +728,7 @@ window.P = (function () {
     zustand: zustand, setze: setze, planen: planen, nachBedienung: nachBedienung,
     seite: seite, seiten: seiten, navigiere: navigiere, adresse: adresse, wegLesen: wegLesen, wege: wege, erreichbar: erreichbar, beiWegwechsel: beiWegwechsel,
     wegPruefen: function () { if (zustand.weg && umleitung(zustand.weg)) wegAenderung(); },
-    bleibend: bleibend, start: start, danach: danach, fokusZurueck: fokusZurueck, verlauf: verlauf,
+    bleibend: bleibend, halten: halten, start: start, danach: danach, fokusZurueck: fokusZurueck, verlauf: verlauf,
     zahl: zahl, zeit: zeit, groesse: groesse, stil: stil, kennung: kennung, stopp: stopp, farbe: farbe, kuerzel: kuerzel, istMac: MAC,
     herkunftErlauben: herkunftErlauben, adresseErlaubt: adresseErlaubt, auswahl: auswahl
   };

@@ -36,7 +36,7 @@ async def pruefen(b, basis):
                 break
             await asyncio.sleep(0.1)  # Abfrage des Zustands, keine feste Wartezeit
         assert not neu or vorher is None or rev > vorher, ("keine neue Revision", tid, vorher, rev)
-        await expect(p.locator('[data-k="text-speichern"]')).to_contain_text("Gespeichert", timeout=20000)
+        await expect(p.locator(".ta-speicher-aktionen")).to_have_attribute("data-zustand", "gespeichert", timeout=20000)
         w = await befehl("text_lesen", {"id": tid})
         assert w["revision"] == rev, (rev, w["revision"])
         stand[tid] = rev

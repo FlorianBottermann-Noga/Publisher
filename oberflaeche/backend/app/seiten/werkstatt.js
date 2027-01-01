@@ -452,13 +452,17 @@
   // ------------------------------------------------------------ Wechseln
   /** Nach Öffnen und Anlegen: neu unter /admin/ (ohne Parameter), damit nichts der vorigen Website bleibt. */
   function neuLaden() { location.assign("/admin/"); }
-  /** Wechseln nur, wenn nichts mehr ungesichert ist; sonst bliebe es liegen oder ginge an die falsche Website. */
+  /** Wechseln nur, wenn nichts mehr ungesichert ist; sonst bliebe es liegen oder ginge an die falsche Website.
+   *  Vorher fragt Publisher nach Änderungen, die noch nicht gespeichert sind (schliessen.js). */
   function darfWechseln() {
     if (P.hatUngespeichertes()) { B.toast(t("wk.ungespeichert"), null, true); return false; }
     return true;
   }
   function oeffnen(w) {
-    if (w.offen || S.laeuft || !darfWechseln()) return;
+    if (w.offen || S.laeuft) return;
+    P.schluss.fragen().then(function (ja) { if (ja && !S.laeuft && darfWechseln()) wechseln(w); });
+  }
+  function wechseln(w) {
     S.laeuft = "oeffnen:" + w.kennung; P.planen();
     Verbindung.werkstatt("werkstatt_website_oeffnen", { kennung: w.kennung }).then(neuLaden, function (f) { S.laeuft = null; P.planen(); fehlerToast(f); });
   }

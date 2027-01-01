@@ -165,7 +165,7 @@
 /* Sichtbar mit dem Zeiger über ihrem Teil, mit dem Fokus darin und solange ihr Menü offen ist. Unsichtbar
    nehmen sie keinen Klick an, bleiben aber mit der Tastatur erreichbar. */
 :is(.bs-werkzeuge, .bs-bild-werkzeuge, .bs-knopf-link, .bs-blase-weg, .bl-bild-knoepfe) { display: flex; gap: 1px; padding: 2px; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-surface); box-shadow: var(--pub-shadow-menu); opacity: 0; pointer-events: none; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
-:is(.bs-eintrag, .bs-tafel):is(:hover, :focus-within) > .bs-werkzeuge, :is(.bs-bild, .ta-bildblock, .bl-bild-flaeche):is(:hover, :focus-within) > :is(.bs-bild-werkzeuge, .bl-bild-knoepfe), .bs-knopf-platz:is(:hover, :focus-within) > .bs-knopf-link, .bs-blase:is(:hover, :focus-within) > .bs-blase-weg,
+:is(.bs-eintrag, .bs-tafel):is(:hover, [data-fokus-in]) > .bs-werkzeuge, :is(.bs-bild, .ta-bildblock, .bl-bild-flaeche):is(:hover, [data-fokus-in]) > :is(.bs-bild-werkzeuge, .bl-bild-knoepfe), .bs-knopf-platz:is(:hover, [data-fokus-in]) > .bs-knopf-link, .bs-blase:is(:hover, [data-fokus-in]) > .bs-blase-weg,
 .bs-knopf-link:has([data-falsch]), :is(.bs-werkzeuge, .bs-bild-werkzeuge, .bs-knopf-link, .bl-bild-knoepfe):has([aria-expanded="true"]) { opacity: 1; pointer-events: auto; }
 /* An der oberen Kante des Eintrags, halb darüber: So liegt nichts über seinem Text. */
 .bs-eintrag { position: relative; }
@@ -173,7 +173,7 @@
 .bs-bild-werkzeuge, .pb-app .bl-bild-knoepfe { max-width: calc(100% - 16px); box-sizing: border-box; flex-wrap: wrap; position: absolute; left: 8px; bottom: 8px; top: auto; right: auto; z-index: 2; }
 .bs-blase-weg { position: absolute; right: -10px; top: -14px; z-index: 2; }
 .bs-neu { position: relative; z-index: 2; display: flex; justify-content: center; height: 32px; margin: -8px 0 -18px; opacity: 0; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
-.ta-zeile:is(:hover, :focus-within, [data-gewaehlt]) .bs-neu, .bs:not(:has(.bs-eintrag)) > .bs-neu { opacity: 1; }
+.ta-zeile:is(:hover, [data-fokus-in], [data-gewaehlt]) .bs-neu, .bs:not(:has(.bs-eintrag)) > .bs-neu { opacity: 1; }
 .bs-neu-knopf { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 9px; border: 1px solid var(--ui-border); border-radius: var(--radius-pill); background: var(--ui-surface); color: var(--ui-text-2); font: inherit; cursor: pointer; }
 .bs-neu-knopf:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
 .bs-neu-knopf:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
@@ -190,7 +190,7 @@
 .bs > .bl-fehler.bs-ui, .bs-eintrag > .bl-fehler.bs-ui, .bs-spalte > .bl-fehler.bs-ui, .bs-angebot-knopf > .bl-fehler.bs-ui { padding: 6px 10px; border-radius: 6px; background: var(--ui-danger-bg); text-align: left; }
 /* Mit dem Finger wählt ein Tipp in den Text den Eintrag, damit sind seine Werkzeuge da (Fokus). Bilder und
    Knöpfe außerhalb eines Eintrags zeigen ihre Werkzeuge, solange der Baustein gewählt ist. */
-@media (hover: none) { :is(.bs-eintrag, .bl-bild):focus-within :is(.bs-bild-werkzeuge, .bs-knopf-link, .bl-bild-knoepfe), .ta-zeile:is(:focus-within, [data-gewaehlt]) :is(.ta-bildblock > .bs-bild-werkzeuge, :is(.bs-spalte, .bs-aufruf) > .bs-knopf-platz > .bs-knopf-link) { opacity: 1; pointer-events: auto; } }
+@media (hover: none) { :is(.bs-eintrag, .bl-bild)[data-fokus-in] :is(.bs-bild-werkzeuge, .bs-knopf-link, .bl-bild-knoepfe), .ta-zeile:is([data-fokus-in], [data-gewaehlt]) :is(.ta-bildblock > .bs-bild-werkzeuge, :is(.bs-spalte, .bs-aufruf) > .bs-knopf-platz > .bs-knopf-link) { opacity: 1; pointer-events: auto; } }
 @media (pointer: coarse) {
   .bs-wz { width: 40px; height: 40px; }
   /* Vier Werkzeuge passen auch auf ein Bild in halber Breite des Handys nebeneinander. */
@@ -263,7 +263,7 @@
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] { position: relative; justify-content: center; }
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] > .bs-spalte { flex: 0 1 520px; }
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] > .bs-seitenbild, .bs-kontaktformular[data-bild="0"] .bs-seitenbild { position: absolute; right: 8px; top: -16px; z-index: 2; opacity: 0; transition: opacity var(--pub-duration-fast) var(--pub-ease); }
-.ta-zeile:is(:hover, :focus-within, [data-gewaehlt]) .bs-seitenbild { opacity: 1 !important; }
+.ta-zeile:is(:hover, [data-fokus-in], [data-gewaehlt]) .bs-seitenbild { opacity: 1 !important; }
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer, .bs-kontaktformular[data-bild="0"] .ta-bildblock .ta-bild-leer { aspect-ratio: auto; border: 1px solid var(--ui-border); border-radius: 8px; background: var(--ui-surface); }
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer .btn, .bs-kontaktformular[data-bild="0"] .ta-bild-leer .btn { flex-direction: row; padding: 5px 10px; color: var(--ui-text-2); }
 .ta-zeile[data-ausrichtung="mitte"] .bs-aufmacher[data-bild="0"] .ta-bild-leer .btn > i, .bs-kontaktformular[data-bild="0"] .ta-bild-leer .btn > i { font-size: 16px; }
@@ -497,7 +497,7 @@
 .ta-fluss .bs { position: relative; }
 .ta-fluss .bs-werkzeuge { top: -5px; }
 .ta-fluss .bs-neu { position: absolute; left: 0; right: 0; top: 100%; z-index: 3; margin: 0; }
-.ta-fluss .ta-zeile:not(:is(:hover, :focus-within, [data-gewaehlt])) .bs-neu { pointer-events: none; }
+.ta-fluss .ta-zeile:not(:is(:hover, [data-fokus-in], [data-gewaehlt])) .bs-neu { pointer-events: none; }
 /* Leere Plätze und Platzhalter drucken nicht; ein Bild, das zugleich Knopf ist, druckt. */
 .ta-druckbogen .bs .bs-bild-knopf { visibility: visible; }
 .ta-druckbogen :is(.bs-knopf:has(:placeholder-shown), .bs-hinweis, .bs-teaser[data-leer]) { visibility: hidden; }

@@ -843,7 +843,8 @@
 
   // ------------------------------------------------------------ Gesamtbau
   function bau(z) {
-    document.documentElement.lang = P.sprache();
+    // Nur bei einem Wechsel setzen: Schon dasselbe noch einmal zu setzen, lässt die Engine den Stil der ganzen Seite neu rechnen.
+    if (document.documentElement.lang !== P.sprache()) document.documentElement.lang = P.sprache();
     var d = P.seiten[z.weg.name];
     var fokus = !!(z.fokus && d && d.fokusFaehig), m = modus();
     if (fokus && z.leisteOffen) z.leisteOffen = false;
@@ -880,7 +881,9 @@
       // „Kategorien verwalten“ (seiten/taxonomie.js): dasselbe Fenster von jeder Seite aus.
       P.kategorienFenster(),
       // Das Fenster „Veröffentlichen“ (website.js).
-      fokus || !P.veroeff || !P.websiteAn() ? null : P.veroeff.fenster());
+      fokus || !P.veroeff || !P.websiteAn() ? null : P.veroeff.fenster(),
+      // „Änderungen speichern?“ vor dem Schließen liegt über allem (schliessen.js).
+      P.schluss.fenster());
   }
 
   // ------------------------------------------------------------ Start

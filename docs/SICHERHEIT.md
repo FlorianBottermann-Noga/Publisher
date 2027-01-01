@@ -672,6 +672,11 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   `html`, Ereignisse nur als Funktion, Adressen nur zur eigenen Herkunft oder zur Vorschau, Farben
   nur als `#rrggbb`, und jeder Wert in einem Selektor geht über `P.auswahl` (`CSS.escape`).
   `werkzeuge/oberflaeche-pruefen.mjs` lehnt HTML aus Text und ungeschützte Selektoren ab.
+- **Eingefügtes HTML bleibt Text** (ab 1.4.0, `app/editor_ablage.js`): Was aus der Zwischenablage kommt (Word,
+  Browser), liest ein eigener kleiner Leser als Zeichenkette, auch nicht mit `DOMParser`; eine Ausnahme von
+  Trusted Types braucht es nicht. Heraus kommen nur Blöcke aus Text mit erlaubten Formaten. Skripte, Stile,
+  Rahmen und Bilder fallen weg, Links bleiben nur mit `http(s)` und einem gewöhnlichen Rechnernamen, und der
+  Kern prüft beim Speichern alles noch einmal (`inhalte::bloecke`, `link_pruefen`).
 - **Minimale Rechte des Fensters** (Tauri-Fähigkeiten): keine Shell, kein Dateizugriff aus der
   Oberfläche, kein freies Öffnen von Adressen. Den Browser des Systems öffnet nur „Website
   ansehen“, und nur mit der geprüften Adresse der geöffneten Website über HTTPS

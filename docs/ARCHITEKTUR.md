@@ -97,10 +97,19 @@ und bindet dafür UDP an alle Adressen, was die Paketprobe als offenen Anschluss
   „Publisher öffnen“ und „Publisher beenden“; ein Klick holt das Fenster zurück. Gelingt das, meldet
   es dem Kern `infobereich_setzen(true)`. Ist dazu `hintergrund` in `werkstatt.json` an
   (`werkstatt_hintergrund_setzen`), versteckt Schließen das Hauptfenster nur
-  (`WindowEvent::CloseRequested`, `Werkstatt::im_hintergrund`), und alle Websites bleiben im
+  (`Werkstatt::im_hintergrund`), und alle Websites bleiben im
   Betrieb. „Publisher beenden“ endet über `RunEvent::Exit` wie das Schließen. Unter Linux lädt das
   Symbol `libayatana-appindicator3` erst zur Laufzeit (das .deb setzt sie voraus, das .rpm empfiehlt
   sie); fehlt sie, gibt es kein Symbol, und Schließen beendet Publisher.
+
+- **Vor dem Schließen fragen** (ab 1.4.0): `WindowEvent::CloseRequested` und „Publisher beenden“ schließen
+  nicht mehr selbst. Die Hülle hält an und schickt der Oberfläche das Ereignis `publisher-schliessen`
+  (ein fester Satz, `vor_dem_ende`); die antwortet mit `werkstatt_schliessen {antwort}`: `angekommen`
+  sofort, `fragt`, sobald „Änderungen speichern?“ steht (die Hülle holt dann das Fenster nach vorn), am
+  Ende `ja` oder `nein`. Ohne offene Frage bewirkt keine Antwort etwas. Meldet sich die Oberfläche fünf
+  Sekunden lang nicht (abgestürzt, hängt), schließt Publisher ohne Frage; was sie zuletzt sicherte,
+  bleibt. Nicht gefragt wird, wo das System das Programm selbst beendet: beim Abmelden und unter macOS mit
+  Cmd+Q. Auch dort ist gesichert, was bis etwa 1,5 s vorher geschrieben war.
 
 **Kern** (`src/`, Bibliothek `publisher`): derselbe axum-Router wie bis 0.29, ohne Netz.
 `src/lib.rs` nennt die Module; jedes beschreibt sich im Kopfkommentar.

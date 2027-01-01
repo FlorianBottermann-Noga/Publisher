@@ -11,7 +11,7 @@ async def pruefen(b,basis):
  async def neu(blocks,titel='Bedienprobe 0.8'):
   x=await befehl('text_anlegen',{'titel':titel,'bloecke':blocks});await p.goto(basis+'/admin/schreibwerkstatt/texte/'+x['id']);await expect(p.locator('[data-blatt]')).to_be_visible();return x['id']
  async def stand(tid):
-  await expect(p.locator('[data-k="text-speichern"]')).to_contain_text('Gespeichert',timeout=20000)
+  await expect(p.locator('.ta-speicher-aktionen')).to_have_attribute('data-zustand','gespeichert',timeout=20000)
   return await befehl('text_lesen',{'id':tid})
  async def marke(f,nach):
   await f.evaluate('''(el,nach)=>{el.focus();let n=el.querySelector('[data-notiz]'),r=document.createRange();if(nach)r.setStartAfter(n);else r.setStartBefore(n);r.collapse(true);getSelection().removeAllRanges();getSelection().addRange(r);}''',nach)
