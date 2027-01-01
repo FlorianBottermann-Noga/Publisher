@@ -54,7 +54,7 @@ Fehler im Code oder eine Änderung, die hier nachgetragen wird.
 | Inhalte und Entwürfe | Werkstatt | Unfertiges wird öffentlich, Arbeit geht verloren |
 | Unversehrtheit der Website | Web-Ordner | Verunstaltung, Schadcode für Besucher, eingeschleuste Spam-Seiten |
 | Nachrichten der Besucher | Eingang des Briefkastens | persönliche Daten werden bloßgestellt |
-| Zugang zum Webspace | Schlüsselbund der Werkstatt | die Website wird übernommen |
+| Zugang zum Webspace oder zu Cloudflare Pages | Schlüsselbund der Werkstatt | die Website wird übernommen |
 | Schlüssel | Schlüsselbund, beim Betreiber | Mitlesen, Fälschen, Öffnen von Sicherungen |
 | Sicherungen | Ordner für Sicherungen, Webspace | eine untergeschobene Sicherung setzt die Website auf einen fremden Stand (mit fremdem Zugang zum Webspace) |
 | Protokoll | Werkstatt, Anker im Schlüsselbund | Spuren werden unbemerkt verwischt |
@@ -240,7 +240,7 @@ was einen Server trotzdem unterscheiden lässt, steht in 13.
 
 ### 6.5 Die Website als Paket
 
-Für Anbieter ohne SFTP (etwa Cloudflare Pages oder Netlify) lädt der Betreiber die neueste
+Für Anbieter ohne SFTP, zu denen Publisher nicht selbst überträgt (etwa Netlify), lädt der Betreiber die neueste
 Veröffentlichung als ZIP herunter (`statik::paket`, im Programmfenster über „Speichern unter“, sonst
 `GET /api/website/paket`) und zieht sie dort hinein. Das Paket baut der Bau aus demselben Stand wie
 für den Webspace, mit diesen Unterschieden:
@@ -248,7 +248,7 @@ für den Webspace, mit diesen Unterschieden:
 - **HTTPS ist erzwungen wie auf dem Webspace,** nur prüfen kann die Werkstatt es dort nicht: Sie
   kennt die Adresse beim Anbieter nicht. `.htaccess` leitet auf HTTPS um und setzt HSTS, jede Seite
   trägt `upgrade-insecure-requests`, und `_headers` setzt die Köpfe aus 6.3 samt HSTS für Anbieter,
-  die diese Datei lesen (Cloudflare Pages leitet HTTP ohnehin auf HTTPS). Unter `theme/` und
+  die diese Datei lesen. Unter `theme/` und
   `medien/` (nur Namen mit Prüfsumme) gilt `immutable`.
 - **Kein Briefkasten:** Ohne PHP nimmt das Formular nichts an; an seiner Stelle steht der Hinweis wie
   vor dem Einrichten des Webspace. Kein Skript, kein `publisher/`, keine `.htpasswd`.
@@ -260,6 +260,41 @@ Gleiche Veröffentlichung, gleiche Bytes: Das ZIP speichert ungepackt mit der Ze
 Veröffentlichung. Gelesen wird die öffentliche Ablage unter ihrer Sperre, jede Datei mit
 nachgerechneter Prüfsumme. Im Programmfenster schreibt der Kern das Paket erst unter vorläufigem
 Namen und benennt es dann um; es geht nicht durch die Web-Engine (10).
+
+### 6.6 Cloudflare Pages statt eines Webspace
+
+Eine Website geht entweder auf einen Webspace mit SFTP oder zu Cloudflare Pages
+(`schaufenster::cloudflare`), nie zu beiden. Der Betreiber nennt Konto-ID, Projekt und ein API-Token,
+das er bei Cloudflare selbst anlegt; danach überträgt jedes Veröffentlichen von selbst, auch geplante
+Beiträge.
+
+- **Nur Öffentliches, wie auf dem Webspace.** Jede Übertragung nimmt denselben Weg
+  (`hochladen::hochladen_gesperrt`): nur Dateien aus dem signierten `stand.json`, jede mit
+  nachgerechneter Prüfsumme. Zu Cloudflare geht davon nur der Web-Ordner, ohne versteckte Dateien
+  (`.htaccess` wirkte dort nicht und stünde als Text im Netz), ohne `publisher/` und ohne
+  `briefkasten.php`.
+- **Das Token darf wenig.** Gebraucht wird nur das Recht „Cloudflare Pages: Bearbeiten“ für ein
+  Konto; mehr verlangt die Anleitung nicht. Es liegt nur im Schlüsselbund (11), steht nur im Kopf
+  `Authorization` und nie in einer Adresse, Antwort, Meldung oder im Protokoll. Die Oberfläche leert
+  das Feld nach jedem Versuch.
+- **Ein Rechner, nur HTTPS.** Die Werkstatt spricht dafür nur mit `api.cloudflare.com`, mit gültigem
+  Zertifikat, ohne Weiterleitung und ohne Proxy. Antworten liest sie bis 16 MiB; Texte daraus gelten
+  als fremd (ohne Steuerzeichen, höchstens 200 Zeichen), Adressen nur als einfache Rechnernamen.
+- **Nichts überschreiben ohne Frage.** Steht im Projekt schon eine andere Website, sagt die Werkstatt
+  es (`cloudflare_belegt`) und ersetzt sie erst nach Bestätigung. Ein fehlendes Projekt legt sie nur
+  auf Wunsch an. Ein Projekt, das Cloudflare aus Git baut, lehnt sie ab.
+- **Als Ganzes umgeschaltet.** Cloudflare nennt die Inhalte, die ihm fehlen; nur sie gehen hinaus.
+  Dann entsteht eine Veröffentlichung mit der Liste aller Pfade und `_headers` mit den Köpfen aus 6.3
+  samt HSTS. Bis Cloudflare sie bestätigt, sehen Besucher die vorige. Gelungen ist die Übertragung
+  erst mit dieser Bestätigung.
+- **Zurückgezogenes verschwindet.** Cloudflare hält jede frühere Veröffentlichung unter einer eigenen
+  Adresse erreichbar. Nach jeder gelungenen Übertragung löscht die Werkstatt deshalb ihre eigenen
+  früheren; was sich nicht löschen lässt, versucht sie beim nächsten Mal wieder. Fremde rührt sie nie
+  an.
+- **Was es dort nicht gibt,** sagt die Oberfläche vor dem Verbinden: kein Kontaktformular (kein PHP),
+  kein Passwort für die ganze Website (die Werkstatt lehnt beides zusammen ab, 409, vor jedem Lauf
+  noch einmal geprüft), keine Notfallsicherung (jeder Ort dort ist öffentlich), keine Selbstprüfung
+  und kein Abgleich (13). Geschützte Beiträge und Seiten gehen wie immer nur verschlüsselt hinaus.
 
 ## 7 Briefkasten
 
@@ -445,7 +480,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 
 ## 8 Übertragung
 
-- **Nur SFTP.** Unverschlüsseltes FTP nie. FTPS nur, wenn ein Hoster kein SFTP anbietet, und nur nach
+- **Nur SFTP,** außer zu Cloudflare Pages (HTTPS, 6.6). Unverschlüsseltes FTP nie. FTPS nur, wenn ein Hoster kein SFTP anbietet, und nur nach
   eigener Entscheidung (Umbauplan E11).
 - **Host-Schlüssel fest gemerkt.** Beim ersten Verbinden zeigt die Werkstatt den Fingerabdruck
   (SHA256) und bittet, ihn mit der Angabe des Hosters zu vergleichen. Ändert er sich später, bricht
@@ -722,6 +757,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 | Standschlüssel (Ed25519) | `stand.json` signieren | Schlüsselbund | ja |
 | Schlüssel verschlüsselter Inhalte (Salz und AES-Schlüssel aus PBKDF2) | Beiträge und Seiten verschlüsseln | Schlüsselbund, je Inhalt; das Passwort selbst nirgends | ja |
 | SSH-Schlüssel (Ed25519) oder SFTP-Passwort | hochladen, abholen | Schlüsselbund; öffentlicher Teil beim Hoster | ja |
+| API-Token für Cloudflare Pages (statt SFTP, 6.6) | übertragen | Schlüsselbund, Konto `cloudflare-token`; angelegt und widerrufen wird es bei Cloudflare | ja |
 | Schlüssel zum Signieren der Sicherungen (Ed25519) | Sicherungen signieren und prüfen | aus dem Wiederherstellungsschlüssel abgeleitet (HKDF-SHA256, eigener Zweck); Schlüsselbund, je Empfänger ein Konto, für alle Websites; öffentlicher Teil im Manifest jeder Sicherung | nein |
 | Anker des Protokolls (kein Geheimnis) | das Protokoll gegen Neuschreiben absichern (10) | Schlüsselbund | ja |
 | Paketschlüssel (Ed25519) | das Manifest der Updates signieren (`werkstatt.json.sig`, 12) | privat nur als Secret `PAKET_SIGNATURSCHLUESSEL` in der GitHub-Umgebung `release`, die nur `main` erlaubt; öffentlich im Programm (`vertrauen/paketschluessel.pub`) | nein |
@@ -759,8 +795,8 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   Namen der Notfallsicherung passen; so ist der gezeigte Zeitpunkt der signierte. Ersetzt wird erst
   danach, mit Rückweg. Es gelten nur die Schlüssel der Sicherung: Eigene Einträge der Website, die
   sie nicht enthält, entfernt die Werkstatt, auch einen neueren Briefkastenschlüssel; ein Eintrag,
-  der schon beim Sichern fehlte (`schluessel_fehlen`), bleibt, außer SSH-Schlüssel und Passwort für
-  SFTP, die zu einem anderen Host gehören könnten. Format 1 bis 3 (ohne Signatur) und Sicherungen
+  der schon beim Sichern fehlte (`schluessel_fehlen`), bleibt, außer SSH-Schlüssel, Passwort für
+  SFTP und API-Token, die zu einem anderen Host oder Konto gehören könnten. Format 1 bis 3 (ohne Signatur) und Sicherungen
   aus einer neueren Fassung werden abgelehnt.
 - **Notfallsicherung** (`schaufenster::notfall`): nach einem gelungenen Hochladen, höchstens einmal
   in 24 Stunden, und auf Knopfdruck. Sie entsteht auf dem Rechner im Format 4 (Art `notfall`) und
@@ -934,7 +970,18 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
   soll, entscheidet der Betreiber (die Hilfe gibt einen Richtwert).
 - **`.htaccess` wirkt nur bei Apache und LiteSpeed.** Bei nginx fehlen die Köpfe, die nicht als
   `<meta>` gehen (HSTS, `frame-ancestors`), und das Passwort für die ganze Website.
-- **Das Paket (6.5) bei Cloudflare Pages und Netlify** bekommt seine Köpfe aus `_headers`; die
+- **Cloudflare Pages (6.6):** Was Besucher dort bekommen, prüft die Werkstatt nicht nach; sie verlässt
+  sich auf die Bestätigung von Cloudflare. Ändern kann eine Veröffentlichung nur Cloudflare selbst
+  oder wer Zugang zum Konto hat; beides fällt der Werkstatt nicht auf. Wer das API-Token hat, kann
+  alle Projekte dieses Kontos bei Cloudflare Pages ersetzen und löschen, nicht nur diese Website.
+  „Cloudflare trennen“ entfernt es vom Rechner, widerrufen lässt es sich nur bei Cloudflare, und
+  ältere Sicherungen enthalten es. Der Schlüsseltausch dorthin ist X25519 ohne ML-KEM: Wer den
+  Verkehr heute aufzeichnet und später einen Quantenrechner hat, könnte ein dann noch gültiges Token
+  lesen; ein Ablaufdatum beim Anlegen hilft dagegen. Der Weg der Dateien (`upload-token`, `assets/…`)
+  ist nicht dokumentiert, sondern der von Cloudflares Werkzeug `wrangler`; ändert Cloudflare ihn,
+  scheitert die Übertragung mit einem Satz, und Besucher sehen die vorige Fassung. Nach „Cloudflare
+  trennen“ bleibt die Website dort stehen, bis der Betreiber sie bei Cloudflare löscht.
+- **Das Paket (6.5) und Cloudflare Pages (6.6)** bekommen ihre Köpfe aus `_headers`; die
   Regeln aus 6.2 gibt es dort nicht. Eine Einbettung lässt sich unter `…/einbettung/<block>/` von
   außen direkt aufrufen (der Anbieter lädt dann ohne Klick auf der Website), Verzeichnislisten
   und Skripte führen diese Anbieter ohnehin nicht aus. Ob der Anbieter die Köpfe wirklich setzt,
@@ -993,6 +1040,7 @@ Bestätigung antwortet die Probe auf Knopfdruck mit 409 `sperre_unbestaetigt` un
 | Abgleich | Eingebauter SFTP-Server und Webserver der Tests: Seite bei gleicher Größe verändern, `shell.php`, einen Ordner, eine Verknüpfung nach außen und ein Skript in einem Ordner der Website hinzufügen, eine Seite löschen, `stand.json` fälschen: Alles wird erkannt; Fremdes landet unverändert in der Quarantäne, der Rest wird repariert und noch einmal geprüft, geschrieben wird nur in den beiden Wurzeln (`abgleich::erkennt_alles_fremdes_in_die_quarantaene_der_rest_repariert`). Ein alter, gültig signierter `stand.json` wird ersetzt; eine Antwort, die der Webserver verändert, ist rot und bleibt unrepariert (`abgleich::alte_stand_json_und_was_der_webserver_einschleust`). Ohne Reparatur nur ein Bericht, „Jetzt reparieren“ holt sie nach (`abgleich::ohne_reparatur_nur_ein_bericht_und_jetzt_reparieren`). Ohne HTTPS gelb; Quarantäne löschen nur mit Namen der Werkstatt und ohne Verknüpfungen zu folgen (`abgleich::ohne_https_gelb_quarantaene_lesen_und_loeschen_und_die_hintergrundrunde`). Dasselbe gegen Apache und OpenSSH im Container über eine zweite SFTP-Anmeldung, mit einer echten Verknüpfung nach außen, der weder Abgleich noch Löschen der Quarantäne folgen, und einem Skript, das Apache in die Startseite schiebt (`webspace_apache`, Einrichtung `normal`). Über die Oberfläche im Kernablauf (`tests/oberflaeche/briefkasten_echt.py`). In `.well-known/` bleiben nur `acme-challenge/<token>` und `security.txt`; eine eigene `.htaccess`, eine Seite, ein Skript, ein anderer Ordner und `.well-known` als Datei oder Verknüpfung landen in der Quarantäne, im Abgleich wie beim Einrichten (`abgleich::in_well_known_bleibt_nur_was_hoster_brauchen`, `webspace::in_well_known_bleibt_beim_einrichten_nur_das_noetige`, `schaufenster::webspace::tests::in_well_known_bleibt_wenig`). Die Anfragen gleichen denen von Chrome, nichts nennt Publisher, und gzip vom Webserver wird entpackt (`abgleich::erkennt_alles_fremdes_in_die_quarantaene_der_rest_repariert`, `schaufenster::pruefung::tests::meldet_sich_wie_ein_browser`, `entpackt_gzip_und_deflate_mit_grenze`, auch gegen eine Bombe). Ein Programmfehler im Abgleich endet rot, die Runde läuft weiter (`abgleich::eine_panik_im_abgleich_endet_rot_und_die_runde_laeuft_weiter`). |
 | Host-Schlüssel | Anderer Schlüssel beim zweiten Verbinden: Abbruch. Neu verbinden vergisst Anmeldung und gemerktes Passwort; bis zur neuen Anmeldung geht nichts an den Server, auch nicht im Hintergrund (`webspace::anderer_host_schluessel_und_neu_verbinden`). |
 | Übertragung gegen einen bösen Server | Eingebauter SFTP-Server: Eine Liste ohne Ende trennt die Verbindung nach höchstens der angeforderten Zahl Einträge (`schaufenster::eine_endlose_liste_trennt_die_verbindung`, `schaufenster::verbindung::tests::waechter_zaehlt_namen`). Ein Server, der jede Antwort verzögert, scheitert an der Frist, danach jede Anfrage sofort (`schaufenster::ein_langsamer_server_haelt_den_lauf_nicht_fest`, `schaufenster::verbindung::tests::frist_waechst_mit_der_arbeit`); höchstens sechs Stunden, und nur was die Werkstatt schickt oder an Inhalt liest, verlängert die Frist (`schaufenster::verbindung::tests::nur_eigene_bytes_verlaengern_die_frist`). Ohne posix-rename ersetzt Publisher `.htaccess`, `.htpasswd` und `briefkasten.php` nicht, die bisherige bleibt (`schaufenster::schreiben_ist_unteilbar`, `hochladen::ohne_posix_rename_fehlt_eine_ersetzte_datei_kurz`). Ein Name mit U+202E erscheint sichtbar gemacht und gilt nie als Wurzel (`schaufenster::namen_vom_server_erscheinen_sichtbar`, `schaufenster::verbindung::tests::namen_sichtbar`). |
+| Cloudflare Pages | Nachgestellte Schnittstelle über HTTPS in den Tests: „Veröffentlichen“ überträgt von selbst, beim zweiten Mal nur Geändertes, ohne `.htaccess`, `publisher/` und `briefkasten.php`, mit den Köpfen in `_headers` (`cloudflare::veroeffentlichen_uebertraegt_von_selbst`, `medientypen_gehen_mit`, `im_hintergrund`); das Token steht in keiner Antwort und keiner Datei der Werkstatt, nur im Schlüsselbund und im Kopf (`das_token_bleibt_im_schluesselbund`); falsches Token, fehlendes, belegtes und aus Git gebautes Projekt (`verbinden_sagt_was_fehlt`); mit Passwort für die ganze Website geht nichts hinaus (`nie_offen_trotz_passwort`); entweder Webspace oder Cloudflare (`entweder_cloudflare_oder_webspace`); Überlastung, abgelaufene Erlaubnis, abgelehnte und gescheiterte Veröffentlichung (`stoerungen`); frühere eigene Veröffentlichungen verschwinden, fremde bleiben (`fruehere_veroeffentlichungen_verschwinden`); ausgeschaltete Website-Funktion heißt keine Verbindung (`aus_heisst_aus`). Gegen das echte Cloudflare prüft kein automatischer Test. |
 | Hintergrund | Ein Programmfehler in einer Aufgabe hält die übrigen nicht an; Protokoll und Diagnose nennen sie, bis sie wieder gelingt (`betrieb::tests::eine_panik_im_hintergrund_haelt_die_runde_nicht_an`). |
 | Köpfe und Sperren | Apache im CI-Container mit der erzeugten `.htaccess`: Köpfe da, `publisher/` gesperrt, `medien/probe.php` nicht ausgeführt, WordPress-Adressen 404. |
 | Bilder | Publisher erzeugt keine Bilder und dekodiert keine. Eine Dekompressionsbombe scheitert am Kopf, als Favicon wie als Bild der Website, ohne den Speicher zu füllen (`nachweise_website::bildbombe_kostet_keinen_speicher`, `nachweise_website::bildbombe_kind`, `medien::metadaten::tests::grenzen_aus_dem_kopf`, `einzelbilder_von_animationen_in_den_grenzen`); die eigenen Leser des Kopfs nennen dieselben Abmessungen wie ein Dekoder (`abmessungen_wie_ein_dekodierer`). JPEG, PNG, WebP, GIF und APNG mit `<?php` in Kommentaren, Metadaten und hinter dem Bildende kommen ohne Metadaten, mit Byte für Byte denselben Bilddaten, in Typ und Endung des Originals heraus; ein gedrehtes JPEG behält nur die Ausrichtung als EXIF. Nach dem Bau steht `<?php` und `<?=` in keiner Datei der Ausgabe außer `briefkasten.php`; die Vorschau des Entwurfs und die Bibliothek liefern dieselben Bytes (`bilder_ohne_metadaten::bilder_kommen_ohne_metadaten_auf_den_webspace`, `nachweise_website::metadaten_in_png_webp_und_gif`, `medien::metadaten::tests`). Ein Bild mit PHP im Farbprofil oder über den Grenzen fehlt mit einer Warnung, die es nennt (`bilder_ohne_metadaten::bild_mit_php_im_farbprofil_oder_zu_gross_fehlt_mit_warnung`, `php_das_bliebe_wird_abgelehnt`). Jedes `<?` außer einer XML-Deklaration im Farbprofil, in APP14, in einer Quantisierungstabelle, in `tRNS`, in der Palette oder einer Erweiterung von GIF führt zur Ablehnung, `<?=` und `<? ` in den Bilddaten nicht (`medien::metadaten::tests::php_wird_erkannt`, `php_das_bliebe_wird_abgelehnt`). Favicon nur als quadratisches PNG ab 48 Pixeln, Logo in seiner Bildart, beide unverändert außer den Metadaten (`website::favicon::tests`, `website::rahmen::tests::logo_bleibt_wie_hochgeladen`, `website::favicon_hochladen_ausliefern_und_entfernen`). |

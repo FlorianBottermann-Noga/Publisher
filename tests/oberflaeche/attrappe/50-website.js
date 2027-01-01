@@ -309,6 +309,7 @@
   A.befehl("website_zugriff_setzen", function (a, z) {
     var w = vorbereiten(z);
     if (["oeffentlich", "passwort"].indexOf(a.zugriff) < 0) throw A.fehler("ungueltig", "Unbekannter Zugriff.");
+    if (a.zugriff === "passwort" && z.webspace && z.webspace.cloudflare) throw A.fehler("konflikt", "Cloudflare Pages kann kein Passwort für die ganze Website verlangen: Sie stünde offen im Netz. Nimm einen Webspace mit SFTP. Einzelne Beiträge und Seiten kannst du auch hier mit einem Passwort verschlüsseln.", { grund: "passwort" }, 409);
     // Wie der Server ab 1.0.0 (E13): 12 Zeichen bis 72 Bytes (bcrypt), Anmeldename für .htpasswd.
     var name = null;
     if (a.name != null) {

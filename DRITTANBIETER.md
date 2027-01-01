@@ -73,17 +73,17 @@ Bestandteile oben: Public Domain (SQLite) und OFL-1.1 (nur die Schriften).
 
 | Lizenz | Rust-Pakete | darunter |
 |---|---|---|
-| MIT | 476 | (viele) |
+| MIT | 477 | (viele) |
 | Unicode-3.0 | 21 | (viele) |
-| Apache-2.0 | 12 | dpi, dunce, pageant, ring, russh, russh-cryptovec, russh-sftp, russh-util, ryu, self_cell, sync_wrapper, tao |
+| Apache-2.0 | 14 | (viele) |
 | BSD-3-Clause | 6 | curve25519-dalek, ed25519-dalek, encoding_rs, matchit, subtle, x25519-dalek |
 | MPL-2.0 | 5 | cssparser, cssparser-macros, dtoa-short, option-ext, selectors |
 | ISC | 4 | libloading, ring, rustls-webpki, untrusted |
 | Zlib | 2 | foldhash, zlib-rs |
 
-Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH LLVM-exception (linux-raw-sys, rustix); BSD-2-Clause (zerocopy); BSL-1.0 (ryu, whoami); CC0-1.0 (dunce); GPL-2.0-only (self_cell); MIT-0 (dunce); Unlicense (aho-corasick, byteorder, jiff, jiff-core, jiff-tzdb, jiff-tzdb-platform, memchr, same-file, walkdir, winapi-util).
+Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH LLVM-exception (blake3, linux-raw-sys, rustix); BSD-2-Clause (zerocopy); BSL-1.0 (ryu, whoami); CC0-1.0 (blake3, constant_time_eq, dunce); GPL-2.0-only (self_cell); MIT-0 (constant_time_eq, dunce); Unlicense (aho-corasick, byteorder, jiff, jiff-core, jiff-tzdb, jiff-tzdb-platform, memchr, same-file, walkdir, winapi-util).
 
-## Rust-Bibliotheken der Werkstatt (571)
+## Rust-Bibliotheken der Werkstatt (574)
 
 „Systeme“ nennt, wo ein Paket mitkommt: alle, oder nur unter Windows, macOS oder Linux.
 
@@ -103,6 +103,7 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | anyhow | 1.0.105 | MIT OR Apache-2.0 | alle | https://github.com/dtolnay/anyhow |
 | apple-native-keyring-store | 1.0.3 | MIT OR Apache-2.0 | macOS | https://github.com/open-source-cooperative/apple-native-keyring-store.git |
 | arc-swap | 1.9.5 | MIT OR Apache-2.0 | alle | https://github.com/vorner/arc-swap |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 | alle | https://github.com/bluss/arrayvec |
 | async-channel | 2.5.0 | Apache-2.0 OR MIT | Linux | https://github.com/smol-rs/async-channel |
 | async-trait | 0.1.92 | MIT OR Apache-2.0 | Linux | https://github.com/dtolnay/async-trait |
 | atk | 0.19.0 | MIT | Linux | https://github.com/gtk-rs/gtk3-rs |
@@ -123,6 +124,7 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | bit-vec | 0.10.2 | Apache-2.0 OR MIT | alle | https://github.com/contain-rs/bit-vec |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | alle | https://github.com/bitflags/bitflags |
 | blake2 | 0.10.6 | MIT OR Apache-2.0 | alle | https://github.com/RustCrypto/hashes |
+| blake3 | 1.8.9 | CC0-1.0 OR Apache-2.0 OR Apache-2.0 WITH LLVM-exception | alle | https://github.com/BLAKE3-team/BLAKE3 |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | alle | https://github.com/RustCrypto/utils |
 | block-buffer | 0.12.1 | MIT OR Apache-2.0 | alle | https://github.com/RustCrypto/utils |
 | block-padding | 0.4.2 | MIT OR Apache-2.0 | alle | https://github.com/RustCrypto/utils |
@@ -149,6 +151,7 @@ Nur zur Wahl angeboten und deshalb nicht geltend: 0BSD (adler2); Apache-2.0 WITH
 | concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | Linux | https://github.com/smol-rs/concurrent-queue |
 | const-oid | 0.10.3 | Apache-2.0 OR MIT | alle | https://github.com/RustCrypto/formats |
 | const-oid | 0.9.6 | Apache-2.0 OR MIT | alle | https://github.com/RustCrypto/formats/tree/master/const-oid |
+| constant_time_eq | 0.6.2 | CC0-1.0 OR MIT-0 OR Apache-2.0 | alle | https://codeberg.org/cesarb/constant_time_eq |
 | cookie | 0.18.3 | MIT OR Apache-2.0 | alle | https://github.com/SergioBenitez/cookie-rs |
 | cookie-factory | 0.3.3 | MIT | alle | https://github.com/rust-bakery/cookie-factory |
 | core-foundation | 0.10.1 | MIT OR Apache-2.0 | macOS | https://github.com/servo/core-foundation-rs |

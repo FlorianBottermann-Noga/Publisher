@@ -1,6 +1,7 @@
 # Hoster
 
-Publisher lädt fertige Dateien per SFTP auf einen gewöhnlichen Webspace (docs/UMBAU.md, 2.3). Was es
+Publisher lädt fertige Dateien per SFTP auf einen gewöhnlichen Webspace (docs/UMBAU.md, 2.3) oder zu
+Cloudflare Pages (siehe unten). Beides verbindest du einmal; danach überträgt „Veröffentlichen“ jede Änderung von selbst. Was es
 dafür vom Hoster braucht, was es tut, wenn etwas fehlt, und bei welchen Hostern wir das geprüft
 haben, steht hier. Die Prüfliste unten gilt für jeden neuen Hoster.
 
@@ -8,7 +9,7 @@ haben, steht hier. Die Prüfliste unten gilt für jeden neuen Hoster.
 
 | Was | Wofür | Fehlt es |
 |---|---|---|
-| SFTP (SSH-Zugang zum Web-Ordner) | Einrichten, Hochladen, Abgleich, Briefe abholen, Notfallsicherung | Kein Veröffentlichen mit Publisher; FTP ohne Verschlüsselung nimmt es nicht |
+| SFTP (SSH-Zugang zum Web-Ordner) | Einrichten, Hochladen, Abgleich, Briefe abholen, Notfallsicherung | Keine Übertragung von selbst, außer zu Cloudflare Pages; FTP ohne Verschlüsselung nimmt es nicht |
 | Anmeldung mit SSH-Schlüssel | Kein Passwort auf dem Rechner: Publisher trägt seinen Schlüssel nach einer Anmeldung mit dem Passwort selbst ein | Nimmt der Webspace keine Schlüssel an, liegt das Passwort im Schlüsselbund des Systems |
 | Fingerabdruck des Host-Schlüssels vom Hoster | Beim Einrichten vergleichen, dass der richtige Server antwortet | Ohne Angabe des Hosters bleibt der Vergleich ungeprüft; beim Hoster nachfragen |
 | `posix-rename@openssh.com` | Jede Datei unteilbar ersetzen | Publisher löscht erst und benennt dann um: eine kurze Lücke je Datei, die Selbstprüfung nennt es |
@@ -20,11 +21,34 @@ haben, steht hier. Die Prüfliste unten gilt für jeden neuen Hoster.
 
 Kein Hoster braucht eine Datenbank, Umschreiberegeln für schöne Adressen oder einen Cron-Dienst.
 
+## Cloudflare Pages
+
+Statt eines Webspace nimmt Publisher auch Cloudflare Pages (docs/SICHERHEIT.md, 6.6). Gebraucht werden
+ein Konto bei Cloudflare, die Konto-ID, der Name eines Projekts und ein API-Token mit dem Recht
+„Cloudflare Pages: Bearbeiten“. Wie man es verbindet, steht in [INSTALLATION.md](INSTALLATION.md).
+
+| | Webspace mit SFTP | Cloudflare Pages |
+|---|---|---|
+| Veröffentlichen überträgt von selbst, nur Geändertes | ja | ja |
+| Geplante Beiträge | ja | ja |
+| Einzelne Beiträge und Seiten mit Passwort | ja | ja |
+| Sicherheitsköpfe und HTTPS | `.htaccess`, geprüft | `_headers`, nicht nachgeprüft |
+| Kontaktformular | mit PHP und `sodium` | nein |
+| Passwort für die ganze Website | ja | nein |
+| Notfallsicherung | ja | nein |
+| Selbstprüfung und Abgleich | ja | nein |
+| Grenzen | die des Tarifs | 25 MiB je Datei, 20 000 Dateien (je nach Tarif mehr) |
+
+Andere Anbieter ohne SFTP bekommen die Website als Paket (ZIP) von Hand.
+
 ## Geprüft
 
 | Umgebung | Stand | Ergebnis |
 |---|---|---|
 | Apache 2.4 mit mod_php und OpenSSH unter Debian im Container (`werkzeuge/webspace-probe/`) | jeder Pull Request (Job „Selbstprüfung gegen Apache“) | Einrichtung `normal`: alles grün, der Briefkasten gelb (Docker reicht die Anfragen weiter, deshalb keine öffentliche Absenderadresse). `ohne_htaccess`: Köpfe und Weiterleitung gelb, Skripte rot. `ohne_php`: Briefkasten rot, `briefkasten.php` wieder heraus. Dazu die Angriffsübung des Abgleichs |
+
+Cloudflare Pages prüfen die Tests gegen eine nachgestellte Schnittstelle (`tests/cloudflare.rs`), noch
+nicht gegen das echte Cloudflare.
 
 **Echte Hoster: noch keiner** (Stand 7. Dezember 2026). Die Probe mit mindestens drei Hostern steht
 aus, bis es Webspace dafür gibt (docs/UMBAU.md, F5). Bis dahin gilt „funktioniert beim Hoster X“ für

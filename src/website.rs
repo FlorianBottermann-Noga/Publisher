@@ -830,6 +830,8 @@ async fn zugriff_setzen(k: &Kontext, a: &Value) -> Ergebnis<Value> {
         }
         None => None,
     };
+    // Cloudflare Pages könnte das Passwort nicht verlangen; was dort schon steht, bliebe offen.
+    if zugriff == "passwort" && crate::schaufenster::cloudflare::zeile(&k.z).await?.is_some() { return Err(crate::schaufenster::cloudflare::mit_passwort()); }
     let mut tx = db::schreiben(&k.z.db).await?;
     let vorhanden: Option<String> = sqlx::query_scalar("SELECT zugriff_hash FROM website WHERE id = 1").fetch_one(&mut *tx).await?;
     if zugriff == "passwort" && neuer_hash.is_none() && vorhanden.is_none() {

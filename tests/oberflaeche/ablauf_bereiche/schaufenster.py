@@ -15,6 +15,10 @@ Attrappe 59-webspace-briefkasten.js (erfundene Rechner und Adressen, example.org
   notfall_100      Notfallsicherung auf Website › Webspace: die letzte mit Größe und Zeit, Schalter für
                    die Originale, „Jetzt sichern“ im Hintergrund, ein Fehlschlag, gelb der Grund,
                    wenn keine laufen kann (Sperre, Sicherung nicht eingerichtet mit Link); 390 px
+  cloudflare_120   Cloudflare Pages statt eines Webspace: die Wahl des Ziels, Fehler am Feld, ein
+                   fehlendes Projekt erst auf Wunsch angelegt, ein belegtes erst nach Bestätigung
+                   ersetzt, „Veröffentlichen“ überträgt von selbst, eine fehlende Domain, ein
+                   abgelehntes Token, kein Passwort für die ganze Website, Trennen; 390 px
   briefkasten_100  Zahl der ungelesenen in der Seitenleiste, Liste mit Reitern, ein Brief nur als
                    Text (HTML bleibt Text, Adresse kopieren), gelesen/ungelesen, Löschen mit
                    Rückfrage, Jetzt abholen, Menü einer Zeile, Schlüssel wechseln, Probe, Leerzustand;
@@ -823,4 +827,124 @@ async def briefkasten_100(b, basis):
     await k.close()
 
 
-TEILE = [webspace_100, abgleich_100, notfall_100, briefkasten_100]
+async def cloudflare_120(b, basis):
+    """Website › Webspace › Cloudflare Pages (website_cloudflare.js, docs/SICHERHEIT.md 6.6): Ohne Ziel steht
+    oben die Wahl, vorbelegt mit dem Webspace. Cloudflare fragt drei Angaben ab; ein Fehler steht am Feld,
+    und das Token verschwindet danach aus der Seite. Ein Projekt, das es nicht gibt, entsteht erst auf
+    Wunsch, eine fremde Website ersetzt Publisher erst nach Bestätigung. Danach überträgt „Veröffentlichen“
+    von selbst, und die Karte nennt Adresse, Zeit und genau eine Meldung."""
+    k = await b.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, locale="de-DE")
+    p = await k.new_page()
+    ohne_fehler = _beobachter(p)
+    konto, token = "0123456789abcdef0123456789abcdef", "nur-fuer-den-test-abcdefghijklmnop"
+    await p.goto(adresse(basis) + "?neu")
+    await expect(p.locator(".pb-nav")).to_be_visible()
+    await _aendern(p, 'z.webspace = { testCloudflare: { token: "%s", projekte: { belegt: { belegt: true } } } }; z.website.adresse = "www.example.org";' % token)
+    await p.goto(adresse(basis, "website", "webspace"))
+
+    # ------------------------------------------------ Die Wahl des Ziels
+    wahl, karte = p.locator('[data-k="wcf-wahl"]'), p.locator('[data-k="wcf-karte"]')
+    await expect(wahl).to_be_visible()
+    await expect(p.locator('[data-k="wcf-ziel-sftp"]')).to_be_checked()
+    await expect(p.locator(".wsp-schritt")).to_have_count(3)
+    await p.locator('[data-k="wcf-ziel-cloudflare"]').check()
+    await expect(p.locator(".wsp-schritt")).to_have_count(0)
+    await expect(p.locator('[data-k="wcf-einrichtung"]')).to_contain_text("kein Kontaktformular")
+    await p.locator('[data-k="wcf-ziel-sftp"]').check()
+    await expect(p.locator(".wsp-schritt")).to_have_count(3)
+    await p.locator('[data-k="wcf-ziel-cloudflare"]').check()
+    await p.screenshot(path=fotopfad("wcf-einrichtung.png"), full_page=True)
+    schritt("Cloudflare: oben die Wahl des Ziels, vorbelegt mit dem Webspace; Cloudflare nennt, was es dort nicht gibt")
+
+    # ------------------------------------------------ Fehler am Feld, Projekt anlegen
+    feld = lambda n: p.locator('[data-k="wcf-%s"]' % n)
+    await expect(feld("token")).to_have_attribute("type", "password")
+    await feld("konto").fill("kurz")
+    await feld("projekt").fill("neu")
+    await feld("token").fill(token)
+    await feld("verbinden").click()
+    await expect(feld("konto")).to_have_attribute("aria-invalid", "true")
+    await expect(p.locator("#wcf-konto-fehler")).to_contain_text("32 Zeichen")
+    await expect(feld("token")).to_have_value("")
+    # Die Adresse aus dem Browser geht auch; ein falsches Token meldet sein Feld.
+    await feld("konto").fill("https://dash.cloudflare.com/%s/workers-and-pages" % konto)
+    await feld("token").fill("ein-falsches-token-abcdefghijkl")
+    await feld("verbinden").click()
+    await expect(p.locator("#wcf-token-fehler")).to_contain_text("Cloudflare Pages: Bearbeiten")
+    await feld("token").fill(token)
+    await feld("verbinden").click()
+    frage = p.locator('[data-k="wcf-frage"]')
+    await expect(frage).to_contain_text("Das Projekt „neu“ gibt es noch nicht")
+    await p.locator('[data-k="wcf-frage-ja"]').click()
+    await expect(karte).to_be_visible()
+    await expect(wahl).to_have_count(0)
+    await expect(p.locator('[data-k="wcf-angaben"]')).to_contain_text("Projekt neu, Konto " + konto)
+    await expect(p.locator("body")).not_to_contain_text(token)
+    ohne_fehler("Cloudflare: Verbinden")
+    schritt("Cloudflare: Fehler steht am Feld und leert das Token, die Adresse aus dem Browser gilt als Konto-ID, ein neues Projekt entsteht erst auf Wunsch")
+
+    # ------------------------------------------------ Veröffentlichen überträgt von selbst
+    await expect(p.locator('[data-k="wcf-karte-titel"]')).to_have_text(re.compile("neu.pages.dev"), timeout=15000)
+    await expect(p.locator('[data-k="wcf-meldung-domain"]')).to_contain_text("www.example.org zeigt noch nicht auf diese Website")
+    await p.screenshot(path=fotopfad("wcf-karte.png"), full_page=True)
+    await _aendern(p, "z.webspace.testCloudflare.projekte.neu.domains = ['www.example.org'];")
+    assert await p.evaluate("() => Verbindung.befehl('website_veroeffentlichen', {}).then(r => r.hochladen.gestartet)")
+    await p.reload()
+    await expect(p.locator('[data-k="wcf-karte-titel"]')).to_have_text("Online unter www.example.org", timeout=15000)
+    await expect(karte).to_have_attribute("data-stufe", "gruen")
+    await expect(p.locator('[data-k^="wcf-meldung"]')).to_have_count(0)
+    ohne_fehler("Cloudflare: Übertragung")
+    schritt("Cloudflare: eine vorhandene Veröffentlichung geht nach dem Verbinden gleich hinaus, „Veröffentlichen“ überträgt von selbst; fehlt die Domain im Projekt, sagt die Karte, wo man sie einträgt")
+
+    # ------------------------------------------------ Ein Fehler, ein anderes Projekt
+    await _aendern(p, 'z.webspace.testHochladenFehler = "cloudflare_token";')
+    await p.locator('[data-k="wcf-erneut"]').click()
+    await expect(p.locator('[data-k="wcf-meldung-gescheitert"]')).to_contain_text("Cloudflare lehnt das API-Token ab", timeout=15000)
+    await p.locator('[data-k="wcf-aendern"]').click()
+    await expect(feld("projekt")).to_have_value("neu")
+    await expect(feld("token")).to_have_value("")
+    await expect(p.locator("#wcf-token-hilfe")).to_contain_text("Leer lassen")
+    await feld("projekt").fill("belegt")
+    await feld("verbinden").click()
+    await expect(frage).to_contain_text("Dort steht schon eine Website")
+    await p.locator('[data-k="wcf-abbrechen"]').click()
+    await expect(p.locator('[data-k="wcf-angaben"]')).to_contain_text("Projekt neu")
+    await p.locator('[data-k="wcf-aendern"]').click()
+    await feld("projekt").fill("belegt")
+    await feld("verbinden").click()
+    await p.locator('[data-k="wcf-frage-ja"]').click()
+    await expect(p.locator('[data-k="wcf-angaben"]')).to_contain_text("Projekt belegt")
+    await expect(p.locator('[data-k="wcf-karte-titel"]')).to_have_text("Online unter belegt.pages.dev", timeout=15000)
+    schritt("Cloudflare: ein abgelehntes Token nennt die Karte mit einem neuen Versuch; eine fremde Website ersetzt Publisher erst nach Bestätigung, ohne neues Token gilt das gemerkte")
+
+    # ------------------------------------------------ Kein Passwort, kein Webspace daneben
+    sperre = await p.evaluate("() => Verbindung.befehl('website_zugriff_setzen', { zugriff: 'passwort', passwort: 'ein-langes-Passwort-7' }).then(() => 'ok', f => f.details.grund)")
+    assert sperre == "passwort", sperre
+    sperre = await p.evaluate("() => Verbindung.befehl('webspace_verbinden', { host: 'sftp.example.org', benutzer: 'alex' }).then(() => 'ok', f => f.code)")
+    assert sperre == "cloudflare_verbunden", sperre
+
+    # ------------------------------------------------ Vier Sprachen, 390 px, Trennen
+    for sprache, titel in (("en", "Transfer again"), ("fr", "Transférer à nouveau"), ("es", "Transferir de nuevo"), ("de", "Erneut übertragen")):
+        await p.evaluate("sprache => P.setze({sprache})", sprache)
+        await expect(p.locator('[data-k="wcf-erneut"]')).to_have_text(titel)
+    await p.set_viewport_size({"width": 390, "height": 844})
+    await expect(p.locator(".pb-app")).to_have_attribute("data-modus", "handy")
+    await ohne_waagrecht(p, 390, "Cloudflare 390 px")
+    await p.set_viewport_size({"width": 1440, "height": 900})
+    await p.locator('[data-k="wcf-trennen"]').click()
+    await expect(p.locator('[data-k="wcf-trennen-frage"]')).to_contain_text("Bei Cloudflare bleibt alles")
+    await p.locator('[data-k="wcf-trennen-ja"]').click()
+    await expect(wahl).to_be_visible()
+    await expect(p.locator('[data-k="wcf-ziel-sftp"]')).to_be_checked()
+    await p.locator('[data-k="wcf-ziel-cloudflare"]').check()
+    await expect(feld("konto")).to_have_value("")
+    await p.set_viewport_size({"width": 390, "height": 844})
+    await expect(p.locator(".pb-app")).to_have_attribute("data-modus", "handy")
+    await ohne_waagrecht(p, 390, "Cloudflare Einrichtung 390 px")
+    await p.screenshot(path=fotopfad("wcf-390.png"), full_page=True)
+    ohne_fehler("Cloudflare: Trennen")
+    schritt("Cloudflare: kein Passwort für die ganze Website und kein Webspace daneben; vier Sprachen, 390 px; Trennen mit Rückfrage führt zurück zur Wahl")
+    await k.close()
+
+
+TEILE = [webspace_100, abgleich_100, notfall_100, cloudflare_120, briefkasten_100]

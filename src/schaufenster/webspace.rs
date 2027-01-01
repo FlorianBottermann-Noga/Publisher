@@ -138,6 +138,7 @@ pub async fn zeile(z: &Status) -> Ergebnis<Option<Zeile>> {
 /// `https://<adresse>/`, wenn die Website dort online ist: Die Adresse der Grunddaten ist die
 /// geprüfte, und sie antwortete über HTTPS (`werkstatt_website_ansehen`). Nur Rechnername und Port.
 pub async fn oeffentliche_adresse(z: &Status) -> Ergebnis<String> {
+    if let Some(a) = super::cloudflare::oeffentliche_adresse(z).await? { return Ok(a); }
     let grund: String = sqlx::query_scalar("SELECT adresse FROM website WHERE id = 1").fetch_one(&z.db).await?;
     let (rechner, port) = grund.split_once(':').unwrap_or((&grund, "443"));
     let sauber = !rechner.is_empty() && rechner.chars().all(|c| c.is_ascii_alphanumeric() || ".-".contains(c)) && !port.is_empty() && port.chars().all(|c| c.is_ascii_digit());
@@ -279,6 +280,8 @@ struct Uebersicht {
     letzter_abgleich: Option<super::abgleich::Abgleich>,
     /// Die Notfallsicherung (`schaufenster::notfall`).
     notfall: super::notfall::Stand,
+    /// Cloudflare Pages statt eines Webspace (`schaufenster::cloudflare`).
+    cloudflare: Option<super::cloudflare::Uebersicht>,
 }
 
 /// `webspace_lesen`: der Stand der Einrichtung, ohne Geheimnisse.
@@ -294,12 +297,13 @@ pub async fn lesen(k: &Kontext) -> Ergebnis<Value> {
     let letzte_pruefung = super::pruefung::letzte(z).await?;
     let letzter_abgleich = super::abgleich::letzter(z).await?;
     let notfall = super::notfall::stand(z).await?;
+    let cloudflare = super::cloudflare::uebersicht(z).await?;
     let hs = |s: &Option<String>| s.as_deref().and_then(|o| HostSchluessel::von(o).ok());
     wert(match w {
         None => Uebersicht {
             eingerichtet: false, host: None, port: None, benutzer: None, host_schluessel: None, gezeigt: None, anmeldung: None, angemeldet: None,
             ssh_schluessel, passwort_gemerkt, web_ordner: None, publisher_ordner: None, publisher_lage: None, adresse: None, adresse_geprueft: None,
-            https: None, briefkasten_bereit: None, dateien, fortschritt, letzte_uebertragung, letzte_pruefung, letzter_abgleich, notfall,
+            https: None, briefkasten_bereit: None, dateien, fortschritt, letzte_uebertragung, letzte_pruefung, letzter_abgleich, notfall, cloudflare,
         },
         Some(w) => Uebersicht {
             eingerichtet: w.eingerichtet(),
@@ -325,6 +329,7 @@ pub async fn lesen(k: &Kontext) -> Ergebnis<Value> {
             letzte_pruefung,
             letzter_abgleich,
             notfall,
+            cloudflare,
         },
     })
 }
@@ -332,7 +337,7 @@ pub async fn lesen(k: &Kontext) -> Ergebnis<Value> {
 /// Vergisst alles, was zu einem anderen Server oder Konto gehört: Host-Schlüssel, Anmeldung,
 /// Pfade, Prüfungen (auch die Probe des Briefkastens und die Abgleiche), die Dateiliste und welche
 /// Ausgabe oben liegt. Passwort und SSH-Schlüssel verlassen den Schlüsselbund.
-async fn vergessen(z: &Status, tx: &mut crate::db::Tx<'_>) -> Ergebnis<()> {
+pub(super) async fn vergessen(z: &Status, tx: &mut crate::db::Tx<'_>) -> Ergebnis<()> {
     sqlx::query("DELETE FROM webspace_dateien").execute(&mut **tx).await?;
     sqlx::query("DELETE FROM einstellungen WHERE schluessel IN ($1, $2)").bind(super::pruefung::EINSTELLUNG).bind(super::probe::EINSTELLUNG).execute(&mut **tx).await?;
     super::abgleich::vergessen(tx).await?;
@@ -346,7 +351,7 @@ async fn vergessen(z: &Status, tx: &mut crate::db::Tx<'_>) -> Ergebnis<()> {
 
 /// Auf diesem Webspace liegt noch keine Ausgabe: Der Zeiger `ausgabe/hochgeladen` geht, damit
 /// Abgleich, Selbstprüfung und Briefkasten keinen Stand eines anderen Ordners erwarten.
-fn nichts_hochgeladen(z: &Status) { let _ = std::fs::remove_file(z.konfig.daten.join(crate::statik::AUSGABE).join(crate::statik::HOCHGELADEN)); }
+pub(super) fn nichts_hochgeladen(z: &Status) { let _ = std::fs::remove_file(z.konfig.daten.join(crate::statik::AUSGABE).join(crate::statik::HOCHGELADEN)); }
 
 /// `webspace_verbinden {host, port?, benutzer, neu?}`: zeigt den Host-Schlüssel des Servers.
 ///
@@ -368,6 +373,7 @@ pub async fn verbinden(k: &Kontext, a: &Value) -> Ergebnis<Value> {
     let benutzer = verbindung::benutzer_pruefen(&arg::<String>(a, "benutzer")?)?;
     let neu: bool = arg_opt(a, "neu")?.unwrap_or(false);
     let _sperre = super::sperren(z).await;
+    super::cloudflare::frei_fuer_webspace(z).await?;
     let alt = zeile(z).await?;
     let gleich = alt.as_ref().is_some_and(|w| w.host == ziel.host && w.port == i64::from(ziel.port) && w.benutzer == benutzer);
     if let Some(w) = &alt {

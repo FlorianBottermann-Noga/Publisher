@@ -241,6 +241,8 @@ pub async fn hochladen(z: &Status) -> Ergebnis<Bericht> {
 /// 4. Der Abgleich (`abgleich::nach_hochladen`).
 /// 5. Die Notfallsicherung, wenn sie fällig ist (`notfall::nach_hochladen`).
 async fn danach(z: &Status) {
+    // Bei Cloudflare Pages gibt es nichts davon (`cloudflare`): Die Veröffentlichung ist bestätigt.
+    if !matches!(super::cloudflare::zeile(z).await, Ok(None)) { return; }
     // Wurde die Website-Funktion während des Laufs ausgeschaltet, endet er hier: Probe,
     // Selbstprüfung, Abgleich und Notfallsicherung bauten sonst neue Verbindungen auf.
     if !z.website_an() { return; }
@@ -358,7 +360,11 @@ pub(super) async fn hochladen_gesperrt(z: &Status) -> Ergebnis<Bericht> {
         }
     };
     let mut bericht = Bericht { uebertragung: id, ordner: ordner.clone(), ..Default::default() };
-    let r = lauf(z, &ausgabe.join(&ordner), &mut bericht).await;
+    let r = match super::cloudflare::zeile(z).await {
+        Ok(Some(c)) => super::cloudflare::lauf(z, &c, &ausgabe.join(&ordner), &mut bericht).await,
+        Ok(None) => lauf(z, &ausgabe.join(&ordner), &mut bericht).await,
+        Err(f) => Err(f),
+    };
     let vermerkt = sqlx::query(crate::db::sql!(
         "UPDATE uebertragungen SET beendet = {}, hochgeladen = $1, geloescht = $2, bytes = $3, fremd = $4, mit_luecke = $5, fehler = $6 WHERE id = $7",
         crate::db::JETZT

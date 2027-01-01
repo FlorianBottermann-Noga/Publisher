@@ -18,6 +18,8 @@
  * Für Ablauftests (A.testAendern):
  *   z.webspace = null                         ein Webspace wie bei einer neuen Website (ohne Einrichtung)
  *   z.webspace.testAnders = true             der Server zeigt einen anderen Host-Schlüssel (424)
+ *   z.webspace.testCloudflare = {…}          was Cloudflare kennt: {token, projekte: {name: {belegt, git, domains}}};
+ *                                            ohne Angabe gilt jedes Token und jedes Projekt ist da und leer
  *   z.webspace.testPasswort = "…"            das Passwort, das der Server annimmt (sonst jedes)
  *   z.webspace.testOhneSchluessel = true     der Server nimmt keine Schlüssel an: Das Passwort bleibt gemerkt
  *   z.webspace.testFinden = "keiner"         die Probedatei erscheint in keinem Ordner (webOrdner null)
@@ -67,7 +69,7 @@
     return { host: null, port: null, benutzer: null, hostSchluessel: null, gezeigt: null, anmeldung: null, angemeldet: null, sshSchluessel: null,
       passwortGemerkt: false, webOrdner: null, publisherOrdner: null, publisherLage: null, adresse: null, adresseGeprueft: null, https: null,
       briefkastenBereit: null, dateien: 0, lauf: null, uebertragungen: 0, letzteUebertragung: null, letztePruefung: null, verschoben: [],
-      letzterAbgleich: null, abgleiche: 0, abgleichLauf: null, reparieren: true, quarantaene: [], notfaelle: [], notfallLauf: null, notfallOriginale: true };
+      letzterAbgleich: null, abgleiche: 0, abgleichLauf: null, reparieren: true, quarantaene: [], notfaelle: [], notfallLauf: null, notfallOriginale: true, cloudflare: null };
   }
   /** Die Zeit im Namen eines Ordners der Quarantäne, wie der Kern sie schreibt (20261205T101112Z). */
   function stempel(ms) { return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z"); }
@@ -115,6 +117,7 @@
   function ws(z) { var w = z.webspace || (z.webspace = {}), l = leer(); Object.keys(l).forEach(function (k) { if (w[k] === undefined) w[k] = l[k]; }); return w; }
   function bk(z) { if (!z.briefkasten) z.briefkasten = { imBau: false, hochgeladen: false, probe: null, abgeholt: null, schluessel: null, alteSchluessel: 0, sperre: null, tagesdeckel: null, briefe: [], eingang: [] }; return z.briefkasten; }
   function eingerichtet(w) { return !!(w.webOrdner && w.hostSchluessel && w.anmeldung); }
+  function hatZiel(w) { return eingerichtet(w) || !!w.cloudflare; }
   function mitFormular(z) {
     return A.seiten(z).some(function (s) { return s.bloecke.some(function (b) { return b.art === "kontaktformular"; }); });
   }
@@ -149,7 +152,9 @@
     delete w.testHochladenFehler;
     w.letzteUebertragung = { uebertragung: w.uebertragungen, begonnen: new Date(l.ab).toISOString(), beendet: new Date(l.ab + LAUF_MS).toISOString(), ordner: w.webOrdner,
       hochgeladen: fehler ? 0 : l.dateien, unveraendert: fehler ? 0 : Math.max(0, w.dateien - l.dateien), geloescht: 0, fremd: 0, fehler: fehler };
-    if (!fehler) {
+    if (w.cloudflare) {
+      if (!fehler) { w.cloudflare.online = w.letzteUebertragung.beendet; w.cloudflare.domains = cfProjekt(w, w.cloudflare.projekt).domains || []; }
+    } else if (!fehler) {
       var b = bk(z);
       w.dateien = Math.max(w.dateien, l.dateien + 12);
       b.hochgeladen = b.imBau;
@@ -172,6 +177,11 @@
    * online; was „der Browser“ öffnete, merkt sich die Attrappe in ws.imBrowser. */
   A.werkstattBefehl("werkstatt_website_ansehen", function (a, s) {
     var w = ws(A.zustand());
+    if (w.cloudflare && s.dialog) {
+      if (!w.cloudflare.online) throw A.fehler("nicht_online", "Die Website ist noch nicht online: Veröffentliche sie zuerst.", null, 409);
+      s.imBrowser = "https://" + cloudflareLesen(A.zustand()).oeffentlich + "/";
+      return { geoeffnet: s.imBrowser };
+    }
     if (!eingerichtet(w) || !w.https || !w.adresseGeprueft || !w.adresse) throw A.fehler("nicht_online", "Die Website ist noch nicht über HTTPS online (Website › Webspace).", null, 409);
     if (!s.dialog) throw A.fehler("nicht_verfuegbar", "Hier öffnet Publisher keinen Browser.", null, 409);
     s.imBrowser = "https://" + w.adresse + "/";
@@ -190,8 +200,39 @@
       anmeldung: w.anmeldung, angemeldet: w.angemeldet, sshSchluessel: w.sshSchluessel, passwortGemerkt: !!w.passwortGemerkt, webOrdner: w.webOrdner,
       publisherOrdner: w.publisherOrdner, publisherLage: w.publisherLage, adresse: w.adresse, adresseGeprueft: w.adresseGeprueft, https: w.https,
       briefkastenBereit: w.briefkastenBereit, dateien: w.dateien, fortschritt: f, letzteUebertragung: w.letzteUebertragung, letztePruefung: w.letztePruefung,
-      letzterAbgleich: A.klon(w.letzterAbgleich), notfall: notfallLesen(z) };
+      letzterAbgleich: A.klon(w.letzterAbgleich), notfall: notfallLesen(z), cloudflare: cloudflareLesen(z) };
   }
+
+  // ------------------------------------------------------------ Cloudflare Pages (cloudflare.rs)
+  function cfProjekt(w, name) { var x = (w.testCloudflare || {}).projekte; return x ? x[name] || null : {}; }
+  function cloudflareLesen(z) {
+    var c = ws(z).cloudflare, grund = (z.website || {}).adresse || "";
+    if (!c) return null;
+    var passt = c.domains.indexOf(grund) >= 0;
+    return { konto: c.konto, projekt: c.projekt, adresse: c.adresse, domains: c.domains.slice(), verbunden: c.verbunden, online: c.online, oeffentlich: passt ? grund : c.adresse,
+      domainFehlt: !!grund && !passt && grund !== c.adresse, tokenGemerkt: !!c.token };
+  }
+  A.befehl("cloudflare_verbinden", function (a, z) {
+    var w = ws(z), t = w.testCloudflare || {}, alt = w.cloudflare;
+    var konto = String(a.konto || "").trim().replace(/^https:\/\/dash\.cloudflare\.com\/([^/?#]*).*$/, "$1").toLowerCase(), projekt = String(a.projekt || "").trim().toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(konto)) throw A.fehler("ungueltig", "Die Konto-ID hat 32 Zeichen aus 0 bis 9 und a bis f. Sie steht bei Cloudflare unter „Workers und Pages“ rechts als „Account ID“.", { feld: "konto" });
+    if (!/^[a-z0-9]([a-z0-9-]{0,56}[a-z0-9])?$/.test(projekt)) throw A.fehler("ungueltig", "Der Name des Projekts hat höchstens 58 Zeichen: Kleinbuchstaben ohne Umlaute, Ziffern und Bindestriche, am Anfang und Ende kein Bindestrich.", { feld: "projekt" });
+    if (eingerichtet(w)) throw A.fehler("webspace_verbunden", "Diese Website geht schon auf einen Webspace. Trenne ihn unter Website › Webspace, bevor du Cloudflare verbindest.", null, 409);
+    if ((z.website || {}).zugriff === "passwort") throw A.fehler("konflikt", "Cloudflare Pages kann kein Passwort für die ganze Website verlangen: Sie stünde offen im Netz.", { grund: "passwort" }, 409);
+    var token = a.token || (alt && alt.konto === konto ? alt.token : null);
+    if (!token) throw A.fehler("ungueltig", "Bitte gib das API-Token an.", { feld: "token" });
+    if (t.token && token !== t.token) throw A.fehler("cloudflare_token", "Cloudflare lehnt das API-Token ab. Es braucht das Recht „Cloudflare Pages: Bearbeiten“ für dieses Konto und darf nicht abgelaufen sein. Lege bei Cloudflare ein neues an und verbinde neu.", { feld: "token" }, 424);
+    var p = cfProjekt(w, projekt), angelegt = false;
+    if (!p && !a.anlegen) throw A.fehler("cloudflare_projekt_fehlt", "Dieses Projekt gibt es in deinem Konto bei Cloudflare nicht. Prüfe Konto-ID und Namen.", null, 424);
+    if (!p) { p = t.projekte[projekt] = {}; angelegt = true; }
+    if (p.git) throw A.fehler("cloudflare_git", "Dieses Projekt baut Cloudflare aus einem Git-Repository; dorthin lässt sich nichts hochladen. Nimm einen anderen Namen, dann legt Publisher ein eigenes Projekt an.", { feld: "projekt" }, 409);
+    var dasselbe = alt && alt.konto === konto && alt.projekt === projekt;
+    if (p.belegt && !dasselbe && !a.ersetzen) throw A.fehler("cloudflare_belegt", "Unter " + projekt + ".pages.dev steht schon eine Website. Veröffentlichst du, ersetzt Publisher sie.", { adresse: projekt + ".pages.dev", domains: p.domains || [] }, 409);
+    if (w.host) { vergessen(z); w = ws(z); if (t.token || t.projekte) w.testCloudflare = t; }
+    w.cloudflare = { konto: konto, projekt: projekt, adresse: projekt + ".pages.dev", domains: p.domains || [], verbunden: A.jetzt(), online: dasselbe ? alt.online : null, token: token };
+    return { cloudflare: cloudflareLesen(z), angelegt: angelegt };
+  });
+  A.befehl("cloudflare_trennen", function (a, z) { var w = ws(z), da = !!w.cloudflare; w.cloudflare = null; return { getrennt: da }; });
 
   // ------------------------------------------------------------ Webspace
   function vergessen(z) {
@@ -203,6 +244,7 @@
   }
   A.befehl("webspace_lesen", function (a, z) { return lesen(z); });
   A.befehl("webspace_verbinden", function (a, z) {
+    if (ws(z).cloudflare) throw A.fehler("cloudflare_verbunden", "Diese Website geht zu Cloudflare Pages. Trenne Cloudflare unter Website › Webspace, bevor du einen Webspace verbindest.", null, 409);
     var w = ws(z), host = String(a.host || "").trim().toLowerCase(), benutzer = String(a.benutzer || "").trim(), port = a.port == null || a.port === "" ? 22 : Number(a.port);
     if (!host || !/^[a-z0-9.-]{1,253}$/.test(host)) throw A.fehler("ungueltig", "Bitte gib den Rechner an, etwa sftp.example.org.", { feld: "host" });
     if (!(port >= 1 && port <= 65535 && port === Math.floor(port))) throw A.fehler("ungueltig", "Der Port ist eine Zahl von 1 bis 65535.", { feld: "port" });
@@ -304,7 +346,7 @@
     return { adresse: adresse, https: https, httpsGrund: https ? null : "Das Zertifikat gilt nicht für diese Adresse." };
   });
   A.befehl("webspace_hochladen", function (a, z) {
-    brauchtEinrichtung(ws(z));
+    if (!ws(z).cloudflare) brauchtEinrichtung(ws(z));
     var ohne = A.ohneHttps(z);
     if (ohne) throw A.fehler("konflikt", ohne, null, 409);
     laufStand(z);
@@ -522,7 +564,7 @@
       var r = veroeffentlichen(a, z, A_), w = ws(z), b = bk(z);
       b.imBau = mitFormular(z);
       if (b.imBau && !b.schluessel) b.schluessel = { nummer: 1, erstellt: A.jetzt(), hochgeladen: null };
-      if (!eingerichtet(w) || A.ohneHttps(z)) { r.hochladen = null; return r; }
+      if (!hatZiel(w) || A.ohneHttps(z)) { r.hochladen = null; return r; }
       laufStand(z);
       if (a.warten) {
         if (w.lauf) w.lauf.ab = Date.now() - LAUF_MS;

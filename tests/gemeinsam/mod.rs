@@ -8,6 +8,7 @@
 #![allow(dead_code)]
 
 pub mod beispiel;
+pub mod cloudflare;
 pub mod http;
 pub mod sftp;
 pub mod statisch;

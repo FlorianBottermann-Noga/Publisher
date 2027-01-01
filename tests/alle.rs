@@ -19,6 +19,7 @@ mod bausteine;
 mod beitragsschutz;
 mod bilder_ohne_metadaten;
 mod briefkasten;
+mod cloudflare;
 mod datenschutz;
 mod editor_070;
 mod ein_knopf;

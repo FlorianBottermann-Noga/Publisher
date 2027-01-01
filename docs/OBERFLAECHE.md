@@ -923,6 +923,13 @@ div.kontaktformular#kontaktformular    (weitere: #kontaktformular-<baustein>; .m
 `seiten/website_webspace.js` (`P.webspace`), Weg `/admin/website/webspace`. Ohne HTTPS überträgt Publisher
 nichts.
 
+- **Wohin** (`wcf-wahl`), solange kein Ziel eingerichtet ist: „Webspace mit SFTP“ (Vorgabe) oder
+  „Cloudflare Pages“. Eine Website hat nur eines von beiden.
+- **Cloudflare Pages** (`seiten/website_cloudflare.js`, `P.cloudflare`, docs/SICHERHEIT.md 6.6): drei Felder
+  (`wcf-konto`, `wcf-projekt`, `wcf-token`) und was es dort nicht gibt. Ein fehlendes Projekt anlegen oder
+  eine andere Website ersetzen fragt vorher (`wcf-frage`). Danach eine Statuskarte (`wcf-karte`) mit genau
+  einer Meldung (`wcf-meldung-…`), „Erneut übertragen“, „Ändern“ und „Cloudflare trennen“. Das Token
+  steht nie in der Seite, und das Feld leert sich nach jedem Versuch.
 - **Assistent** (`wsp-schritte`), solange die Website nicht über HTTPS online ist: 1. Adresse und Zugang
   (Rechner, Port, Benutzer; nach der Adresse der Website fragt er nur, wenn sie noch fehlt). 2. Webspace
   bestätigen (Fingerabdruck nach eigenem Vergleich) und einmal mit Passwort anmelden; Publisher trägt
@@ -934,7 +941,7 @@ nichts.
   (`wsp-trennen`), Übertragung mit „Erneut übertragen“ (`wsp-jetzt-hochladen`), Selbstprüfung, Abgleich,
   Notfallsicherung und Quarantäne.
 - **Ohne SFTP** (`wsp-paket`, `vf-paket-abschnitt`): die zuletzt veröffentlichte Website als Paket (ZIP)
-  für Anbieter wie Cloudflare Pages. Im Programmfenster speichert der Dialog des Systems, sonst ein Link
+  für andere Anbieter wie Netlify. Im Programmfenster speichert der Dialog des Systems, sonst ein Link
   auf `/api/website/paket`. Mit Passwort für die ganze Website gibt es kein Paket.
 - Namen aus der Quarantäne und Sätze des Abgleichs sind Text von außen und stehen nur als Text da. Das
   Passwortfeld leert sich nach jedem Versuch.

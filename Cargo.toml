@@ -7,7 +7,7 @@ resolver = "2"
 
 [package]
 name = "publisher"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2021"
 # sqlx 0.9 verlangt 1.94 (Tauri 2: 1.92); werkzeuge/rust-fassung-pruefen.py hält Kern und
 # Werkstatt gleich.
@@ -99,6 +99,9 @@ russh = { version = "0.66", default-features = false, features = ["ring", "ciphe
 russh-sftp = "4"
 # Briefe aus dem Briefkasten: versiegelte Boxen wie libsodium (`crypto_box_seal`).
 crypto_box = { version = "0.9", features = ["seal"] }
+# Cloudflare Pages führt jeden Inhalt unter seiner BLAKE3-Prüfsumme (docs/SICHERHEIT.md 6.6). Nur
+# Rust (`pure`): Der Bau braucht dafür kein C-Werkzeug.
+blake3 = { version = "1", default-features = false, features = ["std", "pure"] }
 # Selbstprüfung über HTTPS: Zertifikate prüft das System (rustls-platform-verifier), gerechnet
 # wird mit ring.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
