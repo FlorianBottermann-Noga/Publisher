@@ -5,7 +5,7 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
-## Nächste Fassung
+## 1.2.0
 
 - Publisher ist jetzt Open Source und steht unter der GNU General Public License, Version 3. Jeder darf es kostenlos nutzen, ändern und weitergeben, auch beruflich. Für deine Texte und deine Website gilt die GPL nicht.
 - Neu: Cloudflare Pages statt eines Webspace. Unter Website › Webspace wählst du, wohin deine Website geht, und gibst Konto-ID, Projekt und ein API-Token ein. Danach überträgt „Veröffentlichen“ jede Änderung von selbst, wie bisher schon auf einen Webspace mit SFTP.

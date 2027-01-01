@@ -5,10 +5,8 @@
  * `id` ist die Sprungmarke (`/admin/nutzungsbedingungen#<id>`); auf `veroeffentlichen` springt der
  * Browserablauf (tests/oberflaeche/ablauf_bereiche/navigation.py, nutzungsbedingungen_0200).
  *
- * Fassung 1 (Stand 1. 1. 2027). Von SlowAutomatics freigegeben ist der Stand vom
- * 24. 12. 2026; seither sind PDF und Schrift (Abschnitte 2 und 3), der Bezug über GitHub (1 und 3), die
- * Updates von GitHub (2, 9 und 11), der Gerichtsstand (16) und
- * die wählbaren Schriften der Website (3 und 4) und Cloudflare Pages (1, 2, 5, 6, 8, 9, 12 und 14) nachgeführt, der Betreiber prüft sie vor der Fassung. Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
+ * Fassung 1 (Stand 1. 1. 2027), von SlowAutomatics am 1. 1. 2027 freigegeben.
+ * Der Text liegt nur auf Deutsch vor. Die Einrichtung fragt die Zustimmung ab (seiten/werkstatt.js);
  * die Werkstatt speichert Zeitpunkt und Stand in werkstatt.json, nie in einer Website (src/werkstatt.rs,
  * STAND_RECHTSTEXTE: das spätere `stand` dieses Texts und von app/datenschutzhinweise_text.js).
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
