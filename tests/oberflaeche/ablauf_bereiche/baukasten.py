@@ -195,7 +195,9 @@ async def schriften_waehlen(b, basis):
     await expect(liste.get_by_role("option")).to_have_count(25)
     for gruppe in ("Ohne Serifen", "Mit Serifen", "Mit Charakter"):
         await expect(liste.get_by_role("group", name=gruppe, exact=True)).to_be_visible()
-    familie = await liste.locator('[data-wert="bodoni-moda"] > span').evaluate("e => getComputedStyle(e).fontFamily")
+    # Holen und Messen in einem Schritt (wie in leiste_messen): Zeichnet die Seite dazwischen neu, etwa nach dem
+    # Speichern des Entwurfs, hätte das alte Element keinen Stil mehr.
+    familie = await p.evaluate("""() => getComputedStyle(document.querySelector('[role="listbox"] [data-wert="bodoni-moda"] > span')).fontFamily""")
     assert familie.startswith('"Bodoni Moda"'), familie
     await p.keyboard.press("p")
     await expect(liste.locator('[data-wert="playfair"]')).to_be_focused()

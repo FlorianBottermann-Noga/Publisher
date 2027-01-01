@@ -17,6 +17,7 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Nach dem Öffnen fragt Publisher, ob auch das Original in die Bibliothek soll. Die Datei selbst bleibt unverändert. Öffnest du dieselbe Datei noch einmal, kommt der Text, den es dazu schon gibt.
 - Bilder aus Word-Dokumenten, die bisher manchmal fehlten, kommen jetzt mit.
 - Updates mit einem Klick: Gibt es eine neue Fassung, steht unten in der Seitenleiste „Update … installieren“. Publisher lädt, prüft und installiert sie dann gleich. Unter Linux fragt das System nach deinem Passwort, und Publisher startet von selbst neu; der Befehl für das Terminal ist nicht mehr nötig. Unter macOS führt der Klick zur Anleitung.
+- Die Werkzeugleiste im Editor räumte sich manchmal leer, wenn ein Menü offen war. Das ist behoben.
 - Nutzungsbedingungen und Datenschutzhinweise nennen die neuen Formate, die Frage nach dem Original und das Installieren der Updates.
 
 ## 1.2.0
