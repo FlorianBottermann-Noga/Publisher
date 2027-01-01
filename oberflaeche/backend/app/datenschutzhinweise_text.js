@@ -5,7 +5,7 @@
  * Die Seite „datenschutzhinweise“ (seiten/nutzungsbedingungen.js) und das Fenster der Einrichtung
  * (seiten/werkstatt.js) zeichnen daraus Kopf, Inhaltsverzeichnis und Abschnitte.
  *
- * Fassung 1 (Stand 1. 1. 2027), von SlowAutomatics am 1. 1. 2027 freigegeben. Der Text liegt nur auf
+ * Fassung 1 (Stand 2. 1. 2027). SlowAutomatics gibt den Text vor jeder Fassung frei (AGENTS.md). Er liegt nur auf
  * Deutsch vor. In der Einrichtung bestätigt man, ihn gelesen zu haben (eine Information, keine Einwilligung); `stand` zählt für STAND_RECHTSTEXTE in
  * src/werkstatt.rs: Das spätere Datum beider Texte gilt, und der Test stand_der_rechtstexte prüft es.
  * Sätze haben höchstens 25 Wörter, Aufzählungen stehen als Liste, Wege heißen wie in navigation.js.
@@ -32,7 +32,7 @@
   "use strict";
   P.datenschutzhinweiseText = {
     fassung: "Fassung 1",
-    stand: "2027-01-01",
+    stand: "2027-01-02",
     abschnitte: [
       { id: "verantwortlich", titel: "1 Wer verantwortlich ist", inhalt: [
         "Diese Hinweise erklären, was mit personenbezogenen Daten geschieht, wenn du SlowAutomatics Publisher nutzt.",

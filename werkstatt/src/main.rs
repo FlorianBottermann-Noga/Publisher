@@ -948,11 +948,15 @@ mod tests {
         assert!(!anklopfen(&d, &[d.join("Brief.docx")], Duration::from_millis(300)));
         assert_eq!(uebergabe::abholen(&d), Vec::<PathBuf>::new(), "was niemand holt, geht nicht später auf");
         assert!(!datei.exists());
-        // Ein laufendes Publisher entfernt die Datei: true.
+        // Ein laufendes Publisher entfernt die Datei: true. Unter Windows hält manchmal ein anderes
+        // Programm (Virenschutz) eine neue Datei kurz fest; die Wache versucht es deshalb so lange, wie
+        // der zweite Start wartet.
+        let frist = Duration::from_secs(15);
         let wache = {
             let datei = datei.clone();
             std::thread::spawn(move || {
-                for _ in 0..50 {
+                let ende = std::time::Instant::now() + frist;
+                while std::time::Instant::now() < ende {
                     if std::fs::remove_file(&datei).is_ok() {
                         return true;
                     }
@@ -961,7 +965,7 @@ mod tests {
                 false
             })
         };
-        assert!(anklopfen(&d, &[d.join("Brief.docx")], Duration::from_secs(3)));
+        assert!(anklopfen(&d, &[d.join("Brief.docx")], frist));
         assert!(wache.join().unwrap());
         assert_eq!(uebergabe::abholen(&d), [d.join("Brief.docx")], "das Dokument liegt bereit, sobald es antwortet");
         let _ = std::fs::remove_dir_all(&d);
