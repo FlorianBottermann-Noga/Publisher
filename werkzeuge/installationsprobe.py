@@ -7,7 +7,8 @@ Paketschlüssel (Testschlüssel aus vertrauen/test/); alles andere läuft, wie e
 1. Ohne Angabe: Fälle, die scheitern müssen (veränderte, fremde, leere oder fehlende Signatur,
    verändertes oder fehlendes Paket, kein Eintrag für dieses System, ein Pfad statt eines Dateinamens).
    Installiert werden darf dabei nichts. Unter Linux stehen Ersatzprogramme für sudo, apt-get und dnf
-   im Pfad, die nur mitschreiben; damit läuft dort auch der gute Fall für .deb und .rpm.
+   im Pfad, die nur mitschreiben; damit läuft dort auch der gute Fall für .deb und .rpm und der Fall,
+   dass gerade eine andere Installation die Sperre von apt hält.
 2. Mit --pakete <ordner>: dazu der gute Fall mit dem echten Paket aus dem Bau, das danach installiert
    ist (Pakete, Windows und Linux). Ein vorhandenes Publisher ersetzt die Probe.
 
@@ -36,6 +37,7 @@ NAMEN = {"windows-x86_64": "Publisher_9.9.9_x64-setup.exe", "linux-x86_64-deb": 
          "linux-x86_64-rpm": "Publisher-9.9.9-1.x86_64.rpm"}
 # Nur ASCII: PowerShell 5.1 schreibt Umlaute in der Zeichentabelle der Konsole.
 SIGNATUR, SUMME, KEIN_PAKET = "Die Signatur stimmt nicht", "fsumme des Pakets stimmt nicht", "nennt die neueste Fassung kein Paket"
+WARTET, NOCH_BELEGT = "Publisher wartet, bis das fertig ist", "Linux installiert noch immer etwas anderes"
 
 
 def abbruch(text):
@@ -104,17 +106,23 @@ def faelle(system, paket, inhalt, manifest, arbeit):
 
 
 def ersatzprogramme(ordner, art):
-    """sudo, apt-get oder dnf, die nur mitschreiben, was sie bekommen (und ob das Paket lesbar ist)."""
+    """sudo, apt-get oder dnf, die nur mitschreiben, was sie bekommen (und ob das Paket lesbar ist).
+
+    Liegt neben dem Buch die Datei `belegt`, scheitert apt-get wie bei einer fremden Sperre, bis jemand mit
+    Lock::Timeout wartet; ist sie nicht leer, hilft auch das Warten nicht."""
     pfad, buch = ordner / f"bin-{art}", ordner / f"buch-{art}"
     pfad.mkdir()
     # Nur eine Paketverwaltung ist zu finden, und zwar die Attrappe: Das Skript läuft in einer Shell mit
     # diesem Suchpfad, nur die einzelnen Werkzeuge bekommen den des Systems.
     (pfad / "sh").symlink_to("/bin/sh")
-    werkzeuge = ("uname", "id", "curl", "openssl", "mktemp", "chmod", "rm", "tr", "sed", "sha256sum", "cut")
+    werkzeuge = ("uname", "id", "curl", "openssl", "mktemp", "chmod", "rm", "tr", "sed", "sha256sum", "cut", "true")
     system = shlex.quote(os.environ["PATH"])
     verwaltung = "apt-get" if art == "deb" else "dnf"
+    belegt = shlex.quote(str(ordner / "belegt"))
+    sperre = (f'if [ -e {belegt} ]; then case "$*" in *Lock::Timeout=*) [ -s {belegt} ] || rm {belegt};; esac; fi\n'
+              f'if [ -e {belegt} ]; then echo "E: Sperre /var/lib/dpkg/lock-frontend konnte nicht erlangt werden." >&2; exit 100; fi\n')
     for name, inhalt in (*((w, f'PATH={system} exec {w} "$@"') for w in werkzeuge), ("sudo", 'exec "$@"'),
-                         (verwaltung, f'for a; do case "$a" in /*) sha256sum "$a";; esac; done >> "{buch}"')):
+                         (verwaltung, (sperre if art == "deb" else "") + f'for a; do case "$a" in /*) sha256sum "$a";; esac; done >> "{buch}"')):
         (pfad / name).write_text(f"#!/bin/sh\n{inhalt}\n")
         (pfad / name).chmod(0o755)
     return pfad, buch
@@ -185,6 +193,16 @@ def main():
                 code, ausgabe = ausfuehren(adresse, pfad)
                 gebucht = buch.read_text() if buch.exists() else ""
                 melden(code == 0 and dateien[system]["sha256"] in gebucht and paket in gebucht, f"{system}: gutes Paket kommt bei der Paketverwaltung an", ausgabe + gebucht)
+            if system == "linux-x86_64-deb":
+                melden(WARTET not in ausgabe, f"{system}: ohne fremde Sperre kein Warten", ausgabe)
+                for name, inhalt_sperre, klappt in (("fremde Sperre, der Befehl wartet und installiert", "", True),
+                                                    ("fremde Sperre bleibt, nichts wird installiert", "bleibt", False)):
+                    buch.unlink(missing_ok=True)
+                    (arbeit / "belegt").write_text(inhalt_sperre)
+                    code, ausgabe = ausfuehren(adresse, pfad)
+                    installiert = buch.exists() and dateien[system]["sha256"] in buch.read_text()
+                    melden(WARTET in ausgabe and installiert == klappt and (code == 0) == klappt and (NOCH_BELEGT in ausgabe) != klappt, f"{system}: {name}", ausgabe)
+                (arbeit / "belegt").unlink(missing_ok=True)
 
             if pakete and system != "linux-x86_64-rpm":
                 echt = [p for p in pakete.iterdir() if p.name.endswith("-setup.exe" if WINDOWS else "_amd64.deb")]

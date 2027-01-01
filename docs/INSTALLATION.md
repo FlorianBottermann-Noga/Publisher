@@ -33,6 +33,10 @@ Stimmt etwas nicht, installiert er nichts und sagt, warum. Administratorrechte b
 Paket: Windows fragt mit der Benutzerkontensteuerung (Herausgeber: unbekannt), Linux mit deinem Passwort.
 Linux braucht zum Prüfen OpenSSL ab 3.0; fehlt OpenSSL, installiert der Befehl es mit.
 
+Installiert Linux gerade noch etwas anderes, auf einem neuen Rechner oft das erste Systemupdate, wartet der
+Befehl, bis das fertig ist. Unter Debian, Ubuntu und Linux Mint bricht er nach 10 Minuten ab; dann führst du
+ihn später noch einmal aus. Die Sperrdatei der Paketverwaltung löschst du nie von Hand.
+
 Dem Skript selbst vertraust du dabei, weil es über HTTPS aus diesem Repository kommt. Willst du es vorher
 lesen: [installieren.ps1](../installieren.ps1), [installieren.sh](../installieren.sh). Für macOS oder ohne
 Skript gehst du so vor, wie es ab hier steht.
