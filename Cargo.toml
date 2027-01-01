@@ -92,6 +92,10 @@ ed25519-dalek = "2"
 html5ever = "0.40"
 # Word-Dokumente (.docx) lesen: XML Ereignis für Ereignis, ohne DOM (`src/dokumente/docx_lesen.rs`).
 quick-xml = "0.42"
+# Word 97 bis 2003 (.doc) und RTF lesen (`src/dokumente/doc_lesen.rs`, `rtf_lesen.rs`): die Hülle der
+# alten Word-Datei und die Zeichentabellen der Codeseiten. Beide bringt der Bau ohnehin mit (Tauri, axum).
+cfb = "0.14"
+encoding_rs = "0.8"
 # Webspace (docs/UMBAU.md 12.3): SFTP über SSH in reinem Rust. Kryptografie über ring, nicht
 # über aws-lc (dessen Lizenz hat OpenSSL-Teile, und der Bau braucht CMake). Ohne SHA-1, CBC und
 # klassisches Diffie-Hellman; X25519, ML-KEM, ECDH, AES-GCM und ChaCha20-Poly1305 bleiben.

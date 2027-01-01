@@ -50,6 +50,7 @@
 
 use axum::body::Body;
 use axum::response::IntoResponse;
+use publisher::dokumente::oeffnen as uebergabe;
 use publisher::fehler::Fehler;
 use publisher::herkunft::{self, PROTOKOLL_VORSCHAU, PROTOKOLL_WERKSTATT};
 use publisher::schluesselbund::Schluesselbund;
@@ -204,8 +205,8 @@ impl Huelle for Fenster {
         zeigen(move || tauri::async_runtime::block_on(d.pick_folder()).map(|h| h.path().to_path_buf()))
     }
 
-    fn datei_waehlen(&self, endung: &str) -> Wahl {
-        let d = self.dialog().add_filter(format!(".{endung}"), &[endung]);
+    fn datei_waehlen(&self, endungen: &[&str]) -> Wahl {
+        let d = self.dialog().add_filter(endungen.iter().map(|e| format!(".{e}")).collect::<Vec<_>>().join(", "), endungen);
         zeigen(move || tauri::async_runtime::block_on(d.pick_file()).map(|h| h.path().to_path_buf()))
     }
 
@@ -349,6 +350,8 @@ fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::try_from_env("PUBLISHER_LOG").unwrap_or_else(|_| PROTOKOLL_VORGABE.into()))
         .init();
+    // „Öffnen mit“ und der Doppelklick auf ein Dokument nennen es im Aufruf.
+    let dokumente = uebergabe::aus_aufruf(std::env::args_os().skip(1));
     let app = tauri::Builder::default()
         .on_window_event(schliessen_oder_verstecken)
         .register_asynchronous_uri_scheme_protocol(PROTOKOLL_WERKSTATT, |ctx, anfrage, antwort| {
@@ -363,7 +366,7 @@ fn main() {
                 antwort.respond(bedienen(&app, anfrage, Wer::Vorschau).await);
             });
         })
-        .setup(|app| {
+        .setup(move |app| {
             match tauri::async_runtime::block_on(oeffnen(app.handle()))? {
                 Ok(werkstatt) => {
                     tracing::info!("Werkstatt: {}", werkstatt.wurzel().display());
@@ -373,12 +376,14 @@ fn main() {
                         Ok(()) => werkstatt.infobereich_setzen(true),
                         Err(f) => tracing::warn!("Kein Symbol im Infobereich ({f}); Schließen beendet Publisher."),
                     }
-                    lauschen(app.handle().clone(), werkstatt.wurzel());
+                    werkstatt.dokumente_vormerken(dokumente);
+                    lauschen(app.handle().clone(), werkstatt.clone());
                     app.manage(Kern { router: publisher::werkstatt::app(werkstatt.clone()), vorschau: publisher::werkstatt::vorschau_app(werkstatt.clone()), werkstatt: Some(werkstatt) });
                 }
                 Err(wurzel) => {
-                    // Das laufende Publisher holt sein Fenster nach vorn; dann braucht es dieses nicht.
-                    if anklopfen(&wurzel, Duration::from_secs(3)) {
+                    // Das laufende Publisher holt sein Fenster nach vorn und öffnet die Dokumente; dann
+                    // braucht es dieses nicht.
+                    if anklopfen(&wurzel, &dokumente, Duration::from_secs(3)) {
                         tracing::info!("Werkstatt: läuft schon; ihr Fenster ist wieder vorn");
                         std::process::exit(0);
                     }
@@ -519,7 +524,14 @@ fn infobereich_sicher(app: &AppHandle, sprache: &str) -> Result<(), Box<dyn std:
 /// Ein zweiter Start klopft an: Er legt [`publisher::werkstatt::ZEIGEN`] in die Wurzel und wartet
 /// höchstens `frist`, bis das laufende Publisher die Datei entfernt hat. `false`: Niemand hat
 /// geantwortet (die Datei ist wieder fort); dann zeigt das Fenster „Publisher läuft schon“.
-fn anklopfen(wurzel: &Path, frist: Duration) -> bool {
+///
+/// Die `dokumente`, die dieser Start öffnen soll, liegen schon da, wenn er anklopft
+/// ([`uebergabe::uebergeben`]): Wer die Datei zum Anklopfen entfernt, findet sie danach sicher.
+fn anklopfen(wurzel: &Path, dokumente: &[PathBuf], frist: Duration) -> bool {
+    let uebergeben = match dokumente {
+        [] => None,
+        d => uebergabe::uebergeben(wurzel, d).inspect_err(|f| tracing::warn!("Dokumente ließen sich nicht übergeben: {f}")).ok(),
+    };
     let datei = wurzel.join(publisher::werkstatt::ZEIGEN);
     if std::fs::write(&datei, b"").is_err() {
         return false;
@@ -532,22 +544,44 @@ fn anklopfen(wurzel: &Path, frist: Duration) -> bool {
         }
     }
     let _ = std::fs::remove_file(&datei);
+    // Niemand hat sie geholt: Sie sollen nicht später von selbst aufgehen.
+    if let Some(u) = uebergeben {
+        let _ = std::fs::remove_file(u);
+    }
     false
 }
 
 /// Das laufende Publisher achtet auf das Anklopfen eines zweiten Starts ([`anklopfen`]) und holt
-/// dann sein Fenster nach vorn, auch aus dem Hintergrund. Ein Rest eines früheren Laufs zählt nicht.
-fn lauschen(app: AppHandle, wurzel: &Path) {
-    let datei = wurzel.join(publisher::werkstatt::ZEIGEN);
+/// dann sein Fenster nach vorn, auch aus dem Hintergrund. Hat der zweite Start Dokumente übergeben,
+/// öffnet die Oberfläche sie. Ein Rest eines früheren Laufs zählt nicht.
+fn lauschen(app: AppHandle, werkstatt: Arc<Werkstatt>) {
+    let datei = werkstatt.wurzel().join(publisher::werkstatt::ZEIGEN);
     let _ = std::fs::remove_file(&datei);
+    // Was ein zweiter Start übergab, während dieses Publisher noch startete.
+    werkstatt.dokumente_vormerken(uebergabe::abholen(werkstatt.wurzel()));
     std::thread::spawn(move || loop {
         std::thread::sleep(Duration::from_millis(400));
         if datei.exists() && std::fs::remove_file(&datei).is_ok() {
             tracing::info!("Werkstatt: ein zweiter Start holt das Fenster nach vorn");
+            werkstatt.dokumente_vormerken(uebergabe::abholen(werkstatt.wurzel()));
             let h = app.clone();
-            let _ = app.run_on_main_thread(move || hervorholen(&h));
+            let _ = app.run_on_main_thread(move || {
+                hervorholen(&h);
+                dokumente_melden(&h);
+            });
         }
     });
+}
+
+/// Sagt der Oberfläche, dass vielleicht Dokumente warten; sie holt sie mit
+/// `werkstatt_dokument_von_aussen`. Der Satz ist fest: Kein Name und kein Pfad geht auf diesem Weg in
+/// die Seite.
+fn dokumente_melden(app: &AppHandle) {
+    if let Some(f) = app.get_webview_window(HAUPT) {
+        if let Err(f) = f.eval("window.dispatchEvent(new Event('publisher-dokumente'))") {
+            tracing::warn!("Dokumente melden: {f}");
+        }
+    }
 }
 
 /// Holt das Hauptfenster nach vorn, auch wenn es versteckt oder minimiert ist.
@@ -911,7 +945,8 @@ mod tests {
         std::fs::create_dir_all(&d).unwrap();
         let datei = d.join(publisher::werkstatt::ZEIGEN);
         // Niemand antwortet: false, und die Datei ist wieder fort.
-        assert!(!anklopfen(&d, Duration::from_millis(300)));
+        assert!(!anklopfen(&d, &[d.join("Brief.docx")], Duration::from_millis(300)));
+        assert_eq!(uebergabe::abholen(&d), Vec::<PathBuf>::new(), "was niemand holt, geht nicht später auf");
         assert!(!datei.exists());
         // Ein laufendes Publisher entfernt die Datei: true.
         let wache = {
@@ -926,8 +961,9 @@ mod tests {
                 false
             })
         };
-        assert!(anklopfen(&d, Duration::from_secs(3)));
+        assert!(anklopfen(&d, &[d.join("Brief.docx")], Duration::from_secs(3)));
         assert!(wache.join().unwrap());
+        assert_eq!(uebergabe::abholen(&d), [d.join("Brief.docx")], "das Dokument liegt bereit, sobald es antwortet");
         let _ = std::fs::remove_dir_all(&d);
     }
 

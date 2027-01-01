@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+<office:meta><dc:title>Lernheft Schwimmen</dc:title></office:meta>
+<office:styles>
+<style:style style:name="Standard" style:family="paragraph" style:class="text"/>
+<style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:class="text"><style:text-properties fo:font-size="14pt"/></style:style>
+<style:style style:name="Title" style:family="paragraph" style:parent-style-name="Heading" style:class="chapter"><style:paragraph-properties fo:text-align="center"/><style:text-properties fo:font-size="28pt" fo:font-weight="bold"/></style:style>
+<style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph" style:parent-style-name="Heading" style:default-outline-level="1" style:class="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="Heading_20_2" style:display-name="Heading 2" style:family="paragraph" style:parent-style-name="Heading" style:default-outline-level="2" style:class="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="Graphics" style:family="graphic"><style:graphic-properties text:anchor-type="paragraph" svg:x="0cm" svg:y="0cm" style:wrap="dynamic" style:vertical-pos="top" style:vertical-rel="paragraph" style:horizontal-pos="center" style:horizontal-rel="paragraph" draw:fill="none" draw:stroke="none"/></style:style>
+<style:style style:name="Quotations" style:family="paragraph" style:parent-style-name="Standard" style:class="html"/>
+<style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"/>
+<style:style style:name="Header" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"/>
+<style:style style:name="Footnote" style:family="paragraph" style:parent-style-name="Standard" style:class="extra"/>
+<style:style style:name="Strong_20_Emphasis" style:display-name="Strong Emphasis" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="Internet_20_link" style:display-name="Internet link" style:family="text"><style:text-properties fo:color="#000080" style:text-underline-style="solid"/></style:style>
+</office:styles>
+<office:automatic-styles>
+<style:page-layout style:name="pm1"><style:page-layout-properties fo:page-width="21cm" fo:page-height="29.7cm" fo:margin="2cm"/><style:header-style/></style:page-layout>
+<style:style style:name="Mitte" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:text-align="center"/></style:style>
+<style:style style:name="Seite" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:break-before="page"/></style:style>
+<style:style style:name="Ganz" style:family="paragraph" style:parent-style-name="Standard"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="F" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
+<style:style style:name="K" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
+<style:style style:name="U" style:family="text"><style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/></style:style>
+<style:style style:name="D" style:family="text"><style:text-properties style:text-line-through-style="solid" style:text-line-through-type="single"/></style:style>
+<style:style style:name="T" style:family="table"><style:table-properties style:width="15cm" table:align="left"/></style:style>
+<style:style style:name="TA" style:family="table-column"><style:table-column-properties style:column-width="5cm"/></style:style>
+<style:style style:name="Z" style:family="table-cell"><style:table-cell-properties fo:border="0.5pt solid #000000"/></style:style>
+<style:style style:name="B" style:family="graphic" style:parent-style-name="Graphics"><style:graphic-properties style:wrap="none" style:horizontal-pos="center" style:horizontal-rel="paragraph" style:vertical-pos="top" style:vertical-rel="paragraph"/></style:style>
+<style:style style:name="BI" style:family="graphic" style:parent-style-name="Graphics"><style:graphic-properties style:vertical-pos="top" style:vertical-rel="baseline"/></style:style>
+<text:list-style style:name="LP"><text:list-level-style-bullet text:level="1" text:bullet-char="•"><style:list-level-properties text:space-before="0.6cm" text:min-label-width="0.6cm"/></text:list-level-style-bullet><text:list-level-style-bullet text:level="2" text:bullet-char="◦"><style:list-level-properties text:space-before="1.2cm" text:min-label-width="0.6cm"/></text:list-level-style-bullet></text:list-style>
+<text:list-style style:name="LN"><text:list-level-style-number text:level="1" style:num-suffix="." style:num-format="1"><style:list-level-properties text:space-before="0.6cm" text:min-label-width="0.6cm"/></text:list-level-style-number></text:list-style>
+</office:automatic-styles>
+<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1"><style:header><text:p text:style-name="Header">Schwimmkurs von Alex Beispiel</text:p></style:header></style:master-page></office:master-styles>
+<office:body><office:text>
+<text:p text:style-name="Title">Lernheft Schwimmen</text:p>
+<text:h text:style-name="Heading_20_1" text:outline-level="1">Erste Übungen</text:h>
+<text:p text:style-name="Standard">Atmen ist <text:span text:style-name="F">wichtig</text:span>, <text:span text:style-name="K">ruhig</text:span>, <text:span text:style-name="U">tief</text:span> und <text:span text:style-name="D">hastig</text:span> nie: „Größe“ – 25 m für 3 € 🏊.</text:p>
+<text:p text:style-name="Standard">Mehr im <text:a xlink:type="simple" xlink:href="https://kurs.example.org/tipps?a=1&amp;b=2" text:style-name="Internet_20_link">Kursplan</text:a> lesen.<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body><text:p text:style-name="Footnote">Stand: Frühjahr.</text:p></text:note-body></text:note> Und hier.<text:note text:id="ftn2" text:note-class="endnote"><text:note-citation>i</text:note-citation><text:note-body><text:p text:style-name="Footnote">Am Ende erklärt.</text:p></text:note-body></text:note></text:p>
+<text:p text:style-name="Mitte">In der Mitte</text:p>
+<text:p text:style-name="Ganz">Ganz fett</text:p>
+<text:p text:style-name="Standard">Zeile eins<text:line-break/>Zeile zwei</text:p>
+<text:list text:style-name="LP"><text:list-item><text:p text:style-name="Standard">Brille</text:p></text:list-item><text:list-item><text:p text:style-name="Standard">Badekappe</text:p><text:list><text:list-item><text:p text:style-name="Standard">aus Silikon</text:p></text:list-item></text:list></text:list-item></text:list>
+<text:p text:style-name="Standard">Dann:</text:p>
+<text:list text:style-name="LN"><text:list-item><text:p text:style-name="Standard">Eintauchen</text:p></text:list-item><text:list-item><text:p text:style-name="Standard">Gleiten</text:p></text:list-item></text:list>
+<text:h text:style-name="Heading_20_2" text:outline-level="2">Der Plan</text:h>
+<table:table table:name="Plan" table:style-name="T"><table:table-column table:style-name="TA" table:number-columns-repeated="3"/>
+<table:table-row><table:table-cell table:style-name="Z" table:number-columns-spanned="2"><text:p text:style-name="Standard">Tag und Bahn</text:p></table:table-cell><table:covered-table-cell/><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">Meter</text:p></table:table-cell></table:table-row>
+<table:table-row><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">Montag</text:p></table:table-cell><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">Bahn <text:span text:style-name="F">3</text:span></text:p></table:table-cell><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">200</text:p></table:table-cell></table:table-row>
+<table:table-row><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">Freitag</text:p></table:table-cell><table:table-cell table:style-name="Z"><text:p text:style-name="Standard"/></table:table-cell><table:table-cell table:style-name="Z"><text:p text:style-name="Standard">400</text:p></table:table-cell></table:table-row>
+</table:table>
+<text:p text:style-name="Quotations">Wasser trägt, wenn man es lässt.</text:p>
+<text:p text:style-name="Standard"><draw:frame draw:style-name="BI" draw:name="Bild1" text:anchor-type="as-char" svg:width="4.8cm" svg:height="3.2cm"><draw:image><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAIAAACDRijCAAACp0lEQVR42g3Moc6uIACA4XM5fzKZTCaTgZlIzmBgJpJ7g4GZSI5gYCaSIxiYyUjkss73XMDz749SUWpKQ2kpHaWnDBRJGSkzZaFoykrZKDvFUg7KSbkogXJTHspL+fdHrsg1uSG35I7ckweyJI/kmbyQNXklb+SdbMkH+SRf5EC+yQ/5Jf+ir+Kr+Rq+lq/j6/kGPsk38s18C5/mW/k2vp3P8h18J9/FF/huvofv5ftFqSLVpIbUkjpSTxpIkjSSZtJC0qSVtJF2kiUdpJN0kQLpJj2kl/SLYkWsiQ2xJXbEnjgQJXEkzsSFqIkrcSPuREs8iCfxIgbiTXyIL/EXhYpQExpCS+gIPWEgSMJImAkLQRNWwkbYCZZwEE7CRQiEm/AQXsIv8hW+xjf4Ft/he/yAl/gRP+MXvMav+A2/4y3+wJ/4Cx/wN/7Bv/hf5CpcjWtwLa7D9bgBJ3EjbsYtOI1bcRtux1ncgTtxFy7gbtyDe3G/yFbYGttgW2yH7bEDVmJH7IxdsBq7YjfsjrXYA3tiL2zA3tgH+2J/kakwNabBtJgO02MGjMSMmBmzYDRmxWyYHWMxB+bEXJiAuTEP5sX8IiqooYEWOuhhAAkjzLCAhhU22MHCASdcEOCGB174RbpC1+gG3aI7dI8e0BI9omf0gtboFb2hd7RFH+gTfaED+kY/6Bf9i1SFqlENqkV1qB41oCRqRM2oBaVRK2pD7SiLOlAn6kIF1I16UC/qF00VU83UMLVMHVPPNDBJppFpZlqYNNPKtDHtTJbpYDqZLqbAdDM9TC/TL5IVskY2yBbZIXvkgJTIETkjF6RGrsgNuSMt8kCeyAsZkDfyQb7IXyQqRI1oEC2iQ/SIASERI2JGLAiNWBEbYkdYxIE4ERciIG7Eg3gR/wF5PimfCl3lPgAAAABJRU5ErkJggg==</office:binary-data></draw:image><svg:desc>Das Becken am Morgen</svg:desc></draw:frame></text:p>
+<text:p text:style-name="Caption">Das Becken</text:p>
+<text:p text:style-name="Seite">Neue Seite beginnt.</text:p>
+<text:p text:style-name="Standard"><draw:frame draw:style-name="B" draw:name="Bild2" text:anchor-type="paragraph" svg:width="4cm" svg:height="4cm"><draw:image><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAIAAAAC64paAAACfElEQVR42g3LEQJFIRBA0b+coSgaiqKhKIqiKIqiKIqiVnSX9d/x80MEcYhHFAlIRAxJSEYKUpGGdGQgE1nIRg5ykffDCc7hPE5xARdxhku4jCu4imu4jhu4iVu4jTu4i/uyF7zDe7ziAz7iDZ/wGV/wFd/wHT/wE7/wG3/wF/9lFdShHlU0oBE1NKEZLWhFG9rRgU50oRs96EW/HITgCJ6ghECIBCMkQiYUQiU0QicMwiQswiYcwiV8OQrRET1RiYEYiUZMxEwsxEpsxE4cxElcxE08xEv8sgnmMI8pFrCIGZawjBWsYg3r2MAmtrCNHexiX05CciRPUlIgRZKREimTCqmSGqmTBmmSFmmTDumSvpyF7MierORAjmQjJ3ImF3IlN3InD/IkL/ImH/Ilf7kIxVE8RSmBEilGSZRMKZRKaZROGZRJWZRNOZRL+XIVqqN6qlIDNVKNmqiZWqiV2qidOqiTuqibeqiX+uUmNEfzNKUFWqQZLdEyrdAqrdE6bdAmbdE27dAu7ctd6I7u6UoP9Eg3eqJneqFXeqN3+qBP+qJv+qFf+peHMBzDM5QRGJFhjMTIjMKojMbojMGYjMXYjMO4jC9PYTqmZyozMCPTmImZmYVZmY3ZmYM5mYu5mYd5mV9ewnIsz1JWYEWWsRIrswqrshqrswZrshZrsw7rsr68he3Ynq3swI5sYyd2Zhd2ZTd2Zw/2ZC/2Zh/2ZX/5CMdxPEc5gRM5xkmczCmcymmczhmcyVmczTmcy/nyFa7jeq5yAzdyjZu4mVu4ldu4nTu4k7u4m3u4l/vlJzzH8zzlBV7kGS/xMq/wKq/xOm/wJm/xNu/wLu/9AfRXZ791AgxgAAAAAElFTkSuQmCC</office:binary-data></draw:image><svg:desc>Ein roter Ball</svg:desc></draw:frame>Der Ball schwimmt.</text:p>
+<text:p text:style-name="Standard">Ende.</text:p>
+</office:text></office:body></office:document>

@@ -9,51 +9,20 @@
 //! Fußzeilen, Kommentare, Formen, Diagramme, Farben, Schriftarten), fällt weg; der Text darin
 //! bleibt, wo er im Fluss steht.
 
+use super::aufbau::{kaputt, note, symbol, Absatz, Aufbau, Gelesen, Richtung, Stilart, Tabelle, Tabellenart, MAX_FORMATE, MAX_SPALTEN, MAX_ZEILEN};
 use super::zip::Archiv;
 use crate::fehler::{Ergebnis, Fehler};
-use crate::inhalte::eingabe::text_bereinigen;
-use crate::inhalte::texte::{Block, MAX_BLOCKTEXT, MAX_BLOECKE, MAX_BLOECKE_BYTES};
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::{Reader, XmlVersion};
-use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
-/// Schlüssel in den Daten eines Bildblocks: die Nummer des Bilds in [`Gelesen::bilder`], bis es in
-/// der Bibliothek liegt (`dokumente::text_aus_dokument`).
-pub const BILD: &str = "_bild";
-
-/// Höchstens so viele Formate hat ein Block (wie `inline::pruefen`).
-const MAX_FORMATE: usize = 1000;
-/// Höchstens so viele Zeilen und Spalten hat eine Tabelle, die gelesen wird.
-const MAX_ZEILEN: usize = 2000;
-const MAX_SPALTEN: usize = 64;
-/// Ab so vielen Zeichen beginnt ein Zitat einen neuen Block.
-const SAMMEL_GRENZE: usize = MAX_BLOCKTEXT * 4 / 5;
-
-/// Ein gelesenes Dokument.
-#[derive(Debug, Default)]
-pub struct Gelesen {
-    /// Der Text der ersten Zeile im Stil „Titel“ oder der Titel aus den Eigenschaften.
-    pub titel: Option<String>,
-    pub bloecke: Vec<Block>,
-    /// Die Bilder (Name, Inhalt), auf die Blöcke mit [`BILD`] zeigen.
-    pub bilder: Vec<(String, Vec<u8>)>,
-    /// Was nicht mitkam, als `{code, …}` für die Oberfläche (sie sagt es in ihrer Sprache):
-    /// `tabelle_zu_gross`, `grafiken {anzahl}`, `kopf_fuss` (Kopf- oder Fußzeilen mit eigenem Text;
-    /// eine bloße Seitenzahl ist keiner); dazu beim Anlegen `kein_bild {name}` und
-    /// `bild_fehler {name, text}` (dokumente.rs).
-    pub hinweise: Vec<Value>,
-}
-
-const MARKEN: [&str; 4] = ["fett", "kursiv", "unterstrichen", "durchgestrichen"];
-
-fn lokal(name: &str) -> &[u8] {
+pub(super) fn lokal(name: &str) -> &[u8] {
     let name = name.as_bytes();
     match name.iter().rposition(|&c| c == b':') { Some(i) => &name[i + 1..], None => name }
 }
 
 /// Der Wert eines Attributs nach seinem Namen ohne Präfix (`val`, `id`, `embed`).
-fn attr(e: &BytesStart, name: &str) -> Option<String> {
+pub(super) fn attr(e: &BytesStart, name: &str) -> Option<String> {
     e.attributes().with_checks(false).flatten().find(|a| lokal(a.key.as_ref()) == name.as_bytes()).and_then(|a| a.normalized_value(XmlVersion::Implicit1_0).ok().map(|v| v.into_owned()))
 }
 
@@ -62,10 +31,8 @@ fn an(e: &BytesStart) -> bool {
     !matches!(attr(e, "val").as_deref(), Some("0" | "false" | "off" | "none"))
 }
 
-fn kaputt() -> Fehler { Fehler::ungueltig("Das ist kein lesbares Word-Dokument (.docx).") }
-
 /// Liest die Ereignisse eines XML-Teils; `f` bekommt jedes Ereignis, bis zum Ende.
-fn ereignisse(xml: &str, mut f: impl FnMut(Event)) -> Ergebnis<()> {
+pub(super) fn ereignisse(xml: &str, mut f: impl FnMut(Event)) -> Ergebnis<()> {
     let mut r = Reader::from_str(xml);
     loop {
         match r.read_event().map_err(|_| kaputt())? {
@@ -76,118 +43,36 @@ fn ereignisse(xml: &str, mut f: impl FnMut(Event)) -> Ergebnis<()> {
 }
 
 /// Text einer Referenz wie `&amp;` oder `&#x2013;`.
-fn referenz(r: &quick_xml::events::BytesRef) -> Option<char> {
+pub(super) fn referenz(r: &quick_xml::events::BytesRef) -> Option<char> {
     if let Ok(Some(c)) = r.resolve_char_ref() { return Some(c); }
     match &**r { "amp" => Some('&'), "lt" => Some('<'), "gt" => Some('>'), "quot" => Some('"'), "apos" => Some('\''), _ => None }
 }
 
-/// Ein Absatz, während er gelesen wird: Text, Formate in UTF-16-Stellen, Eigenschaften.
-#[derive(Default, Clone, Debug)]
-struct Absatz {
-    text: String,
-    laenge: usize,
-    formate: Vec<Value>,
-    offen: [Option<usize>; 4],
-    stil: Option<String>,
-    num: Option<String>,
-    jc: Option<String>,
-    umbruch_davor: bool,
-    bilder: Vec<(String, String)>,
-}
-
-impl Absatz {
-    fn mit_eigenschaften(&self) -> Absatz {
-        Absatz { stil: self.stil.clone(), num: self.num.clone(), jc: self.jc.clone(), ..Default::default() }
-    }
-
-    fn marken(&mut self, m: [bool; 4]) {
-        for (k, &an) in m.iter().enumerate() {
-            match (an, self.offen[k]) {
-                (true, None) => self.offen[k] = Some(self.laenge),
-                (false, Some(v)) => {
-                    if v < self.laenge { self.formate.push(json!({ "art": MARKEN[k], "von": v, "bis": self.laenge })); }
-                    self.offen[k] = None;
-                }
-                _ => {}
-            }
-        }
-    }
-
-    fn anhaengen(&mut self, s: &str, m: [bool; 4]) {
-        let s = text_bereinigen(s).replace('\r', "");
-        if s.is_empty() { return; }
-        self.marken(m);
-        self.laenge += s.encode_utf16().count();
-        self.text.push_str(&s);
-    }
-
-    fn zeile(&mut self) {
-        self.text.push('\n');
-        self.laenge += 1;
-    }
-
-    fn ende(&mut self) { self.marken([false; 4]); }
-
-    fn leer(&self) -> bool { self.text.trim().is_empty() && !self.formate.iter().any(|f| f["art"] == "fussnote") }
-
-    /// Hängt `b` an, getrennt durch `trenner` (wenn schon Text da ist).
-    fn anfuegen(&mut self, b: Absatz, trenner: &str) {
-        if !self.text.is_empty() {
-            self.text.push_str(trenner);
-            self.laenge += trenner.encode_utf16().count();
-        }
-        let versatz = self.laenge;
-        self.text.push_str(&b.text);
-        self.laenge += b.laenge;
-        for mut f in b.formate {
-            for k in ["von", "bis"] { f[k] = json!(f[k].as_u64().unwrap_or(0) as usize + versatz); }
-            self.formate.push(f);
-        }
-    }
-
-    /// Text und Formate, höchstens [`MAX_BLOCKTEXT`] Zeichen und [`MAX_FORMATE`] Formate.
-    fn begrenzt(mut self) -> (String, Vec<Value>) {
-        if self.text.chars().count() > MAX_BLOCKTEXT {
-            self.text = self.text.chars().take(MAX_BLOCKTEXT).collect();
-            let n = self.text.encode_utf16().count() as u64;
-            self.formate.retain_mut(|f| {
-                let von = f["von"].as_u64().unwrap_or(0);
-                if von > n || (von == n && f["art"] != "fussnote") { return false; }
-                if f["bis"].as_u64().unwrap_or(0) > n { f["bis"] = json!(n); }
-                true
-            });
-        }
-        self.formate.truncate(MAX_FORMATE);
-        (self.text, self.formate)
+/// Die Ausrichtung nach `w:jc`.
+fn richtung(jc: Option<&str>) -> Option<Richtung> {
+    match jc? {
+        "center" => Some(Richtung::Zentriert),
+        "both" | "distribute" => Some(Richtung::Blocksatz),
+        "right" | "end" => Some(Richtung::Rechts),
+        _ => None,
     }
 }
 
-/// Was eine Formatvorlage aus einem Absatz macht.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Stilart {
-    Titel,
-    Ueberschrift(u8),
-    Zitat,
-    /// Die Quelle unter einem Zitat, der Kasten und die Trennlinie: Vorlagen, die Publisher selbst
-    /// schreibt (`docx::satz`).
-    Zitatquelle,
-    Infokasten,
-    Trennlinie,
-    Beschriftung,
-    Absatz,
+/// Was eine Absatzvorlage festlegt: ihre Art und ihre Liste (`numId`, etwa bei „List Bullet“).
+type Vorlage = (Stilart, Option<String>);
+
+/// Eine Absatzvorlage, wie sie in `styles.xml` steht.
+#[derive(Default)]
+struct RoheVorlage {
+    name: String,
+    basis: Option<String>,
+    ebene: Option<u8>,
+    nummer: Option<String>,
 }
 
-/// Was eine Tabellenvorlage aus einer Tabelle macht: die beiden, die Publisher selbst schreibt.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Tabellenart {
-    Spalten,
-    BildText,
-}
-
-/// Die Absatzvorlagen (Kennung → Art) und die Tabellenvorlagen von Publisher.
-fn stile(xml: &str) -> Ergebnis<(HashMap<String, Stilart>, HashMap<String, Tabellenart>)> {
-    // Kennung → (Name, Basis, Gliederungsebene).
-    let mut roh: HashMap<String, (String, Option<String>, Option<u8>)> = HashMap::new();
+/// Die Absatzvorlagen nach ihrer Kennung und die Tabellenvorlagen von Publisher.
+fn stile(xml: &str) -> Ergebnis<(HashMap<String, Vorlage>, HashMap<String, Tabellenart>)> {
+    let mut roh: HashMap<String, RoheVorlage> = HashMap::new();
     let mut tabellen: HashMap<String, Tabellenart> = HashMap::new();
     let mut aktuell: Option<String> = None;
     let mut tabelle: Option<String> = None;
@@ -203,13 +88,14 @@ fn stile(xml: &str) -> Ergebnis<(HashMap<String, Stilart>, HashMap<String, Tabel
                 let art = match attr(&s, "val").unwrap_or_default().to_lowercase().as_str() { "spalten" => Some(Tabellenart::Spalten), "bild und text" => Some(Tabellenart::BildText), _ => None };
                 if let (Some(id), Some(art)) = (tabelle.clone(), art) { tabellen.insert(id, art); }
             }
-            b"name" | b"basedOn" | b"outlineLvl" => {
+            b"name" | b"basedOn" | b"outlineLvl" | b"numId" => {
                 let Some(eintrag) = aktuell.as_ref().and_then(|id| roh.get_mut(id)) else { return };
                 let v = attr(&s, "val").unwrap_or_default();
                 match lokal(s.name().as_ref()) {
-                    b"name" => eintrag.0 = v.to_lowercase(),
-                    b"basedOn" => eintrag.1 = Some(v),
-                    _ => eintrag.2 = v.parse().ok(),
+                    b"name" => eintrag.name = v,
+                    b"basedOn" => eintrag.basis = Some(v),
+                    b"numId" => eintrag.nummer = Some(v),
+                    _ => eintrag.ebene = v.parse().ok(),
                 }
             }
             _ => {}
@@ -217,22 +103,11 @@ fn stile(xml: &str) -> Ergebnis<(HashMap<String, Stilart>, HashMap<String, Tabel
         Event::End(s) if lokal(s.name().as_ref()) == b"style" => { aktuell = None; tabelle = None; }
         _ => {}
     })?;
-    let art = |id: &str| -> Stilart {
-        let mut id = id.to_string();
-        for _ in 0..12 {
-            let Some((name, basis, ebene)) = roh.get(&id) else { break };
-            let name = name.as_str();
-            if name == "title" { return Stilart::Titel; }
-            if let Some(n) = name.strip_prefix("heading ").and_then(|n| n.trim().parse::<u8>().ok()) { return Stilart::Ueberschrift(n.clamp(1, 4)); }
-            if matches!(name, "quote" | "intense quote" | "block text") { return Stilart::Zitat; }
-            if name == "caption" { return Stilart::Beschriftung; }
-            match name { "zitatquelle" => return Stilart::Zitatquelle, "infokasten" => return Stilart::Infokasten, "trennlinie" => return Stilart::Trennlinie, _ => {} }
-            if let Some(e) = ebene.filter(|e| *e < 9) { return Stilart::Ueberschrift((e + 1).min(4)); }
-            match basis { Some(b) => id = b.clone(), None => break }
-        }
-        Stilart::Absatz
-    };
-    Ok((roh.keys().map(|id| (id.clone(), art(id))).collect(), tabellen))
+    // Von der Vorlage zu ihrer Basis, bis eine etwas festlegt (begrenzt gegen Kreise).
+    let kette = |id: &str| std::iter::successors(roh.get(id), |v| v.basis.as_ref().and_then(|b| roh.get(b))).take(12);
+    let art = |id: &str| kette(id).find_map(|v| Stilart::nach_name(&v.name).or_else(|| v.ebene.filter(|e| *e < 9).map(|e| Stilart::ueberschrift(e + 1)))).unwrap_or_default();
+    let nummer = |id: &str| kette(id).find_map(|v| v.nummer.clone());
+    Ok((roh.keys().map(|id| (id.clone(), (art(id), nummer(id)))).collect(), tabellen))
 }
 
 /// Die Nummerierungen (`numId`): nummeriert (sonst Aufzählung), nach der ersten Ebene.
@@ -282,8 +157,7 @@ fn noten(xml: &str) -> Ergebnis<HashMap<String, String>> {
             b"p" => text.push(' '),
             b"footnote" | b"endnote" => {
                 if let Some(id) = id.take() {
-                    let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
-                    let t: String = text_bereinigen(&t).chars().take(2000).collect();
+                    let t = note(&text);
                     if !t.is_empty() { aus.insert(id, t); }
                 }
             }
@@ -311,7 +185,7 @@ fn beziehungen(xml: &str) -> Ergebnis<HashMap<String, (String, String, bool)>> {
 }
 
 /// Ein Pfad im Archiv, relativ zum Ordner `basis` (mit `/` am Ende).
-fn pfad(basis: &str, ziel: &str) -> String {
+pub(super) fn pfad(basis: &str, ziel: &str) -> String {
     let voll = if let Some(z) = ziel.strip_prefix('/') { z.to_string() } else { format!("{basis}{ziel}") };
     let mut teile: Vec<&str> = Vec::new();
     for t in voll.split('/') {
@@ -320,287 +194,43 @@ fn pfad(basis: &str, ziel: &str) -> String {
     teile.join("/")
 }
 
-/// Eine Tabelle, während sie gelesen wird.
-#[derive(Default)]
-struct Tabelle {
-    zeilen: Vec<Vec<Absatz>>,
-    tiefe: usize,
-    spanne: usize,
-    /// Der erste Absatz der ersten Zelle beginnt eine neue Seite: Die Tabelle steht nach einem
-    /// Seitenumbruch (so schreibt ihn Publisher, eine Tabelle selbst kann ihn nicht tragen).
-    umbruch_davor: bool,
-    /// Ihre Tabellenvorlage, wenn es eine von Publisher ist.
-    art: Option<Tabellenart>,
-    /// Die Spalte der ersten Zeile, in der das erste Bild steht.
-    bild_spalte: Option<usize>,
-}
-
-/// Ein Zitat aus mehreren Absätzen, die zu einem Block werden.
-struct Sammel {
-    a: Absatz,
-    /// Die Ausrichtung des ersten Absatzes.
-    jc: Option<String>,
-    /// Die Quelle des Zitats (ein Absatz danach: in der Vorlage „Zitatquelle“ oder, aus älteren
-    /// Fassungen von Publisher, rechtsbündig mit „– “ davor).
-    von: Option<String>,
-}
-
-/// Trägt die Ausrichtung eines Absatzes (`w:jc`) in die Daten eines Blocks ein, wenn sie nicht die
-/// gewöhnliche ist.
-fn ausrichtung(d: &mut Map<String, Value>, jc: Option<&str>) {
-    match jc {
-        Some("center") => { d.insert("ausrichtung".into(), json!("zentriert")); }
-        Some("both" | "distribute") => { d.insert("ausrichtung".into(), json!("blocksatz")); }
-        Some("right" | "end") => { d.insert("ausrichtung".into(), json!("rechts")); }
-        _ => {}
-    }
-}
-
 struct Leser<'a> {
     archiv: &'a Archiv,
     basis: String,
-    stile: HashMap<String, Stilart>,
+    stile: HashMap<String, Vorlage>,
     tabellenstile: HashMap<String, Tabellenart>,
     nummern: HashMap<String, bool>,
     rels: HashMap<String, (String, String, bool)>,
     fussnoten: HashMap<String, String>,
     endnoten: HashMap<String, String>,
-    aus: Gelesen,
-    sammel: Option<Sammel>,
-    bild_nr: HashMap<String, usize>,
-    nicht_uebernommen: usize,
-    /// Wie viele Bytes Text die Blöcke bisher haben (Abbruch über [`MAX_BLOECKE_BYTES`]).
-    text_bytes: usize,
-    zaehler: usize,
+    aus: Aufbau,
 }
 
 impl Leser<'_> {
-    fn id(&mut self) -> String {
-        self.zaehler += 1;
-        format!("w{}", self.zaehler)
-    }
-
-    fn block(&mut self, art: &str, a: Absatz, mut daten: Map<String, Value>) {
-        let (text, formate) = a.begrenzt();
-        if !formate.is_empty() { daten.insert("formate".into(), json!({ "t": formate })); }
-        let id = self.id();
-        self.text_bytes += text.len();
-        self.aus.bloecke.push(Block { id, art: art.into(), text, daten: (!daten.is_empty()).then_some(Value::Object(daten)) });
-    }
-
-    fn abschliessen(&mut self) {
-        if let Some(s) = self.sammel.take() {
-            let mut d = Map::new();
-            if let Some(v) = s.von { d.insert("von".into(), json!(v)); }
-            ausrichtung(&mut d, s.jc.as_deref());
-            self.block("zitat", s.a, d);
-        }
-    }
-
-    fn umbruch(&mut self) {
-        self.abschliessen();
-        let id = self.id();
-        self.aus.bloecke.push(Block { id, art: "umbruch".into(), text: String::new(), daten: None });
-    }
-
-    /// Die Nummer des Bilds `rid` in [`Gelesen::bilder`] (einmal je Bild).
+    /// Die Nummer des Bilds `rid` in [`Gelesen::bilder`]. Gemerkt nach der Datei, nicht nach der
+    /// Beziehung: Viele Beziehungen auf dasselbe Bild kopieren es nur einmal.
     fn bild(&mut self, rid: &str) -> Option<usize> {
-        let (typ, ziel, extern_) = self.rels.get(rid)?.clone();
-        if typ != "image" || extern_ { return None; }
-        // Gemerkt nach der Datei, nicht nach der Beziehung: Viele Beziehungen auf dasselbe Bild
-        // kopieren es nur einmal.
-        let datei = pfad(&self.basis, &ziel);
-        if let Some(n) = self.bild_nr.get(&datei) { return Some(*n); }
-        let name = ziel.rsplit('/').next().unwrap_or("").to_string();
+        let (typ, ziel, extern_) = self.rels.get(rid)?;
+        if typ != "image" || *extern_ { return None; }
+        let name = ziel.rsplit('/').next().unwrap_or("");
         let endung = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
         if !matches!(endung.as_str(), "png" | "jpg" | "jpeg" | "gif" | "webp") {
-            self.nicht_uebernommen += 1;
+            self.aus.nicht_uebernommen += 1;
             return None;
         }
-        let bytes = self.archiv.dateien.get(&datei)?.clone();
-        self.aus.bilder.push((name, bytes));
-        let n = self.aus.bilder.len() - 1;
-        self.bild_nr.insert(datei, n);
-        Some(n)
+        let datei = pfad(&self.basis, ziel);
+        self.aus.bild(&datei, name, || self.archiv.dateien.get(&datei).cloned())
     }
 
-    fn bilder(&mut self, bilder: Vec<(String, String)>) {
-        for (rid, alt) in bilder {
-            let Some(n) = self.bild(&rid) else { continue };
-            self.abschliessen();
-            let mut d = Map::new();
-            d.insert(BILD.into(), json!(n));
-            let alt: String = alt.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(300).collect();
-            if !alt.is_empty() { d.insert("alt".into(), json!(alt)); }
-            let id = self.id();
-            self.aus.bloecke.push(Block { id, art: "abbildung".into(), text: String::new(), daten: Some(Value::Object(d)) });
-        }
-    }
-
-    /// Ein fertiger Absatz außerhalb einer Tabelle.
-    fn absatz(&mut self, mut p: Absatz) {
-        if p.umbruch_davor { self.umbruch(); }
-        let bilder = std::mem::take(&mut p.bilder);
-        let art = p.stil.as_ref().and_then(|s| self.stile.get(s)).copied().unwrap_or(Stilart::Absatz);
-        let liste = p.num.as_ref().filter(|n| n.as_str() != "0").map(|n| self.nummern.get(n).copied().unwrap_or(false));
-        // Eine Bildunterschrift unter einem Bild ohne Text wird dessen Text.
-        let unterschrift = art == Stilart::Beschriftung && self.sammel.is_none() && bilder.is_empty()
-            && self.aus.bloecke.last().is_some_and(|b| b.art == "abbildung" && b.text.is_empty());
-        let offenes_zitat = self.sammel.as_ref().is_some_and(|s| s.von.is_none());
-        if art == Stilart::Trennlinie && p.leer() {
-            self.abschliessen();
-            let id = self.id();
-            self.aus.bloecke.push(Block { id, art: "trennlinie".into(), text: String::new(), daten: None });
-        } else if p.leer() {
-        } else if unterschrift {
-            let (text, formate) = p.begrenzt();
-            if let Some(Some(Value::Object(d))) = self.aus.bloecke.last_mut().map(|b| { b.text = text; b.daten.as_mut() }) {
-                if !formate.is_empty() { d.insert("formate".into(), json!({ "t": formate })); }
-            }
-        } else if let Some(nummeriert) = liste {
-            // Jeder Punkt ein Block: So führt die Schreibwerkstatt Listen. Aufeinanderfolgende
-            // nummerierte Blöcke zählen dort von selbst weiter.
-            self.abschliessen();
-            let mut d = Map::new();
-            if nummeriert { d.insert("nummeriert".into(), json!(true)); }
-            ausrichtung(&mut d, p.jc.as_deref());
-            self.block("liste", p, d);
-        } else if offenes_zitat && (art == Stilart::Zitatquelle || (art == Stilart::Zitat && p.jc.as_deref() == Some("right") && p.text.starts_with("– "))) {
-            let text = p.text.strip_prefix("– ").filter(|_| art == Stilart::Zitat).unwrap_or(&p.text);
-            let von: String = text.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(300).collect();
-            if let Some(s) = self.sammel.as_mut() { s.von = Some(von); }
-        } else if art == Stilart::Zitat {
-            self.sammeln(p);
-        } else {
-            self.abschliessen();
-            let mut d = Map::new();
-            match art {
-                Stilart::Titel if self.aus.titel.is_none() && self.aus.bloecke.is_empty() => {
-                    let t = p.text.split_whitespace().collect::<Vec<_>>().join(" ");
-                    self.aus.titel = Some(t);
-                    self.bilder(bilder);
-                    return;
-                }
-                Stilart::Titel | Stilart::Ueberschrift(_) => {
-                    d.insert("ebene".into(), json!(if let Stilart::Ueberschrift(n) = art { n } else { 1 }));
-                    ausrichtung(&mut d, p.jc.as_deref());
-                    self.block("ueberschrift", p, d);
-                }
-                _ => {
-                    ausrichtung(&mut d, p.jc.as_deref());
-                    self.block(if art == Stilart::Infokasten { "infokasten" } else { "absatz" }, p, d);
-                }
-            }
-        }
-        self.bilder(bilder);
-    }
-
-    /// Ein Absatz eines Zitats: Er gehört zum offenen Zitat, solange es keine Quelle hat und nicht
-    /// zu lang wird.
-    fn sammeln(&mut self, p: Absatz) {
-        let passt = self.sammel.as_ref().is_some_and(|s| s.von.is_none() && s.a.text.chars().count() + p.text.chars().count() < SAMMEL_GRENZE);
-        if !passt {
-            self.abschliessen();
-            self.sammel = Some(Sammel { a: Absatz::default(), jc: p.jc.clone(), von: None });
-        }
-        if let Some(s) = self.sammel.as_mut() { s.a.anfuegen(p, "\n"); }
-    }
-
-    fn tabelle(&mut self, t: Tabelle, bilder: Vec<(String, String)>) {
-        if t.umbruch_davor { self.umbruch(); }
-        let spalten = t.zeilen.iter().map(Vec::len).max().unwrap_or(0);
-        if spalten == 0 || t.zeilen.iter().flatten().all(Absatz::leer) {
-            self.bilder(bilder);
-            return;
-        }
-        self.abschliessen();
-        // Spalten und „Bild und Text“, wie Publisher sie schreibt: eine Zeile in ihrer Vorlage.
-        if t.zeilen.len() == 1 {
-            match (t.art, spalten, t.bild_spalte) {
-                (Some(Tabellenart::Spalten), 2 | 3, _) => {
-                    let mut zellen = t.zeilen.into_iter().flatten();
-                    let links = zellen.next().unwrap_or_default();
-                    let jc = links.jc.clone();
-                    let mut d = Map::new();
-                    let mut formate = Map::new();
-                    if spalten == 3 { d.insert("spalten".into(), json!(3)); }
-                    let namen: &[(&str, &str)] = if spalten == 3 { &[("mitte", "m"), ("rechts", "r")] } else { &[("rechts", "r")] };
-                    for ((name, feld), zelle) in namen.iter().zip(zellen) {
-                        let (text, f) = zelle.begrenzt();
-                        self.text_bytes += text.len();
-                        d.insert((*name).into(), json!(text));
-                        if !f.is_empty() { formate.insert((*feld).into(), Value::Array(f)); }
-                    }
-                    let (text, f) = links.begrenzt();
-                    if !f.is_empty() { formate.insert("t".into(), Value::Array(f)); }
-                    if !formate.is_empty() { d.insert("formate".into(), Value::Object(formate)); }
-                    ausrichtung(&mut d, jc.as_deref());
-                    let id = self.id();
-                    self.text_bytes += text.len();
-                    self.aus.bloecke.push(Block { id, art: "spalten".into(), text, daten: Some(Value::Object(d)) });
-                    self.bilder(bilder);
-                    return;
-                }
-                (Some(Tabellenart::BildText), 2, Some(spalte)) if bilder.len() == 1 => {
-                    if let Some(n) = bilder.first().and_then(|(rid, _)| self.bild(rid)) {
-                        let text = t.zeilen.into_iter().flatten().nth(1 - spalte.min(1)).unwrap_or_default();
-                        let mut d = Map::new();
-                        d.insert(BILD.into(), json!(n));
-                        let alt: String = bilder[0].1.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(300).collect();
-                        if !alt.is_empty() { d.insert("alt".into(), json!(alt)); }
-                        if spalte == 1 { d.insert("bildseite".into(), json!("rechts")); }
-                        ausrichtung(&mut d, text.jc.as_deref());
-                        self.block("bild_text", text, d);
-                        return;
-                    }
-                }
-                _ => {}
-            }
-        }
-        // Eine Tabelle mit nur einer Zelle ist meist ein Kasten.
-        if spalten == 1 && t.zeilen.len() == 1 {
-            let a = t.zeilen.into_iter().flatten().next().unwrap_or_default();
-            self.block("infokasten", a, Map::new());
-            self.bilder(bilder);
-            return;
-        }
-        let mut text = String::new();
-        let mut formate = Map::new();
-        let mut gesamt = 0;
-        for (r, zeile) in t.zeilen.into_iter().enumerate() {
-            // Zu lang wird sie ohnehin nicht übernommen; nicht erst alles zusammensetzen.
-            if text.len() > MAX_BLOCKTEXT * 4 { break; }
-            if r > 0 { text.push('\n'); }
-            for c in 0..spalten {
-                if c > 0 { text.push('\t'); }
-                let Some(mut zelle) = zeile.get(c).cloned() else { continue };
-                // Tabulator und Umbruch trennen Zellen und Zeilen; im Zelltext gleich lang ein Leerzeichen.
-                zelle.text = zelle.text.replace(['\t', '\n'], " ");
-                text.push_str(&zelle.text);
-                let mut l = zelle.formate;
-                l.truncate(MAX_FORMATE.saturating_sub(gesamt));
-                gesamt += l.len();
-                if !l.is_empty() { formate.insert(format!("c{r}_{c}"), Value::Array(l)); }
-            }
-        }
-        if text.chars().count() > MAX_BLOCKTEXT {
-            self.aus.hinweise.push(json!({ "code": "tabelle_zu_gross" }));
-            self.bilder(bilder);
-            return;
-        }
-        let mut d = Map::new();
-        if !formate.is_empty() { d.insert("formate".into(), Value::Object(formate)); }
-        let id = self.id();
-        self.text_bytes += text.len();
-        self.aus.bloecke.push(Block { id, art: "tabelle".into(), text, daten: (!d.is_empty()).then_some(Value::Object(d)) });
-        self.bilder(bilder);
-    }
+    /// Ob ein Punkt der Liste `num` nummeriert ist; `None` für „keine Liste“ (`0`).
+    fn liste(&self, num: Option<&str>) -> Option<bool> { num.filter(|n| *n != "0").map(|n| self.nummern.get(n).copied().unwrap_or(false)) }
 
     fn dokument(&mut self, xml: &str) -> Ergebnis<()> {
         let mut absatz: Option<Absatz> = None;
         let mut p_tiefe = 0usize;
         let mut tabelle: Option<Tabelle> = None;
-        let mut tabellen_bilder: Vec<(String, String)> = Vec::new();
+        let mut tabellen_bilder: Vec<(usize, String)> = Vec::new();
+        let mut wurzel = false;
         let mut im_ppr = false;
         let mut im_lauf = false;
         let mut im_rpr = false;
@@ -613,9 +243,7 @@ impl Leser<'_> {
 
         let mut r = Reader::from_str(xml);
         loop {
-            if self.aus.bloecke.len() > MAX_BLOECKE || self.text_bytes > MAX_BLOECKE_BYTES {
-                return Err(Fehler::zu_gross(format!("Das Dokument ist zu lang für einen Text (höchstens {MAX_BLOECKE} Absätze).")));
-            }
+            self.aus.grenze()?;
             let e = r.read_event().map_err(|_| kaputt())?;
             if ueberspringen > 0 {
                 match e {
@@ -628,10 +256,14 @@ impl Leser<'_> {
             }
             match e {
                 Event::Eof => break,
-                Event::Start(s) => {
+                Event::Start(ref s) | Event::Empty(ref s) => {
                     let name = lokal(s.name().as_ref()).to_vec();
-                    match name.as_slice() {
-                        b"del" | b"instrText" | b"delText" | b"Fallback" | b"commentRangeStart" | b"moveFrom" => ueberspringen = 1,
+                    // Auch eine Tabelle von Excel ist ein ZIP mit XML: Nur ein Dokument wird ein Text.
+                    if !wurzel && name.as_slice() != b"document" { return Err(kaputt()); }
+                    wurzel = true;
+                    // Was einen Inhalt umschließt, hat leer keine Wirkung.
+                    if matches!(e, Event::Start(_)) { match name.as_slice() {
+                        b"del" | b"instrText" | b"delText" | b"Fallback" | b"commentRangeStart" | b"moveFrom" | b"rt" => ueberspringen = 1,
                         b"tbl" => match tabelle.as_mut() { Some(t) => t.tiefe += 1, None => tabelle = Some(Tabelle { tiefe: 1, ..Default::default() }) },
                         b"tr" => if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1) {
                             if t.zeilen.len() >= MAX_ZEILEN { return Err(Fehler::zu_gross("Eine Tabelle des Dokuments ist zu groß.")); }
@@ -655,49 +287,53 @@ impl Leser<'_> {
                         b"rPr" if im_lauf => im_rpr = true,
                         b"t" if im_lauf => im_t = true,
                         b"hyperlink" => {
-                            let ziel = attr(&s, "id").and_then(|id| self.rels.get(&id).cloned()).filter(|(_, _, e)| *e).map(|(_, z, _)| z);
-                            let ziel = ziel.and_then(|z| crate::inhalte::bloecke::link_pruefen(&z)).filter(|z| !z.is_empty());
+                            let ziel = attr(s, "id").and_then(|id| self.rels.get(&id).cloned()).filter(|(_, _, e)| *e).map(|(_, z, _)| z);
                             link = ziel.map(|z| (absatz.as_ref().map_or(0, |a| a.laenge), z));
                         }
-                        b"docPr" => alt = attr(&s, "descr").unwrap_or_default(),
                         _ => {}
-                    }
-                }
-                Event::Empty(s) => {
-                    let name = lokal(s.name().as_ref()).to_vec();
+                    } }
+                    // Alles andere zählt mit und ohne Inhalt: Word gibt etwa einem Bild (`a:blip`) oft
+                    // Erweiterungen mit.
                     let a = absatz.as_mut();
                     match (name.as_slice(), a) {
-                        (b"pStyle", Some(a)) if im_ppr => a.stil = attr(&s, "val"),
-                        (b"numId", Some(a)) if im_ppr => a.num = attr(&s, "val"),
-                        (b"jc", Some(a)) if im_ppr => a.jc = attr(&s, "val"),
-                        (b"pageBreakBefore", Some(a)) if im_ppr && tabelle.is_none() => a.umbruch_davor = an(&s),
+                        (b"pStyle", Some(a)) if im_ppr => if let Some((art, num)) = attr(s, "val").and_then(|v| self.stile.get(&v)) {
+                            a.art = *art;
+                            a.liste = self.liste(num.as_deref());
+                        },
+                        (b"numId", Some(a)) if im_ppr => a.liste = self.liste(attr(s, "val").as_deref()),
+                        (b"jc", Some(a)) if im_ppr => a.richtung = richtung(attr(s, "val").as_deref()),
+                        (b"pageBreakBefore", Some(a)) if im_ppr && tabelle.is_none() => a.umbruch_davor = an(s),
                         // In der ersten Zelle, vor jedem Text: Die Tabelle beginnt die neue Seite.
-                        (b"pageBreakBefore", Some(_)) if im_ppr && an(&s) => {
+                        (b"pageBreakBefore", Some(_)) if im_ppr && an(s) => {
                             if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1 && t.zeilen.len() == 1 && t.zeilen[0].len() == 1 && t.zeilen[0][0].leer()) { t.umbruch_davor = true; }
                         }
-                        (b"b", _) if im_rpr => marken[0] = an(&s),
-                        (b"i", _) if im_rpr => marken[1] = an(&s),
-                        (b"u", _) if im_rpr => marken[2] = an(&s),
-                        (b"strike" | b"dstrike", _) if im_rpr => marken[3] = an(&s),
+                        (b"b", _) if im_rpr => marken[0] = an(s),
+                        (b"i", _) if im_rpr => marken[1] = an(s),
+                        (b"u", _) if im_rpr => marken[2] = an(s),
+                        (b"strike" | b"dstrike", _) if im_rpr => marken[3] = an(s),
                         (b"tblStyle", _) => {
-                            if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1 && t.zeilen.is_empty()) { t.art = attr(&s, "val").and_then(|v| self.tabellenstile.get(&v).copied()); }
+                            if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1 && t.zeilen.is_empty()) { t.art = attr(s, "val").and_then(|v| self.tabellenstile.get(&v).copied()); }
                         }
                         (b"gridSpan", _) if im_tcpr => {
-                            if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1) { t.spanne = attr(&s, "val").and_then(|v| v.parse().ok()).unwrap_or(1).clamp(1, 60); }
+                            if let Some(t) = tabelle.as_mut().filter(|t| t.tiefe == 1) { t.spanne = attr(s, "val").and_then(|v| v.parse().ok()).unwrap_or(1).clamp(1, 60); }
+                        }
+                        (b"sym", Some(a)) if im_lauf => {
+                            let z = attr(s, "font").zip(attr(s, "char").and_then(|c| u32::from_str_radix(&c, 16).ok())).and_then(|(f, c)| symbol(&f, c));
+                            if let Some(z) = z { a.anhaengen(z.encode_utf8(&mut [0; 4]), marken); }
                         }
                         (b"tab", Some(a)) if im_lauf && !im_rpr => a.anhaengen(" ", marken),
                         (b"noBreakHyphen", Some(a)) if im_lauf => a.anhaengen("-", marken),
                         // Ein Umbruch in einem Lauf ohne Format beendet, was davor fett oder kursiv war.
                         (b"cr", Some(a)) if im_lauf => { a.marken(marken); a.zeile(); }
                         (b"br", Some(a)) if im_lauf => {
-                            if attr(&s, "type").as_deref() == Some("page") && tabelle.is_none() && p_tiefe == 1 {
+                            if attr(s, "type").as_deref() == Some("page") && tabelle.is_none() && p_tiefe == 1 {
                                 // Der Absatz endet hier; nach dem Umbruch geht er mit denselben Eigenschaften weiter.
-                                if let Some((von, ziel)) = link.as_ref() { if *von < a.laenge { a.formate.push(json!({ "art": "link", "von": von, "bis": a.laenge, "wert": ziel })); } }
+                                if let Some((von, ziel)) = link.as_ref() { a.link(*von, ziel); }
                                 a.ende();
                                 let rest = a.mit_eigenschaften();
                                 let fertig = std::mem::replace(a, rest);
-                                self.absatz(fertig);
-                                self.umbruch();
+                                self.aus.absatz(fertig);
+                                self.aus.umbruch();
                                 if let Some(l) = link.as_mut() { l.0 = 0; }
                             } else {
                                 a.marken(marken);
@@ -706,24 +342,24 @@ impl Leser<'_> {
                         }
                         (b"footnoteReference" | b"endnoteReference", Some(a)) => {
                             let quelle = if name.as_slice() == b"footnoteReference" { &self.fussnoten } else { &self.endnoten };
-                            if let Some(t) = attr(&s, "id").and_then(|id| quelle.get(&id)).filter(|_| a.formate.len() < MAX_FORMATE) {
+                            if let Some(t) = attr(s, "id").and_then(|id| quelle.get(&id)).filter(|_| a.formate.len() < MAX_FORMATE) {
                                 a.marken(marken);
-                                a.formate.push(json!({ "art": "fussnote", "von": a.laenge, "bis": a.laenge, "wert": t }));
+                                a.fussnote(t);
                             }
                         }
                         (b"blip" | b"imagedata", Some(a)) => {
-                            if let Some(rid) = attr(&s, "embed").or_else(|| attr(&s, "id")) {
-                                let alt = std::mem::take(&mut alt);
+                            let alt = std::mem::take(&mut alt);
+                            if let Some(n) = attr(s, "embed").or_else(|| attr(s, "id")).and_then(|rid| self.bild(&rid)) {
                                 match tabelle.as_mut() {
                                     Some(t) => {
                                         if t.tiefe == 1 && t.zeilen.len() == 1 && t.bild_spalte.is_none() { t.bild_spalte = t.zeilen[0].len().checked_sub(1); }
-                                        tabellen_bilder.push((rid, alt));
+                                        tabellen_bilder.push((n, alt));
                                     }
-                                    None => a.bilder.push((rid, alt)),
+                                    None => a.bilder.push((n, alt)),
                                 }
                             }
                         }
-                        (b"docPr", _) => alt = attr(&s, "descr").unwrap_or_default(),
+                        (b"docPr", _) => alt = attr(s, "descr").unwrap_or_default(),
                         _ => {}
                     }
                 }
@@ -741,8 +377,7 @@ impl Leser<'_> {
                     b"tcPr" => im_tcpr = false,
                     b"hyperlink" => {
                         if let (Some((von, ziel)), Some(a)) = (link.take(), absatz.as_mut()) {
-                            a.marken([false; 4]);
-                            if von < a.laenge { a.formate.push(json!({ "art": "link", "von": von, "bis": a.laenge, "wert": ziel })); }
+                            a.link(von, &ziel);
                         }
                     }
                     b"p" => {
@@ -752,14 +387,9 @@ impl Leser<'_> {
                                 a.ende();
                                 match tabelle.as_mut() {
                                     Some(t) => {
-                                        if let Some(z) = t.zeilen.last_mut().and_then(|z| z.last_mut()) {
-                                            if !a.leer() {
-                                                if z.text.is_empty() { z.jc = a.jc.clone(); }
-                                                z.anfuegen(a, " ");
-                                            }
-                                        }
+                                        if let Some(z) = t.zeilen.last_mut().and_then(|z| z.last_mut()) { z.in_zelle(a); }
                                     }
-                                    None => self.absatz(a),
+                                    None => self.aus.absatz(a),
                                 }
                             }
                         }
@@ -773,7 +403,7 @@ impl Leser<'_> {
                         if tabelle.as_ref().is_some_and(|t| t.tiefe == 0) {
                             let t = tabelle.take().unwrap_or_default();
                             let b = std::mem::take(&mut tabellen_bilder);
-                            self.tabelle(t, b);
+                            self.aus.tabelle(t, b);
                         }
                     }
                     _ => {}
@@ -781,7 +411,6 @@ impl Leser<'_> {
                 _ => {}
             }
         }
-        self.abschliessen();
         Ok(())
     }
 }
@@ -809,9 +438,8 @@ fn hat_eigenen_text(xml: &str) -> bool {
     gelesen.is_err() || text
 }
 
-/// Liest ein Word-Dokument.
-pub fn lesen(roh: &[u8]) -> Ergebnis<Gelesen> {
-    let archiv = Archiv::lesen(roh)?;
+/// Liest ein Word-Dokument (.docx, auch mit Makros oder als Vorlage: Makros bleiben liegen).
+pub fn lesen(archiv: &Archiv) -> Ergebnis<Gelesen> {
     let haupt = archiv.text("_rels/.rels").and_then(|x| beziehungen(&x).ok()).and_then(|r| r.into_values().find(|(t, _, _)| t == "officeDocument").map(|(_, z, _)| pfad("", &z))).unwrap_or_else(|| "word/document.xml".into());
     let xml = archiv.text(&haupt).ok_or_else(kaputt)?;
     let (ordner, datei) = haupt.rsplit_once('/').map_or((String::new(), haupt.as_str()), |(o, d)| (format!("{o}/"), d));
@@ -823,35 +451,34 @@ pub fn lesen(roh: &[u8]) -> Ergebnis<Gelesen> {
     let endnoten = teil("endnotes").map(|x| noten(&x)).transpose()?.unwrap_or_default();
     // Kopf- und Fußzeilen mit eigenem Text; eine bloße Seitenzahl (ein Feld) ist keiner.
     let kopf = rels.values().any(|(t, z, e)| (t == "header" || t == "footer") && !e && archiv.text(&pfad(&ordner, z)).is_none_or(|x| hat_eigenen_text(&x)));
-    let mut l = Leser { archiv: &archiv, basis: ordner, stile, tabellenstile, nummern, rels, fussnoten, endnoten, aus: Gelesen::default(), sammel: None, bild_nr: HashMap::new(), nicht_uebernommen: 0, text_bytes: 0, zaehler: 0 };
+    let mut l = Leser { archiv, basis: ordner, stile, tabellenstile, nummern, rels, fussnoten, endnoten, aus: Aufbau::neu(kopf) };
     l.dokument(&xml)?;
-    if l.aus.titel.is_none() {
-        if let Some(c) = archiv.text("docProps/core.xml") {
-            let mut im = false;
-            let mut t = String::new();
-            ereignisse(&c, |e| match e {
-                Event::Start(s) => im = lokal(s.name().as_ref()) == b"title",
-                Event::Text(x) if im => t.push_str(&x.xml10_content()),
-                Event::End(_) => im = false,
-                _ => {}
-            })?;
-            let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
-            if !t.is_empty() { l.aus.titel = Some(t); }
-        }
-    }
-    if l.nicht_uebernommen > 0 {
-        l.aus.hinweise.push(json!({ "code": "grafiken", "anzahl": l.nicht_uebernommen }));
-    }
-    if kopf {
-        l.aus.hinweise.push(json!({ "code": "kopf_fuss" }));
-    }
-    Ok(l.aus)
+    if let Some(c) = archiv.text("docProps/core.xml") { l.aus.titel_vorschlagen(&element_text(&c, b"title")?); }
+    l.aus.fertig()
+}
+
+/// Der Text des Elements `name` (Eigenschaften eines Dokuments, etwa der Titel).
+pub(super) fn element_text(xml: &str, name: &[u8]) -> Ergebnis<String> {
+    let (mut im, mut text) = (false, String::new());
+    ereignisse(xml, |e| match e {
+        Event::Start(s) => im = lokal(s.name().as_ref()) == name,
+        Event::Text(x) if im => text.push_str(&x.xml10_content()),
+        Event::GeneralRef(r) if im => text.extend(referenz(&r)),
+        Event::End(_) => im = false,
+        _ => {}
+    })?;
+    Ok(text)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dokumente::aufbau::BILD;
     use crate::dokumente::{docx, Bild, Bilder, Seite};
+    use crate::inhalte::texte::{Block, MAX_BLOECKE};
+    use serde_json::{json, Value};
+
+    fn lesen(roh: &[u8]) -> Ergebnis<Gelesen> { super::lesen(&Archiv::lesen(roh)?) }
 
     fn b(art: &str, text: &str, daten: Value) -> Block {
         Block { id: String::new(), art: art.into(), text: text.into(), daten: if daten.is_null() { None } else { Some(daten) } }

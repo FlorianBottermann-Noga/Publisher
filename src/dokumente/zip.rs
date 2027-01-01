@@ -1,8 +1,10 @@
-//! ZIP für Word-Dokumente: schreiben (gepackt mit Deflate) und lesen (ungepackt oder Deflate).
+//! ZIP für Word- und OpenDocument-Dokumente: schreiben (gepackt mit Deflate) und lesen (ungepackt
+//! oder Deflate).
 //!
 //! Gelesen wird nur das zentrale Verzeichnis und daraus jede genannte Datei, mit festen Grenzen
 //! gegen Archive, die beim Auspacken explodieren.
 
+use super::aufbau::kaputt;
 use crate::fehler::{Ergebnis, Fehler};
 use flate2::write::DeflateEncoder;
 use std::collections::BTreeMap;
@@ -15,9 +17,7 @@ pub const MAX_GESAMT: u64 = 256 * 1024 * 1024;
 /// Höchstens so viele Einträge.
 const MAX_EINTRAEGE: usize = 10_000;
 
-fn kaputt() -> Fehler { Fehler::ungueltig("Das ist kein lesbares Word-Dokument (.docx).") }
-
-fn zu_gross() -> Fehler { Fehler::zu_gross("Das Word-Dokument ist ausgepackt zu groß.") }
+fn zu_gross() -> Fehler { Fehler::zu_gross("Das Dokument ist ausgepackt zu groß.") }
 
 fn u16_bei(b: &[u8], i: usize) -> Ergebnis<u16> { b.get(i..i + 2).map(|x| u16::from_le_bytes([x[0], x[1]])).ok_or_else(kaputt) }
 
@@ -65,7 +65,7 @@ impl Archiv {
                     flate2::read::DeflateDecoder::new(roh).take(grenze + 1).read_to_end(&mut aus).map_err(|_| kaputt())?;
                     aus
                 }
-                _ => return Err(Fehler::ungueltig("Dieses Word-Dokument ist auf eine Weise gepackt, die Publisher nicht liest.")),
+                _ => return Err(Fehler::ungueltig("Dieses Dokument ist auf eine Weise gepackt, die Publisher nicht liest.")),
             };
             if inhalt.len() as u64 > grenze { return Err(zu_gross()); }
             gesamt += inhalt.len() as u64;
