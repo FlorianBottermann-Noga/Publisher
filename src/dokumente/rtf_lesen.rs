@@ -327,7 +327,7 @@ impl Leser<'_> {
             // Ein Textfeld: Sein letzter Absatz endet, der äußere geht weiter.
             Some(Ziel::Text) => {
                 let a = self.absatz_fertig();
-                if g.in_tabelle { self.zelle.in_zelle(a); } else { self.aus.absatz(a); }
+                if g.in_tabelle { self.zelle.in_zelle(a); } else { self.aus.rest(a); }
                 self.a = self.wartend.pop().unwrap_or_default();
             }
             _ => {}
@@ -441,8 +441,10 @@ impl Leser<'_> {
             "page" if self.g.ziel == Ziel::Text && !self.g.in_tabelle => {
                 let a = self.absatz_fertig();
                 self.tabelle_beenden();
-                self.aus.absatz(a);
+                self.aus.rest(a);
                 self.aus.umbruch();
+                // Der Absatz geht auf der neuen Seite weiter.
+                self.a.teil = true;
                 return self.aus.grenze();
             }
             // Tabellen
@@ -582,7 +584,7 @@ pub fn lesen(roh: &[u8]) -> Ergebnis<Gelesen> {
     // Der letzte Absatz braucht kein `\par`.
     let rest = l.absatz_fertig();
     l.tabelle_beenden();
-    l.aus.absatz(rest);
+    l.aus.rest(rest);
     let titel = std::mem::take(&mut l.titel);
     l.aus.titel_vorschlagen(&titel);
     l.aus.fertig()

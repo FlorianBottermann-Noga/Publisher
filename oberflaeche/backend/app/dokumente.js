@@ -81,6 +81,8 @@
     texte.forEach(function (r) { dateien[r.id] = r.name; });
     if (texte.length) {
       B.neuLaden("texte");
+      // Ein Dokument zeigt sich wie in Word in Seiten, solange niemand selbst eine Ansicht gewählt hat.
+      if (!P.editor.merkLesen("ansicht", "")) P.editor.merken("ansicht", "einzeln");
       P.navigiere("text", texte[0].id);
     }
     if (!neu.length && fehler.length < 2) {

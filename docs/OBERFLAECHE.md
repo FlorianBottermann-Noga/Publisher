@@ -568,7 +568,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
 - **Tasten**: Strg+B, I, U, Strg+Umschalt+K (Link), Strg+Alt+F (Fußnote), Strg+L, E, J (Ausrichtung),
   Strg+Alt+1 bis 4 (Überschrift; ergibt die Taste mit AltGr ein Zeichen wie „²“, bleibt es beim
   Zeichen), Strg+Umschalt+N (Standard), Strg+Umschalt+L (Aufzählung), Strg+P (Drucken), F12 (als Word
-  speichern); Strg+K bleibt die Suche, Strg+Enter der neue Absatz danach. Strg+Z und Strg+Y gelten auch, wenn der
+  speichern); Strg+K bleibt die Suche. Strg+Enter beginnt ab 1.7.0 wie in Word eine neue Seite, auf Seiten der
+  Website und in Bausteinen den neuen Absatz danach (docs/EDITOR.md › Enter). Strg+Z und Strg+Y gelten auch, wenn der
   Fokus auf einem Knopf steht (ab 1.5.0).
 - **Lesemodus** (ab 1.0.0, Mehr › Lesemodus, `text-lesemodus`): `P.zustand.lesen` zeigt statt des
   Editors nur den Text in einer Spalte von etwa 70 Zeichen je Zeile (die Blöcke wie im Blatt, ohne
@@ -577,8 +578,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   `publisher.editor.leseStufe`), Seitenfarbe Weiß, Sepia oder Dunkel (`publisher.editor.leseFarbe`) und
   „Lesemodus beenden (Esc)“. Beim Öffnen steht der Fokus auf der Spalte (Bild-ab und Leertaste
   blättern), Esc oder der Knopf führen zurück, der Fokus steht dann wieder auf „Mehr“.
-- **Unten:** links die Seiten („Seite n von m“ mit `text-seite-zurueck` und `text-seite-vor`, nur im
-  Drucklayout) und die Zahl der Wörter (`text-woerter`, nicht auf dem Handy), rechts Weblayout und
+- **Unten:** links die Seiten („Seite n von m“, `[data-seitenstand]`, nur im Drucklayout; die Zahl geht beim Rollen
+  mit, Knöpfe zum Blättern gibt es seit 1.7.0 nicht mehr) und die Zahl der Wörter (`text-woerter`, nicht auf dem Handy), rechts Weblayout und
   Drucklayout (`text-ansicht-fliessend`, `text-ansicht-einzeln`; nicht auf dem Handy und nicht bei
   Seiten der Website), der Zoom (`text-zoom-raus`, `text-zoom-wert`, `text-zoom-rein`,
   `text-einpassen`) und der Speicherstand.
@@ -589,9 +590,9 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   in der Meldung); auf dem Handy steht er in der Werkzeugleiste. Die Einstellungen des gewählten
   Bausteins stehen in einer Leiste (`[data-blockleiste]`, `data-fuer`) neben dem Blatt oder fest an der
   Werkzeugleiste (`data-lage`), nie über Text und unabhängig vom Zoom.
-- **Drucklayout** (docs/EDITOR.md › Drucklayout): ein Blatt in Papiergröße (`[data-papier]`), darin
-  ein Fluss mit allen Bausteinen als Mehrspaltensatz, eine Spalte je Seite; die Engine bricht
-  zeilengenau um. Gedruckt und als PDF gespeichert wird derselbe Satz über den Druckbogen
+- **Drucklayout** (docs/EDITOR.md › Drucklayout): alle Seiten in Papiergröße untereinander, mit einer Lücke
+  dazwischen (`[data-papier]`, je Seite ein `[data-seitenblatt]`); davor ein Fluss mit allen Bausteinen als
+  Mehrspaltensatz, eine Spalte je Seite; die Engine bricht zeilengenau um. Gedruckt und als PDF gespeichert wird derselbe Satz über den Druckbogen
   (`[data-druckbogen]`, neben `#app`).
 - **Speichern:** nebenher etwa 1,5 s nach der letzten Eingabe mit `text_speichern` (`data-zustand` an
   `.ta-speicher-aktionen`). Zu sehen ist, was die Person entschieden hat (`data-anzeige`, ab 1.4.0): „Speichern“,

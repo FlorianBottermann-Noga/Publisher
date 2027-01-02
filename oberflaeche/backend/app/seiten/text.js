@@ -71,7 +71,7 @@
       fett: "Fett", kursiv: "Kursiv", link: "Link einfügen", fussnote: "Fußnote",
       pTitel: "Titel", pAbsatz: "Absatz schreiben …", pListe: "Listenpunkt", pNebenBild: "Text neben dem Bild", pUnterschrift: "Bildunterschrift", pLinks: "Linke Spalte", pRechts: "Rechte Spalte", pMitte: "Mittlere Spalte", v_startseite: "Startseite", v_ueber: "Über mich", v_kontakt: "Kontakt", v_projekt: "Projekt", v_team: "Team", v_angebot: "Angebot", pSchritt: "Schritt beschreiben", pSpalte: "Spalte",
       zeile: "Zeile", spalte: "Spalte",
-      seite: "Seite {n}", seiteVon: "Seite {n} von {m}", vorherige: "Vorherige Seite", naechste: "Nächste Seite", verkleinern: "Verkleinern", vergroessern: "Vergrößern", einpassen: "Zoom {p}, ganze Seite einpassen",
+      seite: "Seite {n}", seiteVon: "Seite {n} von {m}", verkleinern: "Verkleinern", vergroessern: "Vergrößern", einpassen: "Zoom {p}, ganze Seite einpassen",
       stelleFehlt: "Diese Stelle gibt es im Text nicht mehr. Der Text wurde seitdem geändert.",
       gespeichert: "Gespeichert · Version {rev} · {zeit}", offen: "Änderungen speichern. Bis dahin sichert Publisher sie vorläufig.", ausstehend: "Änderungen werden gleich gespeichert",
       speichert: "Wird gespeichert …", fehlerS: "Nicht gespeichert: {grund} Neuer Versuch läuft.", konfliktS: "Konflikt: deine Änderungen sind noch nicht gespeichert.", loesen: "Konflikt lösen",
@@ -93,7 +93,7 @@
       fett: "Bold", kursiv: "Italic", link: "Insert link", fussnote: "Footnote",
       pTitel: "Title", pAbsatz: "Write a paragraph …", pListe: "List item", pNebenBild: "Text next to the image", pUnterschrift: "Caption", pLinks: "Left column", pRechts: "Right column", pMitte: "Middle column", v_startseite: "Home page", v_ueber: "About me", v_kontakt: "Contact", v_projekt: "Project", v_team: "Team", v_angebot: "Services", pSchritt: "Describe the step", pSpalte: "Column",
       zeile: "Row", spalte: "Column",
-      seite: "Page {n}", seiteVon: "Page {n} of {m}", vorherige: "Previous page", naechste: "Next page", verkleinern: "Zoom out", vergroessern: "Zoom in", einpassen: "Zoom {p}, fit whole page",
+      seite: "Page {n}", seiteVon: "Page {n} of {m}", verkleinern: "Zoom out", vergroessern: "Zoom in", einpassen: "Zoom {p}, fit whole page",
       stelleFehlt: "This passage no longer exists in the text. The text has been changed since.",
       gespeichert: "Saved · version {rev} · {zeit}", offen: "Save changes. Until then, Publisher keeps a provisional copy.", ausstehend: "Changes will be saved shortly",
       speichert: "Saving …", fehlerS: "Not saved: {grund} Retrying.", konfliktS: "Conflict: your changes are not saved yet.", loesen: "Resolve conflict",
@@ -115,7 +115,7 @@
       fett: "Gras", kursiv: "Italique", link: "Insérer un lien", fussnote: "Note de bas de page",
       pTitel: "Titre", pAbsatz: "Écrire un paragraphe …", pListe: "Élément de liste", pNebenBild: "Texte à côté de l’image", pUnterschrift: "Légende", pLinks: "Colonne de gauche", pRechts: "Colonne de droite", pMitte: "Colonne du milieu", v_startseite: "Page d’accueil", v_ueber: "À propos", v_kontakt: "Contact", v_projekt: "Projet", v_team: "Équipe", v_angebot: "Offre", pSchritt: "Décrire l’étape", pSpalte: "Colonne",
       zeile: "Ligne", spalte: "Colonne",
-      seite: "Page {n}", seiteVon: "Page {n} sur {m}", vorherige: "Page précédente", naechste: "Page suivante", verkleinern: "Zoom arrière", vergroessern: "Zoom avant", einpassen: "Zoom {p}, ajuster la page entière",
+      seite: "Page {n}", seiteVon: "Page {n} sur {m}", verkleinern: "Zoom arrière", vergroessern: "Zoom avant", einpassen: "Zoom {p}, ajuster la page entière",
       stelleFehlt: "Ce passage n’existe plus dans le texte. Le texte a été modifié depuis.",
       gespeichert: "Enregistré · version {rev} · {zeit}", offen: "Enregistrer les modifications. D’ici là, Publisher les garde provisoirement.", ausstehend: "Les modifications seront bientôt enregistrées",
       speichert: "Enregistrement …", fehlerS: "Non enregistré : {grund} Nouvel essai en cours.", konfliktS: "Conflit : tes modifications ne sont pas encore enregistrées.", loesen: "Résoudre le conflit",
@@ -137,7 +137,7 @@
       fett: "Negrita", kursiv: "Cursiva", link: "Insertar enlace", fussnote: "Nota al pie",
       pTitel: "Título", pAbsatz: "Escribe un párrafo …", pListe: "Elemento de lista", pNebenBild: "Texto junto a la imagen", pUnterschrift: "Pie de imagen", pLinks: "Columna izquierda", pRechts: "Columna derecha", pMitte: "Columna central", v_startseite: "Página de inicio", v_ueber: "Sobre mí", v_kontakt: "Contacto", v_projekt: "Proyecto", v_team: "Equipo", v_angebot: "Oferta", pSchritt: "Describe el paso", pSpalte: "Columna",
       zeile: "Fila", spalte: "Columna",
-      seite: "Página {n}", seiteVon: "Página {n} de {m}", vorherige: "Página anterior", naechste: "Página siguiente", verkleinern: "Alejar", vergroessern: "Acercar", einpassen: "Zoom {p}, ajustar página completa",
+      seite: "Página {n}", seiteVon: "Página {n} de {m}", verkleinern: "Alejar", vergroessern: "Acercar", einpassen: "Zoom {p}, ajustar página completa",
       stelleFehlt: "Este pasaje ya no existe en el texto. El texto ha cambiado desde entonces.",
       gespeichert: "Guardado · versión {rev} · {zeit}", offen: "Guardar los cambios. Hasta entonces, Publisher los conserva de forma provisional.", ausstehend: "Los cambios se guardarán en breve",
       speichert: "Guardando …", fehlerS: "No guardado: {grund} Reintentando.", konfliktS: "Conflicto: tus cambios aún no están guardados.", loesen: "Resolver conflicto",
@@ -163,22 +163,22 @@
   P.texte("textSeite", {
     de: {
       k_speichert: "Speichert …",
-      vollbildAus: "Vollbild verlassen", seiten: "Seiten", zoom: "Zoom",
+      vollbildAus: "Vollbild verlassen", zoom: "Zoom",
       keineKategorien: "Noch keine Kategorien.",
       spRevision: "Version", spGespeichert: "Gespeichert", spTitel: "Titel", spWoerter: "Wörter" },
     en: {
       k_speichert: "Saving …",
-      vollbildAus: "Exit full screen", seiten: "Pages", zoom: "Zoom",
+      vollbildAus: "Exit full screen", zoom: "Zoom",
       keineKategorien: "No categories yet.",
       spRevision: "Version", spGespeichert: "Saved", spTitel: "Title", spWoerter: "Words" },
     fr: {
       k_speichert: "Enregistrement …",
-      vollbildAus: "Quitter le plein écran", seiten: "Pages", zoom: "Zoom",
+      vollbildAus: "Quitter le plein écran", zoom: "Zoom",
       keineKategorien: "Pas encore de catégories.",
       spRevision: "Version", spGespeichert: "Enregistrée", spTitel: "Titre", spWoerter: "Mots" },
     es: {
       k_speichert: "Guardando …",
-      vollbildAus: "Salir de pantalla completa", seiten: "Páginas", zoom: "Zoom",
+      vollbildAus: "Salir de pantalla completa", zoom: "Zoom",
       keineKategorien: "Aún no hay categorías.",
       spRevision: "Versión", spGespeichert: "Guardada", spTitel: "Título", spWoerter: "Palabras" }
   });
@@ -305,17 +305,27 @@
   /* Das Blatt aus den Twips, nicht auf ganze Pixel gerundet: b und h das Papier in px (Twips / 15) für den
    * Maßstab am Bildschirm, bMm und hMm in mm (auf 0,1 mm: 210 × 297, 148 × 210, 215,9 × 279,4; so breit sind
    * Papier, Druckblatt und @page), rPt die Ränder [oben, rechts, unten, links] in pt (Twips / 20).
-   * Der Satzspiegel (breite, hoehe) und die Schrittweite von Seite zu Seite (schritt = breite + abstand)
-   * stehen in px auf 1/64 px, dem Raster der Engines: So ist die Schrittweite genau die Summe aus
-   * Spaltenbreite und Spaltenabstand, und translateX trifft auch auf Seite 200 die Spalte genau. */
+   * Der Satzspiegel (breite, hoehe) und die Schrittweiten von Seite zu Seite stehen in px auf 1/64 px, dem
+   * Raster der Engines: So ist jede Schrittweite genau die Summe aus Satzspiegel und Abstand, und auch Seite 200
+   * liegt genau auf ihrem Blatt. `weite` gilt am Bildschirm (Blatt und Lücke), `schritt` (breite + abstand) im Druckblatt. */
+  var LUECKE = 24;
+  /* Wie die Engine die Seiten eines Flusses untereinander legt: Chromium über umbrechende Spaltenreihen („reihe“,
+   * ab 145), WebKit über die Achse der Spalten („achse“). Kann sie beides nicht (ein WebView2 ohne Aktualisierung),
+   * stehen die Blätter nebeneinander und rollen waagrecht („quer“): dieselben Seiten, nur in der anderen Richtung. */
+  var stapel = null;
+  function stapelArt() {
+    function kann(a, w) { try { return CSS.supports(a, w); } catch (e) { return false; } }
+    return stapel || (stapel = kann("column-wrap", "wrap") && kann("column-height", "1px") ? "reihe" : kann("-webkit-column-axis", "vertical") ? "achse" : "quer");
+  }
   function geo(d) {
     var s = seiteEin(d), m = FORMATE[s.format], b = m[0], hh = m[1], r = RAENDER[s.raender];
     if (s.ausrichtung === "quer") { b = m[1]; hh = m[0]; }
     function q(tw) { return Math.round(tw / 15 * 64) / 64; }
     function mm(tw) { return Math.round(tw * 25.4 / 1440 * 10) / 10; }
-    var breite = q(b - r[1] - r[3]), schritt = q(b);
+    var breite = q(b - r[1] - r[3]), schritt = q(b), art = stapelArt();
     return { b: b / 15, h: hh / 15, bMm: mm(b), hMm: mm(hh), rPt: r.map(function (v) { return v / 20; }),
-      breite: breite, hoehe: q(hh - r[0] - r[2]), schritt: schritt, abstand: schritt - breite };
+      breite: breite, hoehe: q(hh - r[0] - r[2]), schritt: schritt, abstand: schritt - breite,
+      stapel: art, quer: art === "quer", weite: (art === "quer" ? schritt : q(hh)) + LUECKE };
   }
   var SPEICHERN_NACH = 1500;
   // Ansichten des Editors: Weblayout (Fließtext, die Vorgabe) und Drucklayout (Seiten). Die frühere Doppelseite zählt als Drucklayout.
@@ -699,7 +709,7 @@
   }
 
   /** Nach einer Eingabe: Modell und Feld stehen schon. Im Drucklayout zählen die Seiten mit dem nächsten Bild,
-   *  und das Blatt folgt der Schreibmarke; alles andere kommt mit der nächsten Pause (spaeterZeichnen). Das Feld
+   *  und die Fläche folgt der Schreibmarke; alles andere kommt mit der nächsten Pause (spaeterZeichnen). Das Feld
    *  zeigt jetzt, was der Browser hineinschrieb, nicht mehr, was zuletzt gezeichnet wurde (zeileAnders). */
   function nachEingabe(d, id) {
     zeileAnders(d, id); geaendert(d);
@@ -714,14 +724,14 @@
     folgenPlan = requestAnimationFrame(function () {
       var m = imEditor() === d && !fliessend(d) ? flussMass(d) : null;
       if (!m) return;
-      if (seitenZaehlen(d, m)) seiteZeigen(d, d.seite, m);
+      if (seitenZaehlen(d, m)) blaetterSetzen(d, m.g);
       markeFolgen(d);
     });
   }
   /** Die Zahl der Seiten aus der Marke am Ende des Flusses; wahr, wenn sie sich geändert hat. */
   function seitenZaehlen(d, m) {
     var ende = m.f.querySelector("[data-flussende]"), er = ende && ende.getClientRects()[0], vorher = d.seiten;
-    d.seiten = er ? spalteVon(m, er.left) + 1 : 1;
+    d.seiten = er ? seiteVon(m, er) + 1 : 1;
     return d.seiten !== vorher;
   }
   function schnappschuss(d, key) {
@@ -765,7 +775,7 @@
     var n = reg[key];
     if (!n || !n.isConnected || n._d !== d) { fokussieren(d, blockId, key, pos); return; }
     d.fokusZiel = null; n.focus({ preventScroll: true }); auswahlSetzen(n, pos, pos);
-    if (fliessend(d)) P.bereich.markeZeigen(d, n, pos); else markeFolgen(d);
+    P.bereich.markeZeigen(d, n, pos);
   }
   function neuerBlock(art) { return P.bau.bauen(art,neuerGrundBlock); }
   function neuerGrundBlock(art) {
@@ -969,24 +979,58 @@
     if (n && n.art === "absatz" && !n.text) fokussieren(d, n.id, ersteTaste(n), 0);
     else einfuegen(d, "absatz", i + 1, gesichert);
   }
+  /** Ob in einem Absatz nichts steht, auch keine Fußnote und keine Quelle: Ihn darf eine Taste ganz entfernen. */
+  function unbeschrieben(b) { return !!b && !!TEXTARTIG[b.art] && !b.text && !(b.daten || {}).von && !P.inline.hatNotiz(b, "t"); }
+  /** Die Zeile eines neuen Blocks sofort an ihren Platz setzen; das nächste Zeichnen übernimmt sie, wie sie ist. */
+  function zeileDazu(d, n, neben, davor) {
+    var wo = index(d, n.id), z = zeileHolen(d, n, wo, nummern(d)[wo], zeilenLage(d));
+    if (davor) neben.before(z); else neben.after(z);
+  }
+  /* Enter wie in Word (ab 1.7.0). Am Anfang eines Absatzes kommt darüber eine leere Zeile dazu, und er selbst rückt
+   * nach unten, wie er ist: So schiebt Enter eine Überschrift Zeile für Zeile auf die nächste Seite. Mitten darin
+   * behalten beide Teile die Art (die Quelle eines Zitats geht mit dem hinteren). Am Ende folgt ein gewöhnlicher
+   * Absatz, in einer Liste der nächste Punkt. Die leere Zeile ist immer ein gewöhnlicher Absatz: Eine leere
+   * Überschrift stünde sonst in der Gliederung. Liefert den Block, in dem die Schreibmarke danach steht. */
   function teilen(d, b, sel, text, setzen) {
     sichern(d);
-    if (b.art === "liste" && !text) { b.art = "absatz"; delete b.daten.nummeriert; geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return; }
-    var vor = text.slice(0, sel.a), nach = text.slice(sel.e);
+    if (b.art === "liste" && !text) { b.art = "absatz"; delete b.daten.nummeriert; geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return b; }
+    var akt = document.activeElement, zeileAlt = akt && akt.closest ? akt.closest(".ta-zeile") : null, seite = !!akt && akt._key === b.id + ":r";
+    var laufend = !!TEXTARTIG[b.art] && !seite, vor = text.slice(0, sel.a), nach = text.slice(sel.e), alt = b.daten || {}, mitNotiz = P.inline.hatNotiz(b, "t");
+    var n = { id: neueId(), art: b.art === "liste" ? "liste" : "absatz", text: "", daten: b.art === "liste" ? { nummeriert: !!alt.nummeriert } : {} };
+    if (laufend && !sel.e && (text || mitNotiz)) {
+      d.bloecke.splice(index(d, b.id), 0, n);
+      geaendert(d);
+      if (zeileAlt) zeileDazu(d, n, zeileAlt, true);
+      fokussieren(d, b.id, b.id + ":t", 0);
+      return b;
+    }
     setzen(vor);
-    var n = { id: neueId(), art: b.art === "liste" ? "liste" : "absatz", text: nach, daten: b.art === "liste" ? { nummeriert: !!b.daten.nummeriert } : {} };
-    if (b.daten && b.daten.ausrichtung && n.art === b.art) n.daten.ausrichtung = b.daten.ausrichtung;
-    P.inline.teilen(b,n,document.activeElement && document.activeElement._key === b.id + ":r" ? "r" : "t",sel.a,sel.e);
+    n.text = nach;
+    if (laufend && nach) { n.art = b.art; if (alt.ebene) n.daten.ebene = alt.ebene; }
+    if (alt.ausrichtung && n.art === b.art) n.daten.ausrichtung = alt.ausrichtung;
+    P.inline.teilen(b, n, seite ? "r" : "t", sel.a, sel.e);
+    if (n.art === "zitat" && alt.von) {
+      n.daten.von = alt.von; delete b.daten.von;
+      if (b.daten.formate && b.daten.formate.q) { n.daten.formate = Object.assign({}, n.daten.formate, { q: b.daten.formate.q }); delete b.daten.formate.q; }
+    }
+    // War bis hierher alles markiert, bleibt darüber eine leere Zeile, keine leere Überschrift.
+    if (laufend && nach && !vor && b.art !== "liste") { b.art = "absatz"; b.daten = alt.ausrichtung ? { ausrichtung: alt.ausrichtung } : {}; }
     d.bloecke.splice(index(d, b.id) + 1, 0, n);
     geaendert(d);
-    // Die neue Zeile steht sofort an ihrem Platz; das nächste Zeichnen übernimmt sie, wie sie ist.
-    var akt = document.activeElement, zeileAlt = akt && akt.closest ? akt.closest(".ta-zeile") : null;
     if (zeileAlt) {
       if (akt._key === b.id + ":t" || akt._key === b.id + ":r") feldAngleichen(akt._key, vor);
-      var wo = index(d, n.id);
-      zeileAlt.after(zeileHolen(d, n, wo, nummern(d)[wo], zeilenLage(d)));
+      zeileDazu(d, n, zeileAlt);
     }
     fokussieren(d, n.id, n.id + ":t", 0);
+    return n;
+  }
+  /** Strg+Enter wie in Word: Was hinter der Schreibmarke steht, beginnt eine neue Seite. */
+  function seiteBeginnen(d, b, sel, text) {
+    var u = neuerBlock("umbruch"), am = sel.e ? null : b;
+    if (am) sichern(d); else am = teilen(d, b, sel, text, function (v) { b.text = v; });
+    d.bloecke.splice(index(d, am.id), 0, u);
+    geaendert(d);
+    fokussieren(d, am.id, am.id + ":t", 0);
   }
   function quelleBewahren(d, b) {
     if (b.art !== "zitat" || !(b.daten || {}).von) return;
@@ -994,25 +1038,38 @@
     if(b.daten.formate&&b.daten.formate.q){quelle.daten.formate={t:klon(b.daten.formate.q)};delete b.daten.formate.q;}
     d.bloecke.splice(index(d, b.id) + 1, 0, quelle);
   }
+  /* Die Rücktaste am Anfang eines Absatzes, wie in Word: Sie nimmt weg, was davor steht. Eine leere Zeile oder ein
+   * Seitenumbruch verschwindet, und der Absatz rückt nach, wie er ist (so nimmt sie zurück, was Enter getan hat). Steht
+   * davor Text, hängt sich der Absatz dort an und übernimmt dessen Art. Ein Punkt einer Liste verliert erst sein Zeichen. */
   function verbinden(d, b) {
-    var i = index(d, b.id);
-    if (b.art === "liste" || b.art === "zitat" || b.art === "ueberschrift" || b.art === "infokasten") {
+    var i = index(d, b.id), v = d.bloecke[i - 1], leer = unbeschrieben(b);
+    if (!TEXTARTIG[b.art]) return false;
+    function schlichter() {
       sichern(d); quelleBewahren(d, b); b.art = "absatz"; b.daten = Object.assign({},b.daten && b.daten.formate ? {formate:b.daten.formate} : {},b.daten && b.daten.ausrichtung ? {ausrichtung:b.daten.ausrichtung} : {}); geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return true;
     }
-    if (b.art !== "absatz" || i <= 0) return false;
-    var v = d.bloecke[i - 1];
-    if (v.art === "umbruch") { sichern(d); d.bloecke.splice(i - 1, 1); geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return true; }
-    if (TEXTARTIG[v.art]) {
-      sichern(d); var pos = v.text.length; P.inline.verbinden(v,b,pos); v.text += b.text; d.bloecke.splice(i, 1); geaendert(d); feldAngleichen(v.id + ":t", v.text); fokussieren(d, v.id, v.id + ":t", pos); return true;
+    if (b.art === "liste") return schlichter();
+    if (!v) {
+      if (!leer) return false;
+      if (b.art !== "absatz") return schlichter();
+      // Die leere Zeile unter dem Titel, die Enter dort angelegt hat.
+      if (d.bloecke.length < 2) return false;
+      sichern(d); d.bloecke.splice(i, 1); geaendert(d); fokussieren(d, null, "titel", -1); return true;
     }
-    if (!b.text && ersteTaste(v, true)) { sichern(d); d.bloecke.splice(i, 1); geaendert(d); var vk = ersteTaste(v, true); if (vk) fokussieren(d, v.id, vk, -1); else nachBlock(d, v); return true; }
-    return false;
+    if (v.art === "umbruch" || unbeschrieben(v)) { sichern(d); d.bloecke.splice(i - 1, 1); geaendert(d); fokussieren(d, b.id, b.id + ":t", 0); return true; }
+    if (TEXTARTIG[v.art]) {
+      sichern(d); quelleBewahren(d, b); var pos = v.text.length; P.inline.verbinden(v,b,pos); v.text += b.text; d.bloecke.splice(i, 1); geaendert(d); feldAngleichen(v.id + ":t", v.text); fokussieren(d, v.id, v.id + ":t", pos); return true;
+    }
+    if (leer && ersteTaste(v, true)) { sichern(d); d.bloecke.splice(i, 1); geaendert(d); fokussieren(d, v.id, ersteTaste(v, true), -1); return true; }
+    return leer && b.art !== "absatz" ? schlichter() : false;
   }
+  /** Entf am Ende eines Absatzes: dasselbe nach vorn. Ist er selbst leer, verschwindet er, und der nächste bleibt, wie er ist. */
   function verbindenNaechster(d, b) {
     var i = index(d, b.id), n = d.bloecke[i + 1];
-    if (!TEXTARTIG[b.art] || !n || !TEXTARTIG[n.art]) return false;
-    if (n.art === "zitat" && (n.daten || {}).von) return false;
-    sichern(d); var pos = b.text.length; P.inline.verbinden(b,n,pos); b.text += n.text; d.bloecke.splice(i + 1, 1); geaendert(d); feldAngleichen(b.id + ":t", b.text); fokussieren(d, b.id, b.id + ":t", pos); return true;
+    if (!TEXTARTIG[b.art] || !n) return false;
+    if (n.art === "umbruch") { sichern(d); d.bloecke.splice(i + 1, 1); geaendert(d); fokussieren(d, b.id, b.id + ":t", b.text.length); return true; }
+    if (unbeschrieben(b) && ersteTaste(n, false)) { sichern(d); d.bloecke.splice(i, 1); geaendert(d); fokussieren(d, n.id, ersteTaste(n, false), 0); return true; }
+    if (!TEXTARTIG[n.art]) return false;
+    sichern(d); quelleBewahren(d, n); var pos = b.text.length; P.inline.verbinden(b,n,pos); b.text += n.text; d.bloecke.splice(i + 1, 1); geaendert(d); feldAngleichen(b.id + ":t", b.text); fokussieren(d, b.id, b.id + ":t", pos); return true;
   }
   function springen(d, b, richtung) {
     var i = index(d, b.id) + richtung;
@@ -1056,7 +1113,12 @@
       var mod = e.ctrlKey || e.metaKey, k = e.key;
       if (kuerzel(d, e)) return;
       if (P.bereich.imFeld(d, b, e, el, art)) return;
-      if (b && mod && k === "Enter") { e.preventDefault(); nachBlock(d, b); return; }
+      if (b && mod && k === "Enter") {
+        // Eine Seite der Website kennt keine Seiten zum Blättern, und ein Baustein lässt sich nicht teilen: Dort folgt ein Absatz.
+        e.preventDefault();
+        if (ohneDruck(d) || !TEXTARTIG[b.art] || el._key !== b.id + ":t") nachBlock(d, b); else seiteBeginnen(d, b, auswahlLesen(el) || { a: 0, e: 0 }, el.textContent);
+        return;
+      }
       if ((k === "Delete" || k === "Backspace") && !mod && P.inline.loeschen(el,k,function(){sichern(d);},function(){zeileAnders(d, b && b.id);geaendert(d);P.planen();})) { e.preventDefault(); return; }
       var s = auswahlLesen(el) || { a: 0, e: 0 }, len = el.textContent.length;
       if (k === "Enter" && e.shiftKey && !el._o.einzeilig) { e.preventDefault(); document.execCommand("insertText", false, "\n"); return; }
@@ -1473,91 +1535,84 @@
 
   // ------------------------------------------------------------ Seiten und Zoom
   /* Das Drucklayout ist ein einziger Mehrspaltenfluss (editor › [data-fluss]): Jede Spalte ist eine Seite,
-   * die Engine bricht zeilengenau um. Die Seite einer Stelle ergibt sich aus ihrer Lage (getClientRects
-   * liefert je Spalte ein Rechteck), die Zahl der Seiten aus der Marke am Ende des Flusses. Einen zweiten
-   * Baum zum Messen gibt es nicht mehr. */
+   * die Engine bricht zeilengenau um. Die Seiten stehen wie in Word untereinander (stapelArt), hinter jeder liegt
+   * ihr weißes Blatt (blaetterSetzen), und die Fläche rollt durch das ganze Dokument. Die Seite einer Stelle
+   * ergibt sich aus ihrer Lage (getClientRects liefert je Seite ein Rechteck), die Zahl der Seiten aus der Marke
+   * am Ende des Flusses. */
   function flussMass(d) {
     var f = document.querySelector("[data-fluss]");
     if (!f) return null;
     var r = f.getBoundingClientRect();
     return { f: f, g: geo(d), sc: d.zoom || d.fit, x: r.left, y: r.top };
   }
-  /** Die Spalte (Seite, ab 0) zu einer waagrechten Lage am Bildschirm. */
-  function spalteVon(m, x) { return Math.max(0, Math.floor((x - m.x + 1) / (m.g.schritt * m.sc))); }
-  /** Erste und letzte Seite eines Blocks, oder null, solange er nicht im Fluss steht. */
-  function blockSeiten(d, id, m) {
-    m = m || flussMass(d);
-    var z = m && m.f.querySelector(P.auswahl("data-bid", id)), l = z ? z.getClientRects() : [];
-    return l.length ? [spalteVon(m, l[0].left), spalteVon(m, l[l.length - 1].left)] : null;
-  }
+  /** Die Seite (ab 0), auf der ein Rechteck am Bildschirm beginnt. Die 20 px: Hohe Buchstaben ragen etwas über ihre Zeile hinaus. */
+  function seiteVon(m, r) { return Math.max(0, Math.floor(((m.g.quer ? r.left - m.x : r.top - m.y) / m.sc + 20) / m.g.weite)); }
   /** Wo ein Baustein ohne gewählten Block landet: nach dem letzten Block, der auf der gezeigten Seite beginnt. */
   function seitenEnde(d) {
     if (fliessend(d) || !d.lage) return d.bloecke.length;
     for (var i = d.bloecke.length - 1; i >= 0; i--) { var s = d.lage[d.bloecke[i].id]; if (s && s[0] <= d.seite) return i + 1; }
     return d.bloecke.length;
   }
-  /** Eine Seite zeigen, ohne neu zu zeichnen und ohne den Fokus zu nehmen: Der Fluss rückt um ganze Seiten. */
-  function seiteZeigen(d, n, m) {
-    m = m || flussMass(d);
-    if (!m) return;
-    n = Math.max(0, Math.min(n, d.seiten - 1));
-    d.seite = n;
-    m.f.style.transform = "translateX(" + (-n * m.g.schritt) + "px)";
-    m.f.setAttribute("aria-label", t("text.seite", { n: n + 1 }));
-    var papier = m.f.parentNode;
-    papier.setAttribute("data-seite", String(n + 1)); papier.setAttribute("data-seiten", String(d.seiten));
-    var zahl = papier.querySelector("[data-seitenzahl]"); if (zahl) zahl.textContent = String(n + 1);
-    var stand = document.querySelector("[data-seitenstand]"); if (stand) stand.textContent = t("text.seiteVon", { n: n + 1, m: d.seiten });
-    var zur = document.querySelector('[data-k="text-seite-zurueck"]'), vor = document.querySelector('[data-k="text-seite-vor"]'), aktiv = document.activeElement;
-    if (zur) zur.disabled = n === 0;
-    if (vor) vor.disabled = n + 1 >= d.seiten;
-    // Ein gesperrter Knopf verlöre den Fokus: Er geht zum anderen.
-    if (aktiv && aktiv.disabled && (aktiv === zur || aktiv === vor)) { var anderer = aktiv === zur ? vor : zur; if (anderer && !anderer.disabled) anderer.focus(); }
-    schwebendesSetzen(d);
+  /** Ein weißes Blatt hinter dem Text, mit seiner Seitenzahl. */
+  function blattBauen(d, g, n) {
+    return h("div", { class: "ta-seitenblatt", "data-seitenblatt": String(n + 1), style: (g.quer ? "left:" : "top:") + n * g.weite + "px;width:" + g.bMm + "mm;height:" + g.hMm + "mm" },
+      seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", "data-seitenzahl": "1", style: zahlStil(g) }, String(n + 1)) : null);
   }
-  /** Blättern (Knöpfe der Statusleiste, Bild auf und Bild ab): die Seite wechselt, das Blatt steht wieder oben. */
-  function blaettern(d, schritt) {
-    var n = d.seite + schritt;
-    if (fliessend(d) || n < 0 || n >= d.seiten) return false;
-    seiteZeigen(d, n);
-    var f = document.querySelector("[data-flaeche]"); if (f) f.scrollTop = schritt < 0 ? f.scrollHeight : 0;
-    return true;
+  /** Breite und Höhe aller Blätter zusammen, mit den Lücken dazwischen (px ohne Maßstab). */
+  function stapelMass(d, g) { var w = (d.seiten - 1) * g.weite; return g.quer ? [w + g.b, g.h] : [g.b, w + g.h]; }
+  /** So viele Blätter, wie der Text Seiten hat, ohne neu zu zeichnen; dazu „Seite n von m“. */
+  function blaetterSetzen(d, g) {
+    var l = document.querySelector("[data-blaetter]");
+    if (!l) return;
+    while (l.children.length > d.seiten) l.lastChild.remove();
+    while (l.children.length < d.seiten) l.appendChild(blattBauen(d, g, l.children.length));
+    massstabSetzen(d, d.zoom || d.fit, g);
+    seiteZeigen(d, g);
   }
-  /** Das Blatt folgt der Schreibmarke: Steht sie auf einer anderen Seite, wechselt die Seite (ohne Neuaufbau). */
+  /** Die gezeigte Seite ist die in der Mitte der Fläche, wie in Word. */
+  function seiteZeigen(d, g) {
+    var f = document.querySelector("[data-flaeche]"), papier = document.querySelector("[data-papier]");
+    if (!f || !papier) return;
+    var fr = f.getBoundingClientRect(), pr = papier.getBoundingClientRect(), sc = d.zoom || d.fit;
+    var n = Math.floor((g.quer ? (fr.left + fr.right) / 2 - pr.left : (fr.top + fr.bottom) / 2 - pr.top) / (g.weite * sc));
+    d.seite = Math.max(0, Math.min(n, d.seiten - 1));
+    papier.setAttribute("data-seite", String(d.seite + 1)); papier.setAttribute("data-seiten", String(d.seiten));
+    var stand = document.querySelector("[data-seitenstand]"), text = t("text.seiteVon", { n: d.seite + 1, m: d.seiten });
+    if (stand && stand.textContent !== text) stand.textContent = text;
+  }
+  var standPlan = 0;
+  document.addEventListener("scroll", function (e) {
+    if (standPlan || !e.target.hasAttribute || !e.target.hasAttribute("data-flaeche")) return;
+    standPlan = requestAnimationFrame(function () { standPlan = 0; var d = imEditor(); if (d && !fliessend(d)) seiteZeigen(d, geo(d)); });
+  }, true);
+  /** Die Fläche folgt der Schreibmarke: Steht sie außerhalb des Blicks, etwa auf der nächsten Seite, rollt sie dorthin. */
   function markeFolgen(d, wie) {
-    if (fliessend(d)) return;
-    var m = flussMass(d), a = document.activeElement;
-    // Griff und Marke hängen links außerhalb ihrer Spalte: Sie stehen schon am Block auf der gezeigten Seite.
-    if (!m || !a || a === m.f || !m.f.contains(a) || a.closest("[data-bedien]")) return;
+    var b = document.querySelector("[data-blatt]"), a = document.activeElement;
+    if (!b || !a || a === b || !b.contains(a) || a.closest("[data-bedien]")) return;
     var sel = window.getSelection(), r = null, unten = null;
     if (sel && sel.rangeCount && sel.focusNode && a.contains(sel.focusNode)) {
       var rg = document.createRange(), kn = sel.focusNode, ab = sel.focusOffset;
       try { rg.setStart(kn, ab); rg.collapse(true); r = rg.getClientRects()[0] || null; } catch (e) { r = null; }
       /* An einem weichen Zeilenumbruch nennt die Engine für die Marke das Ende der oberen Zeile, auch wenn sie
-       * am Anfang der unteren steht (etwa nach Pfeil ab). Das folgende Zeichen zeigt die untere Zeile. */
-      if (r && kn.nodeType === 3 && ab < kn.length) { try { rg.setEnd(kn, ab + 1); unten = rg.getClientRects()[0] || null; } catch (e) { unten = null; } }
+       * am Anfang der unteren steht (etwa nach Pfeil ab). Das folgende Zeichen zeigt die untere Zeile; nach
+       * „Ende“ steht die Marke wirklich oben. */
+      if (r && wie !== "ende" && kn.nodeType === 3 && ab < kn.length) { try { rg.setEnd(kn, ab + 1); unten = rg.getClientRects()[0] || null; } catch (e) { unten = null; } }
     }
-    if (!r) r = a.getClientRects()[0];
-    if (!r) return;
-    var s = spalteVon(m, r.left), su = unten ? spalteVon(m, unten.left) : s;
-    if (su !== s) {
-      // Die Marke steht genau an einem Seitenende. Nach einem Klick bleibt die gezeigte Seite, wenn sie eine der beiden ist;
-      // nach „Ende“ steht die Marke am Ende der oberen Zeile, sonst am Anfang der unteren.
-      if (wie === "zeiger" && (s === d.seite || su === d.seite)) return;
-      if (wie !== "ende") { s = su; r = unten; }
-    }
-    if (s === d.seite || s >= d.seiten) return;
-    var vorher = r.top - m.y;
-    seiteZeigen(d, s, m);
-    // Die Marke steht jetzt auf dem gezeigten Blatt, auf derselben Höhe wie zuvor: in den Blick rücken.
-    var f = document.querySelector("[data-flaeche]");
-    if (f) { var fr = f.getBoundingClientRect(), y = flussMass(d).y + vorher; if (y < fr.top + 40) f.scrollTop -= fr.top + 40 - y; else if (y > fr.bottom - 60) f.scrollTop += y - fr.bottom + 60; }
+    r = unten || r || a.getClientRects()[0];
+    if (r) P.bereich.inBlick({ x: r.left, o: r.top, u: r.bottom });
+  }
+  /** Ein Block, der ganz außerhalb des Blicks liegt (nach Rückgängig, Verschieben, Einfügen), rückt hinein. */
+  function blockZeigen(id) {
+    var f = document.querySelector("[data-flaeche]"), z = document.querySelector("[data-blatt] " + P.auswahl("data-bid", id)), l = z ? z.getClientRects() : [];
+    if (!f || !l.length) return;
+    var fr = f.getBoundingClientRect(), da = [].some.call(l, function (r) { return r.bottom > fr.top + 8 && r.top < fr.bottom - 8 && r.right > fr.left && r.left < fr.right; });
+    if (!da) P.bereich.inBlick({ x: l[0].left, o: l[0].top, u: Math.min(l[0].bottom, l[0].top + fr.height / 2) });
   }
   /* Was außerhalb des Flusses liegt, an seinen Block setzen. Im Drucklayout sind Griff und Marke des
    * Seitenumbruchs am Fluss selbst verankert (nicht an ihrer Zeile): Ein Element, das an einem
    * umbrochenen Block hinge, würde selbst umbrochen oder zerschnitten. Dabei entsteht die Lage aller
    * Blöcke (d.lage: erste und letzte Seite) für Gliederung und Einfügen. Die Leiste des gewählten Blocks
-   * liegt über der Fläche; sie steht über dem Teil des Blocks auf der gezeigten Seite. */
+   * liegt über der Fläche, auf Höhe seines Anfangs. */
   function schwebendesSetzen(d) {
     var fl = document.querySelector("[data-flaeche]");
     if (!fl) return;
@@ -1568,10 +1623,8 @@
         if (!z.hasAttribute("data-bid")) return;
         var l = z.getClientRects();
         if (!l.length) return;
-        var a = spalteVon(m, l[0].left), e = spalteVon(m, l[l.length - 1].left), r = l[0];
-        lage[z.getAttribute("data-bid")] = [a, e];
-        if (a < d.seite && e >= d.seite) r = l[d.seite - a] || r;
-        setzen.push([z, (r.left - m.x) / m.sc, (r.top - m.y) / m.sc]);
+        lage[z.getAttribute("data-bid")] = [seiteVon(m, l[0]), seiteVon(m, l[l.length - 1])];
+        setzen.push([z, (l[0].left - m.x) / m.sc, (l[0].top - m.y) / m.sc]);
       });
       d.lage = lage;
       setzen.forEach(function (x) {
@@ -1584,7 +1637,6 @@
     var bar = fl.querySelector("[data-blockleiste]");
     if (!bar) return;
     var z = fl.querySelector("[data-blatt] " + P.auswahl("data-bid", bar.getAttribute("data-fuer"))), l = z ? z.getClientRects() : [], r = l[0] || null;
-    if (m && r) { r = null; for (var i = 0; i < l.length; i++) if (spalteVon(m, l[i].left) === d.seite) { r = l[i]; break; } }
     if (!r) { bar.removeAttribute("data-gesetzt"); return; }
     leisteLegen(bar, r, fl);
     bar.setAttribute("data-gesetzt", "1");
@@ -1613,23 +1665,22 @@
     bar.style.left = Math.max(8, (fr.left + fr.right - bar.offsetWidth) / 2) + "px";
     bar.style.top = (frei2 ? erst : dann) + "px";
   }
-  /** Nach jedem Zeichnen: Maßstab, Zahl der Seiten, dem Block (d.folgen) oder der Schreibmarke folgen, Schwebendes setzen. */
+  /** Nach jedem Zeichnen: Maßstab, Zahl der Seiten, Schwebendes, und die Fläche folgt dem Block (d.folgen) oder der Schreibmarke. */
   function blattPflegen(d) {
-    if (!fliessend(d)) einpassen(d);
-    var m = fliessend(d) ? null : flussMass(d);
-    if (!m) { d.folgen = null; d.markeFolgen = false; schwebendesSetzen(d); }
-    else {
-      seitenZaehlen(d, m);
-      var ziel = d.seite;
-      if (d.folgen) { var s = blockSeiten(d, d.folgen, m); if (s && (ziel < s[0] || ziel > s[1])) ziel = s[0]; }
-      d.folgen = null;
-      seiteZeigen(d, ziel, m);
-      if (d.markeFolgen) { d.markeFolgen = false; markeFolgen(d); }
+    var fl = fliessend(d);
+    if (!fl) einpassen(d);
+    var m = fl ? null : flussMass(d), folgen = d.folgen;
+    if (m) { seitenZaehlen(d, m); blaetterSetzen(d, m.g); }
+    schwebendesSetzen(d);
+    d.folgen = null;
+    if (folgen) blockZeigen(folgen);
+    if (d.markeFolgen) { d.markeFolgen = false; markeFolgen(d); }
+    if (m) {
       // Die Gliederung nennt die Seite jeder Überschrift: Ändert sich eine, zeichnet sie einmal neu.
       var sig = d.bloecke.map(function (b) { return b.art === "ueberschrift" && d.lage[b.id] ? d.lage[b.id][0] : ""; }).join(",");
       if (sig !== d.lageSig) { d.lageSig = sig; P.planen(); }
     }
-    // Die angesprungene Stelle rückt in den Blick, auch wenn das Blatt nach dem Zählen eine andere Seite zeigt.
+    // Die angesprungene Stelle rückt in die Mitte, auch wenn darüber noch Bilder laden.
     if (d.stelle && d.stelleBis > Date.now()) {
       var marke = document.querySelector("[data-blatt] " + P.auswahl("data-bid", d.stelle));
       if (marke) marke.scrollIntoView({ block: "center", inline: "nearest" });
@@ -1642,20 +1693,30 @@
   function einpassen(d) {
     var f = document.querySelector("[data-flaeche]"); if (!f) return;
     var r = f.getBoundingClientRect(); if (!r.width || !r.height) return;
-    var cs = getComputedStyle(f), innen = r.width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
+    var cs = getComputedStyle(f), innen = f.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 2;
     var g = geo(d);
     var vertikal = r.height - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 2;
     var fit = d.fitArt === "ganz" ? Math.max(0.05, Math.min(1.5, innen / g.b, vertikal / g.h)) : breitEinpassen() ? Math.max(0.2, Math.min(1.5, innen / g.b)) : Math.max(0.2, Math.min(innen / g.b, (r.height - 4) / g.h));
     if (Math.abs(fit - d.fit) > 0.002) {
       d.fit = fit;
-      if (!d.zoom) massstabSetzen(fit, g);
+      if (!d.zoom) massstabSetzen(d, fit, g);
     }
   }
-  /** Den Maßstab direkt setzen (ohne zusätzlichen Neuaufbau, kein Flackern): scale am Papier, nur am Bildschirm. */
-  function massstabSetzen(sc, g) {
-    var z = document.querySelector("[data-zoomwert]"), rahmen = document.querySelector("[data-blatt-rahmen][data-druck]"), papier = document.querySelector("[data-papier]");
-    if (rahmen) { rahmen.style.width = (g.b * sc) + "px"; rahmen.style.height = (g.h * sc) + "px"; }
-    if (papier) papier.style.transform = "scale(" + sc + ")";
+  /** Den Maßstab direkt setzen (ohne zusätzlichen Neuaufbau, kein Flackern): scale am Papier, nur am Bildschirm.
+   *  Was in der Mitte des Blicks stand, bleibt dort, auch auf Seite 30. */
+  function massstabSetzen(d, sc, g) {
+    var z = document.querySelector("[data-zoomwert]"), f = document.querySelector("[data-flaeche]"), rahmen = document.querySelector("[data-blatt-rahmen][data-druck]"), papier = document.querySelector("[data-papier]"), mass = stapelMass(d, g);
+    if (rahmen && papier) {
+      var alt = d.massstab, fr = f.getBoundingClientRect(), rr = rahmen.getBoundingClientRect(), y = fr.top + fr.height / 2 - rr.top, x = fr.left + fr.width / 2 - rr.left;
+      rahmen.style.width = mass[0] * sc + "px"; rahmen.style.height = mass[1] * sc + "px";
+      papier.style.width = mass[0] + "px"; papier.style.height = mass[1] + "px"; papier.style.transform = "scale(" + sc + ")";
+      if (alt && alt !== sc) {
+        rr = rahmen.getBoundingClientRect();
+        if (f.scrollTop > 0) f.scrollTop += y * sc / alt - (fr.top + fr.height / 2 - rr.top);
+        if (g.quer && f.scrollLeft > 0) f.scrollLeft += x * sc / alt - (fr.left + fr.width / 2 - rr.left);
+      }
+      d.massstab = sc;
+    }
     if (z) { z.textContent = Math.round(sc * 100) + " %"; z.setAttribute("aria-label", t(breitEinpassen() ? "textMobil.einpassen" : "text.einpassen", { p: Math.round(sc * 100) + " %" })); }
   }
   /** Plus und Minus rechnen immer vom angezeigten Zoom aus (aus 63 % wird 70 %). */
@@ -1664,9 +1725,9 @@
     d.zoom = Math.max(0.3, Math.min(2, Math.round((akt + schritt) * 10) / 10));
     P.planen();
   }
-  /* Das Blatt folgt der Schreibmarke nach Tasten und Klicks im Fluss (nicht nach jedem Neuaufbau: Wer
-   * blättert, bleibt auf seiner Seite). Bild auf und Bild ab rollen erst die Fläche und blättern dann;
-   * Strg+P druckt (drucken, unten), Strg+S speichert, F12 speichert als Word-Dokument: überall im Editor,
+  /* Die Fläche folgt der Schreibmarke nach Tasten, die sie bewegen (nicht nach jedem Neuaufbau: Wer rollt und
+   * liest, bleibt, wo er ist). Bild auf und Bild ab nehmen die Schreibmarke mit (editor_bereich.js); steht sie
+   * nicht im Text, rollen sie die Fläche. Strg+P druckt (drucken, unten), Strg+S speichert, F12 speichert als Word-Dokument: überall im Editor,
    * auch wenn der Fokus in der Werkzeugleiste oder in einer Karte steht. Schriften, die erst jetzt geladen sind, ändern den Umbruch: neu zählen. */
   function imEditor() {
     var z = P.zustand, d = z.weg && z.weg.name === "text" ? aktuellerDok(z.weg) : null;
@@ -1680,22 +1741,22 @@
     // Rückgängig und Wiederholen gelten auch, wenn der Fokus auf einem Knopf steht, etwa gleich nach „Text gestalten“.
     if (mod && !e.altKey && /^[zy]$/i.test(e.key) && !z.offen && !z.palette && ziel && ziel.closest && !ziel.closest("input, textarea, select, [contenteditable]") && !document.querySelector(".pb-modal-schleier") && !webVorschauAn(d)) { kuerzel(d, e); return; }
     if (fliessend(d) || z.offen || z.palette || !ziel || !ziel.closest) return;
-    var imBlatt = !!ziel.closest("[data-blatt]");
-    if ((e.key === "PageDown" || e.key === "PageUp") && !mod && !e.altKey && (imBlatt || ziel === document.body) && !/^(INPUT|TEXTAREA|SELECT)$/.test(ziel.tagName)) {
-      var f = document.querySelector("[data-flaeche]"), ab = e.key === "PageDown";
-      if (!f) return;
-      e.preventDefault();
-      var frei = ab ? f.scrollHeight - f.clientHeight - f.scrollTop > 2 : f.scrollTop > 2;
-      if (frei) f.scrollTop += (ab ? 1 : -1) * Math.max(80, f.clientHeight - 80); else blaettern(d, ab ? 1 : -1);
+    if (!/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(e.key)) return;
+    var ed = ziel.closest("[data-blatt] .ta-ed"), wie = e.key === "End" && !mod ? "ende" : null;
+    if (/^Page/.test(e.key) && !mod && !e.altKey && !(ed && ed._key) && (ziel === document.body || ziel.closest("[data-blatt]")) && !P.bereich.aktiv(d) && !/^(INPUT|TEXTAREA|SELECT)$/.test(ziel.tagName)) {
+      var f = document.querySelector("[data-flaeche]");
+      if (f) { e.preventDefault(); f.scrollTop += (e.key === "PageDown" ? 1 : -1) * Math.max(80, f.clientHeight - 80); }
       return;
     }
-    var wie = e.key === "End" && !mod ? "ende" : null;
-    if (imBlatt) requestAnimationFrame(function () { markeFolgen(d, wie); });
+    if (ed) requestAnimationFrame(function () { markeFolgen(d, wie); });
   }, true);
-  document.addEventListener("pointerup", function (e) {
-    var d = imEditor();
-    if (d && !fliessend(d) && e.target.closest && e.target.closest("[data-blatt]")) requestAnimationFrame(function () { markeFolgen(d, "zeiger"); });
-  }, true);
+  /** Strg und das Mausrad vergrößern wie in Word. */
+  document.addEventListener("wheel", function (e) {
+    var d = e.ctrlKey && e.target.closest && e.target.closest("[data-flaeche]") ? imEditor() : null;
+    if (!d || fliessend(d)) return;
+    e.preventDefault();
+    if (Math.abs(e.deltaY) >= 1 && Date.now() - (d.radZeit || 0) > 40) { d.radZeit = Date.now(); zoomen(d, e.deltaY < 0 ? 0.1 : -0.1); }
+  }, { capture: true, passive: false });
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { if (imEditor()) P.planen(); });
 
   window.addEventListener("resize", function () { if (P.zustand.weg && P.zustand.weg.name === "text") P.planen(); });
@@ -2145,10 +2206,16 @@
       d.titel = t("texte.ohneTitel"); geaendert(d); P.planen();
     }, 0);
   }
-  /** Stil des Flusses aus den Maßen des Blatts: die Lage im Papier (Ränder in pt) und die Spalte (px auf 1/64, siehe geo). */
-  function flussStil(g, seite) {
-    return "left:" + g.rPt[3] + "pt;top:" + g.rPt[0] + "pt;width:" + g.breite + "px;height:" + g.hoehe + "px;column-width:" + g.breite + "px;column-gap:" + g.abstand + "px;transform:translateX(" + (-seite * g.schritt) + "px)";
+  /** Die Lage des Flusses im Papier (Ränder in pt) und seine Spalte (px auf 1/64, siehe geo). */
+  function satzspiegelStil(g) { return "left:" + g.rPt[3] + "pt;top:" + g.rPt[0] + "pt;width:" + g.breite + "px;column-width:" + g.breite + "px;"; }
+  /** Stil des Flusses am Bildschirm: alle Seiten untereinander (stapelArt). */
+  function flussStil(g) {
+    var ab = g.weite - (g.quer ? g.breite : g.hoehe) + "px";
+    return satzspiegelStil(g) + (g.stapel === "reihe" ? "height:auto;column-wrap:wrap;column-height:" + g.hoehe + "px;column-gap:0px;row-gap:" + ab
+      : "height:" + g.hoehe + "px;column-gap:" + ab + (g.stapel === "achse" ? ";-webkit-column-axis:vertical" : ""));
   }
+  /** Stil des Flusses im Druckblatt: Er zeigt eine einzige Spalte, die übrigen schneidet das Blatt ab. */
+  function druckStil(g, spalte) { return satzspiegelStil(g) + "height:" + g.hoehe + "px;column-gap:" + g.abstand + "px;transform:translateX(" + (-spalte * g.schritt) + "px)"; }
   /** Die Seitenzahl steht mittig im unteren Rand (Zeile 13,5 pt); von oben gemessen, damit sie auf dem um 1 px niedrigeren Druckblatt gleich liegt. */
   function zahlStil(g) { return "top:calc(" + g.hMm + "mm - " + (g.rPt[2] / 2 + 6.75) + "pt)"; }
 
@@ -2172,7 +2239,7 @@
     var fl = fliessend(d), sc = d.zoom || d.fit, g = geo(d), nr = nummern(d), unten = handy() ? werkzeugleiste(d) : null;
     // Die Wortzahl wie in Word; auf dem Handy reicht der Platz der Statusleiste nicht.
     var n = handy() ? 0 : woerterZaehlen(d), woerter = handy() ? null : h("span", { class: "ta-woerter", "data-k": "text-woerter" }, n === 1 ? t("text.einWort") : t("text.woerter", { n: P.zahl(n) }));
-    if (webVorschauAn(d)) return { blaettern: null, zoom: null, woerter: woerter, knoten: h("div", { class: "ta-editor", "data-vorschau": "1" },
+    if (webVorschauAn(d)) return { seiten: null, zoom: null, woerter: woerter, knoten: h("div", { class: "ta-editor", "data-vorschau": "1" },
       P.editor.vorschau({ src: P.websitePortal ? P.websitePortal.entwurf(webVorschauPfad(d)) : null }), unten) };
     var titel = feld(d, "titel", {
       klasse: "ta-titel", platzhalter: t("text.pTitel"), name: t("text.pTitel"), text: d.titel, lang: textSprache(d), einzeilig: true,
@@ -2180,34 +2247,35 @@
       vorher: schnappschuss(d, "titel"),
       onFokus: function () { if (d.fokusBlock) { d.fokusBlock = null; P.planen(); } },
       onKey: tasten(d, null, {
-        enter: function () { var b = d.bloecke[0]; if (ersteTaste(b)) fokussieren(d, b.id, ersteTaste(b), 0); else einfuegen(d, "absatz", 0); },
+        // Wie in Word beginnt unter dem Titel eine neue Zeile; eine leere steht dort bei einem neuen Text schon. Auf einer
+        // Seite der Website führt Enter zum ersten Baustein.
+        enter: function () { var b = d.bloecke[0], k = ersteTaste(b); if (k && (unbeschrieben(b) || ohneDruck(d))) fokussieren(d, b.id, k, 0); else einfuegen(d, "absatz", 0); },
         unten: function () { var b = d.bloecke[0]; if (!ersteTaste(b)) return springen(d, b, 1); wandern(d, b.id, ersteTaste(b), 0); }
       })
     }, false);
     titel.addEventListener("blur", titelBlur);
     // Der Titel und die Zeilen bleiben im Dokument stehen, auch wenn die Seite rundherum neu entsteht (P.halten).
-    var inhalt = [titel, ortZeile(d), zeilenHolen(d, nr)], rahmen;
+    var inhalt = [titel, ortZeile(d), zeilenHolen(d, nr)], allein = d.bloecke.length === 1 ? "1" : null, rahmen;
     if (fl) rahmen = h("div", { class: "ta-blatt-rahmen", "data-blatt-rahmen": "1", "data-fliessend": "1", "data-website": P.abschnitte.blatt(d) },
-      P.halten(h("div", { class: "ta-blatt", "data-blatt": "1", "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, role: "group", "aria-label": t("textMobil.text") }), "text:" + d.id + ":web", inhalt));
+      P.halten(h("div", { class: "ta-blatt", "data-blatt": "1", "data-allein": allein, "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, role: "group", "aria-label": t("textMobil.text") }), "text:" + d.id + ":web", inhalt));
     else {
       d.seite = Math.max(0, Math.min(d.seite, d.seiten - 1));
-      /* Der Rahmen hat die Größe des Papiers im Maßstab und schneidet die übrigen Seiten ab. Die Engine
-       * darf ihn nie rollen (etwa zur Schreibmarke auf einer anderen Seite): Das Blatt wechselt markeFolgen. */
-      rahmen = h("div", { class: "ta-blatt-rahmen", "data-blatt-rahmen": "1", "data-druck": "1", style: "width:" + (g.b * sc) + "px;height:" + (g.h * sc) + "px",
+      var mass = stapelMass(d, g), blaetter = [];
+      for (var i = 0; i < d.seiten; i++) blaetter.push(blattBauen(d, g, i));
+      // Der Rahmen hat die Größe aller Blätter im Maßstab; was über das Papier hinausragt, schneidet er ab.
+      rahmen = h("div", { class: "ta-blatt-rahmen", "data-blatt-rahmen": "1", "data-druck": "1", style: "width:" + (mass[0] * sc) + "px;height:" + (mass[1] * sc) + "px",
         onScroll: function (e) { var x = e.currentTarget; if (x.scrollLeft) x.scrollLeft = 0; if (x.scrollTop) x.scrollTop = 0; } },
-        h("div", { class: "ta-papier", "data-papier": "1", "data-seite": String(d.seite + 1), "data-seiten": String(d.seiten), style: "width:" + g.bMm + "mm;height:" + g.hMm + "mm;transform:scale(" + sc + ")" },
-          P.halten(h("div", { class: "ta-blatt ta-fluss", "data-blatt": "1", "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, "data-fluss": "1", role: "group", "aria-label": t("text.seite", { n: d.seite + 1 }), style: flussStil(g, d.seite) }), "text:" + d.id + ":druck",
+        h("div", { class: "ta-papier", "data-papier": "1", "data-stapel": g.stapel, "data-seite": String(d.seite + 1), "data-seiten": String(d.seiten), style: "width:" + mass[0] + "px;height:" + mass[1] + "px;transform:scale(" + sc + ")" },
+          h("div", { class: "ta-blaetter", "data-blaetter": "1", "data-bleibt-gleich": "1", "aria-hidden": "true" }, blaetter),
+          P.halten(h("div", { class: "ta-blatt ta-fluss", "data-blatt": "1", "data-allein": allein, "data-k": "text-blatt", tabindex: P.bereich.aktiv(d) ? "-1" : null, "data-fluss": "1", role: "group", "aria-label": t("textMobil.text"), style: flussStil(g) }), "text:" + d.id + ":druck",
             // Dieselbe Marke, nicht eine neue: Sonst setzt WebKit das Ende des Flusses bei jedem Zeichnen noch einmal.
-            [inhalt, P.bleibend("text-flussende", function () { return h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" }); })]),
-          seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", "data-seitenzahl": "1", "data-bleibt-gleich": "1", "aria-hidden": "true", style: zahlStil(g) }, String(d.seite + 1)) : null));
+            [inhalt, P.bleibend("text-flussende", function () { return h("span", { class: "ta-flussende", "data-flussende": "1", "aria-hidden": "true" }); })])));
     }
     var leiste = blockLeiste(d);
 
     var pz = Math.round(sc * 100) + " %";
-    var blaetterKnoepfe = fl ? null : h("span", { class: "ta-blaettern", role: "group", "aria-label": t("textSeite.seiten") },
-      h("button", { class: "btn btn-ghost btn-icon ta-seitenknopf", type: "button", title: t("text.vorherige"), "aria-label": t("text.vorherige"), "data-k": "text-seite-zurueck", disabled: d.seite === 0 || null, onClick: function () { blaettern(d, -1); } }, icon("caret-left")),
-      h("span", { class: "ta-seite-von", "data-seitenstand": "1", "aria-live": "polite" }, t("text.seiteVon", { n: d.seite + 1, m: d.seiten })),
-      h("button", { class: "btn btn-ghost btn-icon ta-seitenknopf", type: "button", title: t("text.naechste"), "aria-label": t("text.naechste"), "data-k": "text-seite-vor", disabled: d.seite + 1 >= d.seiten || null, onClick: function () { blaettern(d, 1); } }, icon("caret-right")));
+    // „Seite n von m“ folgt dem Rollen (seiteZeigen). Zum Blättern braucht es keinen Knopf: Alle Seiten stehen untereinander.
+    var seitenstand = fl ? null : h("span", { class: "ta-seite-von", "data-seitenstand": "1" }, t("text.seiteVon", { n: d.seite + 1, m: d.seiten }));
     var zoom = fl ? null : h("span", { class: "ta-zoomgruppe", role: "group", "aria-label": t("textSeite.zoom") },
       h("button", { class: "ta-zoom", type: "button", title: t("text.verkleinern"), "aria-label": t("text.verkleinern"), "data-k": "text-zoom-raus", onClick: function () { zoomen(d, -0.1); } }, icon("magnifying-glass-minus")),
       h("button", { class: "ta-zoom ta-zoomwert", type: "button", "data-zoomwert": "1", "data-k": "text-zoom-wert", "aria-pressed": String(!d.zoom), title: t("textMobil.einpassen", { p: pz }), "aria-label": t("textMobil.einpassen", { p: pz }), onClick: function () { d.zoom = null; d.fitArt="breite"; P.planen(); } }, pz),
@@ -2216,7 +2284,7 @@
 
     P.danach(function () { blattPflegen(d); });
     return {
-      blaettern: blaetterKnoepfe, zoom: zoom, woerter: woerter,
+      seiten: seitenstand, zoom: zoom, woerter: woerter,
       knoten: h("div", { class: "ta-editor", "data-fliessend": fl ? "1" : null },
         h("div", { class: "ta-flaeche", "data-flaeche": "1", "data-scroll": "text-flaeche:" + d.id }, rahmen, leiste),
         // Auf dem Handy steht die Werkzeugleiste unten, über der Bildschirmtastatur.
@@ -2274,18 +2342,19 @@
     var g = m.g, papier = m.f.parentNode, zoom = papier.style.transform, teile = [];
     papier.style.transform = "none";
     var fr = m.f.getBoundingClientRect();
-    function spalte(r) { return Math.max(0, Math.round((r.left - fr.left) / g.schritt)); }
+    var flach = { g: g, sc: 1, x: fr.left, y: fr.top };
+    function seite(r) { return seiteVon(flach, r); }
     [].forEach.call(m.f.children, function (el) {
       if (!el.matches(".ta-titel, .ta-zeile")) return;
       var l = el.getClientRects();
-      if (l.length) teile.push({ el: el, von: spalte(l[0]), bis: spalte(l[l.length - 1]), oben: Math.max(0, Math.round((l[0].top - fr.top) * 64) / 64) });
+      if (l.length) teile.push({ el: el, von: seite(l[0]), bis: seite(l[l.length - 1]), oben: Math.max(0, Math.round((l[0].top - fr.top - (g.quer ? 0 : seite(l[0]) * g.weite)) * 64) / 64) });
     });
-    var er = m.f.querySelector("[data-flussende]").getClientRects()[0], seiten = er ? spalte(er) + 1 : 1, blaetter = [];
+    var er = m.f.querySelector("[data-flussende]").getClientRects()[0], seiten = er ? seite(er) + 1 : 1, blaetter = [];
     papier.style.transform = zoom;
     for (var p = 0; p < seiten; p++) {
       var l = teile.filter(function (x) { return x.von <= p && x.bis >= p; }), erster = l[0];
       blaetter.push(h("div", { class: "ta-druckblatt ta-papier", "data-druckblatt": String(p + 1), style: "width:" + g.bMm + "mm;height:calc(" + g.hMm + "mm - 1px)" },
-        h("div", { class: "ta-fluss", style: flussStil(g, erster ? p - erster.von : 0) },
+        h("div", { class: "ta-fluss", style: druckStil(g, erster ? p - erster.von : 0) },
           erster && erster.oben ? h("div", { style: "height:" + erster.oben + "px" }) : null,
           l.map(function (x) { return druckKlon(x.el); })),
         seiteEin(d).seitenzahlen ? h("span", { class: "ta-seitenzahl", style: zahlStil(g) }, String(p + 1)) : null));
@@ -2591,7 +2660,7 @@
       rechts: { leiste: true, offen: false, name: t("ang.leiste"), k: "text-angaben-spalte",
         kopf: function (form) { return form === "offen" ? h("h2", { class: "ta-ang-kopf" }, t("ang.leiste")) : null; },
         inhalt: function () { return angabenFeld(d); } },
-      status: { links: [ed.blaettern, ed.woerter], rechts: [seitenAnsicht(d), ed.zoom, speicherAktionen(d)] },
+      status: { links: [ed.seiten, ed.woerter], rechts: [seitenAnsicht(d), ed.zoom, speicherAktionen(d)] },
       inhalt: [vorne, handy() ? null : werkzeugleiste(d), ed.knoten]
     };
   }
@@ -2600,7 +2669,7 @@
     sichern: sichern, rueckgaengig: rueckgaengig, geaendert: nachEingabe, fokussieren: fokussieren, wandern: wandern, springen: springen, blockOhneFeld: blockOhneFeld, kuerzel: kuerzel,
     imEditor: function () { var d = imEditor(); return d && d.status === "ok" && !webVorschauAn(d) ? d : null; },
     zeile: zeile, nummern: nummern, textSprache: textSprache,
-    fliessend: fliessend, flussMass: flussMass, spalteVon: spalteVon, seiteZeigen: seiteZeigen, spaeterZeichnen: spaeterZeichnen };
+    fliessend: fliessend, flussMass: flussMass, seiteVon: seiteVon, spaeterZeichnen: spaeterZeichnen };
   P.bereich.anbinden(kern); P.ablage.anbinden(kern); P.gestalten.anbinden(kern);
   // Wege der früheren Teile (bis Etappe 2d eigene Seiten) führen in den Editor.
   var ALTE_TEILE = ["einordnung", "versionen", "veroeffentlichen", "einstellungen"];

@@ -1,7 +1,8 @@
 # Python-Pakete der Browserabläufe (CI: pip install --require-hashes -r …). Prüfsummen der Räder
 # für CPython 3.12 unter Linux x86_64 (ubuntu-24.04), gegen die Angaben von PyPI geprüft.
-playwright==1.56.0 \
-    --hash=sha256:404be089b49d94bc4c1fe0dfb07664bda5ffe87789034a03bffb884489bdfb5c
+# Chromium 153 und WebKit 26.6: Das Drucklayout braucht `column-wrap` (Chromium ab 145), das auch WebView2 hat.
+playwright==1.63.0 \
+    --hash=sha256:ad21bc07516b187965a7521c5cf0df0bd657b17482eaad74335272d35a2b07de
 greenlet==3.2.5 \
     --hash=sha256:45fcea7b697b91290b36eafc12fff479aca6ba6500d98ef6f34d5634c7119cbe
 pyee==13.0.1 \

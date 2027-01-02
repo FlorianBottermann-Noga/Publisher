@@ -332,7 +332,7 @@ impl Leser<'_> {
                                 a.ende();
                                 let rest = a.mit_eigenschaften();
                                 let fertig = std::mem::replace(a, rest);
-                                self.aus.absatz(fertig);
+                                self.aus.rest(fertig);
                                 self.aus.umbruch();
                                 if let Some(l) = link.as_mut() { l.0 = 0; }
                             } else {
@@ -560,6 +560,16 @@ mod tests {
         let zitate = |erste: Value| ohne_ids(&lesen(&docx::schreiben("", &[b("zitat", "Eins", erste), b("zitat", "Zwei", Value::Null)], &Bilder::new(), Seite::default()).unwrap()).unwrap().bloecke);
         assert_eq!(zitate(Value::Null), ohne_ids(&[b("zitat", "Eins\nZwei", Value::Null)]));
         assert_eq!(zitate(json!({ "von": "Sam Beispiel" })), ohne_ids(&[b("zitat", "Eins", json!({ "von": "Sam Beispiel" })), b("zitat", "Zwei", Value::Null)]));
+    }
+
+    /// Eine mit Enter nach unten geschobene Überschrift steht nach dem Speichern als Word-Datei und dem Öffnen noch dort.
+    #[test]
+    fn leere_zeilen_hin_und_zurueck() {
+        let mut bloecke = vec![b("absatz", "Hinweise", Value::Null)];
+        bloecke.extend((0..12).map(|_| b("absatz", "", Value::Null)));
+        bloecke.extend([b("ueberschrift", "Aufgabe 1", json!({ "ebene": 2 })), b("absatz", "", Value::Null), b("tabelle", "a\tb", Value::Null), b("absatz", "Danach", Value::Null)]);
+        let g = lesen(&docx::schreiben("Klausur", &bloecke, &Bilder::new(), Seite::default()).unwrap()).unwrap();
+        assert_eq!(ohne_ids(&g.bloecke), ohne_ids(&bloecke));
     }
 
     /// Kopf- und Fußzeilen kommen nicht mit; gemeldet wird das nur, wenn dort eigener Text steht.
