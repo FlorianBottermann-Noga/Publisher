@@ -317,7 +317,7 @@ Ab 1.6.0 fasst es auch Abschnitte zusammen, die schon eine Überschrift haben (g
 - `paare`: dasselbe in schlichtem Text, gleich unter einer Überschrift im Wechsel ein Name (bis drei Wörter) und
   ein kurzer Absatz.
 - `einleitung`: ein kurzer erster Absatz über der ersten Überschrift wird ein Infokasten, wenn danach noch eine
-  Überschrift folgt. Ein Gruß, Kapitel oder eine eigene „Einleitung“ schließen das aus.
+  Überschrift folgt. Steht der Titel als einzige „Überschrift 1“ im Text, wie oft in Word, zählt der Absatz darunter. Ein Gruß, Kapitel oder eine eigene „Einleitung“ schließen das aus.
 
 - **Jedes Wort bleibt.** Weg fallen nur Zeichen der Gliederung, die der Baustein selbst zeichnet. Formate, Links
   und Fußnoten wandern mit; stimmt die Zahl der Fußnoten danach nicht, gilt die Regel dort nicht.

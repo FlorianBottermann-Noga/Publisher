@@ -497,9 +497,13 @@
   /** Der erste kurze Absatz über der ersten Überschrift leitet ein, wenn danach noch weitere Überschriften folgen. Kommt
    *  nach allen anderen Regeln, denn erst dann steht fest, was eine Überschrift ist. */
   function einleitung(w, o) {
-    var z = w.z, i = w.titelDa ? 1 : 0, x = z[i];
+    var z = w.z, i = w.titelDa ? 1 : 0, x;
+    // In einem Word-Dokument steht der Titel oft als einzige „Überschrift 1“ oben im Text.
+    var oben = stufe(w, i) === 1 && z.filter(function (y, k) { return stufe(w, k) === 1; }).length === 1;
+    if (oben) i++;
+    x = z[i];
     function kopfAn(k) { return !!(w.kopf[k] || stufe(w, k)); }
-    if (!w.titelDa && !o.titel || !x || x.fest || x.teil || w.belegt[i] || !istSatz(x) || x.t.length > 320 || woerter(x.t) < 5 || /[:?]$/.test(x.t)) return null;
+    if (!w.titelDa && !o.titel && !oben || !x || x.fest || x.teil || w.belegt[i] || !istSatz(x) || x.t.length > 320 || woerter(x.t) < 5 || /[:?]$/.test(x.t)) return null;
     if (/^["„“«»–—-]/.test(x.t) || GRUSS.test(x.t) || NEBENBEI.test(x.t) || KONTAKT.test(x.t) || !kopfAn(i + 1) || !z.some(function (y, k) { return k > i + 1 && kopfAn(k); })) return null;
     // Ein Manuskript mit Kapiteln oder ein Bericht mit eigener „Einleitung“ braucht keine zweite.
     if (z.some(function (y) { return KAPITEL.test(y.t) || EINSTIEG.test(y.t.replace(/^(?:#{1,6}|\d{1,2}[.)]?)\s+/, "")); })) return null;

@@ -669,7 +669,7 @@ REGELN = [
     ("2019 gründeten wir den Verein mit sieben Leuten.|2021 kamen die Beete dazu, und es wurde voll.|2023 feierten wir das erste große Fest am Kanal.", "x", "absatz absatz absatz"),
     ("- Ein einzelner Strich am Anfang.|Dann ein Satz ohne Strich.", "x", "absatz absatz"),
 ]
-# Text, der schon Überschriften hat (ab 1.6.0): „²“ und „³“ stehen für eine gesetzte Überschrift der Stufe 2 und 3.
+# Text, der schon Überschriften hat (ab 1.6.0): „¹“, „²“ und „³“ stehen für eine gesetzte Überschrift der Stufe 1 bis 3.
 PROJEKTE = ("In meiner Freizeit baue ich Möbel für kleine Räume. Jedes Stück gibt es nur einmal.|²Die Stücke|³Klapptisch|Ein Tisch, der an der Wand verschwindet. Aus Eiche.|³Regal|Ein Regal ohne Schrauben. Aus Esche.|"
             "³Hocker|Ein Hocker, der auch Leiter ist. Aus Buche.|²Was Maßarbeit bedeutet|Am Anfang steht der Raum. Ich messe ihn aus und zeichne, was hineinpasst. Erst dann kaufe ich Holz.")
 P_FERTIG = "infokasten ueberschrift2 karten3 ueberschrift2 absatz"
@@ -696,6 +696,10 @@ REGELN += [
     ("²So geht es|³Schritt 1: Anfragen|Schreib uns kurz.|³Schritt 2: Treffen|Wir sprechen eine halbe Stunde.|²Danach|Dann geht es los mit dem Bau.", "x", "ueberschrift2 zeitleiste2 ueberschrift2 absatz"),
     ("²Directions|³1. Mix|Stir the flour and the eggs.|³2. Bake|Leave it in the oven for an hour.", "x", "ueberschrift2 zeitleiste2"),
     ("²1. Lage|Der Hof liegt am Kanal.|²2. Geschichte|Er ist über hundert Jahre alt.", "x", "ueberschrift2 absatz ueberschrift2 absatz"),
+    # Ein Word-Dokument trägt seinen Titel oft als einzige „Überschrift 1“ im Text. Mehrere davon sind Kapitel.
+    ("¹Möbel nach Maß|" + PROJEKTE, "x", "ueberschrift1 " + P_FERTIG),
+    ("¹Möbel nach Maß|" + PROJEKTE, "", "ueberschrift1 " + P_FERTIG),
+    ("¹Der Anfang|Es regnet schon den ganzen Tag lang.|²Am Kanal|Alle warten auf die Sonne.|¹Das Ende|Am Abend hört der Regen auf.", "x", "ueberschrift1 absatz ueberschrift2 absatz ueberschrift1 absatz"),
     # Keine Einleitung: ein Buch, ein Bericht mit eigener „Einleitung“, ein Gruß, ein Text mit nur einer Überschrift.
     ("Ein kurzer erster Absatz vor dem Buch.|²Kapitel 1|Es regnet den ganzen Tag.|²Kapitel 2|Es regnet immer noch.", "x", "absatz ueberschrift2 absatz ueberschrift2 absatz"),
     ("Dieser Bericht vergleicht drei Höfe.|²1. Einleitung|Höfe heizen sich im Sommer auf.|²2. Methode|Wir haben drei Höfe verglichen.", "x", "absatz ueberschrift2 absatz ueberschrift2 absatz"),
@@ -703,13 +707,13 @@ REGELN += [
     ("Ein kurzer erster Absatz über den Garten.|²Anfahrt|Die Linie 4 hält direkt am Tor.", "x", "absatz ueberschrift2 absatz"),
 ]
 REGELN_JS = r"""faelle => faelle.map(([text, titel]) => {
-  const klar = text.replace(/\\\|/g, '\u0001').replace(/\|/g, '\n').replace(/\u0001/g, '|'), bl = klar.split('\n').filter(z => z.trim()).map((z, i) => /^[²³]/.test(z) ? { id: 'b' + i, art: 'ueberschrift', text: z.slice(1), daten: { ebene: z[0] === '²' ? 2 : 3 } }
+  const klar = text.replace(/\\\|/g, '\u0001').replace(/\|/g, '\n').replace(/\u0001/g, '|'), bl = klar.split('\n').filter(z => z.trim()).map((z, i) => /^[¹²³]/.test(z) ? { id: 'b' + i, art: 'ueberschrift', text: z.slice(1), daten: { ebene: ' ¹²³'.indexOf(z[0]) } }
     : { id: 'b' + i, art: 'absatz', text: z, daten: {} });
   const vorher = JSON.stringify(bl); P.gestalten.eingefuegt(klar);
   const e = P.gestalten.anwenden(P.gestalten.lesen(bl, { titel })); P.gestalten.eingefuegt('');
   const worte = s => (s.match(/[\p{L}\p{N}]+/gu) || []).sort(), werte = b => (b.daten.eintraege || []).map(x => Object.values(x).join(' ')).join(' ');
   // Jedes Wort bleibt, jedes genau einmal; weg fallen dürfen nur Nummern („1.“, „Schritt 1:“), das x im Kästchen und die Adresse eines Links.
-  const alt = worte(klar.replace(/\]\(https?:[^)]*\)/g, ']').replace(/^[²³]/gm, '').replace(/^(Schritt \d+: |\d+[.)] |- \[x\])/gm, '')), neu = worte([e.titel || ''].concat(e.bloecke.map(b => [b.art === 'ueberschrift' ? b.text.replace(/^\d+\. /, '') : b.text, b.daten.von || '', werte(b)].join(' '))).join(' '));
+  const alt = worte(klar.replace(/\]\(https?:[^)]*\)/g, ']').replace(/^[¹²³]/gm, '').replace(/^(Schritt \d+: |\d+[.)] |- \[x\])/gm, '')), neu = worte([e.titel || ''].concat(e.bloecke.map(b => [b.art === 'ueberschrift' ? b.text.replace(/^\d+\. /, '') : b.text, b.daten.von || '', werte(b)].join(' '))).join(' '));
   return [(e.titel ? 'T ' : '') + e.bloecke.map(b => b.daten.nummeriert ? 'nummer' : b.art + (b.daten.ebene || (b.daten.eintraege || []).length || (/^(schritte|checkliste)$/.test(b.art) ? b.text.split('\n').length : ''))).join(' '), alt.join(' ') === neu.join(' '), JSON.stringify(bl) === vorher];
 })"""
 
