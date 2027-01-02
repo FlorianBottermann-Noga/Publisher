@@ -7,7 +7,7 @@ Jeder Teil in TEILE läuft in eigenen Browserkontexten mit den Beispieldaten der
 import json, re
 from playwright.async_api import expect
 from .gemeinsam import (angaben_oeffnen, baustein_einfuegen, bereit, formatvorlage, leiste_messen, leiste_pruefen_breite, versionen_oeffnen, warte_bis, werkzeug, palette_oeffnen, krumen_sind, nav_leiste, TASTATUR_JS, TEXTKONTRAST_JS, ZIELE_JS, adresse, fotopfad, kasten,
-    ohne_waagrecht, ruhig, schritt, text_von, texte_ansicht, texte_ansichten,
+    ohne_waagrecht, ruhig, schritt, sichtbare, text_von, texte_ansicht, texte_ansichten,
     ueberlappung, warte_auf, zustand)
 
 
@@ -470,7 +470,7 @@ async def editor_handy_032(b, basis):
         # Ohne Seitenkopf und Werkzeugzeile: In der Statusleiste stehen der Speicherstand und ganz rechts der
         # Klappknopf der rechten Seitenleiste; Rückgängig und Vollbild sind in der Werkzeugleiste.
         await expect(p.locator(".ta-seite > .pb-werkzeuge, .ta-seite > .pb-seitenkopf, aside.pb-rleiste")).to_have_count(0)
-        reihe = await p.locator(".ta-seite .pb-statusleiste button").evaluate_all("l => l.filter(x => x.getClientRects().length).map(x => x.dataset.k)")
+        reihe = await sichtbare(p, ".ta-seite .pb-statusleiste button", "x => x.dataset.k")
         assert reihe == ["text-speichern", "text-kontext-knopf"], (breite, reihe)
         await expect(baustein).to_have_accessible_name("Einfügen")
         await foto("handy-%d-blatt" % breite)

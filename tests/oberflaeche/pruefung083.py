@@ -32,6 +32,7 @@ Bricht beim ersten Fehler ab (Exitcode 1).
 """
 import asyncio, functools, http.server, json, os, re, shutil, subprocess, sys, threading
 from playwright.async_api import async_playwright, expect
+from ablauf_bereiche.gemeinsam import sichtbare
 
 WURZEL = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 DIST = os.path.join(WURZEL, "dist-vorschau")
@@ -475,7 +476,7 @@ async def handy(browser, basis):
     for weg, sel in [("/admin/schreibwerkstatt/einordnung", '.kat-zeile [data-k^="tax-mehr-"], [data-k="tax-neu-kategorie"], [data-k="tax-hinzu-kategorie"], [data-k="tax-fenster-zu"]'), ("/admin/schreibwerkstatt/texte", ":is(button, a).pb-begriffslabel, .tx-feld"), ("/admin/bibliothek", ".bib-ordner a, a.bib-ordner, .bib-zeile-haupt"),
                      ("/admin/bibliothek", '[data-k="bib-ordner-neu-knopf"], [data-k="bib-hinzu"]')]:
         await s.geh(weg)
-        gemessen = await s.p.locator(sel).evaluate_all("l => l.filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return [e.className, r.width, r.height]; })")
+        gemessen = await sichtbare(s.p, sel, "e => { const r = e.getBoundingClientRect(); return [e.className, r.width, r.height]; }")
         # Ein Weg, der die Elemente nicht (mehr) zeigt, prüft sonst still nichts.
         assert gemessen, ("OB-14: nichts zu messen", weg, sel)
         for b in gemessen:

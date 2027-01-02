@@ -497,6 +497,13 @@ async def bereit(p):
     await expect(p.locator(".pb-laden")).to_have_count(0)
 
 
+async def sichtbare(p, sel, je):
+    """Was die Funktion `je` (JavaScript) zu jedem sichtbaren Element von `sel` liefert, in einem Schritt geholt.
+    `evaluate_all` sucht und misst getrennt: Zeichnet die Oberfläche dazwischen neu, misst es die schon
+    ersetzten Elemente und findet nichts."""
+    return await p.evaluate("sel => [...document.querySelectorAll(sel)].filter(e => e.getClientRects().length).map(%s)" % je, sel)
+
+
 async def ruhig(loc):
     """Wartet, bis die Einblendung eines Elements (Animation) fertig ist, damit die Messung die Endlage trifft."""
     # Zeichnet die Oberfläche währenddessen neu, bricht die Animation ab; das zählt als fertig.
