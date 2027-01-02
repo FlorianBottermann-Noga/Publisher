@@ -536,11 +536,14 @@ async def gestalten(b):
     """„Text gestalten …“ (ab 1.5.0) am echten Kern: Was die Regeln bauen, nimmt text_anlegen an und gibt es unverändert zurück."""
     zeilen = ["# Der Garten", "Ein **kurzer** Text mit [Link](https://beispiel.example.org/a).", "## Zahlen und Fakten", "46 Menschen", "18 Hochbeete", "## Geschichte", "2019: Die Idee", "2021: Erste Beete",
               "2023: Eröffnung", "- Tomaten", "- **Bohnen**", "1. Eins", "2. Zwei", "- [ ] Saatgut", "- [x] Beete", "***", "| Tag | Zeit |", "|---|---|", "| **Mo** | 9 |", "> Ein Satz aus dem Garten.", "> – Kim Beispiel",
-              "Schritt 1: Erde lockern", "Schritt 2: Samen legen", "Hinweis: Das Wasser ist kein Trinkwasser.", "F: Kostet das etwas?", "A: Nein.", "F: Darf mein Hund mit?", "A: Ja, an der Leine."]
+              "Schritt 1: Erde lockern", "Schritt 2: Samen legen", "Hinweis: Das Wasser ist kein Trinkwasser.", "F: Kostet das etwas?", "A: Nein.", "F: Darf mein Hund mit?", "A: Ja, an der Leine.",
+              "## Das Team", "### **Alex** Beispiel", "Leitet die [Werkstatt](https://beispiel.example.org/w).", "### Kim Beispiel", "Kümmert sich um die Kurse.", "### Robin Beispiel", "Macht die **Buchhaltung**.",
+              "## So geht es", "### Schritt 1: Anfragen", "Schreib uns kurz.", "### Schritt 2: Treffen", "Wir sprechen **eine** halbe Stunde."]
     x = await b.p.evaluate("""z => { const e = P.gestalten.anwenden(P.gestalten.lesen(z.map((t, i) => ({ id: 'g' + i, art: 'absatz', text: t, daten: {} })), { titel: '' }));
       return { titel: e.titel, bloecke: e.bloecke.map(b => ({ art: b.art, text: b.text, daten: b.daten })) }; }""", zeilen)
     arten = [y["art"] for y in x["bloecke"]]
-    assert arten == ["absatz", "ueberschrift", "kennzahlen", "ueberschrift", "zeitleiste", "liste", "liste", "liste", "liste", "checkliste", "trennlinie", "tabelle", "zitat", "schritte", "infokasten", "fragen"], arten
+    assert arten == ["infokasten", "ueberschrift", "kennzahlen", "ueberschrift", "zeitleiste", "liste", "liste", "liste", "liste", "checkliste", "trennlinie", "tabelle", "zitat", "schritte", "infokasten", "fragen",
+                     "ueberschrift", "karten", "ueberschrift", "zeitleiste"], arten
     r = await b.befehl("text_anlegen", x)
     assert "ok" in r, r
     r = await b.befehl("text_lesen", {"id": r["ok"]["id"]})

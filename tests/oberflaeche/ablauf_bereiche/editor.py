@@ -4,6 +4,7 @@ Jeder Teil in TEILE läuft in einem eigenen Browserkontext mit den Beispieldaten
 und lässt sich einzeln starten: `python3 tests/oberflaeche/ablauf.py --nur <teil>`.
 """
 import random
+import re
 from playwright.async_api import expect
 from .gemeinsam import adresse, bereit, schritt
 
@@ -627,11 +628,11 @@ GARTEN = ("Der Garten am Kanal|Hinter der alten Spedition lagen jahrelang nur Sc
 MARKDOWN = ("# Der Garten|Ein **kurzer** Text mit [Link](https://beispiel.example.org/a_b).|## Zahlen und Fakten|46 Menschen|18 Hochbeete|### Geschichte|2019: Die Idee|2021: Erste Beete|2023: Eröffnung|"
             "- Tomaten|- **Bohnen**|1. Eins|2. Zwei|- [ ] Saatgut|- [x] Beete|***|\\| Tag \\| Zeit \\||\\|---\\|---\\||\\| Mo \\| 9 \\||> Ein Satz aus dem Garten.|> – Kim Beispiel")
 REGELN = [
-    (GARTEN, "", "T absatz ueberschrift2 absatz ueberschrift2 schritte3 infokasten ueberschrift2 fragen3"),
+    (GARTEN, "", "T infokasten ueberschrift2 absatz ueberschrift2 schritte3 infokasten ueberschrift2 fragen3"),
     (GARTEN, "Anderer Titel", "ueberschrift2 absatz ueberschrift2 absatz ueberschrift2 schritte3 infokasten ueberschrift2 fragen3"),
-    (MARKDOWN, "", "T absatz ueberschrift2 kennzahlen2 ueberschrift3 zeitleiste3 liste liste nummer nummer checkliste2 trennlinie tabelle zitat"),
+    (MARKDOWN, "", "T infokasten ueberschrift2 kennzahlen2 ueberschrift3 zeitleiste3 liste liste nummer nummer checkliste2 trennlinie tabelle zitat"),
     ("Apfelkuchen|Ein einfacher Kuchen für den Nachmittag.|Zutaten|200 g Mehl|3 Eier|1 Prise Salz|Zubereitung|1. Den Ofen vorheizen.|2. Alles verrühren.|Tipp: Mit Zimt schmeckt er noch besser.", "",
-     "T absatz ueberschrift2 liste liste liste ueberschrift2 schritte2 infokasten"),
+     "T infokasten ueberschrift2 liste liste liste ueberschrift2 schritte2 infokasten"),
     ("1. Einleitung|Das ist der erste Abschnitt dieses Texts.|1.1 Ziel|Wir wollen etwas erreichen.|2. Schluss|Das war es schon wieder.", "x", "ueberschrift2 absatz ueberschrift3 absatz ueberschrift2 absatz"),
     ("Häufige Fragen|Kostet das etwas?|Nein, es ist frei.|Darf mein Hund mit?|Ja, an der Leine.|Aber nicht in die Beete.|Und im Winter?|Dann ruht der Garten.", "x", "ueberschrift2 fragen3"),
     ("Programm|10:00 Uhr Begrüßung|10:30 – 12:00 Uhr Workshops|12:00 Uhr Mittagessen", "x", "ueberschrift2 zeitleiste3"),
@@ -668,13 +669,47 @@ REGELN = [
     ("2019 gründeten wir den Verein mit sieben Leuten.|2021 kamen die Beete dazu, und es wurde voll.|2023 feierten wir das erste große Fest am Kanal.", "x", "absatz absatz absatz"),
     ("- Ein einzelner Strich am Anfang.|Dann ein Satz ohne Strich.", "x", "absatz absatz"),
 ]
+# Text, der schon Überschriften hat (ab 1.6.0): „²“ und „³“ stehen für eine gesetzte Überschrift der Stufe 2 und 3.
+PROJEKTE = ("In meiner Freizeit baue ich Möbel für kleine Räume. Jedes Stück gibt es nur einmal.|²Die Stücke|³Klapptisch|Ein Tisch, der an der Wand verschwindet. Aus Eiche.|³Regal|Ein Regal ohne Schrauben. Aus Esche.|"
+            "³Hocker|Ein Hocker, der auch Leiter ist. Aus Buche.|²Was Maßarbeit bedeutet|Am Anfang steht der Raum. Ich messe ihn aus und zeichne, was hineinpasst. Erst dann kaufe ich Holz.")
+P_FERTIG = "infokasten ueberschrift2 karten3 ueberschrift2 absatz"
+P_BLEIBT = "infokasten ueberschrift2 ueberschrift3 absatz ueberschrift3 absatz ueberschrift3 absatz ueberschrift2 absatz"
+REGELN += [
+    (PROJEKTE, "x", P_FERTIG),
+    (PROJEKTE.replace("²", "## ").replace("³", "### "), "x", P_FERTIG),
+    (PROJEKTE.replace("²", "").replace("³", ""), "x", P_FERTIG),
+    # Hinter dem letzten ist das Ende offen: Der Schlusssatz gehört nicht in die Karte.
+    (PROJEKTE.replace("|²Was", "|Alle Stücke stehen in der Werkstatt.|²Was"), "x", "infokasten ueberschrift2 karten3 absatz ueberschrift2 absatz"),
+    (PROJEKTE.replace("²", "").replace("³", "").replace("|Was Maß", "|Alle Stücke stehen in der Werkstatt.|Was Maß"), "x", "infokasten ueberschrift2 karten3 absatz ueberschrift2 absatz"),
+    (PROJEKTE.replace("²", "").replace("³", "").replace("Was Maßarbeit bedeutet", "Echte Maßarbeit"), "x", P_FERTIG),
+    # Ein Satz unter der Überschrift bleibt darüber stehen.
+    (PROJEKTE.replace("|³Klapp", "|Drei sind fertig.|³Klapp"), "x", "infokasten ueberschrift2 absatz karten3 ueberschrift2 absatz"),
+    # Nicht alle gleich gebaut: einer zu lang, einer mit Liste, nur zwei, einer mit Anschrift. Dann bleibt es Text.
+    (PROJEKTE.replace("Aus Esche.", "Es trägt viel. " * 20), "x", P_BLEIBT),
+    (PROJEKTE.replace("|³Hocker", "|- stabil|- leicht|³Hocker"), "x", P_BLEIBT.replace("absatz ueberschrift3 absatz ueberschrift2", "absatz liste liste ueberschrift3 absatz ueberschrift2")),
+    (PROJEKTE.replace("|³Regal|Ein Regal ohne Schrauben. Aus Esche.", ""), "x", "infokasten ueberschrift2 ueberschrift3 absatz ueberschrift3 absatz ueberschrift2 absatz"),
+    (PROJEKTE.replace("Aus Buche.", "Frag an unter alex@example.org."), "x", P_BLEIBT),
+    # Abschnitte zweiter Stufe sind der Text selbst, keine Karten.
+    ("²Frühling|Im März beginnt die Arbeit.|²Sommer|Im Juli ist Ernte.|²Herbst|Im Oktober wird aufgeräumt.", "x", "ueberschrift2 absatz ueberschrift2 absatz ueberschrift2 absatz"),
+    ("²Häufige Fragen|³Was kostet das?|Nichts, der Eintritt ist frei.|³Muss ich mich anmelden?|Nein, komm einfach vorbei.", "x", "ueberschrift2 fragen2"),
+    ("²Kostet das etwas?|Nein, es ist frei.|²Wer darf mit?|Alle, die Lust haben.|²Wo ist das?|Am Kanal, gleich hinter der Brücke.|²Kontakt|Schreib uns eine Nachricht.", "x", "fragen3 ueberschrift2 absatz"),
+    ("²So geht es|³Schritt 1: Anfragen|Schreib uns kurz.|³Schritt 2: Treffen|Wir sprechen eine halbe Stunde.|²Danach|Dann geht es los mit dem Bau.", "x", "ueberschrift2 zeitleiste2 ueberschrift2 absatz"),
+    ("²Directions|³1. Mix|Stir the flour and the eggs.|³2. Bake|Leave it in the oven for an hour.", "x", "ueberschrift2 zeitleiste2"),
+    ("²1. Lage|Der Hof liegt am Kanal.|²2. Geschichte|Er ist über hundert Jahre alt.", "x", "ueberschrift2 absatz ueberschrift2 absatz"),
+    # Keine Einleitung: ein Buch, ein Bericht mit eigener „Einleitung“, ein Gruß, ein Text mit nur einer Überschrift.
+    ("Ein kurzer erster Absatz vor dem Buch.|²Kapitel 1|Es regnet den ganzen Tag.|²Kapitel 2|Es regnet immer noch.", "x", "absatz ueberschrift2 absatz ueberschrift2 absatz"),
+    ("Dieser Bericht vergleicht drei Höfe.|²1. Einleitung|Höfe heizen sich im Sommer auf.|²2. Methode|Wir haben drei Höfe verglichen.", "x", "absatz ueberschrift2 absatz ueberschrift2 absatz"),
+    ("Liebe Mitglieder, das Jahr ging schnell vorbei.|²Sommerfest|Im Juli kamen über 200 Gäste.|²Ausblick|Im Mai geht es weiter.", "x", "absatz ueberschrift2 absatz ueberschrift2 absatz"),
+    ("Ein kurzer erster Absatz über den Garten.|²Anfahrt|Die Linie 4 hält direkt am Tor.", "x", "absatz ueberschrift2 absatz"),
+]
 REGELN_JS = r"""faelle => faelle.map(([text, titel]) => {
-  const klar = text.replace(/\\\|/g, '\u0001').replace(/\|/g, '\n').replace(/\u0001/g, '|'), bl = klar.split('\n').filter(z => z.trim()).map((z, i) => ({ id: 'b' + i, art: 'absatz', text: z, daten: {} }));
+  const klar = text.replace(/\\\|/g, '\u0001').replace(/\|/g, '\n').replace(/\u0001/g, '|'), bl = klar.split('\n').filter(z => z.trim()).map((z, i) => /^[²³]/.test(z) ? { id: 'b' + i, art: 'ueberschrift', text: z.slice(1), daten: { ebene: z[0] === '²' ? 2 : 3 } }
+    : { id: 'b' + i, art: 'absatz', text: z, daten: {} });
   const vorher = JSON.stringify(bl); P.gestalten.eingefuegt(klar);
   const e = P.gestalten.anwenden(P.gestalten.lesen(bl, { titel })); P.gestalten.eingefuegt('');
   const worte = s => (s.match(/[\p{L}\p{N}]+/gu) || []).sort(), werte = b => (b.daten.eintraege || []).map(x => Object.values(x).join(' ')).join(' ');
-  // Jedes Wort bleibt, jedes genau einmal; weg fallen dürfen nur Nummern, das x im Kästchen und die Adresse eines Links.
-  const alt = worte(klar.replace(/\]\(https?:[^)]*\)/g, ']').replace(/^(\d+[.)] |- \[x\])/gm, '')), neu = worte([e.titel || ''].concat(e.bloecke.map(b => [b.art === 'ueberschrift' ? b.text.replace(/^\d+\. /, '') : b.text, b.daten.von || '', werte(b)].join(' '))).join(' '));
+  // Jedes Wort bleibt, jedes genau einmal; weg fallen dürfen nur Nummern („1.“, „Schritt 1:“), das x im Kästchen und die Adresse eines Links.
+  const alt = worte(klar.replace(/\]\(https?:[^)]*\)/g, ']').replace(/^[²³]/gm, '').replace(/^(Schritt \d+: |\d+[.)] |- \[x\])/gm, '')), neu = worte([e.titel || ''].concat(e.bloecke.map(b => [b.art === 'ueberschrift' ? b.text.replace(/^\d+\. /, '') : b.text, b.daten.von || '', werte(b)].join(' '))).join(' '));
   return [(e.titel ? 'T ' : '') + e.bloecke.map(b => b.daten.nummeriert ? 'nummer' : b.art + (b.daten.ebene || (b.daten.eintraege || []).length || (/^(schritte|checkliste)$/.test(b.art) ? b.text.split('\n').length : ''))).join(' '), alt.join(' ') === neu.join(' '), JSON.stringify(bl) === vorher];
 })"""
 
@@ -701,7 +736,7 @@ async def gestalten_150(b, basis):
     vorher = await stand(p)
     await p.locator('[data-k="text-gestalten"]').click()
     f = p.locator('[data-k="text-gestalten-fenster"]')
-    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 7 Stellen gefunden.")
+    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 8 Stellen gefunden.")
     await expect(f.locator("[data-blatt], [contenteditable]")).to_have_count(0)
     vorschau = f.locator('[data-k="gst-vorschau"]')
     await expect(vorschau.locator(".ta-titel")).to_have_text("Der Garten am Kanal")
@@ -725,7 +760,7 @@ async def gestalten_150(b, basis):
     await expect(p.locator('[data-k="text-gestalten"]')).to_be_focused()
     await expect(p.locator("[data-blatt] .ta-titel")).to_have_text("Der Garten am Kanal")
     nachher = [x[0] for x in await stand(p)]
-    assert nachher == ["absatz", "ueberschrift", "absatz", "ueberschrift", "schritte", "absatz", "ueberschrift", "fragen"], nachher
+    assert nachher == ["infokasten", "ueberschrift", "absatz", "ueberschrift", "schritte", "absatz", "ueberschrift", "fragen"], nachher
     # Ein einziger Schritt für Rückgängig, mitsamt dem Titel.
     await p.locator(".pb-toast button").click()
     await expect(p.locator("[data-blatt] .ta-titel")).to_have_text("Ohne Titel")
@@ -747,7 +782,7 @@ async def gestalten_150(b, basis):
     await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(10)
     assert await p.evaluate(MARKE_JS) == [9, len(GARTEN.split("|")[-1])], "Die Schreibmarke steht am Ende des Eingefügten"
     await p.locator('[data-k="text-gestalten"]').click()
-    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 6 Stellen gefunden.")
+    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 7 Stellen gefunden.")
     # Gleich nach „Übernehmen“ gilt auch Strg+Z, und die Wörter in „Fragen & Antworten“ zählen mit.
     woerter = await p.locator('[data-k="text-woerter"]').text_content()
     await f.locator('[data-k="gst-uebernehmen"]').click()
@@ -782,6 +817,31 @@ async def gestalten_150(b, basis):
     assert [s[2][1], [(x["art"], x["von"], x["bis"]) for x in s[2][2]]] == ["feste Schuhe", [("kursiv", 0, 5)]], s[2]
     assert sorted((x["art"], x["von"], x["bis"]) for x in s[4][2]) == [("fussnote", 28, 28), ("link", 9, 11)], s[4]
     assert [s[6][1], [(x["art"], x["von"], x["bis"]) for x in s[6][2]]] == ["Ein fettes Wort.", [("fett", 4, 10)]], s[6]
+    # Ab 1.6.0 auch ein Text, der schon Überschriften hat: Einleitung, Karten und Schritte, mit allem, was daran hängt.
+    def kopf(text, ebene, formate=None):
+        return {"art": "ueberschrift", "text": text, "daten": {"ebene": ebene, **({"formate": {"t": formate}} if formate else {})}}
+    await _text(p, basis, [absatz("Ich baue Möbel für kleine Räume."), kopf("Die Stücke", 2), kopf("Klapptisch", 3, [{"art": "fussnote", "von": 10, "bis": 10, "wert": "Nur auf Anfrage"}]), absatz("Verschwindet an der Wand.", [{"art": "fett", "von": 0, "bis": 12}]),
+                           kopf("Regal", 3), absatz("Hält ohne Schrauben."), absatz("Aus Esche.", [{"art": "link", "von": 4, "bis": 9, "wert": "https://example.org/"}]), absatz(""), kopf("Hocker", 3), absatz("Ist auch eine Leiter."),
+                           kopf("So geht es", 2), kopf("Schritt 1: Messen", 3), absatz("Ich komme vorbei."), kopf("Schritt 2: Bauen", 3), absatz("Das dauert vier Wochen.")], "Möbel")
+    vorher = await stand(p)
+    await p.locator('[data-k="text-gestalten"]').click()
+    await expect(f.locator(".gst-liste .gst-name")).to_have_text(["Einleitung", "Karten", "Schritte"])
+    await expect(f.locator(".gst-auszug")).to_have_text(["Ich baue Möbel für kleine Räume.", "Klapptisch · Regal · Hocker", "Messen · Bauen"])
+    await expect(vorschau.locator(".bs-karten")).to_have_count(1)
+    await f.locator('.gst-stelle[data-art="karten"] input').click()
+    await expect(vorschau.locator(".ta-h3")).to_have_text([re.compile("^Klapptisch"), "Regal", "Hocker"])
+    await f.locator('.gst-stelle[data-art="karten"] input').click()
+    await f.locator('[data-k="gst-uebernehmen"]').click()
+    s = await p.evaluate("""async () => { const id = P.zustand.weg.teile[0]; await P.textSichern(id);
+      return (await Verbindung.befehl('text_lesen', { id })).bloecke.map(b => [b.art, b.daten]); }""")
+    assert [x[0] for x in s] == ["infokasten", "ueberschrift", "karten", "ueberschrift", "zeitleiste"], s
+    karten, schritte_ = s[2][1], s[4][1]
+    assert [[e["titel"], e["text"]] for e in karten["eintraege"]] == [["Klapptisch", "Verschwindet an der Wand."], ["Regal", "Hält ohne Schrauben.\nAus Esche."], ["Hocker", "Ist auch eine Leiter."]], karten
+    assert {k: [(y["art"], y["von"], y["bis"]) for y in l] for k, l in karten["formate"].items()} == {"e0_titel": [("fussnote", 10, 10)], "e0_text": [("fett", 0, 12)], "e1_text": [("link", 25, 30)]}, karten
+    assert schritte_["form"] == "schritte" and [e["titel"] for e in schritte_["eintraege"]] == ["Messen", "Bauen"], schritte_
+    await p.keyboard.press("Control+z")
+    assert await stand(p) == vorher, "Strg+Z bringt alle Überschriften zurück"
+    schritt("Ein Text mit Überschriften: Einleitung, Karten und Schritte samt Fett, Link und Fußnote; ohne Häkchen und nach Strg+Z stehen die Überschriften wieder da")
     # Nichts zu finden: eine Erklärung statt eines leeren Fensters, und auf dem Handy steht der Weg unter „Mehr“.
     await _text(p, basis, [absatz("Ein einzelner Satz ohne alles.")])
     await p.set_viewport_size({"width": 390, "height": 800})

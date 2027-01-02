@@ -601,7 +601,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   Hinweis `text-konflikt`; das Fenster bietet „Aktuelle Version laden“ und „Meine Version kopieren“.
 - **„Text gestalten …“** (ab 1.5.0, `app/editor_gestalten.js`, `text-gestalten-fenster`; docs/EDITOR.md › Text
   gestalten): links die Vorschau (`gst-vorschau`), der Text, wie er wird, mit einem Strich am Rand vor jeder
-  neuen Stelle; rechts die gefundenen Stellen mit je einem Häkchen (`gst-<id>`, darüber `gst-alle`). Ein Häkchen
+  neuen Stelle; rechts die gefundenen Stellen mit je einem Häkchen (`gst-<id>`, darüber `gst-alle`). Ab 1.6.0 auch
+  Karten, Schritte und Fragen aus vorhandenen Überschriften und die Einleitung. Ein Häkchen
   rollt die Vorschau zu seiner Stelle. „Übernehmen“ (`gst-uebernehmen`) setzt alles als einen Schritt ein, die
   Meldung danach bietet „Rückgängig“. Findet sich nichts, erklärt das Fenster, wonach es sucht (`gst-leer`).
   Auf dem Handy steht die Vorschau über den Stellen.

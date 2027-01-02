@@ -298,7 +298,7 @@ von Word), Zitate, Tabellen, Trennlinien, Fett, Kursiv, Unterstrichen, Durchgest
 nur den Text ein. Steht die Schreibmarke im Titel, wie in jedem neuen Text, wird die erste von mehreren Zeilen
 der Titel und der Rest kommt darunter (ab 1.5.0); ist sie ein Satz, bleibt der Titel. Eine Zelle und andere einzeilige Felder nehmen nur Text in einer Zeile.
 
-**Text gestalten** (ab 1.5.0, `app/editor_gestalten.js`, `P.gestalten`). Macht aus schlichten Absätzen
+**Text gestalten** (ab 1.5.0, `app/editor_gestalten.js`, `P.gestalten`). Macht aus einem Text
 Überschriften, Listen und Bausteine, nach festen Regeln und ohne KI. `lesen(bloecke, {titel, zeichen})` zerlegt
 die Absätze in Zeilen und fragt an jeder Stelle die Regeln der Reihe nach (`REGELN`: Trennlinie, Tabelle,
 Checkliste, Kennzahlen, Zeitleiste, Fragen, Schritte, Nummerierung, Aufzählung, Angaben, Ablauf, Zitat,
@@ -308,10 +308,21 @@ Stellen in `aus`. Beides ändert den Text nicht. Die Regeln greifen nur bei eind
 Antwort, eine kurze Zeile über einem Absatz, geläufige Überschriften wie „Kontakt“ oder „Fazit“.
 Signalwörter stehen auf Deutsch, Englisch, Französisch und Spanisch zusammen; die Sprache des Texts zählt nicht.
 
+Ab 1.6.0 fasst es auch Abschnitte zusammen, die schon eine Überschrift haben (gesetzt oder als „## …“):
+
+- `abschnitte`: mindestens drei Fragen als Überschriften (zwei unter „Häufige Fragen“) werden „Fragen & Antworten“;
+  „Schritt 1: …“, oder „1. …“ unter einer Anleitung, wird die Zeitleiste als Schritte; mindestens drei kurze
+  Abschnitte unter einer höheren Überschrift werden Karten. Karten gibt es nur, wenn dort **alle** Abschnitte gleich
+  gebaut sind (je höchstens zwei Absätze und 260 Zeichen, keine Anschrift, keine Liste, kein Bild).
+- `paare`: dasselbe in schlichtem Text, gleich unter einer Überschrift im Wechsel ein Name (bis drei Wörter) und
+  ein kurzer Absatz.
+- `einleitung`: ein kurzer erster Absatz über der ersten Überschrift wird ein Infokasten, wenn danach noch eine
+  Überschrift folgt. Ein Gruß, Kapitel oder eine eigene „Einleitung“ schließen das aus.
+
 - **Jedes Wort bleibt.** Weg fallen nur Zeichen der Gliederung, die der Baustein selbst zeichnet. Formate, Links
   und Fußnoten wandern mit; stimmt die Zahl der Fußnoten danach nicht, gilt die Regel dort nicht.
-- **Im Zweifel nichts.** Gedicht, Brief, Anschrift, Wortwechsel und Erzählung bleiben Absätze. Was schon
-  Überschrift, Liste oder Baustein ist, fasst keine Regel an.
+- **Im Zweifel nichts.** Gedicht, Brief, Anschrift, Wortwechsel und Erzählung bleiben Absätze. Listen und
+  Bausteine, die schon da sind, fasst keine Regel an, Überschriften nur als Teil gleich gebauter Abschnitte.
 - **Leere Zeilen** verschwinden beim Einfügen (je Zeile ein Absatz), sagen aber, wo eine Liste endet. Darum
   merkt sich die Ablage sie vom letzten Einfügen (`eingefuegt`), nur im Speicher.
 - **Ein Schritt.** „Übernehmen“ ist ein einziger Schritt für Rückgängig, mitsamt dem Titel. Einen Titel setzt
