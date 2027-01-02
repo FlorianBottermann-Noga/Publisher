@@ -155,14 +155,21 @@ async def pruefen(b, basis):
     w = await gespeichert(tx); assert w["bloecke"][0]["text"] == "Erster Schritt" and w["bloecke"][-1]["art"] == "absatz", w
 
     # Auch Formatwechsel und Löschen an einer Zitatgrenze erhalten die Quellenangabe.
-    tx = await text([{"id":"zitat", "art":"zitat", "text":"Ein Zitat.", "daten":{"von":"Quelle bleibt erhalten"}}])
+    # Die Rücktaste hängt das Zitat wie in Word an den Absatz davor; die Quelle folgt als eigener Absatz.
+    tx = await text([{"id":"davor", "art":"absatz", "text":"Davor. "}, {"id":"zitat", "art":"zitat", "text":"Ein Zitat.", "daten":{"von":"Quelle bleibt erhalten"}}])
     f = p.locator('[data-blatt] [data-bid="zitat"] .ta-zitat')
     await feld_auswahl(f, 0)
     await p.keyboard.press("Backspace")
     w = await gespeichert(tx)
-    assert any(x["text"] == "Quelle bleibt erhalten" for x in w["bloecke"]), w
+    assert [(x["art"], x["text"]) for x in w["bloecke"]] == [("absatz", "Davor. Ein Zitat."), ("absatz", "Quelle bleibt erhalten")], w
     await p.keyboard.press("Control+z")
     await expect(p.locator('[data-blatt] .ta-quelle')).to_have_text("Quelle bleibt erhalten")
+    # Steht das Zitat ganz oben, ist davor nichts wegzunehmen: Es bleibt, wie es ist.
+    tx = await text([{"id":"zitat", "art":"zitat", "text":"Ein Zitat.", "daten":{"von":"Quelle bleibt erhalten"}}])
+    await feld_auswahl(f, 0)
+    await p.keyboard.press("Backspace")
+    w = await gespeichert(tx)
+    assert [(x["art"], x["text"], x["daten"]["von"]) for x in w["bloecke"]] == [("zitat", "Ein Zitat.", "Quelle bleibt erhalten")], w
     # Alt+F10 führt aus dem Text in die Werkzeugleiste.
     await feld_auswahl(f, 0)
     await p.keyboard.press("Alt+F10")
