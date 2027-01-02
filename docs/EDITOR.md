@@ -20,18 +20,38 @@ Ab Etappe 2d (V9) fließt der Text auf jeder Breite: eine Spalte in Blattbreite 
 dem Text wächst, ohne Seiten und Zoom; auf dem Handy in voller Breite. Die Ansicht wählt die
 Statusleiste: Weblayout (der Fließtext) oder Drucklayout (`text-ansicht-fliessend`,
 `text-ansicht-einzeln`; auf dem Handy immer Fließtext). Das Drucklayout zeigt das Blatt in
-Papiergröße mit Blättern, Zoom, Einpassen und Seitenumbruch; die Gliederung nennt dort Seitenzahlen.
+Papiergröße mit Zoom, Einpassen und Seitenumbruch, ab 1.7.0 alle Seiten untereinander; die Gliederung nennt dort
+Seitenzahlen.
 Ab 1.0.0 bricht die Web-Engine die Seiten selbst um, zeilengenau, und gedruckt wird genau dieser
 Satz (unten: „Drucklayout“, „Drucken und PDF“). Doppelseite und Lineal gibt es nicht mehr; wer die
 Doppelseite gemerkt hatte, sieht das Drucklayout. Die Ansicht (`publisher.editor.ansicht`) und die
-Gliederungstiefe werden im Browser gemerkt.
+Gliederungstiefe werden im Browser gemerkt. Wer noch keine gewählt hat und ein Dokument öffnet (.docx, .odt und
+die anderen), sieht es ab 1.7.0 im Drucklayout, wie in Word.
 
-Enter teilt einen Textabsatz. Umschalt+Enter fügt einen Zeilenumbruch ein. In der Zitatquelle und
-in der letzten Tabellenzeile führt Enter zu einem Standardabsatz. Eine leere Schrittzeile
-beendet die Schrittliste. Tab und Umschalt+Tab bewegen sich durch Tabellenzellen; Tab am Ende ergänzt eine Zeile. Strg+Enter
-(macOS: Cmd+Enter) oder „Absatz darunter“ im Menü am Griff eines Bausteins legen dahinter einen
-Standardabsatz an. Bestehende Quellen und die zweite Spalte werden dabei erhalten. Rückgängig und Wiederholen
-umfassen auch Strukturänderungen und angenommene Schreibkorrekturen.
+**Enter, Rücktaste und Entf wirken wie in Word** (ab 1.7.0, `teilen`, `seiteBeginnen`, `verbinden`,
+`verbindenNaechster` in `seiten/text.js`; geprüft in `enter_170`). Das gilt für alle Arten mit laufendem Text
+(Absatz, Überschrift, Listenpunkt, Zitat, Infokasten):
+
+- **Enter am Anfang:** Darüber entsteht ein leerer Absatz (in einer Liste ein leerer Punkt); der Absatz selbst rückt
+  nach unten und bleibt, wie er ist, mit Kennung, Art und Schreibmarke. So schiebt Enter eine Überschrift auf die
+  nächste Seite. Die leere Zeile ist immer ein Standardabsatz, damit keine leere Überschrift in der Gliederung steht.
+- **Enter mitten darin:** Beide Teile behalten Art, Stufe und Ausrichtung; die Quelle eines Zitats geht mit dem hinteren.
+- **Enter am Ende:** ein Standardabsatz, in einer Liste der nächste Punkt. Ein leerer Punkt beendet die Liste.
+- **Rücktaste am Anfang:** Ein Listenpunkt verliert erst sein Zeichen. Eine leere Zeile oder ein Seitenumbruch
+  davor verschwindet, und der Absatz bleibt, wie er ist. Steht davor Text, hängt er sich dort an und übernimmt
+  dessen Art. In der leeren Zeile unter dem Titel führt sie an dessen Ende zurück.
+- **Entf am Ende:** dasselbe nach vorn. Ein leerer Absatz verschwindet, und der nächste bleibt, wie er ist.
+- **Strg+Enter** (macOS: Cmd+Enter): ein Seitenumbruch an der Schreibmarke. Seiten der Website kennen keinen; dort
+  und in Bausteinen, die sich nicht teilen lassen, folgt ein Standardabsatz, wie bei „Absatz darunter“ im Menü am
+  Griff. Bestehende Quellen und die zweite Spalte bleiben erhalten.
+
+Umschalt+Enter fügt einen Zeilenumbruch ein. In der Zitatquelle und in der letzten Tabellenzeile führt Enter zu einem
+Standardabsatz. Eine leere Schrittzeile beendet die Schrittliste. Tab und Umschalt+Tab bewegen sich durch Tabellenzellen;
+Tab am Ende ergänzt eine Zeile. Rückgängig und Wiederholen umfassen auch Strukturänderungen und angenommene
+Schreibkorrekturen. Die Website zeigt leere Absätze nicht; im Drucklayout, im Druck und in Word-Dokumenten sind sie
+leere Zeilen. Beim Öffnen eines Dokuments kommen sie mit (`dokumente/aufbau.rs`, `leerzeilen_setzen`), außer vor
+einem Seitenumbruch, zwischen nummerierten Punkten, am Ende des Texts und als die eine Zeile, die Word unter jeder
+Tabelle verlangt.
 
 ## Gliederung
 
@@ -408,14 +428,20 @@ Seite: Breite des Blatts, Schriftgrößen und Abstände gehören dem Editor. Gen
   Verhältnis dazu). In Texten und Beiträgen setzt ihn das Polster der Zeile (`PAD` in `seiten/text.js`).
   Die Leiste des gewählten Bausteins braucht hier keinen Platz; beim Wählen verschiebt sich nichts.
 
-**Drucklayout: ein Fluss, eine Spalte je Seite.** Das Blatt (`[data-papier]`, immer weißes Papier in
-Papiergröße, `width`/`height` in mm) enthält genau einen Fluss mit allen Bausteinen
-(`[data-blatt][data-fluss]`, derselbe Baum wie im Weblayout, kein zweiter zum Messen). Er ist ein
-CSS-Mehrspaltensatz: Spaltenbreite und -höhe sind der Satzspiegel, `column-fill: auto`, der
-Spaltenabstand so groß, dass jede Spalte eine Seite ist (`geo`, `flussStil` in `seiten/text.js`).
-Die Engine bricht zeilengenau um (`orphans: 2; widows: 2`); zu sehen ist die Spalte der gewählten
-Seite (`translateX`), den Rest schneidet der Rahmen ab. Die Zahl der Seiten ist die Spalte, in der
-das Ende des Flusses steht (`[data-flussende]`); `d.lage` nennt je Baustein erste und letzte Seite.
+**Drucklayout: ein Fluss, eine Spalte je Seite, alle Seiten untereinander** (ab 1.7.0; bis 1.6.0 war nur eine
+Seite zu sehen, mit Knöpfen zum Blättern). Das Papier (`[data-papier]`, skaliert) enthält genau einen Fluss mit
+allen Bausteinen (`[data-blatt][data-fluss]`, derselbe Baum wie im Weblayout, kein zweiter zum Messen). Er ist ein
+CSS-Mehrspaltensatz: Spaltenbreite und -höhe sind der Satzspiegel, `column-fill: auto`, jede Spalte ist eine Seite
+(`geo`, `flussStil` in `seiten/text.js`). Hinter dem Fluss liegt je Seite ein weißes Blatt in Papiergröße mit seiner
+Seitenzahl (`[data-blaetter] > [data-seitenblatt="<n>"]`, `blaetterSetzen`), dazwischen 24 px Lücke (`LUECKE`). Die
+Engine bricht zeilengenau um (`orphans: 2; widows: 2`). Die Seite einer Stelle ergibt sich aus ihrer Lage
+(`seiteVon`), die Zahl der Seiten aus dem Ende des Flusses (`[data-flussende]`); `d.lage` nennt je Baustein erste
+und letzte Seite.
+
+Dass die Spalten untereinander stehen, macht die Engine selbst (`stapelArt`, als `data-stapel` am Papier): Chromium ab
+145 mit `column-wrap: wrap` und `column-height` („reihe“), WebKit mit `-webkit-column-axis: vertical` („achse“). Kann
+eine Engine beides nicht (ein WebView2 ohne Aktualisierungen), stehen dieselben Blätter nebeneinander, und die Fläche
+rollt waagrecht („quer“). Im Druckbogen bleibt der Fluss waagrecht (`druckStil`); beide brechen gleich um.
 
 - **Umbruchregeln:** Absätze, Listenpunkte, Zitate, Schritt- und Checklisten teilen sich zwischen
   Zeilen, Tabellen nur zwischen ihren Zeilen (die Kopfzeile bleibt bei der ersten). Überschriften
@@ -424,11 +450,13 @@ das Ende des Flusses steht (`[data-flussende]`); `d.lage` nennt je Baustein erst
 - **Abstände:** Der Abstand vor einem Baustein ist sein Polster, der Abstand danach ein Außenabstand,
   den die Engine am Seitenende fallen lässt. So bleibt ein Absatz auf der Seite, wenn seine Zeilen
   passen, und weder das Ende des Texts noch ein Seitenumbruch öffnen eine leere Seite.
-- **Blättern:** die Knöpfe der Statusleiste (`text-seite-zurueck`, `text-seite-vor`, „Seite n von m“
-  in `[data-seitenstand]`), Bild auf und Bild ab (erst rollt die Fläche, am Ende wechselt die Seite).
-  Das Blatt folgt der Schreibmarke nach Tasten und Klicks (`markeFolgen`), ohne Neuaufbau und ohne
-  den Fokus zu nehmen; wer blättert, bleibt auf seiner Seite, bis er wieder schreibt.
-- **Zoom** ist `transform: scale` am Papier und nur am Bildschirm; er ändert den Umbruch nicht.
+- **Rollen:** durch das ganze Dokument, wie in Word. „Seite n von m“ (`[data-seitenstand]`, `data-seite` am
+  Papier) nennt die Seite in der Mitte der Fläche (`seiteZeigen`). Bild auf und Bild ab nehmen die Schreibmarke mit,
+  auch aus und in Tabellen, Bildunterschriften und Kästen (`seitenweise` in `editor_bereich.js`). Die Fläche folgt
+  der Schreibmarke nach Tasten und Klicks (`markeFolgen`, `inBlick`), ohne Neuaufbau und ohne den Fokus zu nehmen;
+  wer rollt, bleibt, wo er ist, bis er wieder schreibt.
+- **Zoom** ist `transform: scale` am Papier und nur am Bildschirm; er ändert den Umbruch nicht, und die Mitte des
+  Blicks bleibt stehen. Strg und das Mausrad zoomen ebenso.
 - **Seitenzahl:** unten in der Mitte des unteren Rands auf jedem Blatt, abschaltbar (Mehr › Seite
   einrichten, `text-band-seitenzahlen`).
 - **Laden:** Schriften und Bilder sind geladen, bevor gedruckt wird (`document.fonts.ready`,
@@ -496,6 +524,8 @@ alles außer dem Druckbogen ausgeblendet (`body.ta-druckt`); am Bildschirm bleib
   `pb-ohne-haltregel` an `<html>`: Der unteilbare Kasten der Überschrift reicht um ihren Abstand und
   zwei Zeilen (33 pt) weiter, ein gleich großer negativer Außenabstand zieht das Folgende wieder hoch.
   Der Kopf einer Tabelle und die Quelle eines Zitats können dort weiter allein am Seitenende stehen.
+  Für die Seiten untereinander (1.7.0) in WebKitGTK 2.52 nachgemessen, Bildschirm gegen Druckbogen: drei Texte mit 3,
+  6 und 8 Seiten, jedes Wort auf derselben Seite an derselben Stelle.
   Außerhalb der Tests in WebKitGTK 2.52 gemessen (Seitenansicht gegen das PDF, das die Engine über
   ihren Druckweg auf ein Blatt ohne Ränder schreibt, drei Texte mit 3, 6 und 8 Seiten): gleiche
   Seitenzahl, jedes Wort auf derselben Seite in derselben Zeile, waagrecht höchstens 0,93 px

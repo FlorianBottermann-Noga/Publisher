@@ -90,11 +90,9 @@
 .ta-blatt { background: var(--pub-surface); }
 .ta-ed:empty::before { color: var(--pub-text-muted); }
 
-/* Statusleiste: Seitenblättern links, Zoom rechts (Vorlage „‹ Seite 1 von 1 ›“, „− 66 % +“) */
-.ta-blaettern, .ta-zoomgruppe { display: inline-flex; align-items: center; gap: var(--pub-space-1); }
+/* Statusleiste: links „Seite 1 von 3“ und die Wörter, rechts der Zoom („− 66 % +“) */
+.ta-zoomgruppe { display: inline-flex; align-items: center; gap: var(--pub-space-1); }
 .ta-seite-von { padding: 0 var(--pub-space-2); font-variant-numeric: tabular-nums; }
-.ta-seitenknopf { width: var(--ta-ziel, 32px); height: var(--ta-ziel, 32px); padding: 0; color: var(--pub-text); }
-.ta-seitenknopf > i { font-size: 16px; }
 .ta-zoom { min-width: var(--ta-ziel, 32px); height: var(--ta-ziel, 32px); border: 0; border-radius: var(--pub-radius-control); background: transparent; cursor: pointer; color: var(--pub-text); display: inline-flex; align-items: center; justify-content: center; font: inherit; font-size: var(--pub-text-xs); }
 .ta-zoom > i { font-size: var(--pub-icon-size); }
 .ta-zoom:hover { background: var(--pub-hover-bg); }
@@ -102,7 +100,7 @@
 .ta-zoomwert[aria-pressed="true"] { background: var(--pub-hover-bg); }
 @media (pointer: fine) {
   /* Innerhalb der 32-px-Statusleiste; die gemeinsame Button-Mindesthöhe gilt hier nicht. */
-  .ta-seite .pb-statusleiste .ta-seitenknopf, .ta-seite .pb-statusleiste .ta-zoom { min-height: 30px; height: 30px; padding: 0; }
+  .ta-seite .pb-statusleiste .ta-zoom { min-height: 30px; height: 30px; padding: 0; }
 }
 
 .ta-satz { margin: 0; max-width: 72ch; font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-text-muted); text-wrap: pretty; }
@@ -736,13 +734,17 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
 .ta-zitatblock > .ta-quelle:empty, .ta-bildblock > .ta-unterschrift:empty { position: absolute; top: 100%; left: 0; width: 100%; height: 12px; box-sizing: border-box; margin: 0; padding-block: 0; line-height: 12px; }
 .ta-zeile:not(:hover, [data-fokus-in], [data-gewaehlt]) .ta-quelle:empty::before, .ta-zeile:not(:hover, [data-fokus-in], [data-gewaehlt]) .ta-unterschrift:empty::before { visibility: hidden; }
 
+/* Die graue Einladung „Absatz schreiben …“ zeigt nur die Zeile, in der man steht, und der leere Text: Leere Zeilen
+   bleiben leer wie in Word. */
+.ta-blatt:not([data-allein]) > .ta-zeile[data-art="absatz"]:not([data-fokus-in]) .ta-p:empty::before { visibility: hidden; }
+
 /* ------------------------------------------------------------ Drucklayout: ein Fluss, eine Spalte je Seite */
 /* Das Papier in seiner echten Größe (Twips aus FORMATE und RAENDER, text.js › geo), immer weiß mit
    dunkler Schrift. Der Text ist ein einziger Mehrspaltenfluss im Satzspiegel: Spaltenbreite und -höhe
-   sind die des Satzspiegels, der Abstand der Spalten ergänzt sie zur Blattbreite, so ist jede Spalte
-   eine Seite und die Engine bricht zeilengenau um. Sichtbar ist die Spalte der gewählten Seite
-   (translateX); den Rest schneidet der Rahmen ab. Gedruckt wird derselbe Satz (Druckbogen, unten).
-   Der Zoom ist scale am Papier und nur am Bildschirm. */
+   sind die des Satzspiegels, so ist jede Spalte eine Seite und die Engine bricht zeilengenau um. Die Seiten
+   stehen untereinander (text.js › flussStil), hinter jeder liegt ihr weißes Blatt (.ta-seitenblatt), dazwischen
+   bleibt eine Lücke. Gedruckt wird derselbe Satz (Druckbogen, unten). Der Zoom ist scale am Papier und nur
+   am Bildschirm. */
 /* Die Schrift des Dokuments: dieselben sechs statischen Dateien, die der Kern in Word-Dokumente einbettet
    (src/dokumente/docx.rs). So laufen Seitenansicht, Druck, PDF und Word gleich breit; die variable
    Schrift der Oberfläche und der Website läuft rund 6 % breiter und bräche Zeilen anders um. */
@@ -752,7 +754,11 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
 @font-face { font-family: "Source Serif 4 Dokument"; font-style: italic; font-weight: 600; font-display: block; src: url("/admin/gemeinsam/schriften/dokument/SourceSerif4-SemiboldIt.ttf") format("truetype"); }
 @font-face { font-family: "Source Serif 4 Dokument"; font-style: normal; font-weight: 700; font-display: block; src: url("/admin/gemeinsam/schriften/dokument/SourceSerif4-Bold.ttf") format("truetype"); }
 @font-face { font-family: "Source Serif 4 Dokument"; font-style: italic; font-weight: 700; font-display: block; src: url("/admin/gemeinsam/schriften/dokument/SourceSerif4-BoldIt.ttf") format("truetype"); }
-.ta-blatt-rahmen[data-druck] { overflow: hidden; overflow: clip; }
+.pb-app .ta-blatt-rahmen[data-druck] { overflow: hidden; overflow: clip; background: none; box-shadow: none; }
+.ta-papier[data-papier] { background: none; }
+.ta-seitenblatt { position: absolute; left: 0; top: 0; background: #fff; box-shadow: inset 0 0 0 1px rgb(16 24 40 / 14%); }
+/* Der Platz für den Rollbalken bleibt frei: Sonst änderte er die Breite, in die das Blatt passt, und damit sich selbst. */
+.ta-editor:not([data-fliessend]) > .ta-flaeche { scrollbar-gutter: stable; }
 .ta-papier { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; color: #1b2629; color-scheme: light;
   /* Was sich vererbt und den Umbruch ändern könnte, setzt das Papier selbst: So steht der Satz im Druckbogen (neben #app) genau wie im Editor. */
   font: 400 11pt/16.5pt "Source Serif 4 Dokument", "Source Serif 4", Georgia, "Times New Roman", serif; font-kerning: normal; font-feature-settings: normal; font-variant: normal; font-optical-sizing: auto; font-variation-settings: normal;
@@ -763,7 +769,7 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
 /* Der Satz in Punkt (1 pt = 4/3 px); Zeilenhöhen sind ganze Pixel (Vielfache von 0,75 pt), damit Bildschirm,
    Druck und PDF dieselben Zeilen setzen. Keine automatische Silbentrennung, kein text-wrap: pretty oder
    balance: Beides bräche je nach Engine anders um. Die Maße stehen in docs/EDITOR.md („Satzspiegel“). */
-.pb-app .ta-fluss, .ta-fluss { position: absolute; box-sizing: border-box; margin: 0; padding: 0; display: block; column-fill: auto; column-rule: 0; overflow: visible;
+.pb-app .ta-fluss, .ta-fluss { position: absolute; box-sizing: border-box; margin: 0; padding: 0; display: block; background: none; column-fill: auto; column-rule: 0; overflow: visible;
   font-family: "Source Serif 4 Dokument", "Source Serif 4", Georgia, "Times New Roman", serif; --font-heading: "Source Serif 4 Dokument", "Source Serif 4", Georgia, "Times New Roman", serif; --font-body: "Source Serif 4 Dokument", "Source Serif 4", Georgia, "Times New Roman", serif;
   font-size: 11pt; line-height: 16.5pt; font-weight: 400; font-style: normal; letter-spacing: 0; word-spacing: 0; text-align: left; color: #1b2629;
   text-rendering: geometricPrecision; font-kerning: normal; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; orphans: 2; widows: 2; hyphens: manual; -webkit-hyphens: manual; text-wrap: wrap; }

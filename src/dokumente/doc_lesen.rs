@@ -469,9 +469,10 @@ impl<'a> Leser<'a> {
                         continue;
                     }
                     self.tabelle(&mut tabelle, &mut zellen, &mut zelle, &mut tabellen_bilder);
-                    self.aus.absatz(fertig);
+                    // Ein Seitenumbruch steht in einem Absatz, der danach weitergeht.
+                    if c == 0x0C { self.aus.rest(fertig); } else { self.aus.absatz(fertig); }
                     for (von, bis) in std::mem::take(&mut kaesten) { self.text(von, bis)?; }
-                    if c == 0x0C && !self.abschnitte.contains(&(cp + 1)) && nr + 1 < folge.len() { self.aus.umbruch(); }
+                    if c == 0x0C && !self.abschnitte.contains(&(cp + 1)) && nr + 1 < folge.len() { self.aus.umbruch(); a.teil = true; }
                     self.aus.grenze()?;
                 }
                 _ if z.versteckt || z.geloescht => {}
@@ -506,7 +507,7 @@ impl<'a> Leser<'a> {
         if !puffer.is_empty() { a.anhaengen(&String::from_utf16_lossy(&puffer), format.1.marken); }
         a.ende();
         self.tabelle(&mut tabelle, &mut zellen, &mut zelle, &mut tabellen_bilder);
-        self.aus.absatz(a);
+        self.aus.rest(a);
         for (von, bis) in kaesten { self.text(von, bis)?; }
         Ok(())
     }
@@ -517,7 +518,7 @@ impl<'a> Leser<'a> {
         if !zellen.is_empty() { zeilen.push((std::mem::take(zellen), Vec::new())); }
         let mut rest = std::mem::take(zelle);
         if zeilen.is_empty() { rest.bilder.append(bilder); } else { self.aus.tabelle(Tabelle::aus_kanten(std::mem::take(zeilen)), std::mem::take(bilder)); }
-        self.aus.absatz(rest);
+        self.aus.rest(rest);
     }
 
     fn einrichten(&self, a: &mut Absatz, s: &Satz) {

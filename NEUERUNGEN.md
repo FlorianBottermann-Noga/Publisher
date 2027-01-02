@@ -5,6 +5,16 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## 1.7.0
+
+- Im Drucklayout stehen alle Seiten untereinander, mit einem Abstand dazwischen. Du rollst wie in Word durch das ganze Dokument; die Knöpfe zum Blättern unten sind weg, „Seite 2 von 5“ zählt beim Rollen mit.
+- Enter am Anfang einer Überschrift schiebt sie nach unten, Zeile für Zeile bis auf die nächste Seite. Sie bleibt eine Überschrift; bisher wurde sie zu normalem Text.
+- Die Rücktaste nimmt leere Zeilen und Seitenumbrüche vor einem Absatz wieder weg, ohne ihn zu verändern, und Entf ebenso die dahinter. Enter mitten in einer Überschrift macht daraus zwei.
+- Strg+Enter beginnt eine neue Seite an der Schreibmarke. Auf Seiten der Website legt es wie bisher einen Absatz darunter an.
+- Bild auf und Bild ab nehmen die Schreibmarke mit, auch durch Tabellen und Bilder. Strg und das Mausrad ändern den Zoom.
+- Geöffnete Word-Dokumente erscheinen gleich im Drucklayout, wenn du noch keine Ansicht gewählt hast.
+- Leere Zeilen bleiben stehen, wenn du ein Word-Dokument öffnest (auch .doc, .odt und .rtf). Bisher fielen sie weg, und alles rückte nach oben.
+
 ## 1.6.0
 
 - „Gestalten“ hilft jetzt auch bei Texten, die schon Überschriften haben. Bisher fand Publisher dort nichts.

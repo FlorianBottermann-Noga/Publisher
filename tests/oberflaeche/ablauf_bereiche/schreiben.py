@@ -1292,7 +1292,7 @@ EDITOR_050_JS = """() => {
     leiste: k(q('[data-k="text-band"]')), blatt: k(blatt), rahmen: k(rahmen), flaeche: k(fl), blattSchrift: titel ? getComputedStyle(titel).fontFamily : '', uiSchrift: getComputedStyle(q('.pb-krumen')).fontFamily,
     statusErster: st ? ((st.querySelector('.pb-status-links button') || {}).dataset || {}).k || '' : '',
     statusLinks: st ? st.querySelector('.pb-status-links').innerText.trim() : '', statusRechts: st ? st.querySelector('.pb-status-rechts').innerText.trim() : '',
-    seiteVon: k(q('.ta-blaettern')), zoom: k(q('.ta-zoomgruppe')), datum: k(q('.pb-status-datum')),
+    seiteVon: k(q('[data-seitenstand]')), zoom: k(q('.ta-zoomgruppe')), datum: k(q('.pb-status-datum')),
     ebene: !!q('[data-k="text-werkzeuge"]'), kontext: k(q('aside.pb-kontextspalte'))
   };
 }"""
@@ -2078,26 +2078,27 @@ async def word_100(b, basis):
     for name in ("Lineal", "Doppelseite"):
         await expect(p.get_by_role("button", name=name)).to_have_count(0)
     await expect(p.locator("[data-lineal], .ta-lineal")).to_have_count(0)
-    papier, fluss = p.locator("[data-papier]"), p.locator("[data-fluss]")
-    await expect(papier).to_have_attribute("style", re.compile(r"^width:210mm;height:297mm;"))
+    # Das Papier ist das Blatt der ersten Seite; alle Blätter stehen untereinander hinter einem einzigen Textfluss.
+    papier, fluss = p.locator('[data-seitenblatt="1"]'), p.locator("[data-fluss]")
+    await expect(papier).to_have_attribute("style", "top:0px;width:210mm;height:297mm")
     # A4 mit normalen Rändern (25, 25, 20, 25 mm): Satzspiegel 453,6 × 714,35 pt, in px auf 1/64 px.
-    await expect(fluss).to_have_attribute("style", re.compile(r"^left:70\.85pt;top:70\.85pt;width:604\.796875px;height:952\.46875px;column-width:604\.796875px;column-gap:188\.9375px;"))
+    await expect(fluss).to_have_attribute("style", re.compile(r"^left:70\.85pt;top:70\.85pt;width:604\.796875px;column-width:604\.796875px;height:auto;column-wrap:wrap;column-height:952\.46875px;column-gap:0px;row-gap:194\.0\d*px"))
     # „Seite einrichten“ ist ein Fenster unter „Mehr“; jede Wahl gilt sofort, das Blatt dahinter folgt.
     einrichten = p.get_by_role("dialog", name="Seite einrichten")
     await werkzeug(p, "text-band-seite")
     await expect(einrichten).to_be_visible()
     await einrichten.get_by_label("Ausrichtung").select_option("quer")
-    await expect(papier).to_have_attribute("style", re.compile(r"^width:297mm;height:210mm;"))
+    await expect(papier).to_have_attribute("style", "top:0px;width:297mm;height:210mm")
     await einrichten.get_by_label("Seitenränder").select_option("schmal")
     # Querformat mit schmalen Rändern (12,7 mm rundum): Der Satzspiegel ist das Papier ohne die Ränder.
-    await expect(fluss).to_have_attribute("style", re.compile(r"^left:36pt;top:36pt;width:1026\.53125px;height:697\.734375px;column-width:1026\.53125px;column-gap:96px;"))
+    await expect(fluss).to_have_attribute("style", re.compile(r"^left:36pt;top:36pt;width:1026\.53125px;column-width:1026\.53125px;height:auto;column-wrap:wrap;column-height:697\.734375px;column-gap:0px;row-gap:120px"))
     await bereit(p)
     kasten_papier, kasten_fluss = await kasten(papier), await kasten(fluss)
     sc = kasten_papier["width"] / (297 * 96 / 25.4)
     assert abs(kasten_papier["height"] / sc - 210 * 96 / 25.4) < 0.5, kasten_papier
     assert abs((kasten_fluss["x"] - kasten_papier["x"]) / sc - 48) < 0.5 and abs((kasten_fluss["y"] - kasten_papier["y"]) / sc - 48) < 0.5, (kasten_papier, kasten_fluss, sc)
     # Seitenzahlen: unten in der Mitte, abschaltbar; die Wahl bleibt wie die übrige Seiteneinrichtung.
-    zahl, schalter = p.locator("[data-seitenzahl]"), p.locator('[data-k="text-band-seitenzahlen"]')
+    zahl, schalter = p.locator('[data-seitenblatt="1"] [data-seitenzahl]'), p.locator('[data-k="text-band-seitenzahlen"]')
     await expect(zahl).to_have_text("1")
     await expect(schalter).to_have_attribute("aria-checked", "true")
     await expect(schalter).to_have_accessible_name("Seitenzahlen")
@@ -2108,7 +2109,7 @@ async def word_100(b, basis):
     await expect(einrichten).to_have_count(0)
     await expect(band.locator('[data-k="text-band-mehr"]')).to_be_focused()
     await p.reload(); await expect(papier).to_be_visible()
-    await expect(papier).to_have_attribute("style", re.compile(r"^width:297mm;height:210mm;"))
+    await expect(papier).to_have_attribute("style", "top:0px;width:297mm;height:210mm")
     await expect(zahl).to_have_count(0)
     await p.screenshot(path=fotopfad("word-drucklayout.png"))
     schritt("Seite einrichten (Fenster unter „Mehr“): A4 quer mit schmalen Rändern ändert Papier und Satzspiegel, Seitenzahlen abschaltbar und gemerkt; kein Lineal, keine Doppelseite")
@@ -2516,7 +2517,7 @@ async def einfuegen_100(b, basis):
     assert "/tab" not in await p.locator("[data-blatt]").inner_text()
     schritt("„/“ öffnet die Liste an der Schreibmarke, „/tab“ filtert auf die Tabelle, Enter fügt sie an die Stelle des Absatzes ein (Fokus darin)")
 
-    # Rückgängig bringt den Absatz zurück; Pfeile und Esc.
+    # Ein Absatz unter dem Baustein (Strg+Enter in einem Baustein); Pfeile und Esc.
     await p.keyboard.press("Control+Enter")
     await expect(absatz).to_have_count(1)
     await expect(absatz.first).to_be_focused()
@@ -2551,7 +2552,7 @@ async def einfuegen_100(b, basis):
     schritt("„/“-Liste: Pfeile wählen, Esc lässt den Text stehen, ohne Treffer bleibt Enter Enter, ein „/“ mitten im Text öffnet nichts, ein Klick fügt ein")
 
     # Dieselbe Galerie aus der Leiste und mit „+“; jeder Eintrag steht einmal darin.
-    await p.keyboard.press("Control+Enter")
+    await p.keyboard.press("Enter")
     plus = p.locator('[data-k^="text-plus-"]:visible').first
     await plus.click()
     galerie = p.get_by_role("dialog", name="Einfügen")

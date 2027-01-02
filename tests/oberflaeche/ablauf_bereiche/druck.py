@@ -112,8 +112,8 @@ def abstand_dokument():
     return l
 
 
-# Wörter mit Seite und Lage relativ zum Blatt. schirm(): aus dem Fluss der Seitenansicht (jede Spalte ist
-# eine Seite); druck(): aus den Blättern des Druckbogens, je Blatt nur, was im Blatt liegt. bloecke(): die
+# Wörter mit Seite und Lage relativ zum Blatt. schirm(): aus dem Fluss der Seitenansicht, gemessen am weißen
+# Blatt dahinter (die Seiten stehen untereinander, im Ersatzweg alter Engines nebeneinander); druck(): aus den Blättern des Druckbogens, je Blatt nur, was im Blatt liegt. bloecke(): die
 # Teilstücke jedes Blocks je Seite, relativ zum Satzspiegel.
 MESS_JS = """() => {
   function woerter(wurzel, fn) {
@@ -129,17 +129,17 @@ MESS_JS = """() => {
     }
   }
   function fluss() {
-    const f = document.querySelector('[data-fluss]'), papier = f.parentNode, fr = f.getBoundingClientRect(), pr = papier.getBoundingClientRect();
-    const st = getComputedStyle(f), sc = new DOMMatrix(getComputedStyle(papier).transform).a, schritt = (parseFloat(st.columnWidth) + parseFloat(st.columnGap)) * sc, seite = +papier.dataset.seite - 1;
-    return { f, papier, fr, pr, sc, schritt, seite, ml: fr.left + seite * schritt - pr.left, mt: fr.top - pr.top, spalte: x => Math.floor((x - fr.left + 1) / schritt) };
+    const f = document.querySelector('[data-fluss]'), papier = f.parentNode, fr = f.getBoundingClientRect(), quer = papier.dataset.stapel === 'quer';
+    const sc = new DOMMatrix(getComputedStyle(papier).transform).a, b = [...papier.querySelectorAll('[data-seitenblatt]')].map(x => x.getBoundingClientRect());
+    const weite = b.length > 1 ? (quer ? b[1].left - b[0].left : b[1].top - b[0].top) : 1e9;
+    return { f, papier, sc, b, ml: fr.left - b[0].left, mt: fr.top - b[0].top, seite: r => Math.max(0, Math.floor(((quer ? r.left - fr.left : r.top - fr.top) + 20 * sc) / weite)) };
   }
   window.__mess = {
     schirm() {
       const m = fluss(), l = [];
-      woerter(m.f, (wort, r) => { const c = m.spalte(r.left); l.push([c + 1, wort, (r.left - m.fr.left - c * m.schritt + m.ml) / m.sc, (r.top - m.fr.top + m.mt) / m.sc]); });
-      const zahl = m.papier.querySelector('[data-seitenzahl]'), zr = zahl ? zahl.getBoundingClientRect() : null;
-      return { seiten: +m.papier.dataset.seiten, seite: m.seite + 1, sc: m.sc, woerter: l, papier: [m.pr.width / m.sc, m.pr.height / m.sc],
-        zahl: zr ? [zahl.textContent, (zr.left - m.pr.left + zr.width / 2) / m.sc, (zr.top - m.pr.top) / m.sc] : null };
+      woerter(m.f, (wort, r) => { const c = m.seite(r); l.push([c + 1, wort, (r.left - m.b[c].left) / m.sc, (r.top - m.b[c].top) / m.sc]); });
+      const zahlen = m.b.map((b, i) => { const z = m.papier.querySelector('[data-seitenblatt="' + (i + 1) + '"] [data-seitenzahl]'), zr = z && z.getBoundingClientRect(); return z ? [z.textContent, (zr.left - b.left + zr.width / 2) / m.sc, (zr.top - b.top) / m.sc] : null; });
+      return { seiten: +m.papier.dataset.seiten, blaetter: m.b.length, seite: +m.papier.dataset.seite, sc: m.sc, woerter: l, papier: [m.b[0].width / m.sc, m.b[0].height / m.sc], luecke: m.b.length > 1 ? (m.b[1].top - m.b[0].bottom) / m.sc : 0, zahlen, zahl: zahlen[0] };
     },
     druck() {
       const blaetter = [...document.querySelectorAll('[data-druckbogen] [data-druckblatt]')], l = [], masse = [], zahlen = [];
@@ -157,7 +157,7 @@ MESS_JS = """() => {
     },
     bloecke() {
       const m = fluss(), aus = [];
-      const teile = e => [...e.getClientRects()].map(r => [m.spalte(r.left) + 1, (r.top - m.fr.top) / m.sc, (r.bottom - m.fr.top) / m.sc]);
+      const teile = e => [...e.getClientRects()].map(r => { const c = m.seite(r), oben = m.b[c].top + m.mt; return [c + 1, (r.top - oben) / m.sc, (r.bottom - oben) / m.sc]; });
       [...m.f.children].forEach(e => {
         if (!e.matches('.ta-titel, .ta-zeile')) return;
         aus.push({ id: e.dataset.bid || 'titel', art: e.dataset.art || 'titel', text: e.textContent.trim().slice(0, 40), teile: teile(e), nach: parseFloat(getComputedStyle(e).marginBottom),
@@ -167,10 +167,19 @@ MESS_JS = """() => {
     },
     absatz(id) {
       const m = fluss(), e = m.f.querySelector('[data-bid="' + id + '"] .ta-ed'), l = [];
-      woerter(e, (wort, r) => { const c = m.spalte(r.left); l.push([wort, c + 1, (r.top - m.fr.top) / m.sc, (r.bottom - m.fr.top) / m.sc]); });
+      woerter(e, (wort, r) => { const c = m.seite(r), oben = m.b[c].top + m.mt; l.push([wort, c + 1, (r.top - oben) / m.sc, (r.bottom - oben) / m.sc]); });
       return { text: e.textContent, woerter: l };
     },
-    seiteVon(sel) { const m = fluss(), e = document.querySelector(sel), r = e && e.getClientRects()[0]; return r ? m.spalte(r.left) + 1 : 0; }
+    seiteVon(sel) { const m = fluss(), e = document.querySelector(sel), r = e && e.getClientRects()[0]; return r ? m.seite(r) + 1 : 0; },
+    // Die Seite der Schreibmarke und ob sie in der Fläche zu sehen ist. An einem weichen Zeilenende gilt die obere
+    // Zeile, mit `unten` die Zeile, in der das nächste Zeichen steht.
+    marke(unten) {
+      const m = fluss(), s = getSelection(), r = document.createRange(), n = s.focusNode, f = document.querySelector('[data-flaeche]').getBoundingClientRect();
+      r.setStart(n, s.focusOffset); r.collapse(true);
+      if (unten && n.nodeType === 3 && s.focusOffset < n.length) r.setEnd(n, s.focusOffset + 1);
+      const l = r.getClientRects()[0] || document.activeElement.getClientRects()[0];
+      return [m.seite(l) + 1, l.top >= f.top - 1 && l.bottom <= f.bottom + 1];
+    }
   };
 }"""
 
@@ -209,14 +218,17 @@ async def hundert(p):
 
 
 async def zur_seite(p, n):
-    """Blättert mit den Knöpfen der Statusleiste zur Seite n."""
-    papier = p.locator("[data-papier]")
-    for _ in range(60):
-        ist = int(await papier.get_attribute("data-seite"))
-        if ist == n:
-            return
-        await p.locator('[data-k="text-seite-%s"]' % ("vor" if ist < n else "zurueck")).click()
-    raise AssertionError("Seite %d nicht erreicht" % n)
+    """Rollt zur Seite n: Ihr Blatt steht in der Mitte der Fläche, und die Statusleiste nennt sie."""
+    await p.evaluate("n => document.querySelector('[data-seitenblatt=\"' + n + '\"]').scrollIntoView({ block: 'center', inline: 'center' })", n)
+    await expect(p.locator("[data-papier]")).to_have_attribute("data-seite", str(n))
+
+
+async def marke_auf(p, n, unten=False):
+    """Die Schreibmarke steht auf Seite n und ist zu sehen."""
+    try:
+        await p.wait_for_function("a => { const m = __mess.marke(a[1]); return m[0] === a[0] && m[1]; }", arg=[n, unten], timeout=5000)
+    except Exception:
+        raise AssertionError(("Schreibmarke auf Seite %d im Blick" % n, await p.evaluate("u => __mess.marke(u)", unten)))
 
 
 async def zur_seite_von(p, sel):
@@ -251,18 +263,19 @@ def pdf_blatt(pdf):
 async def drucklayout_satz_100(b, basis):
     """Das Drucklayout ist ein Mehrspaltenfluss auf dem Papier: Papier und Satzspiegel in echter Größe,
     Typografie in Punkt, ein Absatz über das Seitenende läuft zeilengenau weiter, die Seitenzahl steht unten
-    in der Mitte, Blättern mit Knöpfen und Bild auf/ab, das Blatt folgt der Schreibmarke ohne Neuaufbau, die
-    Gliederung springt zur Seite der Überschrift, der Zoom ändert den Umbruch nicht."""
+    in der Mitte. Alle Seiten stehen wie in Word untereinander und lassen sich durchrollen; die Fläche folgt der
+    Schreibmarke ohne Neuaufbau, die Gliederung springt zur Überschrift, der Zoom ändert den Umbruch nicht."""
     k, p, tid, fehler = await oeffnen(b, basis, langes_dokument(), "Stadtklima im Quartier, lange Fassung")
     await hundert(p)
     papier, fluss, stand = p.locator("[data-papier]"), p.locator("[data-fluss]"), p.locator("[data-seitenstand]")
     await expect(p.locator("[data-papier] > [data-fluss]")).to_have_count(1)
     await expect(p.locator("[data-messung], .ta-messung, [data-lineal]")).to_have_count(0)
-    kp, kf = await papier.bounding_box(), await fluss.bounding_box()
+    kp, kf = await p.locator('[data-seitenblatt="1"]').bounding_box(), await fluss.bounding_box()
     assert abs(kp["width"] - A4[0]) < 0.05 and abs(kp["height"] - A4[1]) < 0.05, ("Papier A4", kp)
     assert abs(kf["x"] - kp["x"] - RAND_LINKS) < 0.05 and abs(kf["y"] - kp["y"] - RAND_OBEN) < 0.05, ("Ränder", kp, kf)
-    assert abs(kf["width"] - SPIEGEL_B) < 0.01 and abs(kf["height"] - SPIEGEL_H) < 0.01, ("Satzspiegel", kf)
-    farbe = await papier.evaluate("e => [getComputedStyle(e).backgroundColor, getComputedStyle(e.querySelector('.ta-p')).color]")
+    hoch = await fluss.evaluate("e => { const c = getComputedStyle(e); return parseFloat(c.columnHeight) || parseFloat(c.height); }")
+    assert abs(kf["width"] - SPIEGEL_B) < 0.01 and abs(hoch - SPIEGEL_H) < 0.01, ("Satzspiegel", kf, hoch)
+    farbe = await papier.evaluate("e => [getComputedStyle(e.querySelector('.ta-seitenblatt')).backgroundColor, getComputedStyle(e.querySelector('.ta-p')).color]")
     assert farbe == ["rgb(255, 255, 255)", "rgb(27, 38, 41)"], farbe
     # Typografie in Punkt (1 pt = 4/3 px), kein Ausgleich und keine Trennung durch die Engine. Die Schrift ist die
     # des Word-Dokuments (dieselben statischen Dateien) und wirklich geladen, kein Ersatz.
@@ -281,7 +294,8 @@ async def drucklayout_satz_100(b, basis):
 
     m = await p.evaluate("() => __mess.schirm()")
     seiten = m["seiten"]
-    assert seiten >= 6 and max(w[0] for w in m["woerter"]) == seiten, (seiten, max(w[0] for w in m["woerter"]))
+    assert seiten >= 6 and max(w[0] for w in m["woerter"]) == seiten == m["blaetter"], (seiten, m["blaetter"], max(w[0] for w in m["woerter"]))
+    assert abs(m["luecke"] - 24) < 0.1, ("Lücke zwischen den Blättern", m["luecke"])
     await expect(stand).to_have_text("Seite 1 von %d" % seiten)
     bl = await p.evaluate("() => __mess.bloecke()")
     geteilt = [x for x in bl if x["art"] == "absatz" and len(x["teile"]) == 2]
@@ -320,114 +334,139 @@ async def drucklayout_satz_100(b, basis):
     schritt("Nachweis 1: %d Absätze reichen über ein Seitenende und laufen zeilengenau oben auf der nächsten Seite weiter (ganze Zeilen im Raster von 16,5 pt, kein Wort fehlt), %d Seiten" % (len(geteilt), seiten))
 
     # Seitenzahl: unten in der Mitte im unteren Rand (9 pt, Zeile 13,5 pt), auf jedem Blatt.
-    for n in (1, 2, seiten):
-        await zur_seite(p, n)
-        z = (await p.evaluate("() => __mess.schirm()"))["zahl"]
+    assert len(m["zahlen"]) == seiten, m["zahlen"]
+    for n, z in enumerate(m["zahlen"], 1):
         assert z[0] == str(n) and abs(z[1] - A4[0] / 2) < 0.5 and abs(z[2] - (A4[1] - (56.7 / 2 + 6.75) * 4 / 3)) < 0.5, ("Seitenzahl", n, z)
-        await expect(stand).to_have_text("Seite %d von %d" % (n, seiten))
-    await expect(p.locator('[data-k="text-seite-vor"]')).to_be_disabled()
-    await zur_seite(p, 1)
-    await expect(p.locator('[data-k="text-seite-zurueck"]')).to_be_disabled()
-    schritt("Seitenzahl unten mittig im unteren Rand auf jedem Blatt; „Seite n von m“ und die Knöpfe blättern")
-
-    # Bild ab und Bild auf: erst rollt die Fläche, am Ende des Blatts wechselt die Seite.
-    await p.locator("[data-blatt] .ta-titel").click()
+    # Wie in Word rollt das Mausrad durch das ganze Dokument, und „Seite n von m“ geht mit. Knöpfe zum Blättern gibt es nicht.
+    await expect(p.locator('[data-k="text-seite-vor"], [data-k="text-seite-zurueck"], .ta-blaettern')).to_have_count(0)
     flaeche = p.locator("[data-flaeche]")
-    await p.keyboard.press("PageDown")
-    assert await flaeche.evaluate("e => e.scrollTop") > 0 and await papier.get_attribute("data-seite") == "1", "Bild ab rollt zuerst"
-    for _ in range(6):
-        if await papier.get_attribute("data-seite") == "2":
+    await flaeche.evaluate("e => { e.scrollTop = 0; }")
+    await expect(stand).to_have_text("Seite 1 von %d" % seiten)
+    k_f = await flaeche.bounding_box()
+    await p.mouse.move(k_f["x"] + k_f["width"] / 2, k_f["y"] + k_f["height"] / 2)
+    gesehen = ["1"]
+    for _ in range(60):
+        await p.mouse.wheel(0, 500)
+        await bereit(p)
+        ist = await papier.get_attribute("data-seite")
+        if ist != gesehen[-1]:
+            gesehen.append(ist)
+        if await flaeche.evaluate("e => e.scrollTop + e.clientHeight >= e.scrollHeight - 1"):
             break
+    assert gesehen == [str(n + 1) for n in range(seiten)], ("Rollen führt durch jede Seite", gesehen)
+    await expect(stand).to_have_text("Seite %d von %d" % (seiten, seiten))
+    # Zwischen zwei Blättern ist beides zu sehen: das Ende der einen und der Anfang der nächsten Seite.
+    await p.evaluate("""() => { const f = document.querySelector('[data-flaeche]'), r = f.getBoundingClientRect(), b = document.querySelector('[data-seitenblatt="2"]').getBoundingClientRect(); f.scrollTop += b.top - r.top - r.height / 2; }""")
+    await p.screenshot(path=fotopfad("druck-seiten-untereinander.png"))
+    await expect(p.locator('[data-seitenblatt="1"]')).to_be_in_viewport()
+    await expect(p.locator('[data-seitenblatt="2"]')).to_be_in_viewport()
+    schritt("Seitenzahl unten mittig im unteren Rand auf jedem Blatt; alle %d Seiten stehen untereinander, das Mausrad rollt hindurch, „Seite n von m“ geht mit" % seiten)
+
+    # Bild ab und Bild auf: Im Text nehmen sie die Schreibmarke mit, im Titel rollen sie nur.
+    await zur_seite(p, 1)
+    await p.locator("[data-blatt] .ta-titel").click()
+    await p.keyboard.press("PageDown")
+    assert await flaeche.evaluate("e => e.scrollTop") > 300, "Bild ab rollt"
+    erstes = p.locator("[data-blatt] .ta-p").first
+    await erstes.click(position={"x": 30, "y": 8})
+    for _ in range(4):
         await p.keyboard.press("PageDown")
-    await expect(papier).to_have_attribute("data-seite", "2")
-    assert await flaeche.evaluate("e => e.scrollTop") == 0, "neue Seite beginnt oben"
-    await p.keyboard.press("PageUp")
-    await expect(papier).to_have_attribute("data-seite", "1")
-    # Ganze Seite: Das Blatt passt in die Fläche, Bild ab blättert sofort; der Umbruch bleibt derselbe.
+        await bereit(p)
+    wo = await p.evaluate("() => __mess.marke()")
+    assert wo[0] >= 2 and wo[1], ("Bild ab nimmt die Schreibmarke mit", wo)
+    for _ in range(4):
+        await p.keyboard.press("PageUp")
+        await bereit(p)
+    await marke_auf(p, 1)
+    # Ganze Seite: Ein Blatt passt in die Fläche; der Umbruch bleibt derselbe, und die Mitte des Blicks bleibt, wo sie war.
+    await zur_seite(p, 4)
     await p.locator('[data-k="text-einpassen"]').click()
     await expect(p.locator('[data-k="text-einpassen"]')).to_have_attribute("aria-pressed", "true")
-    await p.wait_for_function("() => { const f = document.querySelector('[data-flaeche]'); return f.scrollHeight - f.clientHeight <= 2; }")
-    await p.locator("[data-blatt] .ta-titel").click()
-    await bereit(p)
-    await p.keyboard.press("PageDown")
-    await expect(papier).to_have_attribute("data-seite", "2")
-    await p.keyboard.press("PageDown")
-    await expect(papier).to_have_attribute("data-seite", "3")
-    await p.keyboard.press("PageUp")
-    await expect(papier).to_have_attribute("data-seite", "2")
+    await p.wait_for_function("() => document.querySelector('[data-seitenblatt]').getBoundingClientRect().height <= document.querySelector('[data-flaeche]').clientHeight")
+    await expect(papier).to_have_attribute("data-seite", "4")
+    await expect(p.locator('[data-seitenblatt="4"]')).to_be_in_viewport(ratio=0.9)
     klein = await p.evaluate("() => __mess.schirm()")
     assert klein["sc"] < 0.9 and klein["seiten"] == seiten, (klein["sc"], klein["seiten"])
     weit = gleich(m["woerter"], klein["woerter"], 0.05, "Ganze Seite")
     await p.locator('[data-k="text-zoom-rein"]').click()
     await p.locator('[data-k="text-zoom-rein"]').click()
+    await expect(papier).to_have_attribute("data-seite", "4")
+    # Strg und das Mausrad vergrößern wie in Word.
+    await p.mouse.move(k_f["x"] + k_f["width"] / 2, k_f["y"] + k_f["height"] / 2)
+    vorher = (await p.evaluate("() => __mess.schirm()"))["sc"]
+    await p.keyboard.down("Control")
+    await p.mouse.wheel(0, -120)
+    await p.keyboard.up("Control")
+    await p.wait_for_function("v => __mess.schirm().sc > v + 0.05", arg=vorher)
+    await expect(papier).to_have_attribute("data-seite", "4")
     gross = await p.evaluate("() => __mess.schirm()")
     assert gross["seiten"] == seiten, gross["seiten"]
     weit = max(weit, gleich(m["woerter"], gross["woerter"], 0.05, "vergrößert"))
     await hundert(p)
-    schritt("Bild ab und Bild auf rollen und blättern; der Zoom (%d %% bis %d %%) ändert weder Seitenzahl noch Umbruch (Wörter höchstens %.3f px verschoben, auf 100 %% gerechnet)" % (round(klein["sc"] * 100), round(gross["sc"] * 100), weit))
+    schritt("Bild ab und Bild auf; der Zoom (%d %% bis %d %%, auch mit Strg und Mausrad) bleibt auf der gezeigten Seite und ändert weder Seitenzahl noch Umbruch (Wörter höchstens %.3f px verschoben, auf 100 %% gerechnet)" % (round(klein["sc"] * 100), round(gross["sc"] * 100), weit))
 
-    # Das Blatt folgt der Schreibmarke, ohne neu aufzubauen und ohne den Fokus zu nehmen.
+    # Die Fläche folgt der Schreibmarke, ohne neu aufzubauen und ohne den Fokus zu nehmen.
     s1 = erster["teile"][0][0]
     feld = p.locator('[data-blatt] [data-bid="%s"] .ta-ed' % erster["id"])
-    await zur_seite(p, s1)
-    await feld.click(position={"x": 30, "y": 8})
+
+    async def ins_feld():
+        """Ein Klick in die erste Zeile des Absatzes, der über das Seitenende läuft."""
+        await feld.evaluate("""e => { const f = document.querySelector('[data-flaeche]'), r = f.getBoundingClientRect(); f.scrollTop += e.getClientRects()[0].top - r.top - r.height / 2; }""")
+        r = await feld.evaluate("e => { const r = e.getClientRects()[0]; return [r.left, r.top]; }")
+        await p.mouse.click(r[0] + 30, r[1] + 8)
+        await expect(feld).to_be_focused()
+    await ins_feld()
     await feld.evaluate("e => { e.__probe = 1; }")
-    await expect(papier).to_have_attribute("data-seite", str(s1))
+    await marke_auf(p, s1)
     # Strg+Ende führt ans Ende des Texts (ab 1.4.0, wie in Word), Strg+Pos1 an seinen Anfang.
     await p.keyboard.press("Control+End")
-    await expect(papier).to_have_attribute("data-seite", str(seiten))
+    await marke_auf(p, seiten)
     await p.keyboard.press("Control+Home")
-    await expect(papier).to_have_attribute("data-seite", "1")
+    await marke_auf(p, 1)
     # Ans Ende des eigenen Absatzes, auf der nächsten Seite.
-    await zur_seite(p, s1)
-    await feld.click(position={"x": 30, "y": 8})
+    await ins_feld()
     await feld.evaluate("e => getSelection().collapse(e, e.childNodes.length)")
     await p.keyboard.press("End")
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
+    await marke_auf(p, s1 + 1)
     assert await p.evaluate("() => document.activeElement.__probe === 1"), "Fokus bleibt im selben Feld"
     await p.keyboard.type(" Nachtrag.")
     await expect(feld).to_have_text(re.compile(r" Nachtrag\.$"))
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
+    await marke_auf(p, s1 + 1)
     assert await p.evaluate("() => document.activeElement.__probe === 1"), "Fokus bleibt beim Tippen"
-    await zur_seite(p, s1)
     await feld.evaluate("e => getSelection().collapse(e, 0)")
     await p.keyboard.press("Home")
-    await expect(papier).to_have_attribute("data-seite", str(s1))
-    # Zeile für Zeile nach unten: Am Seitenende wechselt das Blatt mit der Marke.
+    await marke_auf(p, s1)
+    # Zeile für Zeile nach unten: Am Seitenende geht es auf der nächsten Seite weiter.
     zeilen_oben = erster["zeilen"][0]
     for _ in range(zeilen_oben - 1):
         await p.keyboard.press("ArrowDown")
-    await expect(papier).to_have_attribute("data-seite", str(s1))
-    # Die Marke steht am Anfang der ersten Zeile der nächsten Seite: Das Blatt zeigt sie.
+    await marke_auf(p, s1, True)
     await p.keyboard.press("ArrowDown")
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
+    await marke_auf(p, s1 + 1, True)
     await p.keyboard.press("ArrowUp")
-    await expect(papier).to_have_attribute("data-seite", str(s1))
-    # „Ende“ in der letzten Zeile der Seite: Die Marke steht am Zeilenende, das Blatt bleibt; ein Zeichen weiter wechselt es.
+    await marke_auf(p, s1, True)
+    # „Ende“ in der letzten Zeile der Seite bleibt auf ihr; ein Zeichen weiter beginnt die nächste.
     await p.keyboard.press("End")
-    await bereit(p)
-    await expect(papier).to_have_attribute("data-seite", str(s1))
+    await marke_auf(p, s1)
     await p.keyboard.press("ArrowRight")
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
-    # Ein Zeichen zurück steht die Marke am Anfang derselben Zeile (noch die neue Seite), noch eines zurück am Ende der alten.
+    await marke_auf(p, s1 + 1, True)
     await p.keyboard.press("ArrowLeft")
-    await bereit(p)
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
     await p.keyboard.press("ArrowLeft")
-    await expect(papier).to_have_attribute("data-seite", str(s1))
-    # Tippen am Seitenende schiebt die Marke auf die nächste Seite: Das Blatt geht mit.
+    await marke_auf(p, s1)
+    # Tippen am Seitenende schiebt die Marke auf die nächste Seite: Die Fläche geht mit.
     await p.keyboard.press("End")
     await p.keyboard.type(" " + "weiter und " * 14)
-    await expect(papier).to_have_attribute("data-seite", str(s1 + 1))
+    await marke_auf(p, s1 + 1, True)
     assert await p.evaluate("() => document.activeElement.__probe === 1"), "Fokus bleibt beim Seitenwechsel"
     await expect(feld).to_be_focused()
-    # Wer blättert, bleibt auf seiner Seite, auch wenn der Fokus woanders im Text steht.
+    # Wer rollt, bleibt, wo er ist, auch wenn die Schreibmarke woanders im Text steht.
     await zur_seite(p, seiten)
     await bereit(p)
+    await p.wait_for_timeout(700)
     await expect(papier).to_have_attribute("data-seite", str(seiten))
     for _ in range(40):
         await p.keyboard.press("Control+z")
-    schritt("Das Blatt folgt der Schreibmarke (Strg+Ende, Pfeiltasten, Tippen über das Seitenende) ohne Neuaufbau und mit Fokus; Blättern bleibt stehen")
+    schritt("Die Fläche folgt der Schreibmarke (Strg+Ende, Pfeiltasten, Tippen über das Seitenende) ohne Neuaufbau und mit Fokus; wer rollt, bleibt stehen")
 
     # Die Gliederung nennt die Seite jeder Überschrift und springt dorthin. Erst das Speichern abwarten:
     # Es beginnt von selbst 1,5 s nach dem letzten Strg+Z und baut die Seite neu auf, mit neuen Knöpfen.
@@ -442,8 +481,8 @@ async def drucklayout_satz_100(b, basis):
     await expect(eintrag.locator(".ta-gliederung-seite")).to_have_text(str(ziel["teile"][0][0]))
     await zur_seite(p, 1)
     await eintrag.click()
-    await expect(papier).to_have_attribute("data-seite", str(ziel["teile"][0][0]))
     await expect(p.locator('[data-blatt] [data-bid="%s"] .ta-ed' % ziel["id"])).to_be_focused()
+    await marke_auf(p, ziel["teile"][0][0])
     await expect(p.locator('[data-blatt] [data-bid="%s"]' % ziel["id"])).to_be_in_viewport()
     assert not fehler, fehler[:3]
     await k.close()
@@ -590,7 +629,7 @@ async def druckbogen_100(b, basis):
     seiten = s["seiten"]
     assert seiten >= 6 and len(s["woerter"]) > 2000, (seiten, len(s["woerter"]))
     await zur_seite(p, 2)
-    await papier.screenshot(path=fotopfad("druck-blatt-bildschirm-seite-2.png"))
+    await p.locator('[data-seitenblatt="2"]').screenshot(path=fotopfad("druck-blatt-bildschirm-seite-2.png"))
     # Gedruckt wird bei anderem Zoom und mit einem gewählten Block: Beides ändert den Bogen nicht.
     await p.locator('[data-k="text-zoom-rein"]').click()
     await p.locator('[data-k="text-zoom-rein"]').click()
@@ -696,7 +735,7 @@ async def druckbogen_100(b, basis):
     await einrichten.locator('[data-k="text-band-seitenzahlen"]').click()
     await p.keyboard.press("Escape")
     await expect(einrichten).to_have_count(0)
-    await expect(papier).to_have_attribute("style", re.compile(r"^width:210mm;height:148mm;"))
+    await expect(p.locator('[data-seitenblatt="1"]')).to_have_attribute("style", "top:0px;width:210mm;height:148mm")
     await expect(p.locator("[data-seitenzahl]")).to_have_count(0)
     await hundert(p)
     await bereit(p)

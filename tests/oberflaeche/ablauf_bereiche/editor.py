@@ -6,7 +6,7 @@ und lässt sich einzeln starten: `python3 tests/oberflaeche/ablauf.py --nur <tei
 import random
 import re
 from playwright.async_api import expect
-from .gemeinsam import adresse, bereit, schritt
+from .gemeinsam import adresse, bereit, fotopfad, schritt
 
 SATZ = "Im Untersuchungsgebiet lag die Temperatur im Juli nachts bei fast fünf Grad über dem Umland. "
 
@@ -119,10 +119,10 @@ async def tippen_140(b, basis):
     assert not fehler, fehler
     schritt("Tippen und Löschen in 300 Absätzen: Eine Taste ändert nur ihr Feld, die Zeilen bleiben stehen, Formate auch; Speicherstand und Rückgängig folgen sofort, alles andere in der Pause; Enter und Rücktaste am Rand wirken ohne Warten")
 
-    # Im Drucklayout stehen auch die Seitenzahl am Blatt und die Marke am Textende still: Käme eine davon bei
+    # Im Drucklayout stehen auch die Blätter mit ihrer Seitenzahl und die Marke am Textende still: Käme eine davon bei
     # jedem Zeichnen neu, setzte WebKit den ganzen Text noch einmal.
     await p.locator('[data-k="text-ansicht-einzeln"]').click()
-    await expect(p.locator("[data-papier] [data-seitenzahl]")).to_have_text("1")
+    await expect(p.locator('[data-seitenblatt="1"] [data-seitenzahl]')).to_have_text("1")
     await bereit(p)
     await setzen(p, 2, 3)
     await p.wait_for_timeout(700)
@@ -133,10 +133,8 @@ async def tippen_140(b, basis):
     await p.keyboard.press("Backspace")
     await p.wait_for_timeout(700)
     assert await p.evaluate("() => window.__fest.every(x => x.isConnected) && window.__raus === 0"), "Blatt, Seitenzahl oder Marke am Textende kamen neu"
-    await p.locator('[data-k="text-seite-vor"]').click()
-    await expect(p.locator("[data-papier] [data-seitenzahl]")).to_have_text("2")
     assert not fehler, fehler
-    schritt("Drucklayout: Blatt, Seitenzahl und Marke am Textende bleiben beim Schreiben dieselben Knoten; die Seitenzahl folgt dem Blättern")
+    schritt("Drucklayout: Blatt, Seitenzahl und Marke am Textende bleiben beim Schreiben dieselben Knoten")
     await k.close()
 
 
@@ -461,6 +459,8 @@ async def schliessen_140(b, basis):
     await p.evaluate("""() => { window.__PUBLISHER_ATTRAPPE__.werkstattAendern(w => { w.dokumente = [{ name: 'Vertrag.docx', titel: 'Vertrag', bloecke: [{ art: 'absatz', text: 'Absatz eins.' }] }]; }); window.dispatchEvent(new Event('publisher-dokumente')); }""")
     await p.locator('[data-k="dok-nein"]').click()
     await expect(p.locator("[data-blatt] .ta-p").first).to_have_text("Absatz eins.")
+    # Wer noch keine Ansicht gewählt hat, sieht ein Dokument wie in Word in Seiten.
+    await expect(p.locator("[data-papier]")).to_have_attribute("data-seiten", "1")
     await bereit(p)
     await huelle(False)
     await setzen(p, 0, 12)
@@ -618,6 +618,175 @@ async def gleich_140(b, basis):
     await k.close()
     assert not fehler, fehler
     schritt("350 gewürfelte Tasten je Ansicht: Nach jeder steht im Blatt genau, was im Text steht, auch beim Zurücknehmen und Wiederholen")
+
+
+# Was im Blatt steht: Art (mit Stufe) und Text je Block.
+BLOECKE_JS = """() => [...document.querySelectorAll('[data-blatt] .ta-zeile')].map(z => { const h = z.querySelector('.ta-h1, .ta-h2, .ta-h3');
+  return z.dataset.art + (h ? (h.className.match(/ta-h(\\d)/) || [])[1] : '') + ':' + [...z.querySelectorAll('.ta-ed')].map(e => e.textContent).join('/'); })"""
+
+
+async def enter_170(b, basis):
+    """Enter, Rücktaste, Entf und Strg+Enter am Rand eines Absatzes wie in Word (ab 1.7.0). Bis 1.6.0 machte
+    Enter am Anfang einer Überschrift aus ihr einen gewöhnlichen Absatz."""
+    fehler = []
+    k, p = await _seite(b, basis, fehler)
+
+    async def sind(soll, marke=None, wo=""):
+        """Blatt und gespeicherter Text stimmen mit `soll` überein; die Schreibmarke steht in Zeile und Stelle `marke`."""
+        await bereit(p)
+        ist = await p.evaluate(BLOECKE_JS)
+        assert ist == soll, (wo, ist, soll)
+        gespeichert = [a + ((":" + t) if a != "umbruch" else ":") for a, t, _ in await stand(p)]
+        assert [re.sub(r"^(\w+?)\d?:", r"\1:", x) for x in soll] == gespeichert, (wo, "gespeichert", gespeichert)
+        if marke:
+            assert await p.evaluate(MARKE_JS) == marke, (wo, await p.evaluate(MARKE_JS), marke)
+    klausur = [{"art": "ueberschrift", "text": "Klausur", "daten": {"ebene": 1}}, absatz("Viel Erfolg!"),
+               {"art": "ueberschrift", "text": "Aufgabe 1", "daten": {"ebene": 2}}, absatz("Erkläre den Begriff.")]
+    anfang = ["ueberschrift1:Klausur", "absatz:Viel Erfolg!", "ueberschrift2:Aufgabe 1", "absatz:Erkläre den Begriff."]
+    await _text(p, basis, klausur)
+    await sind(anfang)
+    # Am Anfang der Überschrift: Sie rückt nach unten und bleibt Überschrift, die Schreibmarke bleibt vor ihr.
+    await setzen(p, 2, 0)
+    for _ in range(3):
+        await p.keyboard.press("Enter")
+    await sind(anfang[:2] + ["absatz:"] * 3 + anfang[2:], [5, 0], "Enter am Anfang")
+    # Die Rücktaste nimmt es Zeile für Zeile zurück, Entf in der leeren Zeile ebenso.
+    await p.keyboard.press("Backspace")
+    await sind(anfang[:2] + ["absatz:"] * 2 + anfang[2:], [4, 0], "Rücktaste")
+    await p.keyboard.press("ArrowUp")
+    await p.keyboard.press("Delete")
+    await sind(anfang[:2] + ["absatz:"] + anfang[2:], [3, 0], "Entf in der leeren Zeile")
+    await p.keyboard.press("Backspace")
+    await sind(anfang, [2, 0], "wieder wie am Anfang")
+    # Ein Tippfehler davor verschwindet, ohne die Überschrift zu verändern; Rückgängig und Wiederholen auch.
+    await p.keyboard.press("Enter")
+    await p.keyboard.press("Control+z")
+    await sind(anfang, None, "Rückgängig")
+    await p.keyboard.press("Control+y")
+    await sind(anfang[:2] + ["absatz:"] + anfang[2:], None, "Wiederholen")
+    await p.keyboard.press("Control+z")
+    # Mitten darin behalten beide Teile die Art, am Ende folgt ein gewöhnlicher Absatz.
+    await setzen(p, 2, 7)
+    await p.keyboard.press("Enter")
+    await sind(anfang[:2] + ["ueberschrift2:Aufgabe", "ueberschrift2: 1"] + anfang[3:], [3, 0], "Enter mitten darin")
+    await p.keyboard.press("Backspace")
+    await sind(anfang, [2, 7], "zusammengehängt")
+    await p.keyboard.press("End")
+    await p.keyboard.press("Enter")
+    await p.keyboard.type("Neu")
+    await sind(anfang[:3] + ["absatz:Neu"] + anfang[3:], [3, 3], "Enter am Ende")
+    for _ in range(4):
+        await p.keyboard.press("Backspace")
+    await sind(anfang, [2, 9], "leerer Absatz entfernt")
+    # Steht vor dem Absatz Text, hängt er sich an und übernimmt dessen Art.
+    await setzen(p, 3, 0)
+    await p.keyboard.press("Backspace")
+    await sind(anfang[:2] + ["ueberschrift2:Aufgabe 1Erkläre den Begriff."], [2, 9], "Absatz an die Überschrift gehängt")
+    await p.keyboard.press("Control+z")
+    await sind(anfang, [3, 0], "zurückgenommen")
+    schritt("Enter am Anfang einer Überschrift schiebt sie nach unten, ohne sie zu verändern; Rücktaste und Entf nehmen leere Zeilen zurück; mitten darin teilt Enter in zwei Überschriften, am Ende folgt ein Absatz")
+
+    # Strg+Enter beginnt eine neue Seite an der Schreibmarke, die Rücktaste nimmt den Umbruch zurück.
+    await setzen(p, 2, 0)
+    await p.keyboard.press("Control+Enter")
+    await sind(anfang[:2] + ["umbruch:"] + anfang[2:], [3, 0], "Strg+Enter am Anfang")
+    await p.keyboard.press("Backspace")
+    await sind(anfang, [2, 0], "Umbruch entfernt")
+    await setzen(p, 3, 8)
+    await p.keyboard.press("Control+Enter")
+    await sind(anfang[:3] + ["absatz:Erkläre ", "umbruch:", "absatz:den Begriff."], [5, 0], "Strg+Enter mitten darin")
+    await setzen(p, 3, 8)
+    await p.keyboard.press("Delete")
+    await sind(anfang[:3] + ["absatz:Erkläre ", "absatz:den Begriff."], [3, 8], "Entf vor dem Umbruch")
+    await p.keyboard.press("Delete")
+    await sind(anfang, [3, 8], "wieder ein Absatz")
+    schritt("Strg+Enter beginnt eine neue Seite an der Schreibmarke; Rücktaste dahinter und Entf davor nehmen den Umbruch weg")
+
+    # Listen: leerer Punkt darüber, neuer Punkt darunter, zweimal Enter beendet; die Rücktaste nimmt erst das Zeichen.
+    await _text(p, basis, [{"art": "liste", "text": "Eins"}, {"art": "liste", "text": "Zwei"}, absatz("Danach")])
+    await setzen(p, 1, 0)
+    await p.keyboard.press("Enter")
+    await sind(["liste:Eins", "liste:", "liste:Zwei", "absatz:Danach"], [2, 0], "leerer Punkt darüber")
+    await p.keyboard.press("Control+z")
+    await sind(["liste:Eins", "liste:Zwei", "absatz:Danach"], [1, 0], "leerer Punkt zurückgenommen")
+    await setzen(p, 1, 4)
+    await p.keyboard.press("Enter")
+    await sind(["liste:Eins", "liste:Zwei", "liste:", "absatz:Danach"], [2, 0], "neuer Punkt")
+    await p.keyboard.press("Enter")
+    await sind(["liste:Eins", "liste:Zwei", "absatz:", "absatz:Danach"], [2, 0], "Liste beendet")
+    await setzen(p, 1, 0)
+    await p.keyboard.press("Backspace")
+    await sind(["liste:Eins", "absatz:Zwei", "absatz:", "absatz:Danach"], [1, 0], "Punkt ohne Zeichen")
+    # Ein Zitat: Seine Quelle bleibt beim hinteren Teil.
+    await _text(p, basis, [{"art": "zitat", "text": "Erst das eine, dann das andere.", "daten": {"von": "Kim Beispiel"}}, absatz("Danach")])
+    await setzen(p, 0, 15)
+    await p.keyboard.press("Enter")
+    assert [x.split("/")[0] for x in await p.evaluate(BLOECKE_JS)] == ["zitat:Erst das eine, ", "zitat:dann das andere.", "absatz:Danach"], await p.evaluate(BLOECKE_JS)
+    quellen = await p.evaluate("async () => { const id = P.zustand.weg.teile[0]; await P.textSichern(id); return (await Verbindung.befehl('text_lesen', { id })).bloecke.map(b => (b.daten || {}).von || ''); }")
+    assert quellen == ["", "Kim Beispiel", ""], quellen
+    # Enter im Titel schiebt den Text nach unten, die Rücktaste in der leeren Zeile führt zurück ans Ende des Titels.
+    await _text(p, basis, klausur)
+    await p.locator("[data-blatt] .ta-titel").click()
+    await p.keyboard.press("End")
+    await p.keyboard.press("Enter")
+    await sind(["absatz:"] + anfang, [0, 0], "Enter im Titel")
+    await p.keyboard.press("Backspace")
+    await sind(anfang, None, "leere Zeile unter dem Titel entfernt")
+    await expect(p.locator("[data-blatt] .ta-titel")).to_be_focused()
+    await k.close()
+    assert not fehler, fehler
+    schritt("Listen, Zitate mit Quelle und der Titel folgen denselben Regeln")
+
+
+async def seiten_170(b, basis):
+    """Aufgabe 1 mit Enter auf die nächste Seite schieben und durch das Dokument rollen wie in Word (ab 1.7.0);
+    dazu der Ersatzweg für Engines, die Seiten nicht untereinander legen können."""
+    for quer in (False, True):
+        fehler = []
+        k, p = await _seite(b, basis, fehler)
+        if quer:
+            await p.add_init_script("const kann = CSS.supports.bind(CSS); CSS.supports = (a, w) => /^(column-wrap|column-height|-webkit-column-axis)$/.test(a) ? false : w === undefined ? kann(a) : kann(a, w);")
+        bl = [{"art": "ueberschrift", "text": "Klausur", "daten": {"ebene": 1}}] + [absatz(SATZ * 3) for _ in range(4)] + [{"art": "ueberschrift", "text": "Aufgabe 1", "daten": {"ebene": 2}}] + [absatz(SATZ * 5) for _ in range(12)]
+        await _text(p, basis, bl)
+        await p.locator('[data-k="text-ansicht-einzeln"]').click()
+        papier = p.locator("[data-papier]")
+        await expect(papier).to_have_attribute("data-stapel", "quer" if quer else "reihe")
+        await bereit(p)
+        wo = """() => { const z = document.querySelector('[data-blatt] .ta-h2').getBoundingClientRect(), f = document.querySelector('[data-flaeche]').getBoundingClientRect();
+          const b = [...document.querySelectorAll('[data-seitenblatt]')].map(x => x.getBoundingClientRect());
+          return [b.findIndex(r => z.top >= r.top && z.top < r.bottom && z.left >= r.left && z.left < r.right) + 1, z.top >= f.top && z.bottom <= f.bottom && z.left >= f.left && z.left < f.right, b.length]; }"""
+        assert (await p.evaluate(wo))[0] == 1
+        await setzen(p, 5, 0)
+        gedrueckt = 0
+        while (await p.evaluate(wo))[0] == 1 and gedrueckt < 40:
+            await p.keyboard.press("Enter")
+            await bereit(p)
+            gedrueckt += 1
+        seite, sichtbar, blaetter = await p.evaluate(wo)
+        assert seite == 2 and sichtbar and 3 < gedrueckt < 40, ("Aufgabe 1 auf Seite 2 und zu sehen", seite, sichtbar, gedrueckt)
+        assert (await p.evaluate(BLOECKE_JS))[5 + gedrueckt] == "ueberschrift2:Aufgabe 1", await p.evaluate(BLOECKE_JS)
+        await expect(p.locator('[data-k="text-band"]')).to_contain_text("Überschrift 2")
+        await p.screenshot(path=fotopfad("druck-aufgabe-auf-seite-2%s.png" % ("-quer" if quer else "")))
+        # Von der leeren Zeile am Ende der ersten Seite führt Pfeil ab auf die zweite und zurück.
+        await p.keyboard.press("ArrowUp")
+        assert (await p.evaluate(MARKE_JS))[0] == 4 + gedrueckt
+        await p.keyboard.press("ArrowDown")
+        assert await p.evaluate(MARKE_JS) == [5 + gedrueckt, 0]
+        for _ in range(gedrueckt):
+            await p.keyboard.press("Backspace")
+        await bereit(p)
+        assert (await p.evaluate(wo))[:2] == [1, True], ("mit der Rücktaste zurück auf Seite 1", await p.evaluate(wo))
+        # Rollen führt bis ans Ende, in der Richtung, in der die Blätter stehen.
+        maus = await p.locator("[data-flaeche]").bounding_box()
+        await p.mouse.move(maus["x"] + maus["width"] / 2, maus["y"] + maus["height"] / 2)
+        for _ in range(blaetter * 4):
+            await p.mouse.wheel(600 if quer else 0, 0 if quer else 600)
+            await bereit(p)
+        await expect(papier).to_have_attribute("data-seite", str(blaetter))
+        assert blaetter >= 3, blaetter
+        await k.close()
+        assert not fehler, fehler
+        schritt("%s: Nach %d-mal Enter steht „Aufgabe 1“ als Überschrift auf Seite 2, die Fläche geht mit; die Rücktaste holt sie zurück; Rollen führt durch alle %d Seiten" % ("Ersatzweg nebeneinander" if quer else "Seiten untereinander", gedrueckt, blaetter))
 
 
 # „Text gestalten …“: Text, eigener Titel ("" = keiner), Erwartung (Art je Block; Überschrift mit Stufe, Sammlungen
@@ -859,4 +1028,4 @@ async def gestalten_150(b, basis):
     schritt("Fett, Links und Fußnoten wandern mit, Gestaltetes bleibt stehen; findet sich nichts, sagt das Fenster, wonach es sucht")
 
 
-TEILE = [tippen_140, gleich_140, bereich_140, ablage_140, schliessen_140, gestalten_150]
+TEILE = [tippen_140, enter_170, seiten_170, gleich_140, bereich_140, ablage_140, schliessen_140, gestalten_150]

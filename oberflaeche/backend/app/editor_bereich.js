@@ -55,10 +55,13 @@
     var cs = getComputedStyle(el), d = el._d;
     return (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4) * (d && !K.fliessend(d) ? d.zoom || d.fit : 1);
   }
-  /** Der linke Rand der Spalte (Seite) an der Lage x; im Web-Layout immer 0. */
+  /** Die Seite im Drucklayout, auf der ein Rechteck beginnt; im Web-Layout immer 0. */
+  function seite(d, r) { var fm = K.fliessend(d) ? null : K.flussMass(d); return fm ? K.seiteVon(fm, r) : 0; }
+  /** Der linke Rand der Seite an der Lage x, wenn die Blätter nebeneinander stehen (text.js › stapelArt); sonst immer 0:
+   *  Untereinander folgen sie derselben Lesefolge wie die Zeilen. */
   function spalte(d, x) {
     var fm = K.fliessend(d) ? null : K.flussMass(d);
-    return fm ? fm.x + K.spalteVon(fm, x) * fm.g.schritt * fm.sc : 0;
+    return fm && fm.g.quer ? fm.x + K.seiteVon(fm, { left: x }) * fm.g.weite * fm.sc : 0;
   }
   /** Der Versatz im Feld, der dem Punkt (x, y) am nächsten liegt: halbierte Suche über die Zeichen in Lesefolge. */
   function versatzBei(d, el, x, y, sp) {
@@ -88,24 +91,24 @@
 
   /** Die Stelle im Text, die dem Punkt am Bildschirm am nächsten liegt, auch neben und zwischen den Absätzen. */
   function stelleBei(d, x, y) {
-    var b = blatt(), best = null, weite = Infinity, sicht = null;
+    var b = blatt(), best = null, weite = Infinity, sp = spalte(d, x);
     if (!b) return null;
-    if (!K.fliessend(d)) { var ra = document.querySelector("[data-blatt-rahmen]"); sicht = ra && ra.getBoundingClientRect(); }
     var zeilen = b.querySelectorAll(":scope > .ta-zeile[data-bid]");
     for (var i = 0; i < zeilen.length; i++) {
       var l = zeilen[i].getClientRects();
       for (var j = 0; j < l.length; j++) {
-        if (sicht && (l[j].left >= sicht.right || l[j].right <= sicht.left)) continue;
+        if (sp && Math.abs(spalte(d, l[j].left) - sp) > 1) continue;
         var ab = y < l[j].top ? l[j].top - y : y > l[j].bottom ? y - l[j].bottom : 0;
         if (ab < weite) { weite = ab; best = { z: zeilen[i], r: l[j] }; }
       }
-      if (!sicht && l.length && l[0].top > y) break;
+      if (!sp && l.length && l[0].top > y) break;
     }
     if (!best) return null;
     var bl = block(d, best.z.getAttribute("data-bid")), el = textig(bl) ? feldVon(bl.id) : null;
     if (!bl) return null;
     if (!el) return { id: bl.id, pos: null };
-    var teil = [].filter.call(el.getClientRects(), function (r) { return Math.abs(spalte(d, r.left) - spalte(d, best.r.left)) < 1; })[0] || el.getBoundingClientRect();
+    // Ein Absatz, der über das Seitenende läuft, hat je Seite ein Rechteck.
+    var da = el.getClientRects(), teil = (da.length > 1 && [].filter.call(da, function (r) { return seite(d, r) === seite(d, best.r); })[0]) || da[0] || el.getBoundingClientRect();
     return { id: bl.id, pos: versatzBei(d, el, Math.max(teil.left, Math.min(x, teil.right)), Math.max(teil.top + 1, Math.min(y, teil.bottom - 1)), spalte(d, teil.left)) };
   }
 
@@ -161,10 +164,35 @@
     }
     if (/^Arrow/.test(k) && wort) return ri < 0 ? (s.pos > 0 ? { id: b.id, pos: 0 } : rand(naechster, false) || s) : rand(naechster, false) || rand(b, true);
     var x = zielX(d, el, s.pos);
-    if (/^Page/.test(k)) { var p = ort(el, s.pos), q = K.fliessend(d) ? stelleBei(d, x, (p.o + p.u) / 2 + ri * seitenHoehe()) : null; return q || rand(naechster, ri < 0) || rand(b, ri > 0); }
+    if (/^Page/.test(k)) { var p = ort(el, s.pos), q = stelleBei(d, x + spalte(d, p.x), (p.o + p.u) / 2 + ri * seitenHoehe()); return q || rand(naechster, ri < 0) || rand(b, ri > 0); }
     var n = zeileWeiter(d, el, s.pos, ri, x);
     if (n != null) return { id: b.id, pos: n };
     return naechster ? amRand(d, naechster, ri, x) : rand(b, ri > 0);
+  }
+  /** Bild auf und Bild ab: die Schreibmarke fast eine Fläche weiter, auch aus und in Bausteine mit eigenen
+   *  Feldern (Tabelle, Bildunterschrift, Kasten). Wahr, wenn sie gewandert ist. */
+  function seitenweise(d, el, n, ri) {
+    var x = zielX(d, el, n), p = ort(el, n), y = (p.o + p.u) / 2 + ri * seitenHoehe(), sx = x + spalte(d, p.x), q = stelleBei(d, sx, y), f = flaeche();
+    if (!q) return false;
+    var feld = q.pos != null ? feldVon(q.id) : feldBei(q.id, sx, y), pos = q.pos != null ? q.pos : feld ? versatzBei(d, feld, sx, y) : null;
+    if (feld === el && pos === n) return false;
+    var halt = ziel;
+    if (f) f.scrollTop += ri * seitenHoehe();
+    if (feld) { K.wandern(d, q.id, feld._key, pos); inBlickFeld(d, feld, pos); } else marke(d, q, ri < 0);
+    ziel = halt; ziel.eigen = true;
+    return true;
+  }
+  /** Das Feld eines Bausteins, das dem Punkt am nächsten liegt, etwa die Zelle einer Tabelle. */
+  function feldBei(id, x, y) {
+    var z = zeileVon(id), weite = Infinity, best = null;
+    [].forEach.call(z ? z.querySelectorAll(".ta-ed") : [], function (el) {
+      if (!el._key) return;
+      [].forEach.call(el.getClientRects(), function (r) {
+        var ab = 1e4 * Math.max(0, r.top - y, y - r.bottom) + Math.max(0, r.left - x, x - r.right);
+        if (ab < weite) { weite = ab; best = el; }
+      });
+    });
+    return best;
   }
   /** Die erste (ri > 0) oder letzte Zeile eines Blocks bei x. */
   function amRand(d, b, ri, x) {
@@ -178,21 +206,22 @@
     return ziel.x;
   }
 
-  /** Die Schreibmarke in den Blick rücken (Web-Layout; im Drucklayout wechselt markeFolgen die Seite). */
+  /** Die Schreibmarke in den Blick rücken. */
   function zeigen(d, s, nah) {
-    var f = flaeche(), el = s && s.pos != null ? feldVon(s.id) : null, z = s && !el ? zeileVon(s.id) : null;
-    if (!f || (!el && !z)) return;
-    var p = el ? ort(el, s.pos) : { x: z.getBoundingClientRect().left, o: z.getBoundingClientRect().top, u: z.getBoundingClientRect().bottom };
-    if (!K.fliessend(d)) {
-      var fm = K.flussMass(d), seite = fm ? K.spalteVon(fm, p.x) : 0;
-      if (fm && seite !== d.seite) K.seiteZeigen(d, seite, fm);
-    }
-    inBlick(f, p, nah);
+    var el = s && s.pos != null ? feldVon(s.id) : null, z = s && !el ? zeileVon(s.id) : null;
+    if (!el && !z) return;
+    var r = z && z.getBoundingClientRect();
+    inBlick(el ? ort(el, s.pos) : { x: r.left, o: r.top, u: r.bottom }, nah);
   }
-  function inBlick(f, p, nah) {
+  /** Die Fläche so weit rollen, dass p = {x, o, u} zu sehen ist; waagrecht nur, wo das Blatt breiter ist als sie. */
+  function inBlick(p, nah) {
+    var f = flaeche(); if (!f) return;
     var r = f.getBoundingClientRect(), luft = nah == null ? Math.min(48, r.height / 6) : nah;
     if (p.o < r.top + luft) f.scrollTop -= r.top + luft - p.o;
     else if (p.u > r.bottom - luft) f.scrollTop += p.u - r.bottom + luft;
+    if (f.scrollWidth <= f.clientWidth + 1) return;
+    if (p.x < r.left + 24) f.scrollLeft -= r.left + 24 - p.x;
+    else if (p.x > r.left + f.clientWidth - 24) f.scrollLeft += p.x - r.left - f.clientWidth / 3;
   }
 
   // ------------------------------------------------------------ Der Bereich
@@ -368,7 +397,7 @@
       return;
     }
     if (k === "Backspace" || k === "Delete") { e.preventDefault(); loeschen(d); return; }
-    if (k === "Enter") { e.preventDefault(); var el = loeschen(d); if (el && !mod) el._o.onKey({ key: "Enter", shiftKey: e.shiftKey, preventDefault: function () {} }, el); return; }
+    if (k === "Enter") { e.preventDefault(); var el = loeschen(d); if (el) el._o.onKey({ key: "Enter", shiftKey: e.shiftKey, ctrlKey: mod, preventDefault: function () {} }, el); return; }
     if (schreibt(e)) loeschen(d);
   }, true);
 
@@ -381,6 +410,7 @@
     if (b && mod && !e.shiftKey && (k === "Home" || k === "End")) { e.preventDefault(); marke(d, rand(d.bloecke[k === "Home" ? 0 : d.bloecke.length - 1], k === "End"), k === "End"); return true; }
     var s = window.getSelection(); if (!s.rangeCount || !el.contains(s.focusNode)) return false;
     var f = K.versatz(el, s.focusNode, s.focusOffset), len = el.textContent.length, fest = s.isCollapsed, ri = /Left|Up|Home/.test(k) ? -1 : 1, hoch = k === "ArrowUp" || k === "ArrowDown";
+    if (/^Page/.test(k) && !e.shiftKey && !mod) { if (!seitenweise(d, el, f, ri)) return false; e.preventDefault(); return true; }
     var laufend = textig(b) && el._key === b.id + ":t";
     if (laufend && (e.shiftKey || mod || /^Page/.test(k) || (fest && /Left|Right/.test(k) && (ri < 0 ? f === 0 : f === len)))) {
       if (!fest && !e.shiftKey) return false;
@@ -391,12 +421,7 @@
       if (!w) return false;
       if (w.id === b.id && !(w.pos !== f && (mod || /^Page/.test(k)))) return false;
       e.preventDefault();
-      if (!e.shiftKey) {
-        var fl = flaeche(), hochUm = /^Page/.test(k) && fl ? fl.scrollTop : null;
-        if (hochUm != null && K.fliessend(d)) fl.scrollTop = hochUm + ri * seitenHoehe();
-        marke(d, w, ri < 0); if (ziel) ziel.eigen = true;
-        return true;
-      }
+      if (!e.shiftKey) { marke(d, w, ri < 0); if (ziel) ziel.eigen = true; return true; }
       setzen(d, { id: b.id, pos: K.versatz(el, s.anchorNode, s.anchorOffset) }, w); zeigen(d, w); abschliessen();
       return true;
     }
@@ -411,8 +436,8 @@
     if (neu && neu !== el && neu._d === d) { n = reiheBei(d, neu, ri, x); K.auswahlSetzen(neu, n, n); inBlickFeld(d, neu, n); }
     return true;
   }
-  /** Im Web-Layout rollt die Fläche zur Schreibmarke; im Drucklayout wechselt das Blatt die Seite (markeFolgen). */
-  function inBlickFeld(d, el, n) { var f = flaeche(); if (f && K.fliessend(d)) inBlick(f, ort(el, n < 0 ? el.textContent.length : n)); }
+  /** Die Fläche rollt zur Schreibmarke an der Stelle n eines Felds (n < 0: an sein Ende). */
+  function inBlickFeld(d, el, n) { inBlick(ort(el, n < 0 ? el.textContent.length : n)); }
 
   // ------------------------------------------------------------ Maus
   /** Wo die Auswahl gerade steht: der Anker für Umschalt und Klick. */
@@ -426,7 +451,8 @@
   var BEDIENUNG = "button, a[href], input, textarea, select, label, [data-bedien], .ta-griffe, .ta-blockleiste, .pb-menue, [role=menu]";
   document.addEventListener("mousedown", function (e) {
     var d = K && K.imEditor(); ziehen = null;
-    var b = d && e.target.closest ? e.target.closest("[data-blatt]") : null;
+    // Im Drucklayout zählt das ganze Papier, auch sein Rand und der leere Rest einer Seite.
+    var b = d && e.target.closest ? e.target.closest("[data-blatt], [data-papier]") : null;
     if (!b) return;
     // Das Kontextmenü (Kopieren, Ausschneiden) gilt der Markierung: Sie bleibt beim Rechtsklick stehen.
     if (e.button === 2 && m) { e.preventDefault(); return; }
@@ -482,7 +508,7 @@
     anbinden: function (kern) { K = kern; },
     aktiv: aktiv, beenden: beenden, imFeld: imFeld, alles: alles, bloecke: bloecke, enden: enden, loeschen: loeschen, zeigen: zeigen,
     zeichenAn: zeichenAn, zeichenSetzen: zeichenSetzen,
-    markeZeigen: inBlickFeld,
+    markeZeigen: inBlickFeld, inBlick: inBlick,
     /** Nach jedem Zeichnen: Die Auswahl steht wieder da, ohne den Fokus aus einem Menü zu holen. */
     nachBau: function (d) {
       if (!m) return;

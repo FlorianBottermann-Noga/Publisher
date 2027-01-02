@@ -78,7 +78,7 @@ async def pruefen(b, basis):
     await expect(p.locator('[data-blatt]')).to_have_count(1)
     await expect(p.locator('.ta-messung, .ta-blaettern, .ta-zoomgruppe')).to_have_count(0)
     # Das Drucklayout ist ein Fluss auf einem Blatt (keine Doppelseite mehr): Die zwei Seitenumbrüche ergeben
-    # drei Seiten, zu sehen ist immer eine; alle Felder bleiben editierbar.
+    # drei Seiten untereinander; alle Felder bleiben editierbar.
     await expect(p.locator('[data-k="text-ansicht-doppelt"]')).to_have_count(0)
     await p.locator('[data-k="text-ansicht-einzeln"]').click()
     papier = p.locator('[data-papier]')
@@ -88,25 +88,26 @@ async def pruefen(b, basis):
     await expect(p.locator('[data-seitenstand]')).to_have_text("Seite 1 von 3")
     await expect(p.locator('[data-blatt] [contenteditable]')).to_have_count(6)
     # Das Blatt passt in die Fläche (eingepasst wird nach dem ersten Zeichnen; gemessen wird dieser Stand).
+    await expect(p.locator('[data-seitenblatt]')).to_have_count(3)
     await p.wait_for_function("() => { const b = document.querySelector('[data-papier]').getBoundingClientRect(), f = document.querySelector('[data-flaeche]').getBoundingClientRect();"
                               " return b.width > 300 && b.left >= f.left && b.right <= f.right + 1; }", timeout=5000)
     await expect(p.locator('[data-blatt] [data-bid="p1"] .ta-ed')).to_be_in_viewport()
     await expect(p.locator('[data-blatt] [data-bid="h3"] .ta-ed')).not_to_be_in_viewport()
     # Seite 2 beginnt nach dem Umbruch oben am Satzspiegel mit der Überschrift; Seite 3 ebenso.
     for seite, block in ((2, "h3"), (3, "h4")):
-        await p.locator('[data-k="text-seite-vor"]').click()
+        # Ein Blick auf die Seite: ihr Blatt oben in der Fläche, wie nach dem Rollen.
+        await p.evaluate("""n => { const f = document.querySelector('[data-flaeche]'); f.scrollTop += document.querySelector('[data-seitenblatt="' + n + '"]').getBoundingClientRect().top - f.getBoundingClientRect().top; }""", seite)
         await expect(papier).to_have_attribute("data-seite", str(seite))
         await expect(p.locator('[data-seitenstand]')).to_have_text("Seite %d von 3" % seite)
         await expect(p.locator('[data-blatt] [data-bid="%s"] .ta-ed' % block)).to_be_in_viewport()
         await expect(p.locator('[data-blatt] [data-bid="p1"] .ta-ed')).not_to_be_in_viewport()
-        lage = await p.evaluate("""id => { const z = document.querySelector('[data-blatt] [data-bid="' + id + '"]').getBoundingClientRect(), f = document.querySelector('[data-fluss]'),
-          s = getComputedStyle(f), m = new DOMMatrix(getComputedStyle(f.parentNode).transform).a, pr = f.parentNode.getBoundingClientRect();
-          return [(z.top - pr.top) / m - parseFloat(s.top), (z.left - pr.left) / m - parseFloat(s.left)]; }""", block)
+        lage = await p.evaluate("""([id, n]) => { const z = document.querySelector('[data-blatt] [data-bid="' + id + '"]').getBoundingClientRect(), f = document.querySelector('[data-fluss]'),
+          s = getComputedStyle(f), m = new DOMMatrix(getComputedStyle(f.parentNode).transform).a, pr = document.querySelector('[data-seitenblatt="' + n + '"]').getBoundingClientRect();
+          return [(z.top - pr.top) / m - parseFloat(s.top), (z.left - pr.left) / m - parseFloat(s.left)]; }""", [block, seite])
         assert abs(lage[0]) < 0.5 and abs(lage[1]) < 0.5, ("oben links im Satzspiegel", block, lage)
         if seite == 2:
             await p.locator('[data-blatt] [data-bid="h3"] .ta-ed').fill("Unterabschnitt bearbeitet")
             await p.screenshot(path=os.path.join(b.fotos, "editor-drucklayout.png"))
-    await expect(p.locator('[data-k="text-seite-vor"]')).to_be_disabled()
     w = await gespeichert(tid)
     assert next(x["text"] for x in w["bloecke"] if x["id"] == "h3") == "Unterabschnitt bearbeitet", w["bloecke"]
     # Zurück zur Vorgabe (der Browser merkt sich die Wahl für die folgenden Teile).
