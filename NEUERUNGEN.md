@@ -11,6 +11,8 @@ Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 - Du siehst zuerst eine Vorschau und nimmst das Häkchen weg, wo etwas bleiben soll, wie es ist. „Übernehmen“ setzt alles auf einmal ein, „Rückgängig“ bringt den schlichten Text zurück.
 - Jedes Wort bleibt stehen. Publisher folgt dabei festen Regeln auf deinem Rechner, ohne KI und ohne Internet.
 - Fügst du einen ganzen Text in den Titel eines neuen Texts ein, wird die erste Zeile zum Titel, und der Rest steht darunter. Bisher landete alles im Titel.
+- Die Wortzahl unten im Editor zählt jetzt auch Wörter in Kennzahlen, Zeitleisten, Karten und „Fragen & Antworten“.
+- Strg+Z wirkt im Editor auch, wenn zuletzt ein Knopf geklickt war.
 - Auch Text mit Zeichen wie „# Überschrift“, „**fett**“ oder „- Punkt“ wird so zu echten Überschriften, Formaten und Listen.
 
 ## 1.4.0

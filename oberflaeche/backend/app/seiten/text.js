@@ -1677,6 +1677,8 @@
     if (!d || e.defaultPrevented || e.isComposing) return;
     var ganz = mod && !e.altKey && !e.shiftKey ? { p: drucken, s: vonHand }[e.key.toLowerCase()] : e.key === "F12" && !mod && !e.altKey && !e.shiftKey ? wordSpeichern : null;
     if (ganz) { e.preventDefault(); if (!document.querySelector(".pb-modal-schleier")) ganz(d); return; }
+    // Rückgängig und Wiederholen gelten auch, wenn der Fokus auf einem Knopf steht, etwa gleich nach „Text gestalten“.
+    if (mod && !e.altKey && /^[zy]$/i.test(e.key) && !z.offen && !z.palette && ziel && ziel.closest && !ziel.closest("input, textarea, select, [contenteditable]") && !document.querySelector(".pb-modal-schleier") && !webVorschauAn(d)) { kuerzel(d, e); return; }
     if (fliessend(d) || z.offen || z.palette || !ziel || !ziel.closest) return;
     var imBlatt = !!ziel.closest("[data-blatt]");
     if ((e.key === "PageDown" || e.key === "PageUp") && !mod && !e.altKey && (imBlatt || ziel === document.body) && !/^(INPUT|TEXTAREA|SELECT)$/.test(ziel.tagName)) {
@@ -2368,13 +2370,18 @@
   function nurProgramm(f) { if (f && f.code === "nicht_verfuegbar") B.toast(t("band.nurProgramm"), null, true); else B.fehlerToast(f); }
   /** Die Wörter des Texts für die Statusleiste (Titel, Text und die übrigen Felder der Blöcke). */
   var WORT = /[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu, woerterJe = new WeakMap();
+  /* Auch die Einträge zählen (Fragen, Kennzahlen, Stimmen …), dieselben Felder wie im Kern (woerter_zaehlen in texte.rs). */
+  var EINTRAG_TEXTE = ["titel", "text", "frage", "antwort", "wert", "zeit", "zitat", "name", "rolle", "preis"];
+  function eintragsTexte(l) {
+    return (l || []).reduce(function (aus, e) { return aus.concat(EINTRAG_TEXTE.map(function (k) { return e[k]; }), e.punkte || [], (e.knopf || {}).beschriftung); }, []);
+  }
   function woerterZaehlen(d) {
     function z(l) { return l.reduce(function (n, s) { return n + (typeof s === "string" && s ? (s.match(WORT) || []).length : 0); }, 0); }
     // „Ohne Titel“ ist kein geschriebenes Wort: Ein neuer Text beginnt bei null.
     return d.bloecke.reduce(function (n, b) {
       // Gezählt wird nur, was sich geändert hat.
-      var dt = b.daten || {}, l = [b.text, dt.von, dt.rechts, dt.mitte, dt.titel], x = woerterJe.get(b);
-      if (!x || l.some(function (s, i) { return s !== x.l[i]; })) woerterJe.set(b, x = { l: l, n: z(l) });
+      var dt = b.daten || {}, l = [b.text, dt.von, dt.rechts, dt.mitte, dt.titel].concat(eintragsTexte(dt.eintraege)), x = woerterJe.get(b);
+      if (!x || l.length !== x.l.length || l.some(function (s, i) { return s !== x.l[i]; })) woerterJe.set(b, x = { l: l, n: z(l) });
       return n + x.n;
     }, d.titel !== t("texte.ohneTitel") ? z([d.titel]) : 0);
   }

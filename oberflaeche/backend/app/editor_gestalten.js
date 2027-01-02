@@ -123,6 +123,8 @@
   var ZAHLENWORT = /(?:^|[^\wäöüß])(?:Zahlen|Fakten|Kennzahlen|Bilanz|Statistik|Auf einen Blick|In Kürze|Numbers|Facts|Figures|At a glance|Chiffres|En bref|Cifras|Datos|De un vistazo)(?![\wäöüß])/i;
   var FRAGENWORT = /(?:^|[^\wäöüß])(?:Fragen|gefragt|FAQ|Questions?|Preguntas|Q ?& ?A)(?![\wäöüß])/i;
   var ANLEITUNG = /(?:^|[^\wäöüß])(?:Schritte?n?|Anleitung|So geht|So funktioniert|So machst|So machen|So gehst|So gehen|So läuft|So wird|Ablauf|Vorgehen|Zubereitung|Steps?|Instructions?|Directions|Method|How to|How it works|Étapes?|Préparation|Mode d.emploi|Comment faire|Comment ça marche|Déroulement|Pasos?|Instrucciones|Preparación|Cómo)(?![\wäöüß])/i;
+  /* Damit beginnt ein neuer Abschnitt, auch mitten unter kurzen Zeilen. */
+  var ABLAUF_KOPF = /^(?:So (?:geht|funktioniert|machst|machen|gehst|gehen|läuft|wird)|Ablauf|Vorgehen|Zubereitung|Anleitung|Schritt für Schritt|How (?:to|it)|Directions|Instructions|Comment|Déroulement|Préparation|Étapes|Cómo|Preparación|Instrucciones|Pasos)(?![\wäöüß])/i;
   var ZUTATEN = /^(?:Zutaten|Material|Materialien|Werkzeug|Einkaufsliste|Packliste|Mitbringen|Du brauchst|Sie brauchen|Das brauchst du|Das brauchen Sie|Was du brauchst|Was Sie brauchen|Ingredients|Materials|Tools|You need|What you need|Packing list|Shopping list|Ingrédients|Matériel|Il te faut|Il vous faut|Ingredientes|Materiales|Necesitas|Qué necesitas)(?:\s+(?:für|for|pour|para)\s.{1,40}|\s*\(.{1,40}\))?$/i;
   /* Zeilen, die für sich allein fast immer Überschriften sind. EINSTIEG ist nie der Titel eines ganzen Texts. */
   var EINSTIEG = /^(?:Abstract|Einleitung|Einführung|Vorwort|Zusammenfassung|Inhalt|Introduction|Preface|Foreword|Summary|Contents|Avant-propos|Résumé|Sommaire|Introducción|Prólogo|Resumen|Índice)$/i;
@@ -293,10 +295,12 @@
   /** Zeilen ohne Zeichen davor, die zusammengehören: bis zur nächsten leeren Zeile oder bis zur nächsten Überschrift. */
   function zeilenliste(w, i, passt) {
     var z = w.z, dicht = !!z[i + 1] && z[i + 1].luecke === false;
-    var l = folge(z, i, function (x, n) { return !(n > 1 && dicht && x.luecke) && !KONTAKT.test(x.t) && !GRUSS.test(x.t) && !markiert(x) && !/^["„“«»]/.test(x.t) && passt(x); });
+    // Ohne leere Zeilen im Text endet sie dort, wo sichtlich etwas Neues beginnt: „So läuft es ab“, „Preise“, „Porträt: 180 €“.
+    function neu(x, n) { return !dicht && n > 0 && (KOPFWORT.test(x.t) || ABLAUF_KOPF.test(x.t) && kopfartig(x) || ZUTATEN.test(x.t) || ANGABE.test(x.t)); }
+    var l = folge(z, i, function (x, n) { return !(n > 1 && dicht && x.luecke) && !neu(x, n) && !KONTAKT.test(x.t) && !GRUSS.test(x.t) && !markiert(x) && !/^["„“«»]/.test(x.t) && passt(x); });
     // Steht die letzte Zeile direkt über Fließtext, ist sie eher die nächste Überschrift, wenn der Text auch sonst welche hat.
     var naechste = z[i + l.length], letzte = l[l.length - 1];
-    if (!dicht && l.length >= 3 && naechste && kopfartig(letzte) && !l.slice(0, -1).every(function (x) { return /[,;]$/.test(x.t); }) && (KOPFWORT.test(letzte.t) || (istSatz(naechste) && w.koepfe || naechste.fest || markiert(naechste)) && !/^(?:\d|[Ee]ine?[nmrs]?\s|[Aa]n?\s|[Uu]ne?\s|[Uu]na?\s)/.test(letzte.t))) l.pop();
+    if (!dicht && l.length >= 3 && naechste && kopfartig(letzte) && !l.slice(0, -1).every(function (x) { return /[,;]$/.test(x.t); }) && ((istSatz(naechste) && w.koepfe || naechste.fest || markiert(naechste) || ANGABE.test(naechste.t)) && !/^(?:\d|[Ee]ine?[nmrs]?\s|[Aa]n?\s|[Uu]ne?\s|[Uu]na?\s)/.test(letzte.t))) l.pop();
     return l;
   }
   function nummeriert(w, i) {

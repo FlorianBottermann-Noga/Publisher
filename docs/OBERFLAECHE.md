@@ -568,7 +568,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
 - **Tasten**: Strg+B, I, U, Strg+Umschalt+K (Link), Strg+Alt+F (Fußnote), Strg+L, E, J (Ausrichtung),
   Strg+Alt+1 bis 4 (Überschrift; ergibt die Taste mit AltGr ein Zeichen wie „²“, bleibt es beim
   Zeichen), Strg+Umschalt+N (Standard), Strg+Umschalt+L (Aufzählung), Strg+P (Drucken), F12 (als Word
-  speichern); Strg+K bleibt die Suche, Strg+Enter der neue Absatz danach.
+  speichern); Strg+K bleibt die Suche, Strg+Enter der neue Absatz danach. Strg+Z und Strg+Y gelten auch, wenn der
+  Fokus auf einem Knopf steht (ab 1.5.0).
 - **Lesemodus** (ab 1.0.0, Mehr › Lesemodus, `text-lesemodus`): `P.zustand.lesen` zeigt statt des
   Editors nur den Text in einer Spalte von etwa 70 Zeichen je Zeile (die Blöcke wie im Blatt, ohne
   Griffe und Leisten, nichts bearbeitbar), ohne Werkzeugleiste, Seitenleisten, Kopf- und Statusleiste. Oben eine

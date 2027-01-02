@@ -645,6 +645,10 @@ REGELN = [
     ("Über mich|Ich fotografiere seit 15 Jahren Menschen bei der Arbeit.||Was ich anbiete:|Porträts|Reportagen|Hochzeiten||So läuft es ab|Du schreibst mir eine Nachricht|Wir telefonieren kurz|"
      "Nach zwei Wochen hast du die Bilder||Preise|Porträt: 180 €|Halber Tag: 450 €|Ganzer Tag: 800 €||Kontakt|Schreib mir einfach an alex@example.org", "",
      "T absatz absatz liste liste liste ueberschrift2 schritte3 ueberschrift2 liste liste liste ueberschrift2 absatz"),
+    # Dasselbe ohne leere Zeilen, wie aus einer geöffneten Datei: Jeder Abschnitt endet von selbst.
+    ("Über mich|Ich fotografiere seit 15 Jahren Menschen bei der Arbeit.|Was ich anbiete:|Porträts|Reportagen|Hochzeiten|So läuft es ab|Du schreibst mir eine Nachricht|Wir telefonieren kurz|"
+     "Nach zwei Wochen hast du die Bilder|Preise|Porträt: 180 €|Halber Tag: 450 €|Ganzer Tag: 800 €|Kontakt|Schreib mir einfach an alex@example.org", "",
+     "T absatz absatz liste liste liste ueberschrift2 schritte3 ueberschrift2 liste liste liste ueberschrift2 absatz"),
     ("Neues aus dem Verein|Liebe Mitglieder,|das Jahr ging schnell vorbei.|Sommerfest|Im Juli kamen über 200 Gäste.|Termine|15.01. Versammlung|20.03. Frühjahrsputz|12.06. Sommerfest|Bitte denkt an den Beitrag.|Viele Grüße|Kim Beispiel", "",
      "T absatz absatz ueberschrift2 absatz ueberschrift2 zeitleiste3 absatz absatz absatz"),
     ("Abstract|Bäume senken die Temperatur im Hof.|Methode|Wir haben drei Höfe verglichen.|Kontakt|Kim Beispiel, Institut", "", "ueberschrift2 absatz ueberschrift2 absatz ueberschrift2 absatz"),
@@ -744,7 +748,14 @@ async def gestalten_150(b, basis):
     assert await p.evaluate(MARKE_JS) == [9, len(GARTEN.split("|")[-1])], "Die Schreibmarke steht am Ende des Eingefügten"
     await p.locator('[data-k="text-gestalten"]').click()
     await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 6 Stellen gefunden.")
-    await p.keyboard.press("Escape")
+    # Gleich nach „Übernehmen“ gilt auch Strg+Z, und die Wörter in „Fragen & Antworten“ zählen mit.
+    woerter = await p.locator('[data-k="text-woerter"]').text_content()
+    await f.locator('[data-k="gst-uebernehmen"]').click()
+    await expect(p.locator("[data-blatt] .bs-frage")).to_have_count(3)
+    await expect(p.locator('[data-k="text-woerter"]')).to_have_text(woerter)
+    await p.keyboard.press("Control+z")
+    await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(10)
+    await expect(p.locator("[data-blatt] .bs-frage")).to_have_count(0)
     await p.locator('[data-k="text-band-rueck"]').click()
     await expect(titel).to_have_text("Ohne Titel")
     assert [x[:2] for x in await stand(p)] == [["absatz", ""]]
