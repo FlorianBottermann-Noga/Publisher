@@ -5,6 +5,13 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## 1.6.0
+
+- „Gestalten“ hilft jetzt auch bei Texten, die schon Überschriften haben. Bisher fand Publisher dort nichts.
+- Mindestens drei kurze Abschnitte unter einer Überschrift werden zu Karten, zum Beispiel ein Team, Angebote oder Projekte. Das klappt auch in schlichtem Text, in dem sich Name und Beschreibung abwechseln.
+- Sind Fragen oder nummerierte Schritte als Überschriften angelegt, werden daraus „Fragen & Antworten“ oder Schritte.
+- Ein kurzer erster Absatz wird als Einleitung farbig hervorgehoben. Wie überall gilt: Häkchen weg, und er bleibt, wie er ist.
+
 ## 1.5.0
 
 - „Gestalten“ in der Werkzeugleiste macht aus schlichtem Text einen gestalteten: Publisher findet Überschriften, Listen, Schritte, Infokästen, Zitate, Tabellen, Kennzahlen, Zeitleisten sowie Fragen und Antworten.

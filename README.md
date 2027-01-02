@@ -36,7 +36,7 @@ die Systeme deshalb fragen, steht dort.
 
 - **Schreiben:** ein Blatt, eine Werkzeugleiste, die Tastenkürzel von Word. Seitenansicht, Druck und PDF
   zeigen dieselben Seiten. Vor dem Schließen fragt Publisher, ob es deine Änderungen speichern soll.
-- **Gestalten:** Aus schlichtem Text macht Publisher Überschriften, Listen, Infokästen, Schritte und mehr, nach
+- **Gestalten:** Aus deinem Text macht Publisher Überschriften, Listen, Karten, Infokästen, Schritte und mehr, nach
   festen Regeln und mit Vorschau. Jedes Wort bleibt.
 - **Word:** `.docx`, `.doc`, `.odt` und `.rtf` öffnen, als `.docx` speichern. Unter Linux auf Wunsch als
   Standardprogramm für diese Dateien.

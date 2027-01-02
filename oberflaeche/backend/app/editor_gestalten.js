@@ -1,4 +1,4 @@
-/* „Text gestalten …“ (ab 1.5.0): macht aus schlichten Absätzen einen gegliederten Text.
+/* „Text gestalten …“ (ab 1.5.0): macht aus einem Text einen gestalteten, ob er schlicht ist oder schon Überschriften hat.
  *
  * Feste Regeln, keine KI: Diese Datei liest den Text Zeile für Zeile und erkennt, was sich eindeutig
  * erkennen lässt (Überschriften, Listen, Schritte, Fragen mit Antworten, Hinweise …). Nichts verlässt den
@@ -10,8 +10,9 @@
  *
  * Drei Zusagen, die jede Regel hält:
  *   - Der Wortlaut bleibt. Weg fällt nur, was ein Baustein ersetzt: „- “, „1.“, „#“, „**“, „Schritt 1:“.
- *   - Nur schlichte Absätze werden angefasst. Was schon eine Überschrift, eine Liste oder ein Baustein ist,
- *     bleibt stehen. Zeichenformate, Links und Fußnoten wandern mit.
+ *   - Listen und Bausteine, die schon da sind, bleiben stehen. Überschriften auch, außer sie tragen mehrere gleich
+ *     gebaute kurze Abschnitte: Die werden zusammen Karten, „Fragen & Antworten“ oder Schritte (ab 1.6.0).
+ *     Zeichenformate, Links und Fußnoten wandern mit.
  *   - Im Zweifel nichts tun: Ein übersehener Baustein ist schnell eingefügt, ein falscher stört.
  * Die Signalwörter gelten in allen vier Sprachen zugleich, denn ein Text muss nicht die Sprache der
  * Oberfläche haben. */
@@ -83,7 +84,7 @@
   function zeilenVon(bloecke) {
     var aus = [], leer = false;
     bloecke.forEach(function (b, bi) {
-      if (b.art !== "absatz") { aus.push({ bi: bi, b: b, fest: true, t: b.text || "", f: [], luecke: leer }); leer = false; return; }
+      if (b.art !== "absatz") { aus.push({ bi: bi, b: b, fest: true, t: b.text || "", f: b.art === "ueberschrift" ? ((b.daten || {}).formate || {}).t || [] : [], luecke: leer }); leer = false; return; }
       var ganz = { t: b.text || "", f: ((b.daten || {}).formate || {}).t || [] }, pos = 0, l = ganz.t.split("\n");
       l.forEach(function (roh, n) {
         var x = eng(stueck(ganz, pos, pos + roh.length));
@@ -421,6 +422,94 @@
     return { art: "titel", n: 1, bloecke: [], titel: y.t };
   }
 
+  // ------------------------------------------------------------ Text, der schon Überschriften hat (ab 1.6.0)
+  /** Die Stufe einer sicheren Überschrift, schon gesetzt oder als „## …“ geschrieben; sonst 0. */
+  function stufe(w, i) {
+    var x = w.z[i], m;
+    if (!x) return 0;
+    if (x.fest) return x.b.art === "ueberschrift" && x.t.trim() ? +(x.b.daten || {}).ebene || 2 : 0;
+    return (m = x.t.match(/^(#{1,6})\s+\S/)) ? Math.min(4, 2 + m[1].length - w.raute) : 0;
+  }
+  function kopfText(x) { return x.fest ? eng(x) : ohneFett(ab({ t: x.t.replace(/\s+#+$/, ""), f: x.f }, x.t.match(/^#{1,6}\s+/)[0].length)); }
+  function absaetze(l) { return l.filter(function (x, n) { return !n || l[n - 1].bi !== x.bi; }).length; }
+  function laenge(l) { return l.reduce(function (n, x) { return n + x.t.length; }, 0); }
+  /** Die Abschnitte derselben Stufe ab Überschrift i, soweit sie nur schlichten Text tragen: [{kopf, zeilen}]. */
+  function geschwister(w, i) {
+    var z = w.z, s = stufe(w, i), l = [], k = i;
+    while (stufe(w, k) === s) {
+      var n = k + 1;
+      while (z[n] && !z[n].fest && !stufe(w, n) && !markiert(z[n])) n++;
+      if (n === k + 1 || z[n] && !z[n].fest && markiert(z[n])) break;
+      l.push({ kopf: kopfText(z[k]), zeilen: z.slice(k + 1, n) }); k = n;
+    }
+    return { l: l, ende: k };
+  }
+  /** Aus Abschnitten ein Baustein. Hinter dem letzten ist das Ende offen: Er bekommt höchstens so viele Absätze wie die anderen. */
+  function sammlung(z, i, l, art, felder, form) {
+    var e = l[l.length - 1], n = Math.max.apply(null, l.slice(0, -1).map(function (x) { return absaetze(x.zeilen); })), bi = [];
+    l[l.length - 1] = { kopf: e.kopf, zeilen: e.zeilen.filter(function (x) { if (bi.indexOf(x.bi) < 0) bi.push(x.bi); return bi.length <= n; }) };
+    var b = eintraege(art, z[i], felder, l.map(function (e) {
+      var x = {}; x[felder[felder.length - 2]] = e.kopf; x[felder[felder.length - 1]] = reihe(e.zeilen, "\n"); return x;
+    }));
+    if (b && form) b.daten.form = form;
+    return b && { art: art, n: l.reduce(function (n, e) { return n + 1 + e.zeilen.length; }, 0), bloecke: [b], probe: l.map(function (e) { return e.kopf.t; }).join(" · ") };
+  }
+  var ABSCHNITT_NR = /^(?:(Schritt|Step|Étape|Etape|Paso)\s+)?(\d{1,2})\s*[:.)–—-]\s*(?=\S)/i;
+  function karteGut(e) {
+    return e.kopf.t.length <= 60 && !/^\d/.test(e.kopf.t) && !KOPFWORT.test(e.kopf.t) && absaetze(e.zeilen) <= 2 && laenge(e.zeilen) <= 260 && !e.zeilen.some(function (x) { return KONTAKT.test(x.t); });
+  }
+  /** Mehrere gleich gebaute kurze Abschnitte: Fragen mit Antworten, nummerierte Schritte oder Karten. */
+  function abschnitte(w, i) {
+    var z = w.z, s = stufe(w, i), oben = i - 1, g, l, k;
+    if (!s) return null;
+    while (oben >= 0 && !stufe(w, oben)) oben--;
+    var eltern = stufe(w, oben) && stufe(w, oben) < s ? kopfText(z[oben]).t : "";
+    g = geschwister(w, i);
+    function lauf(passt) { var m = g.l.findIndex(function (e, j) { return !passt(e, j); }); return m < 0 ? g.l.slice() : g.l.slice(0, m); }
+    // Fragen und Nummern erkennt man an der Überschrift selbst: Es zählen so viele, wie aufeinander folgen.
+    l = lauf(function (e) { return /\?$/.test(e.kopf.t) && laenge(e.zeilen) <= 900; });
+    if (l.length >= (FRAGENWORT.test(eltern) ? 2 : 3)) return sammlung(z, i, l, "fragen", ["frage", "antwort"]);
+    l = lauf(function (e, j) { var m = e.kopf.t.match(ABSCHNITT_NR); return !!m && +m[2] === j + 1 && (!!m[1] || ANLEITUNG.test(eltern)) && laenge(e.zeilen) <= 500; });
+    if (l.length >= 2) return sammlung(z, i, l.map(function (e) { return { kopf: ab(e.kopf, e.kopf.t.match(ABSCHNITT_NR)[0].length), zeilen: e.zeilen }; }), "zeitleiste", ["zeit", "titel", "text"], "schritte");
+    // Karten nur, wenn unter der Überschrift darüber alles gleich gebaut ist: Steht dort noch ein anderer Abschnitt, bleibt es Text.
+    if (s < 3 || !eltern || g.l.length < 3 || z[g.ende] && z[g.ende].fest && !/^(?:ueberschrift|trennlinie|umbruch|aufruf)$/.test(z[g.ende].b.art)) return null;
+    for (k = g.ende; z[k] && !stufe(w, k);) k++;
+    if (stufe(w, k) >= s) return null;
+    var x = sammlung(z, i, g.l.slice(), "karten", ["titel", "text"]), n = 0;
+    return x && g.l.every(function (e, j) { return karteGut(j < g.l.length - 1 ? e : { kopf: e.kopf, zeilen: e.zeilen.slice(0, x.n - 1 - n) }, n += 1 + e.zeilen.length); }) ? x : null;
+  }
+  /* So beginnt eine eigene Überschrift, kein Name: „Was Open Source bedeutet“, „Unser Weg“. */
+  var KEIN_NAME = /^(?:Was|Wie|Warum|Wieso|Weshalb|Wer|Wo|Wann|Wohin|So|Über|Zum|Zur|Mein|Meine|Unser|Unsere|Dein|Deine|Ihr|Ihre|What|How|Why|Who|Where|When|About|My|Our|Your|Que|Qu.est-ce|Quoi|Pourquoi|Comment|Qui|Où|Quand|À propos|Mon|Ma|Notre|Nos|Votre|Qué|Cómo|Por qué|Quién|Dónde|Cuándo|Sobre|Mi|Nuestro|Nuestra|Nuestros|Su)(?![\wäöüßéáíóú])/i;
+  /** Dasselbe in schlichtem Text: gleich unter einer Überschrift im Wechsel ein Name und ein kurzer Absatz, mindestens dreimal. */
+  function paare(w, i) {
+    var z = w.z, l = [], k = i;
+    if (w.gedicht || !(w.kopf[i - 1] || stufe(w, i - 1))) return null;
+    function satz(x) { return !!x && !x.fest && !x.teil && istSatz(x) && !markiert(x) && !KASTEN.test(x.t) && !/^["„“«»–—-]/.test(x.t); }
+    function name(j) { var x = z[j]; return !!x && !x.teil && !stufe(w, j) && kopfartig(x) && woerter(x.t) <= 3 && !/^\d|\?$/.test(x.t) && !KOPFWORT.test(x.t) && !EINSTIEG.test(x.t) && !KEIN_NAME.test(x.t) && !markiert(x) && satz(z[j + 1]); }
+    while (name(k)) { l.push({ kopf: ohneFett(z[k]), zeilen: [z[k + 1]] }); k += 2; if (satz(z[k])) break; }
+    // Ist der Absatz unter dem letzten deutlich länger als alle davor, beginnt dort der nächste Abschnitt des Texts.
+    var n = l.length - 1;
+    if (n >= 3 && laenge(l[n].zeilen) > 80 && laenge(l[n].zeilen) > 1.5 * Math.max.apply(null, l.slice(0, n).map(function (e) { return laenge(e.zeilen); }))) { l.pop(); return l.every(karteGut) ? sammlung(z, i, l, "karten", ["titel", "text"]) : null; }
+    // Nach einem zweiten Absatz ist Schluss. Folgt danach noch ein Name, sind die Abschnitte nicht gleich gebaut.
+    for (var j = k; satz(z[j]);) j++;
+    return l.length < 3 || j > k && name(j) || !l.every(karteGut) ? null : sammlung(z, i, l, "karten", ["titel", "text"]);
+  }
+  /** Der erste kurze Absatz über der ersten Überschrift leitet ein, wenn danach noch weitere Überschriften folgen. Kommt
+   *  nach allen anderen Regeln, denn erst dann steht fest, was eine Überschrift ist. */
+  function einleitung(w, o) {
+    var z = w.z, i = w.titelDa ? 1 : 0, x;
+    // In einem Word-Dokument steht der Titel oft als einzige „Überschrift 1“ oben im Text.
+    var oben = stufe(w, i) === 1 && z.filter(function (y, k) { return stufe(w, k) === 1; }).length === 1;
+    if (oben) i++;
+    x = z[i];
+    function kopfAn(k) { return !!(w.kopf[k] || stufe(w, k)); }
+    if (!w.titelDa && !o.titel && !oben || !x || x.fest || x.teil || w.belegt[i] || !istSatz(x) || x.t.length > 320 || woerter(x.t) < 5 || /[:?]$/.test(x.t)) return null;
+    if (/^["„“«»–—-]/.test(x.t) || GRUSS.test(x.t) || NEBENBEI.test(x.t) || KONTAKT.test(x.t) || !kopfAn(i + 1) || !z.some(function (y, k) { return k > i + 1 && kopfAn(k); })) return null;
+    // Ein Manuskript mit Kapiteln oder ein Bericht mit eigener „Einleitung“ braucht keine zweite.
+    if (z.some(function (y) { return KAPITEL.test(y.t) || EINSTIEG.test(y.t.replace(/^(?:#{1,6}|\d{1,2}[.)]?)\s+/, "")); })) return null;
+    return { art: "einleitung", n: 1, von: i, bloecke: [block("infokasten", x, x)] };
+  }
+
   var REGELN = [trennlinie, tabelle, checkliste, kennzahlen, zeitleiste, fragen, schritte, nummeriert, punkte, angaben, ablauf, zitat, infokasten, aufgezaehlt];
   function struktur(w, i) {
     for (var r = 0; r < REGELN.length; r++) { var x = REGELN[r](w, i); if (x) return x; }
@@ -454,16 +543,22 @@
     z.forEach(function (x, i) { var m = !x.fest && x.t.match(/^(#{1,6})\s+\S/); if (m && !(i === 0 && m[1].length === 1)) w.raute = Math.min(w.raute, m[1].length); });
     // Hat der Text sichere Überschriften (Fließtext davor und danach)? Das hilft bei mehrdeutigen Listenenden.
     w.koepfe = !w.gedicht && z.some(function (x, i) { return x.fest ? x.b.art === "ueberschrift" : i > 0 && z[i + 1] && kopfartig(x) && !x.teil && (istSatz(z[i - 1]) || z[i - 1].fest) && istSatz(z[i + 1]); });
-    for (var i = 0; i < z.length;) {
-      var s = z[i].fest ? null : titel(w, i, o) || struktur(w, i) || ueberschrift(w, i);
-      if (s && notenZahl(z.slice(i, i + s.n).map(function (x) { return x.f; })) !== s.bloecke.reduce(function (n, b) { return n + blockNoten(b); }, 0)) s = null;
-      if (!s) { i++; continue; }
-      if (s.art === "ueberschrift") w.kopf[i] = s.stufe;
-      for (var k = 0; k < s.n; k++) w.belegt[i + k] = true;
+    function dazu(s, i) {
       s.von = i; s.id = s.art + ":" + (z[i].b.id || z[i].bi) + ":" + i;
-      s.probe = s.titel || z[i].t;
-      stellen.push(s); i += s.n;
+      s.probe = s.probe || s.titel || z[i].t.trim();
+      return s;
     }
+    function gleichVieleNoten(s, i) { return notenZahl(z.slice(i, i + s.n).map(function (x) { return x.f; })) === s.bloecke.reduce(function (n, b) { return n + blockNoten(b); }, 0); }
+    for (var i = 0; i < z.length;) {
+      var s = z[i].fest ? abschnitte(w, i) : titel(w, i, o) || abschnitte(w, i) || paare(w, i) || struktur(w, i) || ueberschrift(w, i);
+      if (!s || !gleichVieleNoten(s, i)) { i++; continue; }
+      if (s.art === "ueberschrift") w.kopf[i] = s.stufe;
+      if (s.art === "titel") w.titelDa = true;
+      for (var k = 0; k < s.n; k++) w.belegt[i + k] = true;
+      stellen.push(dazu(s, i)); i += s.n;
+    }
+    var ein = einleitung(w, o);
+    if (ein) stellen.splice(w.titelDa ? 1 : 0, 0, dazu(ein, ein.von));
     if (Object.keys(geaendert).length || o.zeichen === false && roh.some(function (b) { return b.art === "absatz" && zeichenLesen({ t: b.text || "", f: [] }).t !== (b.text || ""); })) stellen.unshift({ art: "zeichen", id: "zeichen", n: 0, von: -1, bloecke: [] });
     return { bloecke: bloecke, zeilen: z, stellen: stellen, geaendert: geaendert };
   }
@@ -503,28 +598,28 @@
 
   // ------------------------------------------------------------ Das Fenster
   P.texte("gst", {
-    de: { knopf: "Gestalten", titel: "Text gestalten", oeffnen: "Text gestalten …", tip: "Aus schlichtem Text Überschriften, Listen und Bausteine machen",
+    de: { knopf: "Gestalten", titel: "Text gestalten", oeffnen: "Text gestalten …", tip: "Überschriften, Listen, Karten und andere Bausteine aus dem Text machen",
       eine: "Publisher hat eine Stelle gefunden.", mehrere: "Publisher hat {n} Stellen gefunden.", wortlaut: "Der Wortlaut bleibt. Ohne Häkchen bleibt eine Stelle, wie sie ist.",
       vorschau: "Vorschau", stellen: "Gefundene Stellen", alle: "Alle", uebernehmen: "Übernehmen", fertig: "Text gestaltet",
-      nichts: "Hier gibt es nichts zu gestalten.", nichtsText: "Publisher sucht in schlichten Absätzen nach klaren Zeichen: eine kurze Zeile über einem Absatz wird zur Überschrift, Zeilen mit „-“ zur Liste, „Hinweis: …“ zum Infokasten, mehrere Fragen mit Antworten zu „Fragen & Antworten“.", nichtsHand: "Alles andere findest du unter „Einfügen“.",
-      a_titel: "Titel", a_nummeriert: "Nummerierung", a_zeichen: "Fett, kursiv und Links", zeichenText: "Aus **Sternchen** und [Links](…) wird echte Formatierung" },
-    en: { knopf: "Design", titel: "Design text", oeffnen: "Design text …", tip: "Turn plain text into headings, lists and blocks",
+      nichts: "Hier gibt es nichts zu gestalten.", nichtsText: "Publisher sucht nach klaren Zeichen: eine kurze Zeile über einem Absatz wird zur Überschrift, Zeilen mit „-“ zur Liste, „Hinweis: …“ zum Infokasten, mehrere Fragen mit Antworten zu „Fragen & Antworten“ und mindestens drei kurze Abschnitte unter einer Überschrift zu Karten.", nichtsHand: "Alles andere findest du unter „Einfügen“.",
+      a_titel: "Titel", a_einleitung: "Einleitung", a_nummeriert: "Nummerierung", a_zeichen: "Fett, kursiv und Links", zeichenText: "Aus **Sternchen** und [Links](…) wird echte Formatierung" },
+    en: { knopf: "Design", titel: "Design text", oeffnen: "Design text …", tip: "Turn the text into headings, lists, cards and other blocks",
       eine: "Publisher found one place.", mehrere: "Publisher found {n} places.", wortlaut: "The wording stays. Without a tick, a place stays as it is.",
       vorschau: "Preview", stellen: "Places found", alle: "All", uebernehmen: "Apply", fertig: "Text designed",
-      nichts: "There is nothing to design here.", nichtsText: "Publisher looks for clear signs in plain paragraphs: a short line above a paragraph becomes a heading, lines with “-” a list, “Note: …” an info box, several questions with answers “Questions & answers”.", nichtsHand: "You will find everything else under “Insert”.",
-      a_titel: "Title", a_nummeriert: "Numbered list", a_zeichen: "Bold, italic and links", zeichenText: "**Asterisks** and [links](…) become real formatting" },
-    fr: { knopf: "Mise en forme", titel: "Mettre le texte en forme", oeffnen: "Mettre le texte en forme …", tip: "Transformer un texte simple en titres, listes et blocs",
+      nichts: "There is nothing to design here.", nichtsText: "Publisher looks for clear signs: a short line above a paragraph becomes a heading, lines with “-” a list, “Note: …” an info box, several questions with answers “Questions & answers”, and at least three short sections under one heading become cards.", nichtsHand: "You will find everything else under “Insert”.",
+      a_titel: "Title", a_einleitung: "Introduction", a_nummeriert: "Numbered list", a_zeichen: "Bold, italic and links", zeichenText: "**Asterisks** and [links](…) become real formatting" },
+    fr: { knopf: "Mise en forme", titel: "Mettre le texte en forme", oeffnen: "Mettre le texte en forme …", tip: "Transformer le texte en titres, listes, cartes et autres blocs",
       eine: "Publisher a trouvé un passage.", mehrere: "Publisher a trouvé {n} passages.", wortlaut: "Les mots ne changent pas. Sans coche, un passage reste tel quel.",
       vorschau: "Aperçu", stellen: "Passages trouvés", alle: "Tous", uebernehmen: "Appliquer", fertig: "Texte mis en forme",
-      nichts: "Il n’y a rien à mettre en forme ici.", nichtsText: "Publisher cherche des signes clairs dans les paragraphes simples : une ligne courte au-dessus d’un paragraphe devient un titre, des lignes avec « - » une liste, « Remarque : … » un encadré, plusieurs questions avec réponses « Questions et réponses ».", nichtsHand: "Tu trouves tout le reste sous « Insérer ».",
-      a_titel: "Titre", a_nummeriert: "Liste numérotée", a_zeichen: "Gras, italique et liens", zeichenText: "Les **astérisques** et les [liens](…) deviennent une vraie mise en forme" },
-    es: { knopf: "Diseñar", titel: "Diseñar el texto", oeffnen: "Diseñar el texto …", tip: "Convertir texto sencillo en títulos, listas y bloques",
+      nichts: "Il n’y a rien à mettre en forme ici.", nichtsText: "Publisher cherche des signes clairs : une ligne courte au-dessus d’un paragraphe devient un titre, des lignes avec « - » une liste, « Remarque : … » un encadré, plusieurs questions avec réponses « Questions et réponses », et au moins trois courtes sections sous un même titre deviennent des cartes.", nichtsHand: "Tu trouves tout le reste sous « Insérer ».",
+      a_titel: "Titre", a_einleitung: "Introduction", a_nummeriert: "Liste numérotée", a_zeichen: "Gras, italique et liens", zeichenText: "Les **astérisques** et les [liens](…) deviennent une vraie mise en forme" },
+    es: { knopf: "Diseñar", titel: "Diseñar el texto", oeffnen: "Diseñar el texto …", tip: "Convertir el texto en títulos, listas, tarjetas y otros bloques",
       eine: "Publisher ha encontrado un lugar.", mehrere: "Publisher ha encontrado {n} lugares.", wortlaut: "Las palabras no cambian. Sin marca, un lugar queda como está.",
       vorschau: "Vista previa", stellen: "Lugares encontrados", alle: "Todos", uebernehmen: "Aplicar", fertig: "Texto diseñado",
-      nichts: "Aquí no hay nada que diseñar.", nichtsText: "Publisher busca señales claras en párrafos sencillos: una línea corta sobre un párrafo se convierte en título, las líneas con «-» en lista, «Nota: …» en recuadro, varias preguntas con respuestas en «Preguntas y respuestas».", nichtsHand: "Todo lo demás lo encuentras en «Insertar».",
-      a_titel: "Título", a_nummeriert: "Lista numerada", a_zeichen: "Negrita, cursiva y enlaces", zeichenText: "Los **asteriscos** y los [enlaces](…) se convierten en formato real" }
+      nichts: "Aquí no hay nada que diseñar.", nichtsText: "Publisher busca señales claras: una línea corta sobre un párrafo se convierte en título, las líneas con «-» en lista, «Nota: …» en recuadro, varias preguntas con respuestas en «Preguntas y respuestas», y al menos tres secciones cortas bajo un mismo título en tarjetas.", nichtsHand: "Todo lo demás lo encuentras en «Insertar».",
+      a_titel: "Título", a_einleitung: "Introducción", a_nummeriert: "Lista numerada", a_zeichen: "Negrita, cursiva y enlaces", zeichenText: "Los **asteriscos** y los [enlaces](…) se convierten en formato real" }
   });
-  var SYMBOL = { titel: "article", zeichen: "text-b", ueberschrift: "text-h-one", liste: "list-bullets", nummeriert: "list-numbers", schritte: "list-checks", checkliste: "check-square", infokasten: "info", zitat: "quotes", fragen: "question", kennzahlen: "chart-bar", zeitleiste: "folge", tabelle: "table", trennlinie: "minus" };
+  var SYMBOL = { titel: "article", zeichen: "text-b", ueberschrift: "text-h-one", liste: "list-bullets", nummeriert: "list-numbers", schritte: "list-checks", checkliste: "check-square", infokasten: "info", zitat: "quotes", fragen: "question", kennzahlen: "chart-bar", zeitleiste: "folge", tabelle: "table", trennlinie: "minus", karten: "cards", einleitung: "text-align-left" };
   /* Was das offene Fenster zeigt: {d, e (Ergebnis), aus: {Kennung: true} (abgewählt), zeigen (Stelle, zu der die Vorschau rollt)}. */
   var da = null;
   /** Der eigene Titel; der Platzhalter „Ohne Titel“ zählt nicht. */
@@ -556,7 +651,10 @@
     B.toast(t("gst.fertig"), function () { K.rueckgaengig(d); });
     B.fokus("text-gestalten");
   }
-  function name(s) { return s.art === "titel" || s.art === "nummeriert" || s.art === "zeichen" ? t("gst.a_" + s.art) : s.art === "zeitleiste" ? t("bau.formZeit") : P.bau.name(s.art); }
+  function name(s) {
+    if (/^(?:titel|nummeriert|zeichen|einleitung)$/.test(s.art)) return t("gst.a_" + s.art);
+    return s.art === "zeitleiste" ? t(s.bloecke[0].daten.form === "schritte" ? "bau.formSchritte" : "bau.formZeit") : P.bau.name(s.art);
+  }
   /** Der Anfang der Stelle, ohne die Zeichen der Gliederung, die ohnehin wegfallen. */
   function auszug(s) { s = s.replace(/^(?:#{1,6}\s|>\s*|\|\s*|(?:[-*•]\s+)?\[[ xX✓]?\]\s*|[-–—*•☐☑☒□]\s+)/, "").replace(/\s*\|\s*$/, "").replace(/\s*\|\s*/g, " · ").replace(/\s+/g, " "); return s.length > 70 ? s.slice(0, 68).replace(/\s+\S*$/, "") + " …" : s; }
 
