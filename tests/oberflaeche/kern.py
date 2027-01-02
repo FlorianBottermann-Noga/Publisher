@@ -532,6 +532,33 @@ async def suche(b, basis, browser, fotos):
     b.ohne_fehler("Suche")
 
 
+async def gestalten(b):
+    """„Text gestalten …“ (ab 1.5.0) am echten Kern: Was die Regeln bauen, nimmt text_anlegen an und gibt es unverändert zurück."""
+    zeilen = ["# Der Garten", "Ein **kurzer** Text mit [Link](https://beispiel.example.org/a).", "## Zahlen und Fakten", "46 Menschen", "18 Hochbeete", "## Geschichte", "2019: Die Idee", "2021: Erste Beete",
+              "2023: Eröffnung", "- Tomaten", "- **Bohnen**", "1. Eins", "2. Zwei", "- [ ] Saatgut", "- [x] Beete", "***", "| Tag | Zeit |", "|---|---|", "| **Mo** | 9 |", "> Ein Satz aus dem Garten.", "> – Kim Beispiel",
+              "Schritt 1: Erde lockern", "Schritt 2: Samen legen", "Hinweis: Das Wasser ist kein Trinkwasser.", "F: Kostet das etwas?", "A: Nein.", "F: Darf mein Hund mit?", "A: Ja, an der Leine."]
+    x = await b.p.evaluate("""z => { const e = P.gestalten.anwenden(P.gestalten.lesen(z.map((t, i) => ({ id: 'g' + i, art: 'absatz', text: t, daten: {} })), { titel: '' }));
+      return { titel: e.titel, bloecke: e.bloecke.map(b => ({ art: b.art, text: b.text, daten: b.daten })) }; }""", zeilen)
+    arten = [y["art"] for y in x["bloecke"]]
+    assert arten == ["absatz", "ueberschrift", "kennzahlen", "ueberschrift", "zeitleiste", "liste", "liste", "liste", "liste", "checkliste", "trennlinie", "tabelle", "zitat", "schritte", "infokasten", "fragen"], arten
+    r = await b.befehl("text_anlegen", x)
+    assert "ok" in r, r
+    r = await b.befehl("text_lesen", {"id": r["ok"]["id"]})
+    assert "ok" in r, r
+
+    def formate(d):
+        # Der Kern ordnet die Formate nach ihrer Stelle.
+        return {f: sorted((y["von"], y["bis"], y["art"], y.get("wert")) for y in l) for f, l in d.items()}
+    for soll, ist in zip(x["bloecke"], r["ok"]["bloecke"], strict=True):
+        assert (ist["art"], ist["text"]) == (soll["art"], soll["text"]), (soll, ist)
+        for k, wert in soll["daten"].items():
+            if k == "formate":
+                assert formate(ist["daten"][k]) == formate(wert), (soll, ist)
+            else:
+                assert ist["daten"].get(k) == wert, (k, soll, ist)
+    b.ohne_fehler("Text gestalten")
+
+
 async def main():
     global ORDNER
     a = argumente()
@@ -612,6 +639,7 @@ async def main():
                     ("editor_082", modul("editor_082"), "Editor 0.8.2: kompakte Leisten, Begriff-Farben, Projektbereiche und Ordnernavigation"),
                     ("website", website, None),
                     ("pruefung083", modul("pruefung083_echt"), "0.8.3: Text einer Seite verliert nach Netzfehler nichts, Fokus über Neuaufbau und nach Fenstern, alte Wege der Teile führen in den Editor, Abgleich der Seitenleiste"),
+                    ("gestalten", lambda: gestalten(alex), "„Text gestalten …“: Der Kern nimmt jeden Baustein an, den die Regeln bauen, mit Fett und Links"),
                     ("themes", lambda: themes_oeffentlich(alex, neuer_browser, basis), "Sechs Themes öffentlich: Navigation mit Maus und Tastatur, 1440 und 390 px, nur eigene Quellen"),
                     ("beitragsschutz", lambda: beitragsschutz(alex, browser, a.fotos), "Verschlüsselter Beitrag in der statischen Website: im Blog nur Titel und Zeichen, Passwortfenster, falsches Passwort abgewiesen, richtiges öffnet im Browser, 1440 und 390 px"),
                     ("suche", lambda: suche(alex, basis, browser, a.fotos), "Suche der statischen Website: Menüpunkt über die Oberfläche, Treffer ohne Akzente, geschützter Beitrag nur mit Titel und Zeichen, ?q= nach dem Neuladen, 1440 und 390 px, keine Fehler"),

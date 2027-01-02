@@ -549,7 +549,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   hinein, Esc zurück. Von links: Rückgängig, Wiederholen (`text-band-rueck`, `-vor`); Formatvorlage als
   Auswahl (`text-band-vorlage`: Standard, Überschrift 1 bis 4, Zitat; zeigt die Vorlage des Absatzes mit
   der Schreibmarke); Fett, Kursiv, Link; Aufzählung, Nummerierung, Ausrichtung als eine Auswahl
-  (`text-band-absatz`); Bild, Tabelle, „Einfügen“ (`text-baustein`, die Galerie). Rechts „Vorschau“
+  (`text-band-absatz`); Bild, Tabelle, „Einfügen“ (`text-baustein`, die Galerie), „Gestalten“
+  (`text-gestalten`, siehe unten). Rechts „Vorschau“
   (`text-vorschau`, nur für Seiten und Beiträge), „Exportieren“ (`text-band-export`: Als Word speichern
   `text-band-docx`, Als PDF speichern `text-band-pdf`, Drucken `text-band-drucken`) und „Mehr“
   (`text-band-mehr`): Unterstrichen, Durchgestrichen, Fußnote, Seitenumbruch, Trennlinie, Infokasten, zwei
@@ -559,7 +560,7 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   rechts das Tastenkürzel (`P.kuerzel`, auf dem Mac mit ⌘; auf dem Handy keines).
 - **Die Leiste rollt nie** (`leisteAnpassen`, ein `ResizeObserver`): Wird es eng, fallen zuerst die Wörter
   neben den Symbolen weg, dann wandern Knöpfe in fester Folge nach „Mehr“ (`UEBERLAUF`: Tabelle, Bild,
-  Ausrichtung, Listen, Link, Exportieren, Vorschau, Wiederholen, Rückgängig; zuletzt Kursiv, Fett und
+  Ausrichtung, Listen, Link, Gestalten, Exportieren, Vorschau, Wiederholen, Rückgängig; zuletzt Kursiv, Fett und
   die Formatvorlage). Jede Funktion bleibt so bei jeder Breite erreichbar.
 - **Statusleiste**: Seiten und Wörter, Weblayout und Drucklayout, Zoom und der Speicherstand
   (`text-speichern`: „Gespeichert“ leise mit Haken, mit offenen Änderungen „Speichern“). Kein Schalter steht an
@@ -567,7 +568,8 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
 - **Tasten**: Strg+B, I, U, Strg+Umschalt+K (Link), Strg+Alt+F (Fußnote), Strg+L, E, J (Ausrichtung),
   Strg+Alt+1 bis 4 (Überschrift; ergibt die Taste mit AltGr ein Zeichen wie „²“, bleibt es beim
   Zeichen), Strg+Umschalt+N (Standard), Strg+Umschalt+L (Aufzählung), Strg+P (Drucken), F12 (als Word
-  speichern); Strg+K bleibt die Suche, Strg+Enter der neue Absatz danach.
+  speichern); Strg+K bleibt die Suche, Strg+Enter der neue Absatz danach. Strg+Z und Strg+Y gelten auch, wenn der
+  Fokus auf einem Knopf steht (ab 1.5.0).
 - **Lesemodus** (ab 1.0.0, Mehr › Lesemodus, `text-lesemodus`): `P.zustand.lesen` zeigt statt des
   Editors nur den Text in einer Spalte von etwa 70 Zeichen je Zeile (die Blöcke wie im Blatt, ohne
   Griffe und Leisten, nichts bearbeitbar), ohne Werkzeugleiste, Seitenleisten, Kopf- und Statusleiste. Oben eine
@@ -597,6 +599,12 @@ angesprochen. Englisch kennt den Unterschied nicht; dort fehlt die Wahl.
   fragt das Fenster „Änderungen speichern?“ (`app/schliessen.js`, `schluss`, `schluss-ja`, `-nein`,
   `-abbrechen`; docs/EDITOR.md › Speichern). Bei einem Konflikt steht der
   Hinweis `text-konflikt`; das Fenster bietet „Aktuelle Version laden“ und „Meine Version kopieren“.
+- **„Text gestalten …“** (ab 1.5.0, `app/editor_gestalten.js`, `text-gestalten-fenster`; docs/EDITOR.md › Text
+  gestalten): links die Vorschau (`gst-vorschau`), der Text, wie er wird, mit einem Strich am Rand vor jeder
+  neuen Stelle; rechts die gefundenen Stellen mit je einem Häkchen (`gst-<id>`, darüber `gst-alle`). Ein Häkchen
+  rollt die Vorschau zu seiner Stelle. „Übernehmen“ (`gst-uebernehmen`) setzt alles als einen Schritt ein, die
+  Meldung danach bietet „Rückgängig“. Findet sich nichts, erklärt das Fenster, wonach es sucht (`gst-leer`).
+  Auf dem Handy steht die Vorschau über den Stellen.
 - **Galerie „Einfügen“** (`app/editor_abschnitte.js`, `P.abschnitte`; der einzige Ort zum Einfügen, zu
   öffnen aus der Werkzeugleiste, `text-baustein`, und mit „+“ am leeren Absatz): bis zu fünf Gruppen als
   Reiter (`text-palette-tab-<text|bilder|gestaltung|website|vorlagen>`, Pfeiltasten, die letzte gemerkt),

@@ -619,4 +619,180 @@ async def gleich_140(b, basis):
     schritt("350 gewürfelte Tasten je Ansicht: Nach jeder steht im Blatt genau, was im Text steht, auch beim Zurücknehmen und Wiederholen")
 
 
-TEILE = [tippen_140, gleich_140, bereich_140, ablage_140, schliessen_140]
+# „Text gestalten …“: Text, eigener Titel ("" = keiner), Erwartung (Art je Block; Überschrift mit Stufe, Sammlungen
+# mit Zahl der Einträge, „T“ für einen neuen Titel). „|“ trennt Zeilen, „||“ steht für eine leere Zeile dazwischen.
+GARTEN = ("Der Garten am Kanal|Hinter der alten Spedition lagen jahrelang nur Schotter und Brennnesseln.|Wie es anfing|Im Frühjahr fragten drei Nachbarinnen bei der Stadt an, "
+          "ob sie die Fläche nutzen dürfen.|So machst du mit|Zuerst kommst du vorbei und schaust dir alles an. Danach trägst du dich in die Liste ein. Wenn es dir gefällt, bekommst du einen Schlüssel.|"
+          "Wichtig ist nur eines: Das Wasser aus der Zisterne ist kein Trinkwasser.|Was viele fragen|Kostet das etwas? Nein, wir freuen uns aber über Spenden.|Darf mein Hund mit? Ja, an der Leine.|Und im Winter? Dann reparieren wir Werkzeug.")
+MARKDOWN = ("# Der Garten|Ein **kurzer** Text mit [Link](https://beispiel.example.org/a_b).|## Zahlen und Fakten|46 Menschen|18 Hochbeete|### Geschichte|2019: Die Idee|2021: Erste Beete|2023: Eröffnung|"
+            "- Tomaten|- **Bohnen**|1. Eins|2. Zwei|- [ ] Saatgut|- [x] Beete|***|\\| Tag \\| Zeit \\||\\|---\\|---\\||\\| Mo \\| 9 \\||> Ein Satz aus dem Garten.|> – Kim Beispiel")
+REGELN = [
+    (GARTEN, "", "T absatz ueberschrift2 absatz ueberschrift2 schritte3 infokasten ueberschrift2 fragen3"),
+    (GARTEN, "Anderer Titel", "ueberschrift2 absatz ueberschrift2 absatz ueberschrift2 schritte3 infokasten ueberschrift2 fragen3"),
+    (MARKDOWN, "", "T absatz ueberschrift2 kennzahlen2 ueberschrift3 zeitleiste3 liste liste nummer nummer checkliste2 trennlinie tabelle zitat"),
+    ("Apfelkuchen|Ein einfacher Kuchen für den Nachmittag.|Zutaten|200 g Mehl|3 Eier|1 Prise Salz|Zubereitung|1. Den Ofen vorheizen.|2. Alles verrühren.|Tipp: Mit Zimt schmeckt er noch besser.", "",
+     "T absatz ueberschrift2 liste liste liste ueberschrift2 schritte2 infokasten"),
+    ("1. Einleitung|Das ist der erste Abschnitt dieses Texts.|1.1 Ziel|Wir wollen etwas erreichen.|2. Schluss|Das war es schon wieder.", "x", "ueberschrift2 absatz ueberschrift3 absatz ueberschrift2 absatz"),
+    ("Häufige Fragen|Kostet das etwas?|Nein, es ist frei.|Darf mein Hund mit?|Ja, an der Leine.|Aber nicht in die Beete.|Und im Winter?|Dann ruht der Garten.", "x", "ueberschrift2 fragen3"),
+    ("Programm|10:00 Uhr Begrüßung|10:30 – 12:00 Uhr Workshops|12:00 Uhr Mittagessen", "x", "ueberschrift2 zeitleiste3"),
+    ("Alle sind gern hier.|„Ich wollte nur Petersilie, jetzt kenne ich die halbe Straße.“|– Kim Beispiel, von Anfang an dabei|Das sagt viel über den Garten.", "x", "absatz zitat absatz"),
+    ("Ort: Garten am Kanal|Beginn: 14 Uhr|Eintritt: frei", "x", "liste liste liste"),
+    ("Bitte mitbringen:|Handschuhe|Schuhe|Wasser||Anfahrt|Die Linie 4 hält direkt am Tor.", "x", "absatz liste liste liste ueberschrift2 absatz"),
+    ("Getting started|This garden belongs to everyone in town.|Note: The water is not for drinking.|What to bring:|gloves|boots|water|First, open the gate. Then pick up your key. Finally, close it behind you.", "",
+     "T absatz infokasten absatz liste liste liste schritte3"),
+    ("Comment faire|1. Ouvrir la porte|2. Prendre la clé|À noter : l’eau n’est pas potable.", "x", "ueberschrift2 schritte2 infokasten"),
+    ("Ingredientes|200 g de harina|3 huevos|1 pizca de sal|Primero, mezcla la harina. Luego, añade los huevos. Por último, hornea todo.", "x", "ueberschrift2 liste liste liste schritte3"),
+    ("Über mich|Ich fotografiere seit 15 Jahren Menschen bei der Arbeit.||Was ich anbiete:|Porträts|Reportagen|Hochzeiten||So läuft es ab|Du schreibst mir eine Nachricht|Wir telefonieren kurz|"
+     "Nach zwei Wochen hast du die Bilder||Preise|Porträt: 180 €|Halber Tag: 450 €|Ganzer Tag: 800 €||Kontakt|Schreib mir einfach an alex@example.org", "",
+     "T absatz absatz liste liste liste ueberschrift2 schritte3 ueberschrift2 liste liste liste ueberschrift2 absatz"),
+    # Dasselbe ohne leere Zeilen, wie aus einer geöffneten Datei: Jeder Abschnitt endet von selbst.
+    ("Über mich|Ich fotografiere seit 15 Jahren Menschen bei der Arbeit.|Was ich anbiete:|Porträts|Reportagen|Hochzeiten|So läuft es ab|Du schreibst mir eine Nachricht|Wir telefonieren kurz|"
+     "Nach zwei Wochen hast du die Bilder|Preise|Porträt: 180 €|Halber Tag: 450 €|Ganzer Tag: 800 €|Kontakt|Schreib mir einfach an alex@example.org", "",
+     "T absatz absatz liste liste liste ueberschrift2 schritte3 ueberschrift2 liste liste liste ueberschrift2 absatz"),
+    ("Neues aus dem Verein|Liebe Mitglieder,|das Jahr ging schnell vorbei.|Sommerfest|Im Juli kamen über 200 Gäste.|Termine|15.01. Versammlung|20.03. Frühjahrsputz|12.06. Sommerfest|Bitte denkt an den Beitrag.|Viele Grüße|Kim Beispiel", "",
+     "T absatz absatz ueberschrift2 absatz ueberschrift2 zeitleiste3 absatz absatz absatz"),
+    ("Abstract|Bäume senken die Temperatur im Hof.|Methode|Wir haben drei Höfe verglichen.|Kontakt|Kim Beispiel, Institut", "", "ueberschrift2 absatz ueberschrift2 absatz ueberschrift2 absatz"),
+    ("Seit 2020 gibt es den Treffpunkt.|„Ohne ihn säße ich den ganzen Tag allein“, sagt eine Besucherin.|Das hören wir oft.", "x", "absatz zitat absatz"),
+    ("Du brauchst:|Mehl,|Zucker,|Eier|Danach geht es in die Küche.", "x", "absatz liste liste liste absatz"),
+    # Was bleibt, wie es ist: Erzählung, Wortwechsel, Gedicht, Brief, Anschrift, Jahreszahlen im Satz, ein einzelner Strich.
+    ("Zuerst ging ich zum Fluss hinunter. Dann sah ich das Boot. Danach lief ich nach Hause.|Er wartete dort schon seit einer Stunde und sagte nichts.", "x", "absatz absatz"),
+    ("„Kommst du mit?“, fragte Kim.|„Gleich.“|– Wohin denn?|– An den Kanal.|Dann gingen sie los.", "x", "absatz absatz absatz absatz absatz"),
+    ("„Ich komme heute nicht mehr nach Hause“, sagt Kim.|„Warum denn nicht?“|Draußen regnet es.", "x", "absatz absatz absatz"),
+    ("Alex Beispiel|Liebe Kim,|ich schreibe dir aus dem Garten.|Hier ist alles ruhig.", "", "absatz absatz absatz absatz"),
+    ("So geht der Abend zu Ende|Der Kran steht still|Das Wasser ruht|Niemand ruft an", "x", "absatz absatz absatz absatz"),
+    ("Kim: Wie fing es an?|Alex: Mit einem Brief.|Kim: Und dann?|Alex: Kam elf Wochen nichts.", "x", "absatz absatz absatz absatz"),
+    ("Am Kanal steht ein Kran|Er hebt den Abend an|Und setzt ihn leise ab|Der Wind wird knapp", "x", "absatz absatz absatz absatz"),
+    ("Der Kran am Kanal steht still|Weil niemand mehr heben will.|Die Nacht legt sich über das Boot|Und färbt den Himmel im Westen rot.", "x", "absatz absatz absatz absatz"),
+    ("Beispielstadt, 3. Mai 2026|Liebe Kim,|vielen Dank für deinen Brief, ich habe mich sehr gefreut.|Wir sehen uns im Sommer.|Viele Grüße|Alex Beispiel", "x", "absatz absatz absatz absatz absatz absatz"),
+    ("Garten am Kanal|Uferweg 12|12345 Beispielstadt|garten@example.org", "x", "absatz absatz absatz absatz"),
+    ("2019 gründeten wir den Verein mit sieben Leuten.|2021 kamen die Beete dazu, und es wurde voll.|2023 feierten wir das erste große Fest am Kanal.", "x", "absatz absatz absatz"),
+    ("- Ein einzelner Strich am Anfang.|Dann ein Satz ohne Strich.", "x", "absatz absatz"),
+]
+REGELN_JS = r"""faelle => faelle.map(([text, titel]) => {
+  const klar = text.replace(/\\\|/g, '\u0001').replace(/\|/g, '\n').replace(/\u0001/g, '|'), bl = klar.split('\n').filter(z => z.trim()).map((z, i) => ({ id: 'b' + i, art: 'absatz', text: z, daten: {} }));
+  const vorher = JSON.stringify(bl); P.gestalten.eingefuegt(klar);
+  const e = P.gestalten.anwenden(P.gestalten.lesen(bl, { titel })); P.gestalten.eingefuegt('');
+  const worte = s => (s.match(/[\p{L}\p{N}]+/gu) || []).sort(), werte = b => (b.daten.eintraege || []).map(x => Object.values(x).join(' ')).join(' ');
+  // Jedes Wort bleibt, jedes genau einmal; weg fallen dürfen nur Nummern, das x im Kästchen und die Adresse eines Links.
+  const alt = worte(klar.replace(/\]\(https?:[^)]*\)/g, ']').replace(/^(\d+[.)] |- \[x\])/gm, '')), neu = worte([e.titel || ''].concat(e.bloecke.map(b => [b.art === 'ueberschrift' ? b.text.replace(/^\d+\. /, '') : b.text, b.daten.von || '', werte(b)].join(' '))).join(' '));
+  return [(e.titel ? 'T ' : '') + e.bloecke.map(b => b.daten.nummeriert ? 'nummer' : b.art + (b.daten.ebene || (b.daten.eintraege || []).length || (/^(schritte|checkliste)$/.test(b.art) ? b.text.split('\n').length : ''))).join(' '), alt.join(' ') === neu.join(' '), JSON.stringify(bl) === vorher];
+})"""
+
+
+async def gestalten_150(b, basis):
+    """„Text gestalten …“ (ab 1.5.0): Die Regeln finden, was eindeutig ist, und lassen den Rest stehen; kein Wort geht
+    verloren. Das Fenster zeigt den Text, wie er wird; ohne Häkchen bleibt eine Stelle; „Übernehmen“ ist ein Schritt."""
+    fehler = []
+    k, p = await _seite(b, basis, fehler)
+    ist = await p.evaluate(REGELN_JS, [[x[0], x[1]] for x in REGELN])
+    for (text, _, soll), (arten, worte, unberuehrt) in zip(REGELN, ist):
+        assert arten == soll, (text[:60], "soll", soll, "ist", arten)
+        assert worte, ("Der Wortlaut hat sich geändert", text[:60])
+        assert unberuehrt, ("Lesen ändert den Text nicht", text[:60])
+    schritt("Regeln: %d Texte in vier Sprachen, darunter Gedicht, Brief, Wortwechsel und Erzählung, die bleiben, wie sie sind; jedes Wort steht danach noch da" % len(REGELN))
+
+    # Ein eingefügter Text ohne Titel wird mit zwei Klicks gestaltet.
+    klar = GARTEN.replace("|", "\n\n")
+    await _text(p, basis, [absatz("")], "Ohne Titel")
+    await setzen(p, 0, 0)
+    await p.evaluate("t => navigator.clipboard.writeText(t)", klar)
+    await p.keyboard.press("Control+v")
+    await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(11)
+    vorher = await stand(p)
+    await p.locator('[data-k="text-gestalten"]').click()
+    f = p.locator('[data-k="text-gestalten-fenster"]')
+    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 7 Stellen gefunden.")
+    await expect(f.locator("[data-blatt], [contenteditable]")).to_have_count(0)
+    vorschau = f.locator('[data-k="gst-vorschau"]')
+    await expect(vorschau.locator(".ta-titel")).to_have_text("Der Garten am Kanal")
+    await expect(vorschau.locator(".ta-h2")).to_have_text(["Wie es anfing", "So machst du mit", "Was viele fragen"])
+    await expect(vorschau.locator(".bs-frage")).to_have_count(3)
+    assert await stand(p) == vorher, "Das Fenster ändert den Text nicht"
+    # Ohne Häkchen bleibt die Stelle, wie sie ist, und „Alle“ zeigt es an.
+    await f.locator('.gst-stelle[data-art="fragen"] input').click()
+    await expect(vorschau.locator(".bs-frage")).to_have_count(0)
+    await expect(vorschau).to_contain_text("Kostet das etwas? Nein, wir freuen uns aber über Spenden.")
+    assert await f.locator('[data-k="gst-alle"]').evaluate("e => [e.checked, e.indeterminate]") == [False, True]
+    await f.locator('[data-k="gst-alle"]').click()
+    await expect(vorschau.locator(".bs-frage")).to_have_count(3)
+    await f.locator('[data-k="gst-alle"]').click()
+    await expect(f.locator('[data-k="gst-uebernehmen"]')).to_be_disabled()
+    await expect(vorschau.locator("[data-neu]")).to_have_count(0)
+    await f.locator('[data-k="gst-alle"]').click()
+    await f.locator('.gst-stelle[data-art="infokasten"] input').click()
+    await f.locator('[data-k="gst-uebernehmen"]').click()
+    await expect(f).to_have_count(0)
+    await expect(p.locator('[data-k="text-gestalten"]')).to_be_focused()
+    await expect(p.locator("[data-blatt] .ta-titel")).to_have_text("Der Garten am Kanal")
+    nachher = [x[0] for x in await stand(p)]
+    assert nachher == ["absatz", "ueberschrift", "absatz", "ueberschrift", "schritte", "absatz", "ueberschrift", "fragen"], nachher
+    # Ein einziger Schritt für Rückgängig, mitsamt dem Titel.
+    await p.locator(".pb-toast button").click()
+    await expect(p.locator("[data-blatt] .ta-titel")).to_have_text("Ohne Titel")
+    assert await stand(p) == vorher, "Rückgängig führt zum schlichten Text zurück"
+    # Esc schließt und ändert nichts.
+    await p.locator('[data-k="text-gestalten"]').click()
+    await expect(f).to_be_visible()
+    await p.keyboard.press("Escape")
+    await expect(f).to_have_count(0)
+    assert await stand(p) == vorher
+    schritt("Einfügen, „Gestalten“, Vorschau mit Häkchen je Stelle, „Übernehmen“ als ein Schritt; Rückgängig und Esc führen zum schlichten Text")
+
+    # Ein neuer Text beginnt im Titel: Wer dort einen ganzen Text einfügt, bekommt Titel und Absätze, nicht alles im Titel.
+    await p.evaluate("() => { P.neuerText(); }")
+    titel = p.locator("[data-blatt] .ta-titel")
+    await expect(titel).to_be_focused()
+    await p.keyboard.press("Control+v")
+    await expect(titel).to_have_text("Der Garten am Kanal")
+    await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(10)
+    assert await p.evaluate(MARKE_JS) == [9, len(GARTEN.split("|")[-1])], "Die Schreibmarke steht am Ende des Eingefügten"
+    await p.locator('[data-k="text-gestalten"]').click()
+    await expect(f.locator(".gst-text")).to_contain_text("Publisher hat 6 Stellen gefunden.")
+    # Gleich nach „Übernehmen“ gilt auch Strg+Z, und die Wörter in „Fragen & Antworten“ zählen mit.
+    woerter = await p.locator('[data-k="text-woerter"]').text_content()
+    await f.locator('[data-k="gst-uebernehmen"]').click()
+    await expect(p.locator("[data-blatt] .bs-frage")).to_have_count(3)
+    await expect(p.locator('[data-k="text-woerter"]')).to_have_text(woerter)
+    await p.keyboard.press("Control+z")
+    await expect(p.locator("[data-blatt] .ta-zeile")).to_have_count(10)
+    await expect(p.locator("[data-blatt] .bs-frage")).to_have_count(0)
+    await p.locator('[data-k="text-band-rueck"]').click()
+    await expect(titel).to_have_text("Ohne Titel")
+    assert [x[:2] for x in await stand(p)] == [["absatz", ""]]
+    # Beginnt der Text mit einem Satz, bleibt der Titel; eine einzelne Zeile ersetzt ihn wie bisher.
+    for t, soll, zeilen in (("Liebe Kim,\nich schreibe dir aus dem Garten.", "Ohne Titel", ["Liebe Kim,", "ich schreibe dir aus dem Garten."]), ("Nur ein Titel", "Nur ein Titel", [""])):
+        await titel.click(click_count=3)
+        await p.evaluate("t => navigator.clipboard.writeText(t)", t)
+        await p.keyboard.press("Control+v")
+        await expect(titel).to_have_text(soll)
+        assert [x[1] for x in await stand(p)] == zeilen, await stand(p)
+        await p.locator('[data-k="text-band-rueck"]').click()
+    schritt("Ein ganzer Text, in den Titel eines neuen Texts eingefügt: erste Zeile als Titel, der Rest darunter, zurück in einem Schritt")
+
+    # Formate, Links und Fußnoten wandern mit; was schon gestaltet ist, bleibt; leere Absätze neben Neuem fallen weg.
+    await _text(p, basis, [absatz("Der Plan", [{"art": "fett", "von": 0, "bis": 8}]), absatz("Mitbringen:\n- feste Schuhe\n- Wasser", [{"art": "kursiv", "von": 14, "bis": 19}]), absatz(""),
+                           absatz("Wichtig: Es gibt eine Notiz.", [{"art": "link", "von": 9, "bis": 11, "wert": "https://example.org/"}, {"art": "fussnote", "von": 28, "bis": 28, "wert": "Quelle"}]),
+                           {"art": "liste", "text": "- schon eine Liste"}, absatz("Ein **fettes** Wort.")])
+    await p.locator('[data-k="text-gestalten"]').click()
+    await expect(f.locator(".ta-fussnoten")).to_contain_text("Quelle")
+    await f.locator('[data-k="gst-uebernehmen"]').click()
+    s = await stand(p)
+    assert [x[0] for x in s] == ["ueberschrift", "absatz", "liste", "liste", "infokasten", "liste", "absatz"], s
+    assert s[0][1:] == ["Der Plan", []] and s[1][1] == "Mitbringen:" and s[5][1] == "- schon eine Liste", s
+    assert [s[2][1], [(x["art"], x["von"], x["bis"]) for x in s[2][2]]] == ["feste Schuhe", [("kursiv", 0, 5)]], s[2]
+    assert sorted((x["art"], x["von"], x["bis"]) for x in s[4][2]) == [("fussnote", 28, 28), ("link", 9, 11)], s[4]
+    assert [s[6][1], [(x["art"], x["von"], x["bis"]) for x in s[6][2]]] == ["Ein fettes Wort.", [("fett", 4, 10)]], s[6]
+    # Nichts zu finden: eine Erklärung statt eines leeren Fensters, und auf dem Handy steht der Weg unter „Mehr“.
+    await _text(p, basis, [absatz("Ein einzelner Satz ohne alles.")])
+    await p.set_viewport_size({"width": 390, "height": 800})
+    await p.locator('[data-k="text-band-mehr"]').click()
+    await p.locator('.pb-menue [data-k="text-gestalten"]').click()
+    await expect(p.locator('[data-k="gst-leer"]')).to_contain_text("Hier gibt es nichts zu gestalten.")
+    await p.keyboard.press("Escape")
+    await expect(p.locator('[data-k="gst-leer"]')).to_have_count(0)
+    await k.close()
+    assert not fehler, fehler
+    schritt("Fett, Links und Fußnoten wandern mit, Gestaltetes bleibt stehen; findet sich nichts, sagt das Fenster, wonach es sucht")
+
+
+TEILE = [tippen_140, gleich_140, bereich_140, ablage_140, schliessen_140, gestalten_150]

@@ -846,3 +846,37 @@ th[data-rechts] > .tx-sort { flex-direction: row-reverse; }
   html:has(> body.ta-druckt), body.ta-druckt { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
   body.ta-druckt > .ta-druckbogen { display: block; }
 }
+
+/* ------------------------------------------------------------ „Text gestalten …“ (editor_gestalten.js) */
+/* Links der Text, wie er wird, rechts die gefundenen Stellen. Beide rollen für sich; das Fenster bleibt gleich groß. */
+.pb-modal.gst-fenster { height: min(860px, 100%); }
+.gst-fenster .pb-modal-inhalt { display: flex; overflow: hidden; }
+.gst-fenster .pb-modal-innen { flex: 1; min-width: 0; min-height: 0; padding: 0; gap: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.gst-vorschau { --ui-surface: var(--pub-surface); --ui-text: var(--pub-text); --ui-accent: var(--pub-accent); min-width: 0; overflow: auto; background: var(--pub-subtle); padding: var(--pub-space-5); }
+.gst-vorschau:focus-visible { outline: var(--pub-focus-width) solid var(--pub-accent); outline-offset: calc(var(--pub-focus-width) * -1); }
+.gst-vorschau > .gst-blatt { max-width: 720px; margin: 0 auto; border: 1px solid var(--pub-border); border-radius: var(--pub-radius-card); overflow: hidden; }
+.gst-vorschau > .gst-blatt > .ta-blatt { padding: 32px 40px 48px; }
+.gst-vorschau [data-neu] { position: relative; }
+.gst-vorschau [data-neu]::before { content: ""; position: absolute; left: -16px; top: 4px; bottom: 4px; width: 3px; border-radius: 2px; background: var(--ui-accent); }
+.gst-vorschau [data-neu] + .ta-zeile[data-neu]:is([data-art="liste"])::before { top: 0; }
+.gst-seite { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--pub-border); }
+.gst-text { flex: none; margin: 0; padding: var(--pub-space-4) var(--pub-space-5); font-size: var(--pub-text-sm); line-height: 1.5; color: var(--pub-text-2); }
+.gst-text > strong { color: var(--pub-text); font-weight: var(--pub-weight-semibold); }
+.gst-stellen { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--pub-space-3) var(--pub-space-4); }
+.gst-liste { list-style: none; margin: 0; padding: 0; }
+.gst-stelle { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: var(--pub-space-2); padding: 7px var(--pub-space-2); border-radius: var(--pub-radius-control, 6px); cursor: pointer; font-size: var(--pub-text-sm); }
+.gst-stelle:hover { background: var(--pub-hover-bg); }
+.gst-stelle > input { margin: 0; }
+.gst-stelle > i { font-size: 16px; color: var(--pub-text-muted); }
+.gst-name { font-weight: var(--pub-weight-semibold); }
+.gst-alle { grid-template-columns: auto minmax(0, 1fr); }
+.gst-auszug { grid-column: 3; font-size: var(--pub-text-xs); line-height: 1.4; color: var(--pub-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gst-leer { display: flex; flex-direction: column; gap: var(--pub-space-3); }
+.gst-leer > p { margin: 0; font-size: var(--pub-text-sm); line-height: 1.55; color: var(--pub-text-2); }
+@media (max-width: 800px) {
+  .gst-fenster .pb-modal-innen { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 42%); }
+  .gst-vorschau { padding: var(--pub-space-3); }
+  .gst-vorschau > .gst-blatt > .ta-blatt { padding: 20px 20px 32px; }
+  .gst-seite { border-left: 0; border-top: 1px solid var(--pub-border); }
+  .gst-text { padding: var(--pub-space-3) var(--pub-space-4) var(--pub-space-2); }
+}

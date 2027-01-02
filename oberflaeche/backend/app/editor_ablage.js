@@ -102,10 +102,26 @@
     d.schnappKey = null;
     P.bereich.zeigen(d, el._key.slice(-2) === ":t" ? { id: el._key.slice(0, -2), pos: a + text.length } : null);
   }
+  /** Mehrere Absätze, während die Schreibmarke im Titel steht, wie in jedem neuen Text: Die erste Zeile wird der
+   *  Titel, wenn sie danach aussieht, der Rest kommt an den Anfang des Texts. Sonst stünde alles im Titel. */
+  function einfuegenImTitel(d, el, bl, s) {
+    var erste = (bl[0].text || "").replace(/^#\s+/, "").replace(/\s+/g, " ").trim();
+    if (/^(absatz|ueberschrift)$/.test(bl[0].art) && erste && erste.length <= 120 && !/[.,;:…]["“”»]*$/.test(erste)) { ersetzen(d, el, s.a, s.e, erste, []); bl = bl.slice(1); }
+    var neu = bl.map(function (x) { var n = K.klon(x); delete n.ganz; n.id = K.neueId(); n.daten = n.daten || {}; return n; }), alt = d.bloecke[0], letzt;
+    if (alt && alt.art === "absatz" && !alt.text) d.bloecke.shift();
+    d.bloecke = neu.concat(d.bloecke);
+    letzt = neu[neu.length - 1];
+    if (!textig(letzt)) { letzt = d.bloecke[neu.length]; if (!letzt || !textig(letzt)) { letzt = K.neuerBlock("absatz"); d.bloecke.splice(neu.length, 0, letzt); } }
+    var pos = letzt === neu[neu.length - 1] ? letzt.text.length : 0;
+    K.geaendert(d); K.blattAngleichen(d, letzt.id + ":t");
+    K.fokussieren(d, letzt.id, letzt.id + ":t", pos);
+    P.bereich.zeigen(d, { id: letzt.id, pos: pos });
+  }
   /** Blöcke an der Schreibmarke einfügen (`vorher`: der Stand für Rückgängig ist schon gesichert). */
   function einfuegen(d, el, bl, vorher) {
     var p = el._key.indexOf(":"), b = p < 0 ? null : d.bloecke[K.index(d, el._key.slice(0, p))], feld = el._key.slice(p + 1), s = K.auswahlLesen(el) || { a: 0, e: 0 };
     if (!vorher) K.sichern(d);
+    if (el._key === "titel" && bl.length > 1) return einfuegenImTitel(d, el, bl, s);
     var laufend = !!b && feld === "t" && textig(b) && !el._o.einzeilig, leer = laufend && b.art === "absatz" && !el.textContent.length;
     if (!laufend || (bl.length === 1 && textig(bl[0]) && !(leer && bl[0].art !== "absatz" && bl[0].ganz))) {
       // In eine Zelle, einen Titel oder mitten in einen Absatz: nur Text mit seinen Formaten.
@@ -148,7 +164,7 @@
     var bl = null;
     if (!ohneFormat && gemerkt && klar === gemerkt.klar) bl = gemerkt.bloecke;
     else if (html) { try { bl = ausHtml(sauber(html)); } catch (f) { bl = null; } }
-    if (!bl || !bl.length) bl = ausKlartext(klar);
+    if (!bl || !bl.length) { bl = ausKlartext(klar); P.gestalten.eingefuegt(klar); }
     ohneFormat = 0;
     if (!bl.length) {
       // Nur Leerraum oder nichts Lesbares: War dafür eben eine Markierung gelöscht, kommt sie zurück.
