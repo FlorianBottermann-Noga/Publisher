@@ -5,6 +5,14 @@ Je Fassung ein Abschnitt `## <fassung>`; was noch keine Nummer hat, sammelt `## 
 Fassung in das Update-Paket; Publisher zeigt ihn unter Einstellungen › Updates.
 Schlicht halten: kurze Zeilen mit „- “, ohne weitere Auszeichnung.
 
+## 1.5.0
+
+- „Gestalten“ in der Werkzeugleiste macht aus schlichtem Text einen gestalteten: Publisher findet Überschriften, Listen, Schritte, Infokästen, Zitate, Tabellen, Kennzahlen, Zeitleisten sowie Fragen und Antworten.
+- Du siehst zuerst eine Vorschau und nimmst das Häkchen weg, wo etwas bleiben soll, wie es ist. „Übernehmen“ setzt alles auf einmal ein, „Rückgängig“ bringt den schlichten Text zurück.
+- Jedes Wort bleibt stehen. Publisher folgt dabei festen Regeln auf deinem Rechner, ohne KI und ohne Internet.
+- Fügst du einen ganzen Text in den Titel eines neuen Texts ein, wird die erste Zeile zum Titel, und der Rest steht darunter. Bisher landete alles im Titel.
+- Auch Text mit Zeichen wie „# Überschrift“, „**fett**“ oder „- Punkt“ wird so zu echten Überschriften, Formaten und Listen.
+
 ## 1.4.0
 
 - Schreiben und Löschen im Editor reagieren jetzt sofort, auch in langen Texten. Bisher lief eine gehaltene Löschtaste noch lange nach und löschte zu viel.

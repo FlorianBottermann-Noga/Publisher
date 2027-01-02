@@ -1171,7 +1171,7 @@ async def website_uebersicht_050(b, basis):
 
 # Die Knöpfe der Werkzeugleiste bei 1440 px, von links nach rechts (docs/OBERFLAECHE.md › Ein Text).
 LEISTE_1440 = ["text-band-" + x for x in ("rueck", "vor", "vorlage", "fett", "kursiv", "link", "liste", "nummeriert", "absatz", "neu-abbildung", "neu-tabelle")] + [
-    "text-baustein", "text-vorschau", "text-band-export", "text-band-mehr"]
+    "text-baustein", "text-gestalten", "text-vorschau", "text-band-export", "text-band-mehr"]
 
 
 async def angaben_karten_und_gliederung(p, basis, spalte, knopf):

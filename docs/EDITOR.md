@@ -295,7 +295,31 @@ LibreOffice, Google Docs, Browser) liest ein eigener kleiner Leser als Zeichenke
 Elementen der Seite (docs/SICHERHEIT.md). Es bleiben Überschriften, Absätze mit Ausrichtung, Listen (auch die
 von Word), Zitate, Tabellen, Trennlinien, Fett, Kursiv, Unterstrichen, Durchgestrichen und Links mit
 `http(s)`; Farben, Schriften und Bilder nicht. Einfacher Text wird je Zeile ein Absatz. Strg+Umschalt+V fügt
-nur den Text ein. Eine Zelle und andere einzeilige Felder nehmen nur Text in einer Zeile.
+nur den Text ein. Steht die Schreibmarke im Titel, wie in jedem neuen Text, wird die erste von mehreren Zeilen
+der Titel und der Rest kommt darunter (ab 1.5.0); ist sie ein Satz, bleibt der Titel. Eine Zelle und andere einzeilige Felder nehmen nur Text in einer Zeile.
+
+**Text gestalten** (ab 1.5.0, `app/editor_gestalten.js`, `P.gestalten`). Macht aus schlichten Absätzen
+Überschriften, Listen und Bausteine, nach festen Regeln und ohne KI. `lesen(bloecke, {titel, zeichen})` zerlegt
+die Absätze in Zeilen und fragt an jeder Stelle die Regeln der Reihe nach (`REGELN`: Trennlinie, Tabelle,
+Checkliste, Kennzahlen, Zeitleiste, Fragen, Schritte, Nummerierung, Aufzählung, Angaben, Ablauf, Zitat,
+Infokasten; zuerst Titel, zuletzt Überschrift); `anwenden(ergebnis, aus)` baut daraus die neuen Blöcke ohne die
+Stellen in `aus`. Beides ändert den Text nicht. Die Regeln greifen nur bei eindeutigen Zeichen: „-“, „1.“, „#“,
+„|“, „>“, „Hinweis: …“, „Zuerst … Danach …“, kurze Zeilen unter „Mitbringen:“ oder „So läuft es ab“, Fragen mit
+Antwort, eine kurze Zeile über einem Absatz, geläufige Überschriften wie „Kontakt“ oder „Fazit“.
+Signalwörter stehen auf Deutsch, Englisch, Französisch und Spanisch zusammen; die Sprache des Texts zählt nicht.
+
+- **Jedes Wort bleibt.** Weg fallen nur Zeichen der Gliederung, die der Baustein selbst zeichnet. Formate, Links
+  und Fußnoten wandern mit; stimmt die Zahl der Fußnoten danach nicht, gilt die Regel dort nicht.
+- **Im Zweifel nichts.** Gedicht, Brief, Anschrift, Wortwechsel und Erzählung bleiben Absätze. Was schon
+  Überschrift, Liste oder Baustein ist, fasst keine Regel an.
+- **Leere Zeilen** verschwinden beim Einfügen (je Zeile ein Absatz), sagen aber, wo eine Liste endet. Darum
+  merkt sich die Ablage sie vom letzten Einfügen (`eingefuegt`), nur im Speicher.
+- **Ein Schritt.** „Übernehmen“ ist ein einziger Schritt für Rückgängig, mitsamt dem Titel. Einen Titel setzt
+  Publisher nur, solange der Text „Ohne Titel“ heißt.
+
+Eine neue Regel braucht in `gestalten_150` (`tests/oberflaeche/ablauf_bereiche/editor.py`) einen Text, den sie
+trifft, und einen ähnlichen, den sie stehen lässt. Ob der Kern jeden Baustein annimmt, prüft `gestalten` im
+Kernablauf (`tests/oberflaeche/kern.py`).
 
 **Dokumente öffnen** (ab 1.3.0 `.doc`, `.odt` und `.rtf` neben `.docx`): über „Dokument öffnen …“ unter
 „Mehr“ (`werkstatt_dokument_oeffnen`) oder vom System übergeben (`werkstatt_dokument_von_aussen`,

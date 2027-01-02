@@ -1946,6 +1946,7 @@
       bild: neu("abbildung", "image", t("wl.bild")), tabelle: neu("tabelle", "table", t("wl.tabelle")),
       umbruch: neu("umbruch", "seitenumbruch", t("band.umbruch")), trennlinie: neu("trennlinie", "minus", P.bau.name("trennlinie")),
       infokasten: neu("infokasten", "info", t("text.infokasten")), spalten: neu("spalten", "columns", t("text.spalten")),
+      gestalten: { k: "text-gestalten", ic: "paint-brush", text: t("gst.oeffnen"), wort: t("gst.knopf"), titel: t("gst.tip"), popup: "dialog", fenster: true, tun: function () { schnellZu(); P.gestalten.oeffnen(d); } },
       vorschau: { k: "text-vorschau", ic: "eye", text: t("wl.vorschau"), titel: t(webVorschauAn(d) ? "wl.vorschauZu" : "wl.vorschauTip"), an: webVorschauAn(d), fenster: true, tun: function () { vorschauSetzen(d, !d.vorschau); } },
       ausgaben: [
         { k: "text-band-docx", ic: "file-doc", text: t("band.alsWord"), taste: "F12", fenster: true, tun: function () { wordSpeichern(d); } },
@@ -1986,7 +1987,7 @@
 
   /* Reihenfolge, in der die Leiste schmaler wird: zuerst Tabelle und Bild, dann die Wörter neben den Symbolen
    * („kurz“), zuletzt Fett, Kursiv und Formatvorlage. „Einfügen“ und „Mehr“ bleiben immer stehen. */
-  var UEBERLAUF = ["kurz", "tabelle", "bild", "absatz", "nummeriert", "liste", "link", "export", "vorschau", "vor", "rueck", "kursiv", "fett", "vorlage"];
+  var UEBERLAUF = ["kurz", "tabelle", "bild", "absatz", "nummeriert", "liste", "link", "gestalten", "export", "vorschau", "vor", "rueck", "kursiv", "fett", "vorlage"];
   var leisteStufe = 0, leisteMass = "", leisteFokus = null, leisteRo = null;
   function verdraengt(teil) { return UEBERLAUF.indexOf(teil) < leisteStufe; }
   function leisteStellen(l, n) {
@@ -2052,6 +2053,7 @@
     gruppe(wenn("absatz", w.richtungen) || []);
     // Auf dem Handy steht das alles gleich daneben in „Einfügen“.
     if (!schmal && !web) gruppe([wenn("bild", w.bild), wenn("tabelle", w.tabelle), ohneDruck(d) ? null : w.umbruch, w.trennlinie, w.infokasten, w.spalten]);
+    gruppe([wenn("gestalten", w.gestalten)]);
     gruppe([verdraengt("vorschau") && webVorschauMoeglich(d) ? w.vorschau : null].concat(verdraengt("export") ? w.ausgaben : []));
     gruppe([ohneDruck(d) ? null : w.seite, w.oeffnen, w.versionen, w.lesen, P.zustand.fokus ? null : w.vollbild]);
     return l;
@@ -2068,6 +2070,7 @@
         leistenMenue(d, "text-absatz", { k: "text-band-absatz", ic: richtung.ic, text: t("wl.absatz") + ": " + richtung.text, titel: t("wl.absatz"), pfeil: true, aus: w.richtungAus, breite: "240px" }, w.richtungen, "absatz")),
       gruppe(leistenKnopf(w.bild, "bild"), leistenKnopf(w.tabelle, "tabelle"),
         leistenKnopf({ k: "text-baustein", ic: "plus", text: t("wl.einfuegen"), titel: t("wl.einfuegenTip"), popup: "dialog", offen: P.zustand.offen === GALERIE, tun: function () { galerieOeffnen(d); } }, null, true),
+        leistenKnopf(Object.assign({ offen: P.zustand.offen === "tgestalten" }, w.gestalten), "gestalten", true),
         // Auf dem Handy hat der Text keinen Rand für den Griff: Die Aktionen des Blocks stehen hier.
         !handy() ? null : b ? griffMenue(d, b, index(d, b.id)) : leistenKnopf({ k: "text-griff", ic: "dots-six", text: t("textBedienung.griff"), aus: true }))];
     P.danach(leisteBeobachten);
@@ -2589,8 +2592,9 @@
     klon: klon, neueId: neueId, neuerBlock: neuerBlock, ersteTaste: ersteTaste, quelleBewahren: quelleBewahren, blattAngleichen: blattAngleichen,
     sichern: sichern, rueckgaengig: rueckgaengig, geaendert: nachEingabe, fokussieren: fokussieren, wandern: wandern, springen: springen, blockOhneFeld: blockOhneFeld, kuerzel: kuerzel,
     imEditor: function () { var d = imEditor(); return d && d.status === "ok" && !webVorschauAn(d) ? d : null; },
+    zeile: zeile, nummern: nummern, textSprache: textSprache,
     fliessend: fliessend, flussMass: flussMass, spalteVon: spalteVon, seiteZeigen: seiteZeigen, spaeterZeichnen: spaeterZeichnen };
-  P.bereich.anbinden(kern); P.ablage.anbinden(kern);
+  P.bereich.anbinden(kern); P.ablage.anbinden(kern); P.gestalten.anbinden(kern);
   // Wege der früheren Teile (bis Etappe 2d eigene Seiten) führen in den Editor.
   var ALTE_TEILE = ["einordnung", "versionen", "veroeffentlichen", "einstellungen"];
 
@@ -2659,6 +2663,7 @@
       else if (o && String(o).indexOf("tversion:") === 0) modal = versionFenster(d, +String(o).slice(9));
       else if (o === "tseite" && !ohneDruck(d)) modal = seiteFenster(d);
       else if (o === GALERIE) modal = galerieFenster(d);
+      else if (o === "tgestalten") modal = P.gestalten.fenster(d);
 
       P.danach(function () {
         var ziel = d.fokusZiel;
